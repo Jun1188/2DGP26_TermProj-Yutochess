@@ -133,10 +133,15 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     if(!r)return '';
     const path=p?.path||r.path,positions=[r.origin,...path.map(step=>step.pos)].map(labelPos).join(' → ');
     const notes=r.skipped?'이동할 수 있는 말이 없습니다.':arrivalNotes({...r,path,arrival:p?p.arrival:r.arrival});
-    const count=p?.battles.filter(b=>!b.bossFirst).length||0;
+    const enemyCount=p?.battles.filter(b=>b.bossFirst).length??0;
+    const routeCount=(p?.battles.length??0)-enemyCount;
+    const battles=[];
+    if(routeCount)battles.push('경로 전투 '+routeCount+'회');
+    if(enemyCount)battles.push('적 턴 선공 '+enemyCount+'회');
+    if(battles.length)battles.push('내기 없이 예상한 턴말 아군 HP '+num(p.turnEnd.playerHp));
     return '<b>말 '+esc(r.groupName)+' · '+esc(r.hand.name)+' / '+esc(r.routeName||'현재 길')+'</b>'+
       '<p class="box-path-itinerary">'+esc(positions)+'</p><strong>'+esc(notes)+'</strong>'+
-      (count?'<p>경로 전투 '+count+'회 · 내기 없이 예상한 턴말 아군 HP '+num(p.turnEnd.playerHp)+'</p>':'');
+      (battles.length?'<p>'+battles.join(' · ')+'</p>':'');
   }
   function mapTools() {
 

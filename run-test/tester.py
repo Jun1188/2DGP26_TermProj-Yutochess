@@ -155,7 +155,7 @@ class TesterApp(App):
         if self.diagnostics:
             self.button(15, 121, 215, 27, '단계 진단: 적 턴만 실행', lambda: self.diagnostic_step('enemy'), bool(self.game.state['pieces']))
             self.button(15, 89, 215, 27, '단계 진단: 마스터 1틱', lambda: self.diagnostic_step('master'), bool(self.game.state['pieces']))
-        else: self.lines(15, 130, 'SPACE 진행 / R 교체 / 1~8 손패 / ESC 종료', 17)
+        else: self.lines(15, 130, 'SPACE 진행 / R 교체\n1~8 손패\nESC 미리보기 닫기', 17)
         self.button(15, 55, 215, 28, '턴 · 보드 · 배치 JSON 편집', self.configure)
 
     def cycle_forced(self):

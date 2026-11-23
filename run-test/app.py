@@ -118,7 +118,7 @@ class App:
             self.lines(453, 452, self.load_error, 47, RED)
             self.button(453, 381, 160, 30, '다시 시도  [Enter]', self.begin_loading)
             if not self.testing:
-                self.button(625, 381, 160, 30, '덱 선택으로', lambda: setattr(self, 'splash', 'deck'))
+                self.button(625, 381, 160, 30, '덱 선택으로  [Esc]', lambda: setattr(self, 'splash', 'deck'))
         else:
             self.text(453, 443, f"{self.loading_bar:.0%}", INK)
 
@@ -326,7 +326,7 @@ class App:
         if not fx:
             s = g.state
             rolled = s.get('rolled', [])
-            if not rolled:
+            if not rolled or self.edit:
                 return
             left, bottom = (454, 520) if self.throw_until else (890, 279)
             self.box(left, bottom, 352, 115, (32, 38, 44))
@@ -361,7 +361,7 @@ class App:
                 x, y = 890 + (i % 2) * 177, 577 - (i // 2) * 33
                 self.button(x, y, 166, 29, f"{i + 1}  {coin['name']} · {coin['pFlat']:.0%}",
                             lambda uid=uid: self.choose_wager(uid))
-            self.button(890, 438, 345, 33, '코인 없이 싸우기  [Space]', self.choose_wager)
+            self.button(890, 438, 345, 33, '코인 없이 싸우기  [Space/Esc]', self.choose_wager)
         elif kind == 'strike':
             value = round(fx['before'] + (fx['after'] - fx['before']) * progress)
             self.text(890, 674, f"피해 {fx['damage']}  ·  남은 HP {value}", RED, True)
@@ -866,15 +866,24 @@ class App:
         index = key - ord('1') if ord('1') <= key <= ord('8') else None
         confirm = key in (p.SDLK_RETURN, p.SDLK_SPACE)
         fx = self.action_fx
+        wager_open = fx and fx['type'] == 'wager'
         if key == p.SDLK_ESCAPE:
-            if fx and fx['type'] == 'wager':
+            self.key_focus = None
+            if wager_open:
                 self.choose_wager()
+            elif self.splash == 'loading' and self.load_error and not self.testing:
+                self.splash = 'deck'
             elif self.splash == 'deck':
                 self.splash = 'title'
             else:
-                self.key_focus = self.key_route = self.hover_path = None
+                # An empty route suppresses hover until the pointer moves again.
+                self.key_route = '' if not self.splash and state['phase'] == 'MOVE' else None
+                self.hover_path = None
             return
-        if (self.action and not (fx and fx['type'] == 'wager')) or self.throw_until:
+        if (self.action and not wager_open) or self.throw_until:
+            return
+        if wager_open and key == p.SDLK_SPACE:
+            self.activate(self.choose_wager)
             return
         if key == p.SDLK_TAB and self.buttons:
             self.key_focus = 0 if self.key_focus is None else (self.key_focus + 1) % len(self.buttons)
@@ -882,7 +891,7 @@ class App:
         if confirm and self.key_focus is not None and self.key_focus < len(self.buttons):
             self.activate(self.buttons[self.key_focus][4])
             return
-        if fx and fx['type'] == 'wager':
+        if wager_open:
             if index is not None and index < len(fx['coins']):
                 self.choose_wager(fx['coins'][index])
             elif confirm:
