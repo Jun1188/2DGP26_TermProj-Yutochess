@@ -32,6 +32,8 @@ class App:
         self.route_defer = False
         self.layers = {name: True for name in LAYER_NAMES}
         self.buttons = []; self.mouse = (0, 0); self.hover_path = None
+        self.key_focus = None
+        self.focus_view = None
         self.shop_services = False; self.edit = False; self.edit_index = 0; self.target = 0; self.inventory_page = 0
         self.message = '장면 선택 후 드로우 → 공개 → 윷 4개 선택 → 투척'
         self.reduced = False; self.effects = True; self.fx_start = 0; self.fx_rows = []; self.drawing_until = 0
@@ -145,9 +147,8 @@ class App:
         self.deck_page = min(end, max(0, self.deck_page + offset))
 
     def choose_risk(self, risk):
-        self.game.set_risk(risk)
-        self.game.start_round()
-        self.reset_score_feedback()
+        if self.game.set_risk(risk) and self.game.start_round():
+            self.reset_score_feedback()
 
     def find_font(self):
         candidates = [self.font_path] if self.font_path else []
@@ -275,9 +276,16 @@ class App:
             self.fx_rows.clear()
             self.metric_start = 0
 
+    def choose_wager(self, uid=None):
+        fx = self.action_fx
+        if fx and fx['type'] == 'wager' and (uid is None or uid in fx['coins']):
+            self.advance_animation(uid)
+
     def advance_animation(self, wager=None):
+        if self.action is None:
+            return
         try:
-            self.action_fx = self.action.send(wager)
+            self.action_fx = dict(self.action.send(wager))
         except StopIteration:
             self.action = self.action_fx = None
             self.route_previews.clear()
@@ -320,20 +328,21 @@ class App:
             rolled = s.get('rolled', [])
             if not rolled:
                 return
-            self.box(454, 520, 352, 115, (32, 38, 44))
-            self.text(475, 612, f"윷코인 {len(rolled)}/{g.rules['sticksPerToss']}", GOLD)
+            left, bottom = (454, 520) if self.throw_until else (890, 279)
+            self.box(left, bottom, 352, 115, (32, 38, 44))
+            self.text(left + 21, bottom + 92, f"윷코인 {len(rolled)}/{g.rules['sticksPerToss']}", GOLD)
             age = time.monotonic() - self.throw_started
             flip = self.throw_until and age < self.motion_config['tossMs'] / 1000 and not self.reduced
             for i, (uid, face) in enumerate(zip(rolled, s['roll_faces'])):
                 coin = g.sticks[g.item(uid)['type']]
-                x = 490 + i * 75
+                x = left + 36 + i * 75
                 animation = flip and uid in s['roll_batch']['items']
                 self.sprite_frame('joker' if coin['rank'] is None else 'coin',
                                   'toss' if animation else 'front' if face == 'flat' else 'back',
-                                  x, 570, progress=age / (self.motion_config['tossMs'] / 1000))
-                self.text(x - 13, 534, ('★ ' if coin.get('marked') else '') + str(coin['rank'] or 'J'), INK)
+                                  x, bottom + 50, progress=age / (self.motion_config['tossMs'] / 1000))
+                self.text(x - 13, bottom + 14, ('★ ' if coin.get('marked') else '') + str(coin['rank'] or 'J'), INK)
             if s['phase'] == 'MOVE' and not flip:
-                self.text(661, 612, s['pending']['hand']['name'], GOLD, True)
+                self.text(left + 207, bottom + 92, s['pending']['hand']['name'], GOLD, True)
             return
         kind = fx['type']
         if kind == 'step':
@@ -350,9 +359,9 @@ class App:
             for i, uid in enumerate(fx['coins']):
                 coin = g.sticks[g.item(uid)['type']]
                 x, y = 890 + (i % 2) * 177, 577 - (i // 2) * 33
-                self.button(x, y, 166, 29, f"{coin['name']} · {coin['pFlat']:.0%}",
-                            lambda uid=uid: self.advance_animation(uid))
-            self.button(890, 438, 345, 33, '코인 없이 싸우기  [Space]', self.advance_animation)
+                self.button(x, y, 166, 29, f"{i + 1}  {coin['name']} · {coin['pFlat']:.0%}",
+                            lambda uid=uid: self.choose_wager(uid))
+            self.button(890, 438, 345, 33, '코인 없이 싸우기  [Space]', self.choose_wager)
         elif kind == 'strike':
             value = round(fx['before'] + (fx['after'] - fx['before']) * progress)
             self.text(890, 674, f"피해 {fx['damage']}  ·  남은 HP {value}", RED, True)
@@ -431,7 +440,8 @@ class App:
             if action.get('type') != 'step' or action['id'] != ident or action['enemy'] != enemy:
                 return x, y, 'idle'
             ax, ay = self.xy(action['origin'])
-            return ax + (x - ax) * progress, ay + (y - ay) * progress, 'walk'
+            bx, by = self.xy(action['pos'])
+            return ax + (bx - ax) * progress, ay + (by - ay) * progress, 'walk'
         if 'board' in layers:
             for y in range(325, 819, 48):
                 for x in range(290, 857, 48):
@@ -439,14 +449,13 @@ class App:
             for route in layers['board']['paths'].values():
                 for a, b in zip(route, route[1:]): self.p.draw_line(*self.xy(a), *self.xy(b), 90, 104, 128)
             landmarks = {'0': '출발', 'C': '중앙', 'G': '관문', 'END': '완주'}
-            loss_nodes = self.game.data['normalTiles']['lossNodes']
+            normal_tiles = self.game.data['normalTiles']
             for n in layers['board']['nodes']:
                 pos = n['id']
                 x, y = self.xy(pos)
-                radius = 13 if n.get('tag') else 10
                 self.sprite_frame('node', 'idle', x, y, 32 if n.get('tag') else 24)
-                if pos in loss_nodes:
-                    self.box(x - 4, y - 1, 8, 2, RED)
+                if pos in normal_tiles['lossNodes']:
+                    self.text(x + 11, y + 6, f"{normal_tiles['loss']:+d}", RED)
                 label = pos if self.edit or self.diagnostics else landmarks.get(pos)
                 if label: self.text(x - 10, y - 24, label, MUTED)
         if 'specials' in layers:
@@ -465,11 +474,7 @@ class App:
         if layers.get('path'): self.draw_hover_path(layers['path'])
         active = self.game.active()
         if 'pieces' in layers:
-            visible = layers['pieces']
-            if action.get('type') == 'step' and not action['enemy'] and action['pos'] == 'END':
-                group = next(g for g in self.game.state['groups'] if g['id'] == action['id'])
-                visible = [*visible, dict(id=group['id'], ids=group['ids'], pos='END')]
-            for unit in visible:
+            for unit in layers['pieces']:
                 x, y = self.piece_xy(unit)
                 if unit['pos'] is not None:
                     x, y, clip = motion_position(unit['id'], False, x, y)
@@ -525,7 +530,7 @@ class App:
         g, s = self.game, self.game.state
         phase_names = dict(DRAW='드로우', REVEAL='손패 공개', SELECT='윷 선택', MOVE='갈림길',
                            REWARD='라운드 보상', PREP='출전 준비', CHOICE='다음 행선지', TRAIT='리스크 선택',
-                           SHOP='상점', WIN='승리', LOSE='패배')
+                           RESOLVE='이동·전투', SHOP='상점', WIN='승리', LOSE='패배')
         show_field = s['phase'] in ('DRAW', 'REVEAL', 'SELECT', 'MOVE')
         self.text(900, 795, phase_names[s['phase']] + (' · ' + g.field()['name'] if show_field else ''), GOLD)
         if self.edit and s['pieces']: self.editor_panel(); return
@@ -540,6 +545,7 @@ class App:
                     self.box(900, y, 350, 33, GOLD, False)
                 self.text(900, y + 59, '칸 ' + str(len(projection['path'])) + ' / W ' + str(projection['before']) + ' → ' + str(projection['after']), MUTED)
                 self.text(900, y + 39, '내기 없이 예상 정산 +' + str(projection['score_gain']) + ' / 전투 ' + str(len(projection['state']['events'])), MUTED)
+            return
         elif s['phase'] in ('PREP', 'REWARD'):
             ready = s['phase'] == 'REWARD' or len(s['deck']) >= g.rules['minDeckSize']
             title = ('이 덱으로 출전' if s['phase'] == 'PREP' else f"보상 수령  +{s['reward']['total']}냥")
@@ -553,15 +559,17 @@ class App:
             if s['phase'] == 'SELECT' and len(s['selected']) == 4:
                 odds = g.outcomes(s['selected'])
                 self.lines(900, 625, ' / '.join(g.hands[k]['name'] + ' ' + str(round(v['probability'] * 100)) + '%' for k, v in odds.items()), 32)
+            if s.get('rolled'):
+                return
         elif s['phase'] == 'CHOICE':
-            self.button(900, 735, 350, 35, '상점 입장', g.enter_shop)
-            self.button(900, 690, 350, 35, '상점 건너뛰기 / 추가 이자 +' + str(g.interest()), lambda: g.advance_round(True))
+            self.button(900, 735, 350, 35, '1  상점 입장', g.enter_shop)
+            self.button(900, 690, 350, 35, '2  상점 건너뛰기 / 추가 이자 +' + str(g.interest()), lambda: g.advance_round(True))
             return
         elif s['phase'] == 'TRAIT':
             for i, key in enumerate(s['risk_offers']):
                 risk = next(row for row in g.data['riskChoices'] if row['id'] == key)
                 y = 745 - i * 116
-                self.button(900, y, 350, 34, risk['name'], lambda key=key: self.choose_risk(key))
+                self.button(900, y, 350, 34, f"{i + 1}  {risk['name']}", lambda key=key: self.choose_risk(key))
                 self.text(908, y - 17, f"목표 {math.floor(g.row['target'] * risk['targetX'] + .5):,}점   /   기본 보상 ×{risk['rewardX']:g}", GOLD)
                 if self.details:
                     self.lines(908, y - 40, risk['effect'], 26)
@@ -595,11 +603,12 @@ class App:
                 self.text(900, y - 80, '전투 후 생존 · 말 ' + e['survivors'], GREEN)
             y -= 110
         for boss in s['guards']:
-            if boss['role'] != 'extra': continue
-            self.text(900, y, boss['name'] + ' @' + boss['pos'] + ' HP ' + str(boss['hp']), RED); y -= 20
-            target = '미발견' if boss['targetPieceId'] is None else 'ABCD'[boss['targetPieceId']] + ' 추적'
-            roll = g.hands[boss['lastRoll']]['name'] if boss['lastRoll'] in g.hands else '아직 투척 전'
-            self.text(900, y, f"시야 {boss['visionRange']} / {target} / {roll}", MUTED); y -= 25
+            if boss['role'] != 'monster' or boss['hp'] <= 0:
+                continue
+            self.text(900, y, boss['name'] + ' @' + boss['pos'] + ' HP ' + str(boss['hp']), RED)
+            target = '대기' if boss['targetPieceId'] is None else '말 ' + 'ABCD'[boss['targetPieceId']] + ' 접근'
+            self.text(900, y - 20, f"시야 {boss['visionRange']}칸 / {target}", MUTED)
+            y -= 45
 
     def hand_panel(self):
         g, s = self.game, self.game.state
@@ -636,7 +645,7 @@ class App:
         if draw:
             self.text(881, 231, '오른쪽 아래 덱을 눌러 뽑기   [Space]', GOLD)
         if phase in ('REVEAL', 'SELECT'):
-            title = '손패 공개' if phase == 'REVEAL' else f'선택한 윷 던지기  {picked}/4'
+            title = '손패 공개' if phase == 'REVEAL' else f'{picked}개 던지기  ({filled + picked}/{g.rules["sticksPerToss"]})'
             ready = (phase != 'REVEAL' or time.monotonic() >= self.drawing_until) and (phase != 'SELECT' or (picked > 0 and not self.throw_until))
             self.button(1010, 215, 233, 32, title + '   [Space]', self.primary, ready and not self.edit)
         if phase == 'SELECT':
@@ -711,7 +720,7 @@ class App:
             self.text(693, 575, f"{value['n']:,} × {value['m']:g} × {value['x']:.2f}", MUTED)
             self.text(693, 552, f"윷 성장 +{value['gain']:,}", GREEN)
             if value['poker']:
-                self.text(693, 534, value['poker']['name'], GOLD)
+                self.text(693, 541, value['poker']['name'], GOLD)
         else:
             self.text(693, 598, detail.get('skipped', '이동 경로를 고르세요.'), MUTED)
 
@@ -804,7 +813,7 @@ class App:
                 self.tick_loading(now)
             if self.splash:
                 self.draw_splash()
-                self.p.update_canvas()
+                self.present()
                 return
         self.tick_motion(now)
         if self.testing and not self.action and not self.throw_until:
@@ -833,7 +842,81 @@ class App:
             self.text(15, 12, self.message[:95], MUTED)
         if self.diagnostics:
             self.text(275, 805, '진단: rng=' + str(self.game.state['rng']) + ' rev=' + str(self.game.state['revision']) + ' turn=' + str(self.game.state['turn']), MUTED)
+        self.present()
+
+    def present(self):
+        view = (self.splash, self.game.state['phase'], self.edit, self.shop_services,
+                self.action_fx['type'] if self.action_fx else None)
+        if view != self.focus_view:
+            self.key_focus = None
+            self.focus_view = view
+        if self.key_focus is not None and self.key_focus < len(self.buttons):
+            x, y, w, h, _ = self.buttons[self.key_focus]
+            self.box(x - 1, y - 1, w + 2, h + 2, GOLD, False)
         self.p.update_canvas()
+
+    def activate(self, callback):
+        self.buttons.clear()
+        self.key_focus = None
+        callback()
+
+    def handle_key(self, key):
+        p, game = self.p, self.game
+        state = game.state
+        index = key - ord('1') if ord('1') <= key <= ord('8') else None
+        confirm = key in (p.SDLK_RETURN, p.SDLK_SPACE)
+        fx = self.action_fx
+        if key == p.SDLK_ESCAPE:
+            if fx and fx['type'] == 'wager':
+                self.choose_wager()
+            elif self.splash == 'deck':
+                self.splash = 'title'
+            else:
+                self.key_focus = self.key_route = self.hover_path = None
+            return
+        if (self.action and not (fx and fx['type'] == 'wager')) or self.throw_until:
+            return
+        if key == p.SDLK_TAB and self.buttons:
+            self.key_focus = 0 if self.key_focus is None else (self.key_focus + 1) % len(self.buttons)
+            return
+        if confirm and self.key_focus is not None and self.key_focus < len(self.buttons):
+            self.activate(self.buttons[self.key_focus][4])
+            return
+        if fx and fx['type'] == 'wager':
+            if index is not None and index < len(fx['coins']):
+                self.choose_wager(fx['coins'][index])
+            elif confirm:
+                self.choose_wager()
+            return
+        if self.splash == 'title' and confirm:
+            self.splash = 'deck'
+        elif self.splash == 'deck':
+            if index is not None and index < len(self.starter_page()):
+                self.pick_starter(self.starter_page()[index]['id'])
+            elif key in (p.SDLK_PAGEUP, p.SDLK_PAGEDOWN):
+                self.change_deck_page(-1 if key == p.SDLK_PAGEUP else 1)
+        elif self.splash == 'loading' and self.load_error and confirm:
+            self.begin_loading()
+        elif key == p.SDLK_F5 and self.testing:
+            self.save()
+        elif not self.splash and not self.edit:
+            phase = state['phase']
+            if phase == 'TRAIT' and index is not None and index < len(state['risk_offers']):
+                self.choose_risk(state['risk_offers'][index])
+            elif phase == 'CHOICE' and (confirm or index in (0, 1)):
+                game.advance_round(True) if index == 1 else game.enter_shop()
+            elif phase == 'MOVE':
+                options = game.route_options()
+                if index is not None and index < len(options):
+                    self.key_route = options[index]
+                elif confirm and self.key_route in options:
+                    self.move(self.key_route)
+            elif phase == 'SELECT' and index is not None and index < len(state['hand']):
+                game.select(state['hand'][index])
+            elif key == p.SDLK_r:
+                game.swap()
+            elif confirm:
+                self.primary()
 
     def run(self):
         import pico2d as p
@@ -850,42 +933,32 @@ class App:
                         break
             running = True
             while running:
+                input_used = False
                 for event in p.get_events():
-                    if event.type == p.SDL_QUIT: running = False
+                    if event.type == p.SDL_QUIT:
+                        running = False
                     elif event.type == p.SDL_MOUSEMOTION:
                         self.mouse = (event.x, H - 1 - event.y)
                         self.key_route = None
-                    elif event.type == p.SDL_MOUSEBUTTONDOWN and event.button == 1:
+                    elif event.type == p.SDL_MOUSEBUTTONDOWN and event.button == 1 and not input_used:
                         self.mouse = (event.x, H - 1 - event.y)
                         hit = next((b for b in self.buttons if b[0] <= self.mouse[0] <= b[0] + b[2] and b[1] <= self.mouse[1] <= b[1] + b[3]), None)
                         try:
-                            if hit: hit[4]()
-                            elif self.edit:
+                            if hit:
+                                input_used = True
+                                self.activate(hit[4])
+                            elif self.edit and not self.splash:
                                 nearest = min(self.game.board['nodes'], key=lambda n: math.dist(self.xy(n['id']), self.mouse))
-                                if math.dist(self.xy(nearest['id']), self.mouse) <= 24: self.teleport(nearest['id'])
-                        except (ValueError, KeyError) as error: self.message = str(error)
-                    elif event.type == p.SDL_KEYDOWN:
+                                if math.dist(self.xy(nearest['id']), self.mouse) <= 24:
+                                    input_used = True
+                                    self.teleport(nearest['id'])
+                        except (ValueError, KeyError) as error:
+                            self.message = str(error)
+                    elif event.type == p.SDL_KEYDOWN and not input_used:
+                        input_used = True
                         try:
-                            if event.key == p.SDLK_ESCAPE:
-                                if self.game.state['phase'] == 'MOVE' and (self.key_route or self.hover_path):
-                                    self.key_route = ''
-                                    self.hover_path = None
-                                else: running = False
-                            elif self.action_fx and self.action_fx['type'] == 'wager' and event.key == p.SDLK_SPACE:
-                                self.advance_animation()
-                            elif self.splash or self.action or self.throw_until:
-                                continue
-                            elif event.key == p.SDLK_SPACE: self.primary()
-                            elif event.key == p.SDLK_r and not self.edit: self.game.swap()
-                            elif event.key == p.SDLK_F5 and self.testing: self.save()
-                            elif event.key == p.SDLK_RETURN and not self.edit and self.key_route and self.game.state['phase'] == 'MOVE':
-                                self.move(self.key_route)
-                            elif not self.edit and ord('1') <= event.key <= ord('8'):
-                                i = event.key - ord('1')
-                                if self.game.state['phase'] == 'MOVE':
-                                    options = self.game.route_options()
-                                    if i < len(options): self.key_route = options[i]
-                                elif i < len(self.game.state['hand']): self.game.select(self.game.state['hand'][i])
-                        except (ValueError, KeyError) as error: self.message = str(error)
+                            self.handle_key(event.key)
+                        except (ValueError, KeyError) as error:
+                            self.message = str(error)
                 self.render(); p.delay(.01)
         finally: p.close_canvas()

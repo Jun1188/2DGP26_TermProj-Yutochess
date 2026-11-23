@@ -115,10 +115,9 @@ class Game:
             for _ in range(count): s['deck'].append(self.add_item(kind))
         s['templates'] = [dict(id=i, level=0, baseWeight=c['pieceBaseWeight'], baseHealth=c['pieceBaseHealth'], baseAttack=c['pieceBaseAttack'], healthCoeff=c['pieceHealthWeightCoeff'], attackCoeff=c['pieceAttackWeightCoeff'], healthScale=1, attackScale=1, moveSpeed=c['pieceMoveSpeed'], traits=[]) for i in range(4)]
         self.offer_risks()
-        if prepare:
-            s.update(phase='TRAIT', target=self.row['target'])
-        else:
-            self.set_risk(risk); self.start_round()
+        s.update(phase='TRAIT', target=self.row['target'])
+        if not prepare and self.set_risk(risk):
+            self.start_round()
 
     def offer_risks(self):
         allowed = ('standard', 'safe', 'rush') if self.state['round'] == 0 else (
@@ -130,12 +129,21 @@ class Game:
         self.state['risk_offers'] = [r['id'] for r in offers]
 
     def set_risk(self, key):
-        self.state['risk'] = deepcopy(next(t for t in self.data['riskChoices'] if t['id'] == key))
-        self.state['target'] = math.floor(self.row['target'] * self.state['risk']['targetX'] + .5)
-        self.state['phase'] = 'PREP'; self.touch()
+        if self.state['phase'] != 'TRAIT':
+            return False
+        risk = next((entry for entry in self.data['riskChoices'] if entry['id'] == key), None)
+        if risk is None:
+            raise ValueError(f'리스크를 찾을 수 없습니다: {key}')
+        self.state['risk'] = deepcopy(risk)
+        self.state['target'] = math.floor(self.row['target'] * risk['targetX'] + .5)
+        self.state['phase'] = 'PREP'
+        self.touch()
+        return True
 
     def start_round(self):
         s, c = self.state, self.config
+        if s['phase'] != 'PREP':
+            return False
         if not self.rules['minDeckSize'] <= len(s['deck']) <= s['capacity']: raise ValueError('출전 덱 개수를 확인하세요.')
         delta = sum(self.traits[t['id']].get('tossDelta', 0) for t in s['deck_traits'])
         s.update(phase='DRAW', turn=0, score=0, pending=None, selected=[], hand=[], active=0,
@@ -177,6 +185,7 @@ class Game:
             plans.append(dict(tiles=tiles, roundTraitId=field))
         s['master'] = dict(index=0, cycle=self.data['gameMaster']['cycleTurns'], plans=plans)
         self.touch(); self.log(self.row['id'] + ' 출전')
+        return True
 
     def draw_hand(self):
         s = self.state
@@ -317,7 +326,7 @@ class Game:
         if g is None: return []
         branch = self.board['branchOnStop'].get(g['pos'])
         ids = ['outer' if branch and g['pos'] in self.board['routes']['outer'] else g['route']]
-        if self.state['pending'] and self.state['pending']['hand']['move'] >= 0 and branch and self.state['risk']['id'] != 'shortcut' and not self.boss_at(g['pos']): ids.append(branch)
+        if self.state['pending'] and self.state['pending']['hand']['move'] >= 0 and branch and self.state['risk']['id'] != 'shortcut': ids.append(branch)
         seen, out = set(), []
         for key in ids:
             path = self.board['routes'][key]
@@ -341,10 +350,9 @@ class Game:
         return out
 
     def board_path(self, start, target, blocked=()):
-        start, target = self.physical(start), self.physical(target); edges = {}
+        edges = {}
         for route in self.board['routes'].values():
             for a, b in zip(route, route[1:]):
-                a, b = self.physical(a), self.physical(b)
                 if 'END' in (a, b) or a == b: continue
                 edges.setdefault(a, []); edges.setdefault(b, [])
                 if b not in edges[a]: edges[a].append(b)
@@ -424,9 +432,12 @@ class Game:
                 damage = math.floor(damage * 1.25)
             return max(1, damage)
 
-        wager = yield dict(type='wager', title=boss['name'], coins=s['hand'][:], pos=boss['pos'],
-                           group=group_name, playerHp=hp(), enemyHp=boss['hp'], combatWeight=sum(math.floor(s['pieces'][i]['weight'] * rules['pressure']) for i in group['ids']),
-                           attack=player_attack(), counter=enemy_attack(), bossFirst=boss_first)
+        wager = None
+        if s['hand']:
+            combat_weight = sum(math.floor(s['pieces'][i]['weight'] * rules['pressure']) for i in group['ids'])
+            wager = yield dict(type='wager', title=boss['name'], coins=s['hand'][:], pos=boss['pos'],
+                               group=group_name, playerHp=hp(), enemyHp=boss['hp'], combatWeight=combat_weight,
+                               attack=player_attack(), counter=enemy_attack(), bossFirst=boss_first)
         factor = 1
         if wager in s['hand']:
             s['hand'].remove(wager); s['used'].append(wager)
@@ -472,8 +483,8 @@ class Game:
     def enemy_steps(self):
         s, reports = self.state, []
         for enemy in [b for b in s['guards'] if b['role'] == 'monster' and b['hp'] > 0]:
-            targets = [g for g in self.living() if g['pos'] is not None]
-            blocked = {self.physical(b['pos']) for b in s['guards'] if b is not enemy and b['hp'] > 0}
+            targets = [g for g in self.living() if g['pos'] not in (None, '0')]
+            blocked = {'0'} | {b['pos'] for b in s['guards'] if b is not enemy and b['hp'] > 0}
             visible = []
             for g in targets:
                 path = self.board_path(enemy['pos'], g['pos'], blocked)
@@ -490,7 +501,7 @@ class Game:
                     start, enemy['pos'] = enemy['pos'], path[1]
                     report.update(arrival=enemy['pos'], path=[enemy['pos']])
                     yield dict(type='step', id=enemy['id'], origin=start, pos=enemy['pos'], enemy=True)
-                contact = next((g for g in targets if self.same(g['pos'], enemy['pos'])), None)
+                contact = next((g for g in targets if g['pos'] == enemy['pos']), None)
                 if contact is not None:
                     report['battle'] = yield from self.fight_steps(contact, enemy, True)
             reports.append(report)
@@ -503,7 +514,7 @@ class Game:
             before = sum(p['weight'] for p in s['pieces'] if not p['settled'])
             for p in s['pieces'] + s['guards']:
                 if p['hp'] > 0 and not p.get('settled'): self.grow(p, -drain)
-                if p['weight'] == 0: p['hp'] = 0
+                if p['weight'] == 0 and p.get('role') != 'monster': p['hp'] = 0
             self.cleanup(); self.change('판 전체', sum(p['weight'] for p in s['pieces'] if not p['settled']) - before, self.field()['name'])
         if s['turn'] and s['turn'] % s['master']['cycle'] == 0:
             if self.row['pulseDamage']:
@@ -548,7 +559,7 @@ class Game:
             if boss:
                 yield from self.fight_steps(g, boss)
             for step in planned:
-                if not g['ids']:
+                if not g['ids'] or step['pos'] == 'END':
                     break
                 origin = g['pos']
                 if s['pending']['hand']['move'] < 0:
@@ -583,7 +594,11 @@ class Game:
                 self.apply_tile(g)
                 for feedback in s['feedback'][offset:]:
                     yield dict(type='tile', title=feedback['source'], delta=feedback['delta'], detail=feedback.get('detail'), pos=g['pos'])
-            if g['ids'] and g['pos'] in ('G', 'END') and not self.boss_at('G'):
+            if g['ids'] and g['pos'] == 'G' and not self.boss_at('G'):
+                # Keep the runner's live weight on the HUD until the END movement finishes.
+                yield dict(type='step', id=g['id'], origin='G', pos='END', enemy=False)
+                g['pos'] = 'END'
+                path.append(dict(pos='END', route=g['route']))
                 p = s['pieces'][self.carrier(g)]
                 base = self.calculate(s['pending'], p, len(g['ids']))
                 finish = self.calculate(s['pending'], p, len(g['ids']), len(g['ids']))
@@ -593,9 +608,6 @@ class Game:
                 s['score'] += settled; self.change('완주 정산', settled, self.name(g) + ' 완주 확정', 'settled')
                 for i in g['ids']:
                     s['pieces'][i]['settled'] = True
-                if g['pos'] == 'G':
-                    g['pos'] = 'END'
-                    yield dict(type='step', id=g['id'], origin='G', pos='END', enemy=False)
                 yield dict(type='score', title='완주 정산', delta=settled, pos='END')
         arrival = g['pos']
         detail.update(arrival=arrival, group=group_name, value=value, steps=len(path),
@@ -700,8 +712,12 @@ class Game:
         self.touch(); return True
 
     def upgrade_stick(self, uid):
-        s = self.state; item = self.item(uid); level = next((x for x in self.data['stickUpgrade']['levels'] if x['level'] == item['level'] + 1), None)
-        if s['phase'] != 'SHOP' or level is None or s['coins'] < self.price(level['cost']): return False
+        s = self.state
+        item = next((entry for entry in s['collection'] if entry['uid'] == uid), None)
+        if s['phase'] != 'SHOP' or item is None:
+            return False
+        level = next((x for x in self.data['stickUpgrade']['levels'] if x['level'] == item['level'] + 1), None)
+        if level is None or s['coins'] < self.price(level['cost']): return False
         s['coins'] -= self.price(level['cost']); success = self.random() < level['success']
         if success: item['level'] += 1
         elif level['onFail'] != 'keep': item['level'] = max(0, item['level'] - 1)
@@ -712,7 +728,10 @@ class Game:
         if s['phase'] != 'SHOP' or len(s['collection']) <= self.rules['minDeckSize']: return
         cost = 0 if sell else self.price(self.data['economy']['removeStickCost'])
         if s['coins'] < cost: return
-        item = self.item(uid); s['coins'] += math.floor(self.sticks[item['type']]['price'] * self.data['economy']['sellRatio']) if sell else -cost
+        item = next((entry for entry in s['collection'] if entry['uid'] == uid), None)
+        if item is None:
+            return
+        s['coins'] += math.floor(self.sticks[item['type']]['price'] * self.data['economy']['sellRatio']) if sell else -cost
         s['collection'].remove(item); s['deck'] = [i for i in s['deck'] if i != uid]; self.touch()
 
     def place(self, group, pos, route='outer'):

@@ -140,6 +140,35 @@ class StepTests(unittest.TestCase):
         g.draw_hand(); self.assertEqual(g.state['phase'], 'REVEAL'); self.assertEqual(len(g.state['hand']), g.rules['handSize'])
         self.assertEqual(sorted(g.state['hand'] + g.state['draw']), sorted(g.state['deck']))
 
+    def test_duplicate_risk_and_start_do_not_change_the_round(self):
+        g = scene()
+        g.start(prepare=True)
+        self.assertTrue(g.set_risk('standard'))
+        before = (g.state['target'], g.state['revision'], g.state['rng'])
+        self.assertFalse(g.set_risk('rush'))
+        self.assertEqual((g.state['target'], g.state['revision'], g.state['rng']), before)
+        self.assertTrue(g.start_round())
+        started = (g.state['rng'], g.state['revision'], list(g.state['draw']))
+        self.assertFalse(g.start_round())
+        self.assertEqual((g.state['rng'], g.state['revision'], g.state['draw']), started)
+
+    def test_finish_movement_precedes_settlement_and_hud_change(self):
+        g = ready(scene('finish'))
+        reached = False
+        for event in g.move_steps():
+            if event['type'] == 'step' and event['pos'] == 'END':
+                self.assertEqual(g.active()['pos'], 'G')
+                self.assertEqual(g.state['score'], 0)
+                self.assertFalse(g.state['pieces'][0]['settled'])
+                reached = True
+            elif event.get('title') == '완주 정산':
+                self.assertTrue(reached)
+                self.assertEqual(g.state['groups'][0]['pos'], 'END')
+                self.assertEqual(g.state['score'], event['delta'])
+                self.assertTrue(g.state['pieces'][0]['settled'])
+        self.assertTrue(reached)
+        self.assertEqual(g.state['phase'], 'REWARD')
+
     def test_gate_finish_settles_once(self):
         g = ready(scene('finish')); p = g.preview(); self.assertEqual(p['state']['phase'], 'REWARD')
         self.assertTrue(g.commit(p)); score = g.state['score']; self.assertGreaterEqual(score, g.state['target'])
