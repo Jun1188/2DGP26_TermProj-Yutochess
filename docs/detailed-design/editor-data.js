@@ -2,6 +2,9 @@
 'use strict';
 (() => {
   const anchors=['0','J','G','END'];
+  const finishEdges=[['J','G'],['G','END']];
+  const motionKeys=['stepMs','tossMs','scoreMs','strikeMs','resultMs'];
+  const requiredSprites=['coin','joker','pawn','deck','node','felt','impact','score','tile'];
   function requireValue(condition,reason){if(!condition)throw new Error(reason);}
   function validate(data){
     requireValue(data?.schemaVersion===8,'1.8 규칙 데이터(schemaVersion 8)가 필요합니다.');
@@ -9,6 +12,7 @@
     requireValue(coins.size===data.sticks.length,'중복 코인 ID');
     for(const coin of data.sticks)requireValue(Number.isFinite(coin.pFlat)&&coin.pFlat>=0&&coin.pFlat<=1&&
       (coin.rank===null||Number.isInteger(coin.rank)&&coin.rank>=1&&coin.rank<=6),'잘못된 코인 숫자 또는 앞면 확률');
+    requireValue(data.starterDecks.length>0,'시작 덱이 하나 이상 필요합니다.');
     for(const deck of data.starterDecks){
       const entries=Object.entries(deck.sticks);
       requireValue(entries.every(([id,count])=>coins.has(id)&&Number.isInteger(count)&&count>=0)&&
@@ -17,7 +21,9 @@
     for(const name of ['board','bigBoard']){
       const board=data[name],ids=new Set(board.nodes.map(node=>node.id));
       requireValue(board.nodes.length===ids.size&&anchors.every(id=>ids.has(id)),name+': 중복 노드 또는 이동 기준점 오류');
-      for(const n of board.nodes)requireValue(Number.isFinite(n.x)&&Number.isFinite(n.y)&&(!n.aliasOf||ids.has(n.aliasOf)),name+': 좌표 또는 별칭 오류');
+      for(const n of board.nodes)requireValue(Number.isFinite(n.x)&&n.x>=0&&Number.isFinite(n.y)&&n.y>=0&&
+        (!Object.hasOwn(n,'aliasOf')||ids.has(n.aliasOf)),name+': 좌표 또는 별칭 오류');
+      requireValue(['x','y'].every(key=>board.nodes.some(node=>node[key]>0)),name+': 보드의 가로·세로 범위는 양수여야 합니다.');
       for(const path of [...Object.values(board.routes),...Object.values(board.drawPaths)]){
         requireValue(path.length>=2&&new Set(path).size===path.length&&path.every(id=>ids.has(id)),name+': 경로 누락 또는 중복');
       }
@@ -26,11 +32,17 @@
       for(const [start,route] of Object.entries(board.branchOnStop))requireValue(board.routes[route]?.[0]===start,name+': 갈림길 연결 오류');
     }
     const tileKinds=new Set(data.specialTiles.map(tile=>tile.id)),units=new Set(data.guardians.map(unit=>unit.id));
+    const fields=new Set(data.roundTraits.map(trait=>trait.id));
+    const bossKinds=new Set(data.guardians.filter(unit=>unit.kind==='boss').map(unit=>unit.id));
     for(const row of data.run.acts.flatMap(act=>act.rounds)){
       const board=data[row.type==='boss'?'bigBoard':'board'];
       const physical=new Map(board.nodes.map(node=>[node.id,node.aliasOf||node.id]));
-      const limit=row.turnLimit??data.rules.tossesPerRound,tiles=row.tilePlacements||[];
+      const limit=Object.hasOwn(row,'turnLimit')?row.turnLimit:data.rules.tossesPerRound,tiles=row.tilePlacements||[];
       requireValue(Number.isInteger(limit)&&limit>=1&&limit<=99,row.id+': 턴 제한은 1~99');
+      for(const [key,ids] of [['tileKinds',tileKinds],['fieldTraits',fields],['extraBossKinds',bossKinds]]){
+        requireValue(Array.isArray(row[key])&&row[key].length&&row[key].every(id=>ids.has(id)),
+          row.id+': '+key+' 목록이 비었거나 ID가 올바르지 않습니다.');
+      }
       requireValue(Number.isInteger(row.tileCount)&&tiles.length<=row.tileCount&&row.tileCount<=physical.size-5,row.id+': 특수칸 수 오류');
       requireValue(tiles.every(t=>physical.has(t.pos)&&!anchors.includes(t.pos)&&tileKinds.has(t.type))&&
         new Set(tiles.map(t=>t.pos)).size===tiles.length,row.id+': 특수칸 위치 또는 종류 오류');
@@ -39,13 +51,23 @@
         new Set(occupants.map(u=>physical.get(u.post))).size===occupants.length,row.id+': 몬스터·보스 배치 오류');
       requireValue(row.extraBossPosts.every(id=>physical.has(id)),row.id+': 추가 보스 위치 오류');
     }
-    const sprites=data.presentation.sprites;
-    requireValue(sprites.cell===48&&Object.values(sprites.objects).every(object=>
-      /^assets\/sprites\/[A-Za-z][A-Za-z0-9]*\.png$/.test(object.file)&&Object.values(object.clips).every(c=>
-        Number.isInteger(c.row)&&c.row>=0&&Number.isInteger(c.frames)&&c.frames>=1)), '스프라이트 규격 오류');
+    const {sprites,motion}=data.presentation;
+    requireValue(sprites.cell===48&&[...requiredSprites,...tileKinds,...units].every(key=>Object.hasOwn(sprites.objects,key)),
+      '필수 스프라이트 또는 48px 셀 규격 오류');
+    for(const [key,sheet] of Object.entries(sprites.objects)){
+      const clips=Object.values(sheet.clips);
+      requireValue(typeof sheet.file==='string'&&/^assets\/sprites\/[A-Za-z][A-Za-z0-9]*\.png$/.test(sheet.file)&&clips.length,
+        '스프라이트 파일 경로 또는 클립 오류: '+key);
+      requireValue(clips.every(clip=>Number.isInteger(clip.row)&&clip.row>=0&&Number.isInteger(clip.frames)&&clip.frames>=1),
+        '스프라이트 행 또는 프레임 수 오류: '+key);
+      requireValue(clips.map(clip=>clip.row).sort((a,b)=>a-b).every((row,i)=>row===i),
+        '스프라이트 행은 0부터 연속되어야 합니다: '+key);
+    }
+    for(const key of motionKeys)requireValue(Number.isFinite(motion[key])&&motion[key]>0,'애니메이션 시간은 양수여야 합니다: '+key);
     return data;
   }
   function editBoard(data,action,first,second){
+    requireValue(action==='add'||action==='remove','지원하지 않는 보드 편집');
     const board=structuredClone(data),byId=new Map(board.nodes.map(n=>[n.id,n]));
     requireValue(byId.has(first)&&(action==='remove'||byId.has(second)),'보드에 없는 칸입니다.');
     const paths=[...Object.values(board.routes),...Object.values(board.drawPaths)];
@@ -55,6 +77,8 @@
       for(const path of paths){const index=path.indexOf(first);if(index>=0)path.splice(index,1);}
       board.nodes=board.nodes.filter(n=>n.id!==first);
     }else{
+      requireValue(!finishEdges.some(edge=>edge.includes(first)&&edge.includes(second)&&first!==second),
+        '귀환–관문–완주 구간에는 칸을 추가할 수 없습니다.');
       let i=1;
       while(byId.has('edit'+i))i++;
       const id='edit'+i,matches=[];

@@ -1,13 +1,13 @@
 ﻿(() => {
   'use strict';
   const $=id=>document.getElementById(id);
+  let mounted=false;
   const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const num=v=>Math.floor(v).toLocaleString('ko-KR'),pct=v=>(v*100).toFixed(1)+'%';
   function table(id,head,rows){const el=$(id);if(el)el.innerHTML='<tr>'+head.map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('');}
   $('themeBtn').addEventListener('click',()=>{const root=document.documentElement,dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;root.dataset.theme=dark?'light':'dark';});
   function render(D){
     window.YutoEditor.validate(D);
-    window.YutoBoxing.mount(D);
     const icon=window.YutoBoxing.icons;
     $('iconLegend').innerHTML=[...D.presentation.pieceIcons.map((key,i)=>({name:'말 '+'ABCD'[i],icons:[key]})),...D.sticks,...D.deckTraits,...D.pieceTraits].map(entry=>'<span>'+icon(entry)+esc(entry.name)+'</span>').join('');
     const C=D.boxing,R=D.rules,engine=window.YutoCore.create(D),all=engine.rounds;
@@ -43,8 +43,21 @@
     table('tblEconomy',['항목','규칙'],[['시작 출전 상한',R.startingDeckMax+'개'],['이자',D.economy.interestPer+'냥당 1냥, 상한 '+D.economy.interestCap+' + 특성'],['상점 건너뛰기','보상 수령 후 잔액 기준 추가 이자 1회. 다음 라운드 직행'],['기본 재진열',D.economy.rerollBase+'냥, 누를 때마다 +'+D.economy.rerollStep],['출전 상한 +1',C.deckCapacityCost+'냥'],['말 강화',C.pieceUpgradeCost+' × (현재 레벨+1)냥'],['덱 특성 강화',C.traitUpgradeCost+' × 현재 레벨 냥'],['초과 보너스',C.overflowStep+'점당 '+C.overflowCoins+'냥']]);
     table('tblShopOdds',['칸','추첨 방식'],[['윷 1칸','허용 윷 '+D.shopPool.sticks.length+'종 중 균등'],['덱 특성 1칸','특성 '+D.deckTraits.length+'종 중 균등'],['말 특성/부적 1칸','종류 각각 50%, 해당 풀 내 균등']]);
     table('tblUpgrade',['도전','비용','성공','박싱 실패'],D.stickUpgrade.levels.map(l=>['+'+l.level,l.cost,pct(l.success),l.onFail==='keep'?'유지':'1단계 하락']));
+    window.YutoBoxing.mount(D);
+    mounted=true;
   }
-  function fail(error){$('loader').querySelector('details').open=true;const root=$('boxingGame');if(root&&!root.children.length)root.innerHTML='<p class="note">데이터를 읽지 못했습니다. 1.8 game-data.json을 선택하세요.</p>';const status=$('jsonLoadError');if(status)status.textContent=error?.message||'데이터를 읽지 못했습니다.';}
+  function fail(error){
+    $('loader').querySelector('details').open=true;
+    const message=error?.message||'데이터를 읽지 못했습니다.';
+    $('jsonLoadError').textContent=message;
+    if(mounted)return;
+    const notice=document.createElement('p'),link=document.createElement('a');
+    notice.className='note';notice.setAttribute('role','alert');
+    notice.append('게임 데이터를 읽지 못했습니다. '+message+' ');
+    link.href='#loader';link.textContent='1.8 공통 JSON 불러오기';
+    link.addEventListener('click',()=>$('jsonFile').focus());
+    notice.append(link);$('boxingGame').replaceChildren(notice);
+  }
   $('jsonFile').addEventListener('change',async e=>{if(!e.target.files[0])return;try{render(JSON.parse((await e.target.files[0].text()).replace(/^\uFEFF/,'')));$('loader').classList.remove('show');$('jsonLoadError').textContent='';}catch(error){fail(error);}});
   function renderEmbedded() {
     try { render(JSON.parse($('embeddedGameData').textContent)); }

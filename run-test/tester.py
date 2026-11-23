@@ -110,11 +110,10 @@ class TesterApp(App):
                     return
                 game = Game(data=deepcopy(draft), seed=self.game.state['seed'])
                 game.start(round_index=self.game.state['round'])
+                images = {key: self.read_art(key, draft) for key in draft['presentation']['sprites']['objects']}
                 self.game = game
                 self.rows = catalog(draft)
-                self.loaded_art.clear()
-                for key in self.game.data['presentation']['sprites']['objects']:
-                    self.load_art(key)
+                self.loaded_art = images
                 self.motion_config = draft['presentation']['motion']
                 self.reset_score_feedback()
                 self.edit = False

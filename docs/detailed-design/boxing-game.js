@@ -391,7 +391,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       if(loading)return '<section class="yuto-title"><h4>보드 준비 중</h4><progress id="yutoLoad" max="1" value="0">0%</progress><p id="yutoLoadText" aria-live="polite">에셋 읽는 중</p></section>';
       if(splash==='deck'){
         return '<section class="yuto-title"><h4>시작 덱 선택</h4><div class="box-offers">'+D.starterDecks.map((deck,i)=>
-          '<article class="yuto-choice">'+graphic(['coin','joker','deck'][i],'front',72)+button(esc(deck.name),'deck',deck.id,false,'box-primary')+
+          '<article class="yuto-choice">'+graphic(['coin','joker','deck'][i%3],'front',72)+button(esc(deck.name),'deck',deck.id,false,'box-primary')+
           '<b>'+esc(deck.theme)+' · '+deck.coins+'냥 · '+D.rules.deckSize+'개</b><details><summary>세부사항</summary>'+
           '<p>'+esc(deck.modifier)+'</p><p>'+esc(Object.entries(deck.sticks).filter(([,count])=>count).map(([id,count])=>core.stickById[id].name+' '+count).join(' · '))+'</p></details></article>').join('')+
           '</div>'+button('뒤로','title')+'</section>';
@@ -494,12 +494,12 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
   async function pickStarter(id){
     if(loading||s().phase!=='MENU')return;
     const owner=core,entries=Object.values(D.presentation.sprites.objects),start=performance.now();
-    const current={count:0};loading=current;render();
+    const current={count:0},minTime=reduced()?0:800;loading=current;render();
     let scan;
     function progress(now){
       if(loading!==current)return;
       const bar=root.querySelector('#yutoLoad'),label=root.querySelector('#yutoLoadText');
-      const amount=Math.min(current.count/entries.length,(now-start)/800,1);
+      const amount=Math.min(current.count/entries.length,minTime?(now-start)/minTime:1,1);
       if(bar)bar.value=amount;
       if(label)label.textContent=Math.round(amount*100)+'%';
       scan=requestAnimationFrame(progress);
@@ -508,11 +508,17 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     try{
       await Promise.all(entries.map(entry=>new Promise((resolve,reject)=>{
         const img=new Image();
-        img.onload=()=>{current.count++;resolve();};
+        img.onload=()=>{
+          const clips=Object.values(entry.clips),cell=D.presentation.sprites.cell;
+          if(img.naturalWidth!==cell*Math.max(...clips.map(clip=>clip.frames))||img.naturalHeight!==cell*clips.length){
+            reject(new Error(entry.file+' 크기 오류'));return;
+          }
+          current.count++;resolve();
+        };
         img.onerror=()=>reject(new Error(entry.file+' 읽기 실패'));
         img.src=new URL(entry.file,assetBase).href;
       })));
-      await new Promise(resolve=>setTimeout(resolve,Math.max(0,820-(performance.now()-start))));
+      if(minTime)await new Promise(resolve=>setTimeout(resolve,Math.max(0,minTime-(performance.now()-start))));
       if(core!==owner)return;
       core.chooseDeck(id);forced='';message='';
     }catch(error){

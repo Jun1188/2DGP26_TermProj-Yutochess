@@ -300,7 +300,7 @@ html:has(#boxingGame.choosing-route) { overflow-anchor: none; scroll-behavior: a
 .box-draw-layout > div { grid-column: 1; grid-row: 1; }
 .box-draw-layout > div { min-width: 0; }
 .box-deck-pane { align-self: end; justify-self: end; padding: 0 8px 30px 0; text-align: center; }
-#boxingGame .box-deck-stack { position: relative; display: block; padding: 0; width: 84px; aspect-ratio: 2 / 3; border: 1px solid #cfb779; border-radius: 5px; background: #183e3c url('assets/yut-card-back.png') center / 100% 100%; image-rendering: pixelated; box-shadow: 2px 2px #233e3a,3px 3px #cdb98d,5px 5px #233e3a,6px 6px #cdb98d; }
+#boxingGame .box-deck-stack { position: relative; display: block; padding: 0; width: 84px; aspect-ratio: 2 / 3; border: 1px solid #cfb779; border-radius: 5px; background: #183e3c url('assets/sprites/deck.png') center / 72% auto no-repeat; image-rendering: pixelated; box-shadow: 2px 2px #233e3a,3px 3px #cdb98d,5px 5px #233e3a,6px 6px #cdb98d; }
 .box-deck-stack span { position: absolute; top: calc(100% + 9px); left: -5px; right: -9px; color: #f7dfa8; font-weight: bold; font-size: 13px; white-space: nowrap; }
 #boxingGame button.box-deck-stack:hover, #boxingGame button.box-deck-stack:focus-visible { outline: 3px solid #ffdb72; outline-offset: 2px; }
 #boxingGame .box-hidden-stick { min-height: 144px; }
@@ -324,7 +324,7 @@ html:has(#boxingGame.choosing-route) { overflow-anchor: none; scroll-behavior: a
 .box-card.chosen .box-card-index { color: #09604c; }
 .box-yut-art { align-self: center; width: 54px; height: 54px; background: url('assets/yut-sticks.png') left center / 200% 100%; image-rendering: pixelated; }
 .box-yut-art.marked { background-position: right center; }
-#boxingGame .box-play-controls .box-hand > .box-hidden-stick, .box-draw-ghost.box-hidden-stick { background: #183e3c url('assets/yut-card-back.png') center / 100% 100%; image-rendering: pixelated; }
+#boxingGame .box-play-controls .box-hand > .box-hidden-stick, .box-draw-ghost.box-hidden-stick { background: #183e3c url('assets/sprites/deck.png') center / 72% auto no-repeat; image-rendering: pixelated; }
 .box-play-controls .box-hand-heading { padding: 6px 0; }
 .box-draw-ghost { position: fixed; z-index: 30; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 8px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 4px; color: var(--ink-2); background: var(--surface-2); pointer-events: none; overflow: hidden; }
 .box-draw-ghost small { font-size: 10px; }

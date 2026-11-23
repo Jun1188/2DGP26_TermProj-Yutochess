@@ -25,6 +25,7 @@ class App:
         self.loading_bar = 0
         self.loading_tick = 0
         self.starter = None
+        self.deck_page = 0
         self.motion_config = self.game.data['presentation']['motion']
         self.action = self.action_fx = None
         self.throw_until = self.throw_started = 0
@@ -49,36 +50,63 @@ class App:
                         round(x), round(y), round(size), round(size))
         return True
 
-    def load_art(self, key):
-        files = self.game.data['presentation']['sprites']['objects']
-        self.loaded_art[key] = self.p.load_image(str(SHARED / files[key]['file']))
+    def read_art(self, key, data):
+        sprites = data['presentation']['sprites']
+        sheet = sprites['objects'][key]
+        path = SHARED / sheet['file']
+        try:
+            image = self.p.load_image(str(path))
+        except (OSError, RuntimeError) as error:
+            reason = str(error) or 'PNG가 누락되었거나 손상되었습니다.'
+            raise OSError(f"{sheet['file']} 읽기 실패 · {reason}") from error
+        clips = sheet['clips'].values()
+        expected = sprites['cell'] * max(clip['frames'] for clip in clips), sprites['cell'] * len(clips)
+        if (image.w, image.h) != expected:
+            raise OSError(f"{sheet['file']} 크기 오류 · {expected[0]}×{expected[1]}px 필요")
+        return image
 
-    def pick_starter(self, starter):
-        self.starter = starter
+    def load_art(self, key):
+        self.loaded_art[key] = self.read_art(key, self.game.data)
+
+    def begin_loading(self):
         self.splash = 'loading'
         self.loading_tick = time.monotonic()
         self.loading_bar = 0
         self.load_error = ''
+
+    def pick_starter(self, starter):
+        self.starter = starter
+        self.begin_loading()
+
+    def starter_page(self):
+        start = self.deck_page * 3
+        return self.game.data['starterDecks'][start:start + 3]
 
     def draw_splash(self):
         if self.splash == 'title':
             self.sprite_frame('pawn', 'idle', 633, 657, 120)
             self.text(504, 558, '윷토체스', GOLD, True)
             self.text(504, 509, '윷코인으로 길을 열고, 말을 완주시키세요.', INK)
-            self.button(503, 401, 264, 46, '게임 시작', lambda: setattr(self, 'splash', 'deck'))
+            self.button(503, 401, 264, 46, '게임 시작  [Enter]', lambda: setattr(self, 'splash', 'deck'))
+            motion = '켜짐' if self.reduced else '꺼짐'
+            self.button(503, 349, 264, 33, '동작 줄이기 · ' + motion, self.toggle_motion)
             return
         if self.splash == 'deck':
             self.text(174, 660, '시작 덱 선택', GOLD, True)
-            for i, deck in enumerate(self.game.data['starterDecks']):
+            for i, deck in enumerate(self.starter_page()):
                 x = 174 + i * 316
                 self.box(x, 442, 292, 172, (48, 42, 42))
                 self.sprite_frame(('coin', 'joker', 'deck')[i], 'front', x + 146, 578, 48)
-                self.button(x + 16, 467, 260, 50, deck['name'], lambda key=deck['id']: self.pick_starter(key))
+                self.button(x + 16, 467, 260, 50, f"{i + 1}  {deck['name']}", lambda key=deck['id']: self.pick_starter(key))
                 self.text(x + 20, 537, f"{deck['theme']}  ·  {deck['coins']}냥  ·  코인 {self.game.rules['deckSize']}개", GOLD)
                 if self.details:
                     self.lines(x + 16, 455, deck['modifier'], 24)
-            self.button(174, 390, 142, 34, '세부사항', lambda: setattr(self, 'details', not self.details))
-            self.button(324, 390, 142, 34, '뒤로', lambda: setattr(self, 'splash', 'title'))
+            self.button(174, 346, 142, 34, '세부사항', lambda: setattr(self, 'details', not self.details))
+            self.button(324, 346, 142, 34, '뒤로', lambda: setattr(self, 'splash', 'title'))
+            total = len(self.game.data['starterDecks'])
+            if total > 3:
+                self.button(790, 346, 132, 34, '이전 덱 [PgUp]', lambda: self.change_deck_page(-1), self.deck_page > 0)
+                self.button(930, 346, 132, 34, '다음 덱 [PgDn]', lambda: self.change_deck_page(1), (self.deck_page + 1) * 3 < total)
             return
         self.text(453, 535, '보드 준비 중', GOLD, True)
         self.box(453, 476, 374, 14, (58, 57, 53))
@@ -86,7 +114,9 @@ class App:
             self.box(453, 476, round(374 * self.loading_bar), 14, GOLD)
         if self.load_error:
             self.lines(453, 452, self.load_error, 47, RED)
-            self.button(453, 381, 160, 30, '덱 선택으로', lambda: setattr(self, 'splash', 'deck'))
+            self.button(453, 381, 160, 30, '다시 시도  [Enter]', self.begin_loading)
+            if not self.testing:
+                self.button(625, 381, 160, 30, '덱 선택으로', lambda: setattr(self, 'splash', 'deck'))
         else:
             self.text(453, 443, f"{self.loading_bar:.0%}", INK)
 
@@ -101,12 +131,18 @@ class App:
             except (OSError, RuntimeError) as error:
                 self.load_error = str(error)
                 return
-        target = min(len(self.loaded_art) / len(objects), (now - self.loading_tick) / .8)
+        ready = len(self.loaded_art) / len(objects)
+        target = ready if self.reduced else min(ready, (now - self.loading_tick) / .8)
         self.loading_bar = max(self.loading_bar, min(1, target))
         if self.loading_bar >= 1:
-            self.game.start(starter=self.starter, prepare=True)
+            if not self.testing:
+                self.game.start(starter=self.starter, prepare=True)
             self.splash = None
             self.reset_score_feedback()
+
+    def change_deck_page(self, offset):
+        end = (len(self.game.data['starterDecks']) - 1) // 3
+        self.deck_page = min(end, max(0, self.deck_page + offset))
 
     def choose_risk(self, risk):
         self.game.set_risk(risk)
@@ -805,8 +841,7 @@ class App:
         try:
             path = self.find_font(); self.font = p.load_font(path, 14); self.large = p.load_font(path, 23)
             if self.testing:
-                for key in self.game.data['presentation']['sprites']['objects']:
-                    self.load_art(key)
+                self.begin_loading()
             else:
                 for key in ('coin', 'joker', 'deck', 'pawn'):
                     try:
