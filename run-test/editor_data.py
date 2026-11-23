@@ -1,0 +1,111 @@
+﻿"""Shared JSON import/export and board editing for the Pico2D tester."""
+from copy import deepcopy
+import json
+import math
+from pathlib import Path
+
+
+ANCHORS = {"0", "J", "G", "END"}
+
+
+def validate_data(data):
+    if not isinstance(data, dict) or data.get("schemaVersion") != 8:
+        raise ValueError("1.8 규칙 데이터(schemaVersion 8)가 필요합니다.")
+    try:
+        if len({x["id"] for x in data["sticks"]}) != len(data["sticks"]):
+            raise ValueError("중복 코인 ID")
+        coin_ids = {x["id"] for x in data["sticks"]}
+        for coin in data["sticks"]:
+            if not 0 <= coin["pFlat"] <= 1 or (coin["rank"] is not None and coin["rank"] not in range(1, 7)):
+                raise ValueError("잘못된 코인 숫자 또는 앞면 확률")
+        for deck in data["starterDecks"]:
+            if not set(deck["sticks"]) <= coin_ids or sum(deck["sticks"].values()) != data["rules"]["deckSize"]:
+                raise ValueError("시작 덱 코인 유형 또는 개수 오류")
+        for board_name in ("board", "bigBoard"):
+            board = data[board_name]
+            ids = {n["id"] for n in board["nodes"]}
+            if len(ids) != len(board["nodes"]) or not ANCHORS <= ids:
+                raise ValueError(f"{board_name}: 중복 노드 또는 출발·귀환·관문·완주 미등록")
+            for node in board["nodes"]:
+                if not all(math.isfinite(node[key]) for key in ("x", "y")) or ("aliasOf" in node and node["aliasOf"] not in ids):
+                    raise ValueError(f"{board_name}: 좌표 또는 별칭 오류")
+            for path in (*board["routes"].values(), *board["drawPaths"].values()):
+                if len(path) < 2 or not set(path) <= ids or len(path) != len(set(path)):
+                    raise ValueError(f"{board_name}: 경로의 칸이 누락되었거나 중복됩니다.")
+            for route in board["routes"].values():
+                if route[-3:] != ["J", "G", "END"]:
+                    raise ValueError(f"{board_name}: 귀환 → 관문 → 완주 연결이 필요합니다.")
+            if board["routes"]["outer"][0] != "0":
+                raise ValueError(f"{board_name}: 외곽길은 출발 칸에서 시작해야 합니다.")
+            for origin, route in board["branchOnStop"].items():
+                if origin not in ids or board["routes"][route][0] != origin:
+                    raise ValueError(f"{board_name}: 갈림길의 시작 칸이 일치하지 않습니다.")
+        tiles = {t["id"] for t in data["specialTiles"]}
+        units = {u["id"]: u["kind"] for u in data["guardians"]}
+        for act in data["run"]["acts"]:
+            for row in act["rounds"]:
+                board = data["bigBoard" if row["type"] == "boss" else "board"]
+                ids = {n["id"] for n in board["nodes"]}
+                limit = row.get("turnLimit", data["rules"]["tossesPerRound"])
+                if not isinstance(limit, int) or not 1 <= limit <= 99:
+                    raise ValueError(f"{row['id']}: 턴 제한은 1~99")
+                places = row.get("tilePlacements", [])
+                if not len(places) <= row["tileCount"] <= len(ids - ANCHORS - {"C"}):
+                    raise ValueError(f"{row['id']}: 특수칸 수 오류")
+                if len({t["pos"] for t in places}) != len(places) or any(
+                    t["pos"] not in ids or t["pos"] in ANCHORS or t["type"] not in tiles for t in places
+                ):
+                    raise ValueError(f"{row['id']}: 특수칸 위치 또는 종류 오류")
+                occupants = row["bosses"] + row.get("monsters", [])
+                physical = {node["id"]: node.get("aliasOf", node["id"]) for node in board["nodes"]}
+                if len({physical.get(u["post"]) for u in occupants}) != len(occupants) or any(
+                    u["post"] not in ids or u["post"] in {"0", "J", "END"} or u["id"] not in units for u in occupants
+                ):
+                    raise ValueError(f"{row['id']}: 몬스터·보스 배치 오류")
+                if not set(row["extraBossPosts"]) <= ids:
+                    raise ValueError(f"{row['id']}: 추가 보스 위치 오류")
+    except (KeyError, TypeError, AttributeError, IndexError) as error:
+        raise ValueError(f"게임 데이터 구조 오류: {error}") from error
+
+
+def edit_board(board, action, first, second=None):
+    """Insert a node on an edge, or remove a non-anchor simple node."""
+    if action not in {"add", "remove"}:
+        raise ValueError("지원하지 않는 보드 편집")
+    data = deepcopy(board)
+    by_id = {n["id"]: n for n in data["nodes"]}
+    if first not in by_id or (action == "add" and second not in by_id):
+        raise ValueError("보드에 없는 칸입니다.")
+    paths = [*data["routes"].values(), *data["drawPaths"].values()]
+    if action == "add":
+        current = next((i for i in range(1, 1000) if f"edit{i}" not in by_id), None)
+        if current is None:
+            raise ValueError("추가할 칸 ID가 없습니다.")
+        ident = f"edit{current}"
+        updated = False
+        for path in paths:
+            for index, edge in enumerate(zip(path, path[1:])):
+                if edge in ((first, second), (second, first)):
+                    path.insert(index + 1, ident)
+                    updated = True
+                    break
+        if not updated:
+            raise ValueError("서로 연결된 두 칸을 선택하세요.")
+        data["nodes"].append({key: (by_id[first][key] + by_id[second][key]) / 2 for key in ("x", "y")} | {"id": ident})
+    else:
+        protected = ANCHORS | set(data["branchOnStop"]) | {"C"}
+        if first in protected or by_id[first].get("aliasOf") or any(n.get("aliasOf") == first for n in data["nodes"]):
+            raise ValueError("출발·완주·갈림길·별칭 칸은 보호됩니다.")
+        for path in paths:
+            if first in path:
+                path.remove(first)
+        data["nodes"] = [n for n in data["nodes"] if n["id"] != first]
+    return data
+
+
+def write_data(path, data):
+    validate_data(data)
+    destination = Path(path)
+    temporary = destination.with_suffix(destination.suffix + ".tmp")
+    temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8-sig")
+    temporary.replace(destination)

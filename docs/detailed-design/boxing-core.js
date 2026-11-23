@@ -12,13 +12,13 @@
     const board=(st=s)=>row(st)?.type==='boss'?D.bigBoard:D.board;
     const item=(uid,st=s)=>st.collection.find(i=>i.uid===uid);
     const weight=(g,st=s)=>g.ids.reduce((n,id)=>n+st.pieces[id].weight,0);
-    const boardPos=id=>D.board.nodes.find(n=>n.id===id)?.aliasOf||id;
+    const boardPos=id=>board()?.nodes.find(n=>n.id===id)?.aliasOf||id;
     const samePos=(a,b)=>a!=null&&b!=null&&boardPos(a)===boardPos(b);
     const living=(st=s)=>st.groups.filter(g=>g.pos!=='END'&&g.ids.length);
     const name=g=>g.ids.map(id=>'ABCD'[id]).join('+');
     const carrier=(g,st=s)=>[...g.ids].sort((a,b)=>st.pieces[b].weight-st.pieces[a].weight||a-b)[0];
     const activeGroup=(st=s)=>living(st).find(g=>g.id===st.activeGroupId)||[...living(st)].sort((a,b)=>weight(b,st)-weight(a,st)||a.id-b.id)[0]||null;
-    function setActive(gid){if(['DRAW','REVEAL','SELECT'].includes(s.phase)&&living().some(g=>g.id===gid)){s.activeGroupId=gid;touched();}}
+    function setActive(gid){if(!s.rolled?.length&&['DRAW','REVEAL','SELECT'].includes(s.phase)&&living().some(g=>g.id===gid)){s.activeGroupId=gid;touched();}}
     const sumTrait=(key,st=s)=>st.deckTraits.reduce((n,t)=>n+(traitById[t.id][key]||0)*t.level,0);
     const pieceFactor=(p,key)=>p.traits.reduce((n,id)=>n*(pieceTraitById[id]?.[key]||1),1);
     const currentPlan=(st=s)=>st.master?.plans[st.master.index]||null;
@@ -76,34 +76,59 @@
     }
     const risk=st=>row(st).baseRisk+(st.trait?.risk||0);
     function bossUnits(st=s) {
-      const placements=[...row(st).bosses],count=st.round===0?0:Math.min(row(st).extraBossPosts.length,(row(st).extraBosses||0)+(st.trait?.extraBosses||0));
-      for(let i=0;i<count;i++)placements.push({role:'extra',id:row(st).extraBossKinds[i%row(st).extraBossKinds.length],post:row(st).extraBossPosts[i]});
+      const placements=[...row(st).bosses,...(row(st).monsters||[]).map(m=>({...m,role:'monster'}))],count=st.round===0?0:Math.min(row(st).extraBossPosts.length,(row(st).extraBosses||0)+(st.trait?.extraBosses||0));
+      for(let i=0;i<count;i++){
+        const post=row(st).extraBossPosts[i];
+        if(!placements.some(u=>u.post===post))placements.push({role:'extra',id:row(st).extraBossKinds[i%row(st).extraBossKinds.length],post});
+      }
       return placements.map((placement,index)=>{
         const b=D.guardians.find(b=>b.id===placement.id),r=risk(st),healthScale=(1+r*C.riskHealthStep)*(st.trait?.bossGimmick==='calm'?0.9:1),attackScale=(1+r*C.riskAttackStep)*(st.trait?.bossGimmick==='calm'?0.9:1);
         const g={id:'boss-'+index,kind:b.id,role:placement.role,unitClass:b.kind,gimmick:b.gimmick,pickGimmick:st.trait?.bossGimmick||'none',name:b.name,pos:placement.post,
           weight:Math.round(b.weight*row(st).bossScale),baseHealth:C.bossBaseHealth,baseAttack:C.bossBaseAttack,
           healthCoeff:C.bossHealthWeightCoeff,attackCoeff:C.bossAttackWeightCoeff,healthScale:1,attackScale:1,healthFactor:b.healthX*healthScale,attackFactor:b.attackX*attackScale,traits:[],hp:1,
           visionRange:R.guardianCombat.visionRange,targetPieceId:null,history:[],lastRoll:null};
+        if(b.kind==='monster')Object.assign(g,{baseHealth:b.baseHealth,baseAttack:b.baseAttack,healthCoeff:0,attackCoeff:0,healthFactor:1,attackFactor:1,visionRange:b.visionRange});
         g.hp=stats(g).maxHp;return g;
       });
     }
     function startRound() {
       if(s.phase!=='PREP')return;
       if(s.deck.length<R.minDeckSize||s.deck.length>s.capacity){log('출전 윷은 '+R.minDeckSize+'~'+s.capacity+'개여야 합니다.');return;}
-      s.phase='DRAW';s.lastDraw=[];s.activeGroupId=0;s.lastRoll=null;s.lastTurn=null;s.lastEnemyTurns=[];s.lastFeedback=[];s.turn=0;s.score=0;s.reward=null;s.pending=null;s.selected=[];
+      s.phase='DRAW';s.lastDraw=[];s.rolled=[];s.rollFaces=[];s.used=[];s.rollBatch=null;s.activeGroupId=0;s.lastRoll=null;s.lastTurn=null;s.lastEnemyTurns=[];s.lastFeedback=[];s.turn=0;s.score=0;s.reward=null;s.pending=null;s.selected=[];
       const delta=s.deckTraits.reduce((n,t)=>n+(traitById[t.id].tossDelta||0),0);
-      s.tosses=Math.max(1,R.tossesPerRound+delta+(s.charms.includes('lucky')?1:0)-(s.trait.id==='lastStand'?3:0));
-      s.swaps=R.swapsPerRound;s.hand=[];s.draw=shuffle(s.deck);
+      s.tosses=Math.max(1,(row().turnLimit??R.tossesPerRound)+delta+(s.charms.includes('lucky')?1:0)-(s.trait.id==='lastStand'?3:0));
+      s.swaps=s.trait.id==='lastStand'?0:R.swapsPerRound;s.hand=[];s.draw=shuffle(s.deck);
       s.pieces=s.templates.map(t=>{const p={...copy(t),weight:t.baseWeight+sumTrait('initialWeight'),healthFactor:1,attackFactor:1,hp:1,dead:false,settled:false,effects:[],moveBonus:0};p.hp=stats(p).maxHp;return p;});
       // Reserve groups are drawn at start 0; null prevents a returning piece from carrying untravelled reserves into the finish.
       s.groups=s.pieces.map(p=>({id:p.id,ids:[p.id],pos:null,route:'outer',history:[]}));s.guards=bossUnits();s.master=makeMaster();
       touched();log(row().id+' 출전 · 수문장 2체 + 일반 보스 '+(s.guards.length-2)+'체 · 사용한 윷은 매 턴 덱으로 돌아가 셔플.');updateRecord(s);
     }
     function upgradeBonus(i) {return D.stickUpgrade.levels.filter(l=>l.level<=i.level).reduce((v,l)=>({n:v.n+(l.bonus.chips||0),m:v.m+(l.bonus.addMult||0),x:v.x*(l.bonus.xMult||1)}),{n:0,m:0,x:1});}
+    function poker(items,st=s) {
+      if(items.length!==4)return null;
+      const rules=D.coinRules,ranks=items.map(uid=>stickById[item(uid,st).type].rank);
+      let best=rules.poker.length;
+      function rankHand(index,chosen) {
+        if(index<ranks.length){
+          const rank=ranks[index];
+          if(rank!==null)rankHand(index+1,[...chosen,rank]);
+          else for(let r=rules.rankMin;r<=rules.rankMax;r++)rankHand(index+1,[...chosen,r]);
+          return;
+        }
+        const sorted=[...chosen].sort((a,b)=>a-b);
+        const counts=[...new Set(sorted)].map(rank=>sorted.filter(v=>v===rank).length).sort((a,b)=>b-a);
+        const id=counts[0]===4?'four':counts.length===4&&sorted[3]-sorted[0]===3?'straight':
+          counts[0]===3?'three':counts[1]===2?'twoPair':counts[0]===2?'pair':null;
+        if(id)best=Math.min(best,rules.poker.findIndex(row=>row.id===id));
+      }
+      rankHand(0,[]);
+      return rules.poker[best]||null;
+    }
     function calculate(pending,st=s,p=null,size=1,finishCount=0) {
       let n=pending.hand.chips+finishCount*(R.finishChipsPerPiece+(st.charms.includes('tortoise')?100:0))*(st.trait?.id==='rush'?2:1);
       let m=pending.hand.mult+sumTrait('addMultPerLevel',st),x=1;
-      const lines=[pending.hand.name+' N '+n+' / M '+m];
+      const lines=[pending.hand.name+' N '+n+' / M '+m], bonus=poker(pending.items,st);
+      if(bonus){n+=bonus.n;m+=bonus.m;x*=bonus.x;lines.push(bonus.name+' · +'+bonus.n+'칩 / +'+bonus.m+'배수 / ×'+bonus.x);}
       pending.items.forEach((uid,index)=>{
         const i=item(uid,st),b=stickById[i.type],up=upgradeBonus(i);
         n+=up.n;m+=up.m;x*=up.x;
@@ -121,7 +146,7 @@
       if(R.extraTossOn.includes(pending.hand.id))x*=1+sumTrait('bigHandXPerLevel',st);
       const support=R.scoring.stackSupportBonus+sumTrait('supportPerLevel',st)+(st.trait?.id==='piggyback'?0.25:0);
       const stackX=1+support*(size-1);x*=stackX*(p?pieceFactor(p,'growthX'):1);
-      return {n,m,x,stackX,gain:Math.min(C.maxWeight,Math.floor(n*m*x)),lines};
+      return {n,m,x,stackX,poker:bonus,gain:Math.min(C.maxWeight,Math.floor(n*m*x)),lines};
     }
     function handFor(items,faces,st=s) {
       const flats=faces.filter(f=>f==='flat').length,back=flats===1&&stickById[item(items[faces.indexOf('flat')],st).type].marked;
@@ -137,29 +162,40 @@
       }
       return {rows:Object.values(rows),min,max,ev};
     }
-    function select(uid) {if(s.phase!=='SELECT')return;if(s.selected.includes(uid))s.selected=s.selected.filter(v=>v!==uid);else if(s.hand.includes(uid)&&s.selected.length<R.sticksPerToss)s.selected.push(uid);touched();}
+    function select(uid) {if(s.phase!=='SELECT')return;if(s.selected.includes(uid))s.selected=s.selected.filter(v=>v!==uid);else if(s.hand.includes(uid)&&s.selected.length+s.rolled.length<R.sticksPerToss)s.selected.push(uid);touched();}
     function swap() {
-      if(s.phase!=='SELECT'||s.swaps<=0||!s.selected.length)return;
+      if(s.phase!=='SELECT'||s.swaps<=0||!s.selected.length||s.rolled.length)return;
       const out=[...s.selected];s.hand=s.hand.filter(uid=>!out.includes(uid));s.draw=shuffle([...s.draw,...out]);s.selected=[];s.swaps--;s.lastDraw=[];s.phase='DRAW';touched();log(out.length+'개 교체 반환·셔플 · 교체 드로우 대기.');
     }
     function toss(forced='') {
-      if(s.phase!=='SELECT'||s.selected.length!==R.sticksPerToss||s.tosses<=0)return;
-      const items=[...s.selected];s.lastFeedback=[];
-      if(forced==='backdo'&&!items.some(uid=>stickById[item(uid).type].marked)){log('빽도 고정은 표시 윷이 필요합니다.');return;}
-      let faces=items.map(uid=>random()<stickById[item(uid).type].pFlat?'flat':'back');
-      if(forced){const h=D.hands.find(h=>h.id===forced);if(h){faces.fill('back');const order=items.map((_,i)=>i).sort((a,b)=>Number(!!stickById[item(items[a]).type].marked)-Number(!!stickById[item(items[b]).type].marked));if(forced==='backdo')faces[items.findIndex(uid=>stickById[item(uid).type].marked)]='flat';else order.slice(0,h.flats).forEach(i=>faces[i]='flat');}}
-      const hand=handFor(items,faces);s.turn++;s.tosses--;s.pending={items,faces,hand,route:null};s.lastRoll={turn:s.turn,hand:hand.id,items:[...items],faces:[...faces]};s.selected=[];s.lastDraw=[];
-      const active=activeGroup();
-      const canBack=g=>g.pos!=null&&g.history.length>0;
-      const fallback=hand.move<0&&!canBack(active||{pos:null})?[...living()].filter(canBack).sort((a,b)=>weight(b)-weight(a)||a.id-b.id)[0]:null;
-      s.activeGroupId=(fallback||active)?.id??null;
-      s.hand=s.hand.filter(uid=>!items.includes(uid));s.draw=shuffle([...s.draw,...items]);log('사용 윷 '+items.length+'개 덱 반환·셔플 · 남은 손패 '+s.hand.length+'개 유지.');
+      if(s.phase!=='SELECT'||!s.selected.length||s.tosses<=0)return false;
+      const items=s.hand.filter(uid=>s.selected.includes(uid));
+      if(items.length+s.rolled.length>R.sticksPerToss)return false;
+      if(forced&&(s.rolled.length||items.length!==R.sticksPerToss)){log('고정 투척은 네 코인을 함께 선택하세요.');return false;}
+      const order=items.map((_,i)=>i).sort((a,b)=>Number(!!stickById[item(items[a]).type].marked)-Number(!!stickById[item(items[b]).type].marked));
+      if(forced==='backdo'&&!items.some(uid=>stickById[item(uid).type].marked)){log('빽도 고정에는 표시 코인이 필요합니다.');return false;}
+      const faces=items.map(uid=>random()<stickById[item(uid).type].pFlat?'flat':'back');
+      if(forced){
+        faces.fill('back');
+        if(forced==='backdo')faces[order.at(-1)]='flat';
+        else order.slice(0,D.hands.find(h=>h.id===forced).flats).forEach(i=>faces[i]='flat');
+      }
+      s.hand=s.hand.filter(uid=>!items.includes(uid));
+      s.rolled.push(...items);s.rollFaces.push(...faces);s.used.push(...items);
+      s.selected=[];s.lastDraw=[];s.rollBatch={items,faces};touched();
+      if(s.rolled.length<R.sticksPerToss)return true;
+      const allItems=[...s.rolled],allFaces=[...s.rollFaces],hand=handFor(allItems,allFaces);
+      s.turn++;s.tosses--;s.lastFeedback=[];s.lastEnemyTurns=[];
+      s.pending={items:allItems,faces:allFaces,hand,route:null};
+      s.lastRoll={turn:s.turn,hand:hand.id,items:allItems,faces:allFaces};
       const fall=s.trait.id==='fall'&&random()<0.1;
       if(!fall&&R.extraTossOn.includes(hand.id))s.tosses++;
-      log((forced?'[고정] ':'')+hand.name+' · '+calculate(s.pending).lines.join(' → '));touched();
-      if(fall){feedback(s,'윷가락',0,'낙 · 이번 윷 효과 무효');s.lastTurn={turn:s.turn,hand:'fall',group:'',n:0,m:0,x:1,gain:0,weightBefore:0,weightAfter:0,scoreGain:0,arrival:null,skipped:true};log('낙: 이번 결과 무효. 투척 소모, 성장 없음.');finishTurn();return;}
-      if(hand.move<0&&!living().some(canBack)){feedback(s,'윷가락',0,'이동할 말이 없는 빽도');s.lastTurn={turn:s.turn,hand:hand.id,group:'',n:0,m:0,x:1,gain:0,weightBefore:0,weightAfter:0,scoreGain:0,arrival:null,skipped:true};log('움직일 말이 없는 빽도. 귀속 생략.');finishTurn();return;}
+      const active=activeGroup(),canBack=g=>g?.pos!=null&&g.history.length>0;
+      const fallback=hand.move<0&&!canBack(active)?[...living()].filter(canBack).sort((a,b)=>weight(b)-weight(a)||a.id-b.id)[0]:null;
+      s.activeGroupId=(fallback||active)?.id??null;
+      if(fall||hand.move<0&&!canBack(activeGroup()))s.lastRoll.skipped=fall?'낙 · 투척 무효':'돌아갈 말 없음';
       s.phase='MOVE';
+      return true;
     }
     function routeOptions(g,st=s) {
       if(!g)return [];
@@ -169,8 +205,6 @@
       return [...new Set(ids)].filter(id=>{const route=board(st).routes[id],index=g.pos==null?0:route.indexOf(g.pos);if(index<0)return false;const key=route.slice(index).join('>');if(seen.has(key))return false;seen.add(key);return true;}).map(id=>({id,name:id===branch?'지름길':'현재 길'}));
     }
     function plan(g,st=s) {
-      const currentBoss=st.guards.find(b=>b.hp>0&&samePos(b.pos,g.pos));
-      if(currentBoss)return [];
       const raw=st.pending.hand.move,main=st.pieces[carrier(g,st)],count=raw<0?-1:Math.max(1,raw+main.moveSpeed-1+(main.moveBonus||0)+field(st).speedBonus);
       if(count<0)return g.pos==null||!g.history.length?[]:[g.history.at(-1)||{pos:null,route:'outer'}];
       let pos=g.pos??'0',route=g.pos==null?'outer':g.route;
@@ -205,9 +239,11 @@
       const candidates=board().nodes.map(n=>n.id).filter(id=>!['0','J','C','G','END'].includes(id)&&!s.guards.some(b=>b.pos===id));
       const plans=[];
       for(let i=0;i<D.gameMaster.planCount;i++){
-        const count=row().tileCount;
-        const positions=i===0&&s.round===0?['5','7']:shuffle(candidates).slice(0,count);
-        const tiles=positions.map((pos,index)=>({pos,type:s.round===0?(index===0?'fortune':'well'):(i===0&&index===0?'fortune':row().tileKinds[Math.floor(random()*row().tileKinds.length)])}));
+        const tiles=copy(row().tilePlacements||[]),count=row().tileCount-tiles.length;
+        if(count>0){
+          const positions=shuffle(candidates.filter(pos=>!tiles.some(tile=>tile.pos===pos))).slice(0,count);
+          for(const pos of positions)tiles.push({pos,type:row().tileKinds[Math.floor(random()*row().tileKinds.length)]});
+        }
         const pool=D.roundTraits.filter(t=>row().fieldTraits.includes(t.id));
         const roundTraitId=s.round===0?'calm':pool[Math.floor(random()*pool.length)].id;
         plans.push({tiles,roundTraitId});
@@ -260,39 +296,58 @@
       }
     }
 
-    function fight(g,boss,st,events,bossFirst=false) {
-      const playerHp=g.ids.reduce((n,id)=>n+st.pieces[id].hp,0),playerMaxHp=g.ids.reduce((n,id)=>n+stats(st.pieces[id],st).maxHp,0);
-      const bossBefore=boss.hp,bossMaxHp=stats(boss,st).maxHp,beforeWeight=weight(g,st);
-      let attack=0,hit=0,counter=0;
-      function playerStrike() {
-        if(!g.ids.length||boss.hp<=0)return;
-        attack=g.ids.reduce((n,id)=>n+stats(st.pieces[id],st).attack,0);
-        if(boss.gimmick==='supportResonance')attack=Math.max(1,Math.floor(attack*(g.ids.length>=2?1.25:C.shortcutSoloDamageX)));
-        if(boss.gimmick==='gateArmor')attack=Math.max(1,Math.floor(attack*C.gateDamageX));
-        if(boss.gimmick==='chipShield')attack=Math.max(1,attack-10);
-        hit=Math.min(boss.hp,attack);boss.hp-=hit;st.record.maxHit=Math.max(st.record.maxHit,hit);
-        events.push({type:'strike',side:'player',enemy:bossFirst,title:name(g)+(bossFirst?' 반격':' 선공'),message:'공격 '+attack+' → '+boss.name+' HP '+bossBefore+' → '+boss.hp});
+    function* fight(g,boss,st,bossFirst=false) {
+      const hp=()=>g.ids.reduce((n,id)=>n+st.pieces[id].hp,0), groupName=name(g), rules=D.coinRules.battle;
+      const playerHpBefore=hp(),bossHpBefore=boss.hp,beforeWeight=weight(g,st);
+      const playerMaxHp=g.ids.reduce((n,id)=>n+stats(st.pieces[id],st).maxHp,0),bossMaxHp=stats(boss,st).maxHp;
+      function playerAttack(){
+        let attack=g.ids.reduce((n,id)=>{
+          const p=st.pieces[id];return n+stats({...p,weight:Math.floor(p.weight*rules.pressure)},st).attack;
+        },0);
+        if(boss.gimmick==='supportResonance')attack=Math.floor(attack*(g.ids.length>=2?1.25:C.shortcutSoloDamageX));
+        if(boss.gimmick==='gateArmor')attack=Math.floor(attack*C.gateDamageX);
+        if(boss.gimmick==='chipShield')attack-=10;
+        return Math.max(1,attack);
       }
-      function bossStrike() {
-        if(boss.hp<=0||!g.ids.length)return;
-        counter=stats(boss,st).attack;
-        if((['lastStand','gateArmor'].includes(boss.gimmick)||boss.pickGimmick==='lastStand')&&boss.hp<=stats(boss,st).maxHp/2)counter=Math.floor(counter*1.5);
-        if(boss.pickGimmick==='loneHunter'&&g.ids.length===1)counter=Math.floor(counter*1.25);
-        applyDamage(g,counter,st);
-        events.push({type:'strike',side:'boss',enemy:bossFirst,title:boss.name+(bossFirst?' 선공':' 반격'),message:'피해 '+counter+' → 말 HP '+playerHp+' → '+g.ids.reduce((n,id)=>n+st.pieces[id].hp,0)});
+      function enemyAttack(){
+        let damage=stats(boss,st).attack;
+        if((['lastStand','gateArmor'].includes(boss.gimmick)||boss.pickGimmick==='lastStand')&&boss.hp<=bossMaxHp/2)damage=Math.floor(damage*1.5);
+        if(boss.pickGimmick==='loneHunter'&&g.ids.length===1)damage=Math.floor(damage*1.25);
+        return Math.max(1,damage);
       }
-      if(bossFirst){bossStrike();playerStrike();}else{playerStrike();bossStrike();}
+      const wager=yield {type:'wager',title:boss.name,coins:[...st.hand],pos:boss.pos,group:groupName,playerHp:hp(),enemyHp:boss.hp,
+        attack:playerAttack(),counter:enemyAttack(),bossFirst};
+      let factor=1;
+      if(st.hand.includes(wager)){
+        st.hand.splice(st.hand.indexOf(wager),1);st.used.push(wager);
+        const front=rng(st)<stickById[item(wager,st).type].pFlat;factor=rules[front?'front':'back'];
+        yield {type:'wagerResult',title:front?'앞면':'뒷면',item:wager,face:front?'flat':'back',factor,pos:boss.pos};
+      }
+      let playerTurn=!bossFirst,attack=0,hit=0,counter=0;
+      while(g.ids.length&&boss.hp>0){
+        if(playerTurn){
+          const before=boss.hp;attack=Math.max(1,Math.floor(playerAttack()*factor));factor=1;
+          hit=Math.min(boss.hp,attack);boss.hp-=hit;st.record.maxHit=Math.max(st.record.maxHit,hit);
+          yield {type:'strike',side:'player',title:groupName+' 타격',damage:hit,before,after:boss.hp,pos:boss.pos,id:boss.id};
+        }else{
+          const before=hp();counter=Math.min(before,enemyAttack());applyDamage(g,counter,st);
+          yield {type:'strike',side:'enemy',title:boss.name+' 타격',damage:counter,before,after:hp(),pos:boss.pos,id:g.id};
+        }
+        playerTurn=!playerTurn;
+      }
+      let multiplier=null;
+      const restored=weight(g,st);
       if(boss.hp===0&&g.ids.length){
         st.tosses+=R.captureExtraToss;st.record.bosses++;
-        const main=st.pieces[carrier(g,st)],multiplier=C.bossVictoryX+risk(st)*C.bossVictoryRiskStep+(st.trait.id==='hunt'?0.5:0);
-        const bonus=Math.floor(main.weight*(multiplier-1));grow(main,bonus,st);
-        events.push({type:'burst',enemy:bossFirst,title:'보스 돌파 ×'+multiplier.toFixed(2),message:'주말 weight +'+bonus+' · 투척 +'+R.captureExtraToss});
-        log(boss.name+' 처치 · weight ×'+multiplier.toFixed(2)+' · 추가 투척.',st);
+        const main=st.pieces[carrier(g,st)];
+        multiplier=boss.role==='monster'?rules.monsterVictory:C.bossVictoryX+risk(st)*C.bossVictoryRiskStep+(st.trait.id==='hunt'?0.5:0);
+        grow(main,Math.floor(main.weight*(multiplier-1)),st);
       }
-      const result={bossId:boss.id,bossName:boss.name,groupName:name(g),gimmick:boss.gimmick,pickGimmick:boss.pickGimmick,attack,hit,counter,playerMaxHp,bossMaxHp,playerHpBefore:playerHp,playerHpAfter:g.ids.reduce((n,id)=>n+st.pieces[id].hp,0),bossHpBefore:bossBefore,bossHpAfter:boss.hp,win:boss.hp===0,dead:!g.ids.length,bossFirst};
-      if(weight(g,st)!==beforeWeight)feedback(st,'전투',weight(g,st)-beforeWeight,boss.name+' · '+(result.win?'처치 증폭':'쓰러진 말의 보유점수 소멸'));
-      log((bossFirst?'보스 턴 ':'')+boss.name+' 전투 · 말 HP '+result.playerHpAfter+' / 보스 HP '+boss.hp+'.',st);
-      return result;
+      const delta=weight(g,st)-beforeWeight;
+      if(delta)feedback(st,'전투',delta,boss.name);
+      yield {type:'battleEnd',title:boss.name,pos:boss.pos,delta,multiplier,restored,win:boss.hp===0};
+      return {bossId:boss.id,bossName:boss.name,groupName,gimmick:boss.gimmick,pickGimmick:boss.pickGimmick,attack,hit,counter,
+        playerMaxHp,bossMaxHp,playerHpBefore,playerHpAfter:hp(),bossHpBefore,bossHpAfter:boss.hp,win:boss.hp===0,dead:!g.ids.length,bossFirst};
     }
     function boardPath(from,to,st=s,blocked=new Set()) {
       from=boardPos(from);to=boardPos(to);
@@ -308,87 +363,129 @@
       }
       return null;
     }
-    function enemyPhase(st,events) {
-      const turns=[];
-      for(const boss of st.guards.filter(b=>b.role==='extra'&&b.hp>0)){
-        const report={bossId:boss.id,name:boss.name,origin:boss.pos,arrival:boss.pos,path:[],hand:null,battle:null,message:''};
-        const targets=()=>living(st).filter(g=>g.pos!=null);
-        let target=targets().find(g=>g.ids.includes(boss.targetPieceId));
-        if(!target){
-          boss.targetPieceId=null;
-          target=targets().sort((a,b)=>a.id-b.id).find(g=>{const p=boardPath(boss.pos,g.pos,st);return p&&p.length-1<=boss.visionRange;});
-          if(target){boss.targetPieceId=target.ids[0];report.message='말 '+name(target)+' 최초 발견. ';}
-        }
-        if(!target){report.message='시야 '+boss.visionRange+'칸 내 대상 없음 · 대기';turns.push(report);log(boss.name+' · '+report.message,st);events.push({type:'enemy',title:boss.name+' 대기',message:report.message});continue;}
-        // Projected state owns its RNG: hovering a forecast cannot consume the live turn's roll.
-        const faces=Array.from({length:4},()=>rng(st)<R.guardianCombat.pFlat),flats=faces.filter(Boolean).length;
-        const hand=D.hands.find(h=>flats===1&&faces[0]?h.id==='backdo':h.flats===flats&&!h.markedOnly);
-        report.hand=hand.id;boss.lastRoll={hand:hand.id,faces:faces.map(f=>f?'flat':'back')};
-        const blocked=new Set(st.guards.filter(b=>b!==boss&&b.hp>0).map(b=>boardPos(b.pos)));
-        if(hand.move<0){
-          const previous=boss.history.at(-1);if(previous&&!blocked.has(boardPos(previous))){boss.history.pop();boss.pos=previous;report.path.push(previous);}
-        }else{
-          const path=boardPath(boss.pos,target.pos,st,blocked);
-          for(const pos of (path||[]).slice(1,hand.move+1)){
-            boss.history.push(boss.pos);boss.pos=pos;report.path.push(pos);
-            if(targets().some(g=>samePos(g.pos,boss.pos)))break;
+    function* enemyPhase(st) {
+      const reports=[];
+      for(const enemy of st.guards.filter(b=>b.role==='monster'&&b.hp>0)){
+        const targets=living(st).filter(g=>g.pos!=null);
+        const blocked=new Set(st.guards.filter(b=>b!==enemy&&b.hp>0).map(b=>boardPos(b.pos)));
+        const visible=targets.map(g=>({g,path:boardPath(enemy.pos,g.pos,st,blocked)}))
+          .filter(t=>t.path&&t.path.length-1<=enemy.visionRange)
+          .sort((a,b)=>a.path.length-b.path.length||a.g.id-b.g.id);
+        const report={bossId:enemy.id,name:enemy.name,origin:enemy.pos,arrival:enemy.pos,path:[],hand:null,battle:null,message:'시야 밖 · 대기'};
+        enemy.targetPieceId=null;
+        if(visible.length){
+          const {g,path}=visible[0];enemy.targetPieceId=g.ids[0];report.message='시야 안 · 말 '+name(g);
+          if(path.length>1){
+            const origin=enemy.pos;enemy.pos=path[1];report.arrival=enemy.pos;report.path.push(enemy.pos);
+            yield {type:'step',id:enemy.id,origin,pos:enemy.pos,enemy:true};
           }
+          const contact=targets.find(p=>samePos(p.pos,enemy.pos));
+          if(contact)report.battle=yield* fight(contact,enemy,st,true);
         }
-        report.arrival=boss.pos;report.message+='말 '+'ABCD'[boss.targetPieceId]+' 추적 · '+hand.name+' · '+report.origin+' → '+boss.pos;
-        events.push({type:'enemy',title:boss.name+' · '+hand.name,message:report.message});log(boss.name+' · '+report.message,st);
-        const contact=targets().find(g=>samePos(g.pos,boss.pos));
-        if(contact){const groupName=name(contact);report.battle=fight(contact,boss,st,events,true);report.battle.groupName=groupName;}
-        turns.push(report);
+        reports.push(report);
       }
-      st.lastEnemyTurns=turns;updateRecord(st);return turns;
+      st.lastEnemyTurns=reports;
+      return reports;
     }
 
+    function* resolution(gid,routeId,st=s) {
+      const g=st.groups.find(group=>group.id===gid);
+      if(routeId&&routeOptions(g,st).some(o=>o.id===routeId))st.pending.route=routeId;
+      const origin=g.pos,groupName=name(g),weightBefore=weight(g,st),beforeScore=st.score,path=[];
+      const planned=st.lastRoll.skipped?[]:plan(g,st);
+      let battle=null,value={n:0,m:0,x:1,gain:0};
+      if(st.lastRoll.skipped){
+        feedback(st,'윷가락',0,st.lastRoll.skipped);
+        yield {type:'score',title:st.lastRoll.skipped,delta:0};
+      }else{
+        let main=st.pieces[carrier(g,st)];
+        const oldMax=stats(main,st).maxHp,old=main.weight;
+        main.attackFactor=st.pending.hand.attackX;main.healthFactor=st.pending.hand.healthX;
+        value=calculate(st.pending,st,main,g.ids.length);grow(main,value.gain,st,oldMax);
+        feedback(st,'윷가락',main.weight-old,st.pending.hand.name);
+        main.effects.push({turn:st.turn,hand:st.pending.hand.id,items:[...st.pending.items],n:value.n,m:value.m,x:value.x});
+        for(const [key,n] of [['maxGain',value.gain],['maxN',value.n],['maxM',value.m],['maxX',value.x]])st.record[key]=Math.max(st.record[key],n);
+        yield {type:'score',title:st.pending.hand.name,delta:main.weight-old,value,pos:g.pos};
+        const at=()=>st.guards.find(b=>b.hp>0&&samePos(b.pos,g.pos));
+        const special=()=>currentPlan(st).tiles.some(t=>samePos(t.pos,g.pos));
+        if(at())battle=yield* fight(g,at(),st);
+        for(const step of planned){
+          if(!g.ids.length)break;
+          const from=g.pos;
+          if(st.pending.hand.move<0)g.history.pop();else g.history.push({pos:g.pos,route:g.route});
+          Object.assign(g,step);path.push(step);
+          yield {type:'step',id:g.id,origin:from,pos:g.pos,enemy:false};
+          if(at())battle=yield* fight(g,at(),st);
+          if(g.ids.length&&special()){
+            const offset=st.lastFeedback.length;applyTile(g,st,[]);
+            for(const f of st.lastFeedback.slice(offset))yield {type:'tile',title:f.label,delta:f.delta,pos:g.pos};
+          }
+        }
+        const partner=g.ids.length&&path.length&&st.groups.find(x=>x!==g&&g.pos!=null&&g.pos!=='END'&&samePos(x.pos,g.pos));
+        if(partner){
+          const combined=[...g.ids,...partner.ids],id=[...combined].sort((a,b)=>st.pieces[b].weight-st.pieces[a].weight||a-b)[0];
+          const previous=g.ids.includes(id)?g.ids.length:partner.ids.length;
+          const support=R.scoring.stackSupportBonus+sumTrait('supportPerLevel',st)+(st.trait.id==='piggyback'?0.25:0);
+          const p=st.pieces[id],old=p.weight;
+          grow(p,Math.floor(old*support*(combined.length-previous)),st);
+          g.ids=combined.sort((a,b)=>a-b);st.groups=st.groups.filter(x=>x!==partner);
+          feedback(st,'업기',p.weight-old,'지원 말 합류');
+          yield {type:'score',title:'업기',delta:p.weight-old,pos:g.pos};
+        }
+        if(path.length&&g.ids.length&&!special()){
+          const offset=st.lastFeedback.length;applyTile(g,st,[]);
+          for(const f of st.lastFeedback.slice(offset))yield {type:'tile',title:f.source,delta:f.delta,pos:g.pos};
+        }
+        if(g.ids.length&&['G','END'].includes(g.pos)&&!st.guards.some(b=>b.hp>0&&b.pos==='G')){
+          main=st.pieces[carrier(g,st)];
+          const old=main.weight,base=calculate(st.pending,st,main,g.ids.length),finish=calculate(st.pending,st,main,g.ids.length,g.ids.length);
+          grow(main,finish.gain-base.gain,st);feedback(st,'완주',main.weight-old,'완주 보너스');
+          const score=g.ids.reduce((n,id)=>n+(st.pieces[id].settled?0:st.pieces[id].weight),0);
+          st.score+=score;feedback(st,'완주 정산',score,name(g)+' 완주 확정','settled');
+          for(const id of g.ids)st.pieces[id].settled=true;
+          if(g.pos==='G'){g.pos='END';yield {type:'step',id:g.id,origin:'G',pos:'END',enemy:false};}
+          yield {type:'score',title:'완주 정산',delta:score,pos:'END'};
+        }
+      }
+      const arrival=g.pos;
+      let enemyTurns=[];
+      if(st.score<st.target){
+        enemyTurns=yield* enemyPhase(st);
+        const offset=st.lastFeedback.length;masterPhase(st,[]);
+        for(const f of st.lastFeedback.slice(offset))yield {type:'tile',title:f.source,delta:f.delta};
+      }
+      updateRecord(st);
+      const turnEnd={playerHp:g.ids.reduce((n,id)=>n+st.pieces[id].hp,0),playerMaxHp:g.ids.reduce((n,id)=>n+stats(st.pieces[id],st).maxHp,0),
+        bossHp:battle?.bossHpAfter??null,bossMaxHp:battle?.bossMaxHp??null,field:field(st).name};
+      return {enemyTurns,turnEnd,groupId:gid,origin,arrival,path,value,battle,weightBefore,weightAfter:weight(g,st),scoreGain:st.score-beforeScore,groupName,carrier:g.ids.length?carrier(g,st):null};
+    }
+    function drain(steps) {
+      const events=[];
+      let result;
+      while(!(result=steps.next()).done)events.push(result.value);
+      return {value:result.value,events};
+    }
     function preview(gid,routeId=null) {
-      if(s.phase!=='MOVE')return null;
-      const source=s.groups.find(g=>g.id===gid);if(!source||source.pos==='END'||(s.pending.hand.move<0&&(source.pos==null||!source.history.length)))return null;
-      const next=copy(s),g=next.groups.find(g=>g.id===gid);
-      if(routeId&&routeOptions(g,next).some(o=>o.id===routeId))next.pending.route=routeId;
-      const path=plan(g,next),events=[],beforeWeight=weight(g,next),beforeScore=next.score;
-      for(const step of path){if(next.pending.hand.move<0)g.history.pop();else g.history.push({pos:g.pos,route:g.route});g.pos=step.pos;g.route=step.route;}
-      const arriving=g.pos,partner=next.groups.find(x=>x!==g&&samePos(x.pos,g.pos)&&g.pos!=null&&g.pos!=='END');
-      if(partner){
-        const combined=[...g.ids,...partner.ids],main=[...combined].sort((a,b)=>next.pieces[b].weight-next.pieces[a].weight||a-b)[0];
-        const previous=g.ids.includes(main)?g.ids.length:partner.ids.length,newSupports=combined.length-previous;
-        const support=R.scoring.stackSupportBonus+sumTrait('supportPerLevel',next)+(next.trait.id==='piggyback'?0.25:0);
-        const bonus=Math.floor(next.pieces[main].weight*support*newSupports);
-        g.ids=combined.sort((a,b)=>a-b);next.groups=next.groups.filter(x=>x!==partner);grow(next.pieces[main],bonus,next);feedback(next,'업기',bonus,'지원 말 '+newSupports+'개');
-        events.push({type:'burst',title:'업기 증폭',message:'낮은 weight 지원 '+newSupports+'개 → 주말 '+'ABCD'[main]+' weight +'+bonus});
-        log(name(g)+' 업기 · 주말 '+'ABCD'[main]+' +'+bonus+' weight.',next);
-      }
-      let main=next.pieces[carrier(g,next)];
-      const previousMax=stats(main,next).maxHp;main.attackFactor=next.pending.hand.attackX;main.healthFactor=next.pending.hand.healthX;
-      const value=calculate(next.pending,next,main,g.ids.length),rollBefore=main.weight;grow(main,value.gain,next,previousMax);feedback(next,'윷가락',main.weight-rollBefore,next.pending.hand.name+' · N × M × X');
-      main.effects.push({turn:next.turn,hand:next.pending.hand.id,items:[...next.pending.items],n:value.n,m:value.m,x:value.x});
-      next.record.maxGain=Math.max(next.record.maxGain,value.gain);next.record.maxN=Math.max(next.record.maxN,value.n);next.record.maxM=Math.max(next.record.maxM,value.m);next.record.maxX=Math.max(next.record.maxX,value.x);
-      events.push({type:'burst',title:'N × M → weight',message:value.n+' × '+value.m+' × '+value.x.toFixed(2)+' = +'+value.gain});
-      log('주말 '+'ABCD'[main.id]+' 성장 '+value.n+' × '+value.m+' × '+value.x.toFixed(2)+' = +'+value.gain+' weight.',next);
-      removeDepleted(next);applyTile(g,next,events);
-      if(g.ids.length)main=next.pieces[carrier(g,next)];
-      const boss=next.guards.find(b=>b.hp>0&&samePos(b.pos,g.pos));let battle=null;
-      if(boss&&g.ids.length)battle=fight(g,boss,next,events);
-      if(g.ids.length&&(g.pos==='G'||g.pos==='END')&&!next.guards.some(b=>b.hp>0&&b.pos==='G')){
-        main=next.pieces[carrier(g,next)];
-        const base=calculate(next.pending,next,main,g.ids.length),finished=calculate(next.pending,next,main,g.ids.length,g.ids.length);
-        const finishBefore=main.weight;grow(main,finished.gain-base.gain,next);feedback(next,'완주',main.weight-finishBefore,'완주 추가 성장');g.pos='END';
-        const sum=g.ids.reduce((n,id)=>n+(next.pieces[id].settled?0:next.pieces[id].weight),0);
-        for(const id of g.ids)next.pieces[id].settled=true;next.score+=sum;
-        feedback(next,'완주 정산',sum,name(g)+' 완주 확정','settled');
-        events.push({type:'settle',title:'완주 정산',message:'+'+sum+'점 · 현재 '+next.score+' / 목표 '+next.target});log(name(g)+' 완주 +'+sum+'점. 중복 정산 없음.',next);
-      }
-      const enemyTurns=next.score<next.target?enemyPhase(next,events):[];
-      if(next.score<next.target)masterPhase(next,events);
-      const turnEnd={playerHp:g.ids.reduce((n,id)=>n+next.pieces[id].hp,0),playerMaxHp:g.ids.reduce((n,id)=>n+stats(next.pieces[id],next).maxHp,0),bossHp:battle?next.guards.find(b=>b.id===battle.bossId).hp:null,bossMaxHp:battle?stats(next.guards.find(b=>b.id===battle.bossId),next).maxHp:null,field:field(next).name};
-      updateRecord(next);
-      return {enemyTurns,turnEnd,revision:s.revision,next,groupId:gid,origin:source.pos,arrival:arriving,path,value,battle,events,weightBefore:beforeWeight,weightAfter:g.ids.length?weight(g,next):0,scoreGain:next.score-beforeScore,groupName:name(source),carrier:main?.id};
+      if(s.phase!=='MOVE'||!living().some(g=>g.id===gid))return null;
+      const next=copy(s), result=drain(resolution(gid,routeId,next));
+      return {...result.value,revision:s.revision,next,events:result.events};
+    }
+    function recordTurn(p) {
+      s.lastTurn={turn:s.turn,hand:s.pending.hand.id,group:p.groupName,n:p.value.n,m:p.value.m,x:p.value.x,poker:p.value.poker,
+        gain:p.value.gain,weightBefore:p.weightBefore,weightAfter:p.weightAfter,scoreGain:p.scoreGain,arrival:p.arrival,
+        steps:p.path.length,stationaryFight:!p.path.length&&!!p.battle,skipped:!!s.lastRoll.skipped,events:p.events||[]};
+    }
+    function* playMove(gid,routeId) {
+      if(s.phase!=='MOVE'||!living().some(g=>g.id===gid))return null;
+      s.phase='RESOLVE';
+      const result=yield* resolution(gid,routeId);
+      recordTurn(result);finishTurn(true);
+      return result;
     }
     function finishTurn(masterApplied=false) {
-      if(!masterApplied&&s.score<s.target){enemyPhase(s,[]);masterPhase(s,[]);}
-      s.selected=[];s.pending=null;
+      if(!masterApplied&&s.score<s.target){drain(enemyPhase(s));masterPhase(s,[]);}
+      if(s.used?.length)s.draw=shuffle([...s.draw,...s.used]);
+      s.selected=[];s.pending=null;s.used=[];s.rolled=[];s.rollFaces=[];
       if(s.score>=s.target){
         const base=Math.round(row().baseReward*s.trait.rewardX),remaining=s.tosses*D.economy.perRemainingToss,i=interest(),overflow=s.score-s.target,bonus=Math.floor(overflow/C.overflowStep)*C.overflowCoins;
         s.reward={base,remaining,interest:i,overflow,bonus,sum:base+remaining+i+bonus};s.phase='REWARD';log('목표 달성 · 초과 '+overflow+' · 보상 수령 대기.');
@@ -396,7 +493,10 @@
       else{s.phase='DRAW';s.lastDraw=[];log('다음 턴 · 사용 윷은 덱에 반환됨. 부족한 손패를 드로우하세요.');}
       touched();
     }
-    function commitMove(projection) {if(s.phase!=='MOVE'||!projection||projection.revision!==s.revision)return false;const p=projection;s=p.next;s.lastTurn={turn:s.turn,hand:s.pending.hand.id,group:p.groupName,n:p.value.n,m:p.value.m,x:p.value.x,gain:p.value.gain,weightBefore:p.weightBefore,weightAfter:p.weightAfter,scoreGain:p.scoreGain,arrival:p.arrival,steps:p.path.length,stationaryFight:!p.path.length&&!!p.battle,events:p.events.map(e=>({type:e.type,title:e.title,message:e.message}))};finishTurn(true);return true;}
+    function commitMove(p) {
+      if(s.phase!=='MOVE'||!p||p.revision!==s.revision)return false;
+      s=p.next;recordTurn(p);finishTurn(true);return true;
+    }
     function rollShop() {
       const choose=pool=>pool[Math.floor(random()*pool.length)];
       const third=choose(['pieceTrait','charm']);
@@ -422,7 +522,7 @@
       if(o.kind==='deckTrait'&&(s.deckTraits.length>=R.deckTraitSlots||s.deckTraits.some(t=>t.id===o.ref))){log('덱 특성 슬롯/중복을 확인하세요.');return;}
       if(o.kind==='pieceTrait'&&(s.templates[targetPiece].traits.length>=R.pieceTraitSlots||s.templates[targetPiece].traits.includes(o.ref))){log('말 특성 슬롯/중복을 확인하세요.');return;}
       if(o.kind==='charm'&&(s.charms.length>=R.charmSlots||s.charms.includes(o.ref))){log('부적 슬롯/중복을 확인하세요.');return;}
-      if(o.kind==='stick'&&s.collection.length>=32&&!replaceUid){log('보유 윷은 최대 32개입니다. 교체할 윷을 선택하세요.');return;}
+      if(o.kind==='stick'&&s.collection.length>=C.collectionMax&&!replaceUid){log('보유 코인 상한입니다. 교체할 코인을 선택하세요.');return;}
       if(o.kind==='stick'){
         const old=item(replaceUid),active=old&&s.deck.includes(old.uid);if(old){s.collection=s.collection.filter(i=>i!==old);s.deck=s.deck.filter(uid=>uid!==old.uid);}
         const uid=addItem(o.ref);if(active)s.deck.push(uid);
@@ -433,12 +533,12 @@
       s.coins-=cost;o.sold=true;log(data.name+' 구매 -'+cost+'냥'+(o.kind==='stick'?' · 다음 출전 편집에서 선택.':''));touched();
     }
     function reroll() {if(s.phase!=='SHOP')return;const cost=D.economy.rerollBase+s.rerolls*D.economy.rerollStep;if(s.coins<cost)return;const n=s.rerolls+1;s.coins-=cost;rollShop();s.rerolls=n;log('상점 재진열 -'+cost+'냥.');touched();}
-    function toggleDeck(uid) {if(!['PREP','SHOP'].includes(s.phase))return;if(s.deck.includes(uid))s.deck=s.deck.filter(id=>id!==uid);else if(item(uid)&&s.deck.length<s.capacity)s.deck.push(uid);else log('출전 슬롯이 가득 찼습니다.');touched();}
-    function removeItem(uid,sell=false) {if(!['SHOP','PREP'].includes(s.phase)||s.collection.length<=R.minDeckSize)return;const old=item(uid);if(!old)return;const cost=sell?0:price(D.economy.removeStickCost);if(s.coins<cost)return;s.coins+=sell?Math.floor(stickById[old.type].price*D.economy.sellRatio):-cost;s.collection=s.collection.filter(i=>i!==old);s.deck=s.deck.filter(id=>id!==uid);log(stickById[old.type].name+(sell?' 판매.':' 삭제.'));touched();}
+    function toggleDeck(uid) {if(s.phase!=='SHOP')return;if(s.deck.includes(uid))s.deck=s.deck.filter(id=>id!==uid);else if(item(uid)&&s.deck.length<s.capacity)s.deck.push(uid);else log('출전 슬롯이 가득 찼습니다.');touched();}
+    function removeItem(uid,sell=false) {if(s.phase!=='SHOP'||s.collection.length<=R.minDeckSize)return;const old=item(uid);if(!old)return;const cost=sell?0:price(D.economy.removeStickCost);if(s.coins<cost)return;s.coins+=sell?Math.floor(stickById[old.type].price*D.economy.sellRatio):-cost;s.collection=s.collection.filter(i=>i!==old);s.deck=s.deck.filter(id=>id!==uid);log(stickById[old.type].name+(sell?' 판매.':' 삭제.'));touched();}
     function upgradeStick(uid) {if(s.phase!=='SHOP')return;const i=item(uid),l=i&&D.stickUpgrade.levels.find(l=>l.level===i.level+1);if(!l||s.coins<price(l.cost))return;s.coins-=price(l.cost);if(random()<l.success){i.level++;log(stickById[i.type].name+' 강화 +'+i.level);}else {if(l.onFail!=='keep')i.level=Math.max(0,i.level-1);log('강화 실패 · 현재 +'+i.level+' (박싱은 파괴 대신 하락).');}touched();}
     function capacity() {const cost=price(C.deckCapacityCost);if(s.phase!=='SHOP'||s.capacity>=C.deckCapacityMax||s.coins<cost)return;s.coins-=cost;s.capacity++;log('출전 윷 상한 '+s.capacity+'개로 확장.');touched();}
     function upgradeDeckTrait(index) {const t=s.deckTraits[index],cost=t&&price(C.traitUpgradeCost*t.level);if(s.phase!=='SHOP'||!t||t.level>=3||s.coins<cost)return;s.coins-=cost;t.level++;log(traitById[t.id].name+' 특성 Lv.'+t.level);touched();}
-    function removeDeckTrait(index) {if(!['PREP','SHOP'].includes(s.phase))return;const t=s.deckTraits[index];if(!t)return;s.deckTraits.splice(index,1);log(traitById[t.id].name+' 특성 카드 삭제.');touched();}
+    function removeDeckTrait(index) {if(s.phase!=='SHOP')return;const t=s.deckTraits[index];if(!t)return;s.deckTraits.splice(index,1);log(traitById[t.id].name+' 특성 카드 삭제.');touched();}
     function upgradePiece(id) {const p=s.templates[id],cost=p&&price(C.pieceUpgradeCost*(p.level+1));if(s.phase!=='SHOP'||!p||p.level>=6||s.coins<cost)return;s.coins-=cost;p.level++;p.baseWeight+=C.pieceUpgradeWeight;p.baseHealth+=C.pieceUpgradeHealth;p.baseAttack+=C.pieceUpgradeAttack;p.healthCoeff+=0.01;p.attackCoeff+=0.01;if(p.level%3===0)p.moveSpeed++;log('말 '+'ABCD'[id]+' 강화 Lv.'+p.level+' · 다음 라운드 적용.');touched();}
     function removePieceTrait(id,index) {if(s.phase!=='SHOP'||!s.templates[id]?.traits[index])return;s.templates[id].traits.splice(index,1);log('말 '+'ABCD'[id]+' 특성 삭제.');touched();}
     function scenario(kind,practice=false) {
@@ -489,6 +589,6 @@
     function reconcile() {if(['DRAW','REVEAL','SELECT','MOVE'].includes(s.phase)&&(s.score>=s.target||!living().length||(s.phase!=='MOVE'&&s.tosses<=0)))finishTurn(true);}
     reset(C.defaultSeed);
     return {get state(){return s;},rounds:allRounds,stickById,traitById,pieceTraitById,row,board,boardPath,normalTile,item,weight,boardPos,samePos,living,activeGroup,setActive,routeOptions,movementForecast,carrier,name,stats,field,currentPlan,sumTrait,calculate,outcomes,interest,price,bossUnits,risk,
-      reset,chooseDeck,chooseRisk,startRound,drawTurn,revealHand,handSize,select,swap,toss,plan,preview,commitMove,claimReward,enterShop,skipShop,nextRound,product,buy,reroll,toggleDeck,removeItem,upgradeStick,capacity,upgradeDeckTrait,removeDeckTrait,upgradePiece,removePieceTrait,scenario,replaceState,reconcile,log,touched,sync,retune,updateRecord};
+      reset,chooseDeck,chooseRisk,startRound,drawTurn,revealHand,handSize,select,swap,toss,plan,preview,commitMove,playMove,claimReward,enterShop,skipShop,nextRound,product,buy,reroll,toggleDeck,removeItem,upgradeStick,capacity,upgradeDeckTrait,removeDeckTrait,upgradePiece,removePieceTrait,scenario,replaceState,reconcile,log,touched,sync,retune,updateRecord};
   }};
 })();
