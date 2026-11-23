@@ -47,7 +47,7 @@
 .box-hand-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .box-hand-heading h4 { margin: 0 !important; }
 .box-hand-heading small { color: var(--ink-2); font-size: 11px; font-weight: normal; }
-.box-hand { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 8px; margin-top: 12px; }
+.box-hand { display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); gap: 8px; margin-top: 12px; }
 #boxingGame .box-card { display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 8px; gap: 5px; min-width: 0; }
 #boxingGame .box-card.chosen, #boxingGame .box-card.chosen:hover, #boxingGame .box-card.chosen:focus-visible { outline: 3px solid var(--ink); background: var(--surface-2); transform: translateY(-12px); }
 .box-card span, .box-card small { font-size: 10px; }
@@ -313,10 +313,10 @@ html:has(#boxingGame.choosing-route) { overflow-anchor: none; scroll-behavior: a
 .box-draw-layout { background: #193b38; color: #f7ebd1; padding: 14px; border-radius: 5px; }
 .box-draw-layout .box-prob { color: #d0eadd; }
 .box-draw-layout details { margin-top: 8px; }
-.box-play-controls .box-hand { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 22px 9px; padding: 16px 4px 8px; margin-top: 0; }
+.box-play-controls .box-hand { display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); gap: 22px 9px; padding: 16px 4px 8px; margin-top: 0; }
 #boxingGame .box-play-controls .box-hand > .box-card { min-width: 0; min-height: 155px; padding: 7px; gap: 3px; overflow-wrap: anywhere; background: #f5e8cd; color: #332e28; border: 1px solid #ac976e; box-shadow: 2px 3px #102b29; border-radius: 5px; transition: transform .15s ease-out; transform: translateY(var(--hand-y,0px)); }
-.box-hand > :is(:first-child,:nth-child(6)) { --hand-y: 5px; }
-.box-hand > :is(:nth-child(2),:nth-child(5)) { --hand-y: 2px; }
+.box-hand > :is(:first-child,:nth-child(8)) { --hand-y: 5px; }
+.box-hand > :is(:nth-child(2),:nth-child(7)) { --hand-y: 2px; }
 #boxingGame .box-play-controls .box-hand > .chosen { transform: translateY(calc(var(--hand-y,0px) - 12px)); outline: 3px solid #f0c76d; }
 #boxingGame .box-play-controls .box-card:disabled { opacity: .86; }
 .box-play-controls .box-card :is(small,span) { font-size: 12px; line-height: 1.35; }
@@ -338,7 +338,8 @@ html:has(#boxingGame.choosing-route) { overflow-anchor: none; scroll-behavior: a
 .box-next-candidate { padding: 10px 0; overflow-wrap: anywhere; }
 .box-next-candidate > strong { display: block; font-size: 20px; }
 @media(max-width:1050px) {
-  .box-play-controls .box-hand { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .box-play-controls .box-hand { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .box-play-controls .box-hand > .box-card { --hand-y: 0px; }
   #boxingGame:not(.board-wide) .box-layout { grid-template-columns: minmax(0,1fr) 200px; }
   #boxingGame:not(.board-wide) .box-score { grid-column: 1/-1; border-right: 0; border-bottom: 1px solid var(--line); }
   #boxingGame:not(.board-wide) .box-intel { grid-column: 2; display: block; border-top: 0; }
@@ -499,3 +500,7 @@ html:has(#boxingGame.choosing-route) { overflow-anchor: none; scroll-behavior: a
 .yuto-config-edge { display: flex; flex-wrap: wrap; gap: .35rem; margin: .5rem 0; }
 
 #boxingGame .box-map-viewport { background-image: url("assets/sprites/felt.png"); }
+
+.box-loss-marker { fill: var(--red); font: bold 12px Consolas, monospace; pointer-events: none; }
+.yuto-roll-docked { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .4rem 0 .7rem; }
+.yuto-roll-docked .box-faces { flex-wrap: wrap; }

@@ -83,7 +83,7 @@ def validate_data(data):
         units = {u["id"]: u["kind"] for u in data["guardians"]}
         fields = {t["id"] for t in data["roundTraits"]}
         boss_kinds = {key for key, kind in units.items() if kind == "boss"}
-        validate_presentation(data, REQUIRED_SPRITES | tiles | units.keys())
+        validate_presentation(data, REQUIRED_SPRITES | tiles | set(units))
         for act in data["run"]["acts"]:
             for row in act["rounds"]:
                 board = data["bigBoard" if row["type"] == "boss" else "board"]
@@ -96,19 +96,26 @@ def validate_data(data):
                     if not isinstance(pool, list) or not pool or not set(pool) <= allowed:
                         raise ValueError(f"{row['id']}: {key} 목록이 비었거나 ID가 올바르지 않습니다.")
                 places = row.get("tilePlacements", [])
-                if type(row["tileCount"]) is not int or not len(places) <= row["tileCount"] <= len(ids - ANCHORS - {"C"}):
-                    raise ValueError(f"{row['id']}: 특수칸 수 오류")
-                if len({t["pos"] for t in places}) != len(places) or any(
-                    t["pos"] not in ids or t["pos"] in ANCHORS or t["type"] not in tiles for t in places
+                physical = {node["id"]: node.get("aliasOf", node["id"]) for node in board["nodes"]}
+                if not isinstance(places, list) or len({t["pos"] for t in places}) != len(places) or any(
+                    t["pos"] not in physical or physical[t["pos"]] != t["pos"] or t["pos"] in ANCHORS or t["type"] not in tiles for t in places
                 ):
                     raise ValueError(f"{row['id']}: 특수칸 위치 또는 종류 오류")
+                pinned = {t["pos"] for t in places}
+                available = {pos for pos, target in physical.items() if pos == target} - ANCHORS
+                if "C" not in pinned:
+                    available.discard("C")
+                if type(row["tileCount"]) is not int or not len(places) <= row["tileCount"] <= len(available):
+                    raise ValueError(f"{row['id']}: 특수칸 수 오류")
                 occupants = row["bosses"] + row.get("monsters", [])
-                physical = {node["id"]: node.get("aliasOf", node["id"]) for node in board["nodes"]}
                 if len({physical.get(u["post"]) for u in occupants}) != len(occupants) or any(
                     u["post"] not in ids or u["post"] in {"0", "J", "END"} or u["id"] not in units for u in occupants
                 ):
                     raise ValueError(f"{row['id']}: 몬스터·보스 배치 오류")
-                if not set(row["extraBossPosts"]) <= ids:
+                extra = row["extraBossPosts"]
+                if not isinstance(extra, list) or len(set(extra)) != len(extra) or any(
+                    pos not in physical or physical[pos] != pos or pos in {"0", "J", "END"} for pos in extra
+                ):
                     raise ValueError(f"{row['id']}: 추가 보스 위치 오류")
     except (KeyError, TypeError, AttributeError, IndexError) as error:
         raise ValueError(f"게임 데이터 구조 오류: {error}") from error

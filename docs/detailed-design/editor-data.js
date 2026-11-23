@@ -37,19 +37,22 @@
     for(const row of data.run.acts.flatMap(act=>act.rounds)){
       const board=data[row.type==='boss'?'bigBoard':'board'];
       const physical=new Map(board.nodes.map(node=>[node.id,node.aliasOf||node.id]));
-      const limit=Object.hasOwn(row,'turnLimit')?row.turnLimit:data.rules.tossesPerRound,tiles=row.tilePlacements||[];
+      const limit=Object.hasOwn(row,'turnLimit')?row.turnLimit:data.rules.tossesPerRound,tiles=Object.hasOwn(row,'tilePlacements')?row.tilePlacements:[];
       requireValue(Number.isInteger(limit)&&limit>=1&&limit<=99,row.id+': 턴 제한은 1~99');
       for(const [key,ids] of [['tileKinds',tileKinds],['fieldTraits',fields],['extraBossKinds',bossKinds]]){
         requireValue(Array.isArray(row[key])&&row[key].length&&row[key].every(id=>ids.has(id)),
           row.id+': '+key+' 목록이 비었거나 ID가 올바르지 않습니다.');
       }
-      requireValue(Number.isInteger(row.tileCount)&&tiles.length<=row.tileCount&&row.tileCount<=physical.size-5,row.id+': 특수칸 수 오류');
-      requireValue(tiles.every(t=>physical.has(t.pos)&&!anchors.includes(t.pos)&&tileKinds.has(t.type))&&
+      requireValue(Array.isArray(tiles)&&tiles.every(t=>physical.has(t.pos)&&physical.get(t.pos)===t.pos&&!anchors.includes(t.pos)&&tileKinds.has(t.type))&&
         new Set(tiles.map(t=>t.pos)).size===tiles.length,row.id+': 특수칸 위치 또는 종류 오류');
+      const pinned=new Set(tiles.map(t=>t.pos));
+      const available=board.nodes.filter(n=>!anchors.includes(n.id)&&(n.id!=='C'||pinned.has('C'))&&!n.aliasOf).length;
+      requireValue(Number.isInteger(row.tileCount)&&tiles.length<=row.tileCount&&row.tileCount<=available,row.id+': 특수칸 수 오류');
       const occupants=[...row.bosses,...(row.monsters||[])];
       requireValue(occupants.every(u=>physical.has(u.post)&&!['0','J','END'].includes(u.post)&&units.has(u.id))&&
         new Set(occupants.map(u=>physical.get(u.post))).size===occupants.length,row.id+': 몬스터·보스 배치 오류');
-      requireValue(row.extraBossPosts.every(id=>physical.has(id)),row.id+': 추가 보스 위치 오류');
+      requireValue(Array.isArray(row.extraBossPosts)&&row.extraBossPosts.every(id=>physical.has(id)&&physical.get(id)===id&&!['0','J','END'].includes(id))&&
+        new Set(row.extraBossPosts).size===row.extraBossPosts.length,row.id+': 추가 보스 위치 오류');
     }
     const {sprites,motion}=data.presentation;
     requireValue(sprites.cell===48&&[...requiredSprites,...tileKinds,...units].every(key=>Object.hasOwn(sprites.objects,key)),

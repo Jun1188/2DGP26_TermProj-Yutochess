@@ -37,7 +37,7 @@
     table('tblMasterTraits',['부류','이름','효과'],[...D.roundTraits.map(t=>['판 전체',t.name,t.effect]),...D.specialTiles.map(t=>['특수칸',t.name,t.effect])]);
     table('tblGuardians',['보스','기본 weight','HP 배율','공격 배율','효과'],D.guardians.map(b=>[b.name,b.weight,b.healthX,b.attackX,b.effect]));
     table('tblDecks',['덱','출전 구성','엽전','효과 카드'],D.starterDecks.map(d=>[d.name,Object.entries(d.sticks).map(([id,n])=>engine.stickById[id].name+' '+n).join(' / '),d.coins,engine.traitById[d.trait].name]));
-    table('tblRounds',['라운드','유형','기본 목표','보드 / 기믹','보스 배치','보스 성장 계수','기본 보상'],all.map(r=>[r.id,{normal:'일반',elite:'엘리트',boss:'빅 라운드'}[r.type],num(r.target),(r.type==='boss'?'외곽 28칸 / 충격 HP -'+r.pulseDamage:'외곽 20칸')+' / 특수칸 '+r.tileCount,r.bosses.map(b=>D.guardians.find(g=>g.id===b.id).name+' / '+b.post).join(', ')+' + 일반 '+r.extraBosses+(r===all[0]?' (첫 판 추가 없음)':' + 픽 추가'),r.bossScale,r.baseReward]));
+    table('tblRounds',['라운드','유형','기본 목표','보드 / 기믹','보스 배치','보스 성장 계수','기본 보상'],all.map(r=>[r.id,{normal:'일반',elite:'엘리트',boss:'빅 라운드'}[r.type],num(r.target),'외곽 '+(D[r.type==='boss'?'bigBoard':'board'].routes.outer.length-3)+'칸'+(r.type==='boss'?' / 충격 HP -'+r.pulseDamage:'')+' / 특수칸 '+r.tileCount,r.bosses.map(b=>D.guardians.find(g=>g.id===b.id).name+' / '+b.post).join(', ')+' + 일반 '+r.extraBosses+(r===all[0]?' (첫 판 추가 없음)':' + 픽 추가'),r.bossScale,r.baseReward]));
     const max=Math.max(...all.map(r=>r.target)),w=850,h=230,bottom=195,bw=75;
     $('targetChart').innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="9라운드 기본 목표">'+all.map((r,i)=>{const bh=Math.sqrt(r.target/max)*150,x=45+i*85;return '<rect x="'+x+'" y="'+(bottom-bh)+'" width="'+bw+'" height="'+bh+'" fill="'+(r.type==='boss'?'var(--red)':'var(--blue)')+'"/><text x="'+(x+bw/2)+'" y="'+(bottom-bh-6)+'" text-anchor="middle" font-size="12" fill="var(--ink)">'+num(r.target)+'</text><text x="'+(x+bw/2)+'" y="215" text-anchor="middle" font-size="12" fill="var(--ink)">'+r.id+'</text>';}).join('')+'</svg>';
     table('tblEconomy',['항목','규칙'],[['시작 출전 상한',R.startingDeckMax+'개'],['이자',D.economy.interestPer+'냥당 1냥, 상한 '+D.economy.interestCap+' + 특성'],['상점 건너뛰기','보상 수령 후 잔액 기준 추가 이자 1회. 다음 라운드 직행'],['기본 재진열',D.economy.rerollBase+'냥, 누를 때마다 +'+D.economy.rerollStep],['출전 상한 +1',C.deckCapacityCost+'냥'],['말 강화',C.pieceUpgradeCost+' × (현재 레벨+1)냥'],['덱 특성 강화',C.traitUpgradeCost+' × 현재 레벨 냥'],['초과 보너스',C.overflowStep+'점당 '+C.overflowCoins+'냥']]);
@@ -58,7 +58,7 @@
     link.addEventListener('click',()=>$('jsonFile').focus());
     notice.append(link);$('boxingGame').replaceChildren(notice);
   }
-  $('jsonFile').addEventListener('change',async e=>{if(!e.target.files[0])return;try{render(JSON.parse((await e.target.files[0].text()).replace(/^\uFEFF/,'')));$('loader').classList.remove('show');$('jsonLoadError').textContent='';}catch(error){fail(error);}});
+  $('jsonFile').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{render(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));$('loader').classList.remove('show');$('jsonLoadError').textContent='';}catch(error){fail(error);}finally{e.target.value='';}});
   function renderEmbedded() {
     try { render(JSON.parse($('embeddedGameData').textContent)); }
     catch(error) { fail(error); }

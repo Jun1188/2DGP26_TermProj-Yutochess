@@ -29,7 +29,7 @@
     }
     function sync(p,oldMax,st=s) {const max=stats(p,st).maxHp;p.hp=p.hp<=0?0:Math.min(max,Math.max(0,p.hp+max-oldMax));}
     function grow(p,amount,st=s,oldMax=stats(p,st).maxHp) {p.weight=Math.min(C.maxWeight,Math.max(0,p.weight+Math.floor(amount)));sync(p,oldMax,st);}
-    function retune(p,changes,st=s) {const next={...p,...changes};sync(next,stats(p,st).maxHp,st);if(next.weight<=0)next.hp=0;if(Object.hasOwn(next,'dead')){next.dead=next.hp===0;if(next.dead)next.weight=0;}return next;}
+    function retune(p,changes,st=s) {const next={...p,...changes};sync(next,stats(p,st).maxHp,st);if(next.weight<=0&&next.role!=='monster')next.hp=0;if(Object.hasOwn(next,'dead')){next.dead=next.hp===0;if(next.dead)next.weight=0;}return next;}
     function rng(st) {st.rng=(Math.imul(st.rng,1664525)+1013904223)>>>0;return st.rng/4294967296;}
     function random() {return rng(s);}
     function shuffle(values) {const a=[...values];for(let i=a.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -75,13 +75,19 @@
       log(s.trait.name+' 선택 · 목표 '+s.target+' · 보스 HP/공격 위험도 '+risk(s));
     }
     const risk=st=>row(st).baseRisk+(st.trait?.risk||0);
-    function bossUnits(st=s) {
-      const placements=[...row(st).bosses,...(row(st).monsters||[]).map(m=>({...m,role:'monster'}))],count=st.round===0?0:Math.min(row(st).extraBossPosts.length,(row(st).extraBosses||0)+(st.trait?.extraBosses||0));
+    function bossPlacements(st=s) {
+      const placements=[
+        ...row(st).bosses.map((boss,index)=>({...boss,source:'bosses',sourceIndex:index})),
+        ...(row(st).monsters||[]).map((monster,index)=>({...monster,role:'monster',source:'monsters',sourceIndex:index}))
+      ],count=st.round===0?0:Math.min(row(st).extraBossPosts.length,(row(st).extraBosses||0)+(st.trait?.extraBosses||0));
       for(let i=0;i<count;i++){
         const post=row(st).extraBossPosts[i];
-        if(!placements.some(u=>u.post===post))placements.push({role:'extra',id:row(st).extraBossKinds[i%row(st).extraBossKinds.length],post});
+        if(!placements.some(u=>u.post===post))placements.push({role:'extra',id:row(st).extraBossKinds[i%row(st).extraBossKinds.length],post,source:'extraBossPosts',sourceIndex:i});
       }
-      return placements.map((placement,index)=>{
+      return placements;
+    }
+    function bossUnits(st=s) {
+      return bossPlacements(st).map((placement,index)=>{
         const b=D.guardians.find(b=>b.id===placement.id),r=risk(st),healthScale=(1+r*C.riskHealthStep)*(st.trait?.bossGimmick==='calm'?0.9:1),attackScale=(1+r*C.riskAttackStep)*(st.trait?.bossGimmick==='calm'?0.9:1);
         const g={id:'boss-'+index,kind:b.id,role:placement.role,unitClass:b.kind,gimmick:b.gimmick,pickGimmick:st.trait?.bossGimmick||'none',name:b.name,pos:placement.post,
           weight:Math.round(b.weight*row(st).bossScale),baseHealth:C.bossBaseHealth,baseAttack:C.bossBaseAttack,
@@ -238,7 +244,7 @@
       g.ids=g.ids.filter(id=>!st.pieces[id].dead);st.groups=st.groups.filter(g=>g.ids.length);return g.ids.length>0;
     }
     function makeMaster() {
-      const candidates=board().nodes.map(n=>n.id).filter(id=>!['0','J','C','G','END'].includes(id));
+      const candidates=board().nodes.filter(n=>!n.aliasOf&&!['0','J','C','G','END'].includes(n.id)).map(n=>n.id);
       const plans=[];
       for(let i=0;i<D.gameMaster.planCount;i++){
         const tiles=copy(row().tilePlacements||[]),count=row().tileCount-tiles.length;
@@ -610,7 +616,7 @@
     function replaceState(next) {s=next;s.lastDraw??=[];s.handFlow=1;touched();}
     function reconcile() {if(['DRAW','REVEAL','SELECT','MOVE'].includes(s.phase)&&(s.score>=s.target||!living().length||(s.phase!=='MOVE'&&s.tosses<=0)))finishTurn(true);}
     reset(C.defaultSeed);
-    return {get state(){return s;},rounds:allRounds,stickById,traitById,pieceTraitById,row,board,boardPath,normalTile,item,weight,boardPos,samePos,living,activeGroup,setActive,routeOptions,movementForecast,carrier,name,stats,field,currentPlan,sumTrait,calculate,outcomes,interest,price,bossUnits,risk,
+    return {get state(){return s;},rounds:allRounds,stickById,traitById,pieceTraitById,row,board,boardPath,normalTile,item,weight,boardPos,samePos,living,activeGroup,setActive,routeOptions,movementForecast,carrier,name,stats,field,currentPlan,sumTrait,calculate,outcomes,interest,price,bossUnits,bossPlacements,risk,
       reset,chooseDeck,chooseRisk,startRound,drawTurn,revealHand,handSize,select,swap,toss,plan,preview,commitMove,playMove,claimReward,enterShop,skipShop,nextRound,product,buy,reroll,toggleDeck,removeItem,upgradeStick,capacity,upgradeDeckTrait,removeDeckTrait,upgradePiece,removePieceTrait,scenario,replaceState,reconcile,log,touched,sync,retune,updateRecord};
   }};
 })();

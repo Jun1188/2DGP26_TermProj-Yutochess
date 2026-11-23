@@ -170,7 +170,7 @@ class Game:
                 unit.update(baseHealth=b['baseHealth'], baseAttack=b['baseAttack'], healthCoeff=0, attackCoeff=0,
                             healthFactor=1, attackFactor=1, visionRange=b['visionRange'])
             unit['hp'] = self.stats(unit)['maxHp']; s['guards'].append(unit)
-        candidates = [n['id'] for n in self.board['nodes'] if n['id'] not in {'0', 'J', 'C', 'G', 'END'}]
+        candidates = [n['id'] for n in self.board['nodes'] if 'aliasOf' not in n and n['id'] not in {'0', 'J', 'C', 'G', 'END'}]
         plans = []
         for index in range(self.data['gameMaster']['planCount']):
             pinned = deepcopy(self.row.get('tilePlacements', []))
