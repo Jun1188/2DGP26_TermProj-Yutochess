@@ -1,20 +1,21 @@
-﻿"""Run the pico2d prototype. This file is safe to import."""
+﻿"""Start the normal Yut-to-Chess game."""
 import argparse
-from engine import Game
-from scenes import catalog
+from engine import load_data
 
 
 def main():
-    parser = argparse.ArgumentParser(description='윷토체스 pico2d run-test')
-    parser.add_argument('--scene', default='stack')
+    parser = argparse.ArgumentParser(description='윷토체스')
     parser.add_argument('--seed', type=int, default=20261109)
-    parser.add_argument('--font', help='한글 TTF 파일 경로')
-    parser.add_argument('--list-scenes', action='store_true')
+    parser.add_argument('--font', help='한글 TTF 경로')
+    parser.add_argument('--data', help='1.8 공통 게임 데이터 JSON 경로')
     args = parser.parse_args()
-    if args.list_scenes:
-        for key, label in catalog(Game().data): print(key, label)
-        return
+    try:
+        data = load_data(args.data)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
     from app import App
-    App(args.scene, args.seed, args.font).run()
+    App(seed=args.seed, font=args.font, data=data).run()
 
-if __name__ == '__main__': main()
+
+if __name__ == '__main__':
+    main()

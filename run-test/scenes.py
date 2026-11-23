@@ -1,10 +1,10 @@
-"""Deterministic scene setup, shared by the visual runner and diagnostics."""
+﻿"""Deterministic scene setup, shared by the visual runner and diagnostics."""
 from engine import Game
 
 
 def catalog(data):
     rows = [('play', '실제 런 · 난수'), ('stack', '업기 · 갈림길'), ('combat', '지름길 수문장'), ('finish', '완주 수문장 · 정산'), ('failure', '투척 소진'), ('reward', '라운드 보상'), ('choice', '상점 / 추가 이자'), ('shop', '상점 · 덱 · 강화'), ('normal:gain', '일반 칸 +10'), ('normal:loss', '일반 칸 -5')]
-    rows += [('boss:' + key, label) for key, label in [('outside', '시야 밖 대기'), ('detect', '3칸 이내 발견'), ('track', '시야 밖 지속 추적'), ('combat', '보스 접근 · 선공 · 반격')]]
+    rows += [('boss:' + key, label) for key, label in [('outside', '몬스터 시야 밖 대기'), ('detect', '몬스터 시야 안 접근'), ('combat', '몬스터 선공 · 반격')]]
     rows += [('boss:' + b['id'], b['name'] + ' 전투') for b in data['guardians'] if b['kind'] == 'boss']
     rows += [('tile:' + t['id'], '특수칸 · ' + t['name']) for t in data['specialTiles']]
     rows += [('field:' + t['id'], '판 전체 · ' + t['name']) for t in data['roundTraits']]
@@ -56,15 +56,15 @@ def load_scene(game: Game, key='stack', seed=None):
         marked = next((uid for uid in s['draw'] if game.sticks[game.item(uid)['type']].get('marked')), None)
         if marked is not None: s['draw'].remove(marked); s['draw'].append(marked)
     if category == 'boss':
-        boss = next(b for b in s['guards'] if b['role'] == 'extra')
         definition = next((b for b in game.data['guardians'] if b['id'] == value and b['kind'] == 'boss'), None)
+        boss = next(b for b in s['guards'] if b['role'] == ('extra' if definition else 'monster'))
         if definition:
             old = next(b for b in game.data['guardians'] if b['id'] == boss['kind'])
             boss['healthFactor'] *= definition['healthX'] / old['healthX']; boss['attackFactor'] *= definition['attackX'] / old['attackX']
             boss.update(kind=value, name=definition['name'], gimmick=definition['gimmick'], weight=int(definition['weight'] * game.row['bossScale'] + .5)); boss['hp'] = game.stats(boss)['maxHp']
         s['master']['plans'] = [dict(tiles=[], roundTraitId='calm') for _ in s['master']['plans']]
-        game.place(g, '1' if value in ('outside', 'track', 'detect') else '2')
-        boss.update(pos='10' if value in ('outside', 'track') else '5' if value == 'detect' else '4', history=[] if value in ('outside', 'track', 'detect') else ['3'], targetPieceId=0 if value == 'track' else None)
+        game.place(g, '1' if value in ('outside', 'detect') else '2')
+        boss.update(pos='10' if value == 'outside' else '5' if value == 'detect' else '4', history=[] if value in ('outside', 'detect') else ['3'], targetPieceId=None)
         s['pieces'][0]['healthScale'] = 6; s['pieces'][0]['hp'] = game.stats(s['pieces'][0])['maxHp']
     if key in ('reward', 'choice', 'shop') or category == 'product':
         s['score'] = s['target'] + game.config['overflowStep']; game.finish_turn()

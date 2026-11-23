@@ -70,9 +70,9 @@ def main():
     args = parser.parse_args()
     if args.layer and args.round_id: parser.error('--layer와 --round는 각각 실행하세요.')
     if args.visual:
-        from app import App
+        from tester import TesterApp
         key = 'round:' + str((int(args.round_id[0]) - 1) * 3 + int(args.round_id[2]) - 1) if args.round_id else args.scene
-        app = App(key, args.seed, args.font, diagnostics=True)
+        app = TesterApp(key, args.seed, args.font, diagnostics=True)
         if args.layer: app.layers = {k: k == args.layer for k in LAYER_NAMES}
         app.run(); return 0
     if args.round_id:
