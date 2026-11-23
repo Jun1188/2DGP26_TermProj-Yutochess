@@ -5,7 +5,7 @@
   "source": {
     "design": "docs/2dgp_1차기획서-제출용.pptx (변준영, 2026-11)",
     "reference": "Notion '윷토체스 | 상세 기획명세 v0.2 제안' (AI 작성, 참고만)",
-    "note": "2026-11-09 개정. 점수 weight와 전투 HP/공격력을 분리하되 기본 능력치·weight 계수·윷 배율로 연동한다. 3막 9라운드 박싱과 편집기를 위한 초깃값이며 실제 균형·3·3·3 달성은 미검증이다. 리스크 선택·덱 카드·마스터 판 전체 특성은 별도 데이터 부류다. 기본 이동속도, 특수 수문장과 추가 보스, 특수칸·마스터 주기 갱신을 포함한다. 1.5: 투척 후 기본 이동 자동 확정, 갈림길만 선택. 전투 HP 박스·이펙트·결과 수동 닫기. 정사각 본판과 아래 관문·완주 분리. 1.6: 수문장 옆 출발과 한 바퀴 귀환, 상단 토글로 여는 다음 칸 예측, 수문장 강화와 라운드별 일반 보스 증가. 결과→상점/추가 이자 선택. 상점 영역 분리·말별 관리·조합 아이콘. 2026-11-10: 기본값+추가 배율만 편집하고 현재 수치는 공통 계산으로 산출한다. 보스 위험 배율을 항목별 1회만 반영한다. 매턴 드로우→공개→직접 4개 선택→투척→반환을 분리하며 자동 선택을 제거한다. 1.7: 일반 보스 시야·고정 대상 추적·랜덤 윷 턴과 보스 선공. 빅 라운드 확장판·갱신 충격, 진행도별 특수칸과 모든 요소 선택형 체험. 경로 선택을 보드 옆에 붙이고 일반 칸 +10/-5 및 출처별 매턴 점수 피드백을 추가했다."
+    "note": "2026-11-09 개정. 점수 weight와 전투 HP/공격력을 분리하되 기본 능력치·weight 계수·윷 배율로 연동한다. 3막 9라운드 박싱과 편집기를 위한 초깃값이며 실제 균형·3·3·3 달성은 미검증이다. 리스크 선택·덱 카드·마스터 판 전체 특성은 별도 데이터 부류다. 기본 이동속도, 특수 수문장과 추가 보스, 특수칸·마스터 주기 갱신을 포함한다. 1.5: 투척 후 기본 이동 자동 확정, 갈림길만 선택. 전투 HP 박스·이펙트·결과 수동 닫기. 정사각 본판과 아래 관문·완주 분리. 1.6: 수문장 옆 출발과 한 바퀴 귀환, 상단 토글로 여는 다음 칸 예측, 수문장 강화와 라운드별 일반 보스 증가. 결과→상점/추가 이자 선택. 상점 영역 분리·말별 관리·조합 아이콘. 2026-11-10: 기본값+추가 배율만 편집하고 현재 수치는 공통 계산으로 산출한다. 보스 위험 배율을 항목별 1회만 반영한다. 매턴 드로우→공개→직접 4개 선택→투척→반환을 분리하며 자동 선택을 제거한다. 1.7: 일반 보스 시야·고정 대상 추적·랜덤 윷 턴과 보스 선공. 빅 라운드 확장판·갱신 충격, 진행도별 특수칸과 모든 요소 선택형 체험. 경로 선택을 보드 옆에 붙이고 일반 칸 +10/-5 및 출처별 매턴 점수 피드백을 추가했다. 1.8: 순차 윷코인, 숫자 족보, 경로 강제 전투·칸 효과, 고정 보스와 이동 몬스터, 본게임 및 tester 분리."
   },
   "rules": {
     "piecesPerPlayer": 4,
@@ -26,7 +26,7 @@
     "scoring": {
       "mode": "finish_weight_only",
       "initialPieceWeight": 100,
-      "growth": "(N + addN) * (M + addM) * product(xMult)",
+      "growth": "(윷 칩 + 포커 보너스 + 기타 칩) × (윷 배수 + 추가 배수) × 곱배수",
       "stackSupportBonus": 0.5,
       "mergeBurst": "highest_weight_carrier * stackSupportBonus * newly_added_supports",
       "gainOwner": "carrier",
@@ -52,7 +52,7 @@
     "pieceTraitSlots": 2,
     "deckReturn": "used_return_shuffle_end_of_turn",
     "movementFormula": "forward=max(1, 윷 이동 + 주말 기본 이동속도 - 1 + 말 이동보너스 + 판 전체 이동보너스). 빽도는 -1 고정.",
-    "moveSelection": "진행 말은 투척 전에 고르거나 기본 말 유지. 투척 뒤에는 1개 결과를 자동 적용하며 실제 갈림길에서만 경로 선택.",
+    "moveSelection": "첫 코인을 던질 때 이동할 말을 확정합니다. 총 네 코인이 모인 후 한 번 이동하며 실제 갈림길만 선택합니다.",
     "handFlow": {
       "phases": [
         "DRAW",
@@ -61,7 +61,7 @@
         "MOVE"
       ],
       "autoSelect": false,
-      "refill": "유지한 손패를 남기고 목표 손패 수까지 드로우한다. 덱 더미에서 새 카드가 손패로 이동하는 모션 동안 뒷면을 보이고, 완료 후 공개한다. 공개 뒤 플레이어가 직접 4개를 선택한다. 동작 줄이기 설정이면 모션을 생략한다.",
+      "refill": "기존 손패를 유지하고 정해진 수까지 뽑습니다. 앞뒤가 나온 코인을 보고 남은 슬롯을 채우세요.",
       "usedReturn": "투척과 전투에 쓴 윷코인은 턴이 끝날 때 함께 덱에 반환합니다."
     }
   },
@@ -2359,35 +2359,325 @@
     "routeChoice": "투척 뒤 갈림길이면 보드와 경로 선택을 같은 UI 영역에 붙인다. 데스크톱은 보드 옆, 좁은 화면은 축소한 보드 바로 아래에 선택 버튼을 둔다. 경로·도착점·칸 효과·보유점수/HP 예측을 함께 읽으며 보드를 덮지 않는다.",
     "scoreFeedback": "이동 연출 시작부터 윷가락·일반 칸·특수칸 등 출처별 보유점수 +/-와 합계를 보인다. 연출 중에는 적용 예정, 확정 뒤에는 이번 턴 변화로 표시한다. 회복처럼 weight 변화가 없으면 +0과 HP 효과를 구분한다.",
     "scoreAnimation": "보유·완주·남은 목표 점수가 실제 바뀔 때 방향/종류/변화 강도 3단계로 숫자 보간·이동·확대. 윷은 위로 튕김, 일반 칸은 작은 이동, 특수칸은 기울임, 업기는 확대, 전투는 좌우 반동, 완주는 큰 확대와 빛. 단순 재렌더에는 재시작하지 않는다. 동작 줄이기에서는 모션·보간 생략.",
-    "atlas": {
-      "file": "assets/yutocoin-atlas.png",
-      "cell": 48,
-      "frames": 8,
-      "anchor": [
-        24,
-        40
-      ],
-      "rows": {
-        "front": 0,
-        "back": 1,
-        "joker": 2,
-        "pawn": 3,
-        "monster": 4,
-        "tiger": 5,
-        "guardian": 6,
-        "well": 7,
-        "blessing": 8,
-        "node": 9,
-        "hit": 10,
-        "score": 11,
-        "tile": 12,
-        "deck": 13
-      },
+    "motion": {
       "stepMs": 200,
       "tossMs": 430,
       "scoreMs": 480,
       "strikeMs": 320,
       "resultMs": 620
+    },
+    "sprites": {
+      "cell": 48,
+      "objects": {
+        "coin": {
+          "file": "assets/sprites/coin.png",
+          "clips": {
+            "front": {
+              "row": 0,
+              "frames": 1
+            },
+            "back": {
+              "row": 1,
+              "frames": 1
+            },
+            "toss": {
+              "row": 2,
+              "frames": 8
+            }
+          }
+        },
+        "joker": {
+          "file": "assets/sprites/joker.png",
+          "clips": {
+            "front": {
+              "row": 0,
+              "frames": 1
+            },
+            "back": {
+              "row": 1,
+              "frames": 1
+            },
+            "toss": {
+              "row": 2,
+              "frames": 8
+            }
+          }
+        },
+        "pawn": {
+          "file": "assets/sprites/pawn.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 1
+            },
+            "walk": {
+              "row": 1,
+              "frames": 6
+            },
+            "attack": {
+              "row": 2,
+              "frames": 6
+            },
+            "hit": {
+              "row": 3,
+              "frames": 4
+            },
+            "defeat": {
+              "row": 4,
+              "frames": 6
+            }
+          }
+        },
+        "scout": {
+          "file": "assets/sprites/scout.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 4
+            },
+            "walk": {
+              "row": 1,
+              "frames": 6
+            },
+            "attack": {
+              "row": 2,
+              "frames": 6
+            },
+            "hit": {
+              "row": 3,
+              "frames": 4
+            },
+            "defeat": {
+              "row": 4,
+              "frames": 6
+            }
+          }
+        },
+        "goblin": {
+          "file": "assets/sprites/goblin.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 4
+            },
+            "attack": {
+              "row": 1,
+              "frames": 8
+            },
+            "hit": {
+              "row": 2,
+              "frames": 4
+            },
+            "defeat": {
+              "row": 3,
+              "frames": 6
+            }
+          }
+        },
+        "tiger": {
+          "file": "assets/sprites/tiger.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 4
+            },
+            "attack": {
+              "row": 1,
+              "frames": 8
+            },
+            "hit": {
+              "row": 2,
+              "frames": 4
+            },
+            "defeat": {
+              "row": 3,
+              "frames": 6
+            }
+          }
+        },
+        "reaper": {
+          "file": "assets/sprites/reaper.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 4
+            },
+            "attack": {
+              "row": 1,
+              "frames": 8
+            },
+            "hit": {
+              "row": 2,
+              "frames": 4
+            },
+            "defeat": {
+              "row": 3,
+              "frames": 6
+            }
+          }
+        },
+        "shortcutKeeper": {
+          "file": "assets/sprites/shortcutKeeper.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 4
+            },
+            "attack": {
+              "row": 1,
+              "frames": 8
+            },
+            "hit": {
+              "row": 2,
+              "frames": 4
+            },
+            "defeat": {
+              "row": 3,
+              "frames": 6
+            }
+          }
+        },
+        "finishKeeper": {
+          "file": "assets/sprites/finishKeeper.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 4
+            },
+            "attack": {
+              "row": 1,
+              "frames": 8
+            },
+            "hit": {
+              "row": 2,
+              "frames": 4
+            },
+            "defeat": {
+              "row": 3,
+              "frames": 6
+            }
+          }
+        },
+        "fortune": {
+          "file": "assets/sprites/fortune.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 1
+            },
+            "activate": {
+              "row": 1,
+              "frames": 6
+            }
+          }
+        },
+        "well": {
+          "file": "assets/sprites/well.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 1
+            },
+            "activate": {
+              "row": 1,
+              "frames": 6
+            }
+          }
+        },
+        "tax": {
+          "file": "assets/sprites/tax.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 1
+            },
+            "activate": {
+              "row": 1,
+              "frames": 6
+            }
+          }
+        },
+        "node": {
+          "file": "assets/sprites/node.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 1
+            }
+          }
+        },
+        "deck": {
+          "file": "assets/sprites/deck.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 1
+            }
+          }
+        },
+        "impact": {
+          "file": "assets/sprites/impact.png",
+          "clips": {
+            "burst": {
+              "row": 0,
+              "frames": 8
+            }
+          }
+        },
+        "score": {
+          "file": "assets/sprites/score.png",
+          "clips": {
+            "burst": {
+              "row": 0,
+              "frames": 8
+            }
+          }
+        },
+        "tile": {
+          "file": "assets/sprites/tile.png",
+          "clips": {
+            "burst": {
+              "row": 0,
+              "frames": 6
+            }
+          }
+        },
+        "haste": {
+          "file": "assets/sprites/haste.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 1
+            },
+            "activate": {
+              "row": 1,
+              "frames": 6
+            }
+          }
+        },
+        "thorns": {
+          "file": "assets/sprites/thorns.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 1
+            },
+            "activate": {
+              "row": 1,
+              "frames": 6
+            }
+          }
+        },
+        "felt": {
+          "file": "assets/sprites/felt.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 1
+            }
+          }
+        }
+      }
     }
   },
   "bigBoard": {
