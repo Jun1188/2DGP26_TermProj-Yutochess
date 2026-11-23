@@ -13,11 +13,12 @@ class RoundTests(unittest.TestCase):
                 for plan in g.state['master']['plans']: self.assertEqual(len(plan['tiles']), count)
                 self.assertEqual(g.board['routes']['outer'][-3:], ['J', 'G', 'END'])
 
-    def test_first_round_has_no_mobile_bosses(self):
+    def test_first_round_has_a_monster_and_two_fixed_bosses(self):
         for risk in Game().data['riskChoices']:
             with self.subTest(risk=risk['id']):
                 g = Game(); g.start(risk=risk['id'])
-                self.assertEqual(len(g.state['guards']), 2)
+                self.assertEqual([unit['role'] for unit in g.state['guards']], ['shortcut', 'gate', 'monster'])
+                self.assertEqual(g.state['guards'][2]['pos'], '2')
 
     def test_big_round_pulse_excludes_waiting_pieces(self):
         for index, damage in [(2, 5), (5, 10), (8, 15)]:

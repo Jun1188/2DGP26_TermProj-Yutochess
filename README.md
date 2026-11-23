@@ -1,4 +1,20 @@
 ﻿# 2DGP_2026_TermProj-2024184011
+
+## 윷토체스 1.8 실행
+
+저장소 루트에서 실행한다. Python 3.13과 [requirements.txt](run-test/requirements.txt)의 pico2d를 사용한다.
+
+    py -3.13 -m pip install -r run-test/requirements.txt
+    py -3.13 run-test/main.py
+    py -3.13 run-test/tester.py --scene boss:combat
+
+[HTML 플레이](docs/detailed-design/index.html#boxing)는 브라우저로 직접 열 수 있다. Python과 HTML은 같은 규칙 데이터와 객체별 스프라이트를 사용한다. [Python 실행·사용자 확인](run-test/README.md) · [객체별 시트](docs/detailed-design/assets/sprites/README.md)
+
+시작 덱을 선택한 뒤 손패에서 코인을 1~4개씩 던져 네 자리를 채운다. 앞뒤로 윷 이동을 정하고 숫자·조커로 점수 보너스를 얻는다. 이동 경로에 있는 적과 결판을 내고 특수칸을 처리한 뒤 남은 칸을 이동한다. 머무는 말에 쌓인 점수는 완주해야 정산된다.
+
+봇·보스 위치, 맵 연결, 턴 수, 특수칸을 바꾸려면 tester의 **턴 · 보드 · 배치 JSON 편집**을 열거나 HTML의 **개발자 → 편집 모드**로 들어간다. 내보낸 1.8 공통 JSON은 양쪽에서 불러올 수 있다.
+
+## 1.7 이전 개발 기록
 2DGP_2026 과목의 Term Project  
 pico2d와 파이썬을 이용한 2d 게임개발   
 2024184011

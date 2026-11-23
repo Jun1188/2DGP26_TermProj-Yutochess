@@ -1,4 +1,8 @@
-# pico2d run-test 요구사항
+﻿# pico2d run-test 요구사항
+
+1.8 현재 요구사항은 [저장소 PRD](../PRD.md)의 1.8 표를 따른다. main.py는 실제 게임, tester.py는 별도 장면 및 공통 JSON 편집, diagnose.py는 사용자 실행 진단이다. 규칙 원본과 스프라이트는 docs/detailed-design에 있다.
+
+## 1.7 시험 구현 명세
 
 2026-11-10. 기존 HTML 1.7 기획의 주요 규칙을 Python/pico2d에서 시험하고, 레이어별·기능별·단계별·라운드별 진단을 독립 제공한다. 정식 배포본은 아니다.
 

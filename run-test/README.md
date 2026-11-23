@@ -1,4 +1,33 @@
-# 윷토체스 pico2d run-test
+﻿# 윷토체스 pico2d run-test
+
+## 1.8 Python 실행
+
+저장소 루트에서 실행한다.
+
+    py -3.13 -m pip install -r run-test/requirements.txt
+    py -3.13 run-test/main.py --seed 20261109
+    py -3.13 run-test/tester.py --list-scenes
+    py -3.13 run-test/tester.py --scene combat
+    py -3.13 run-test/main.py --data "C:/경로/game-data.edited.json"
+
+한글 글꼴을 자동으로 찾지 못하면 --font로 TTF를 지정한다. 손패는 클릭 또는 1~8로 선택하고 Space로 진행한다. 교체는 R이고, 갈림길은 1·2로 경로를 보고 Enter로 선택한다. 전투에서는 화면의 남은 코인을 누르거나 Space로 패스한다.
+
+## 편집과 데이터
+
+- **tester.py → 턴 · 보드 · 배치 JSON 편집**에서 board 또는 bigBoard를 고른다. 연결된 두 칸 ID로 새 칸을 넣거나, 칸과 경로 참조를 수정한다.
+- 라운드 항목에서 turnLimit, bosses, monsters, tileCount, tilePlacements를 수정한다. tilePlacements는 유형과 위치를 고정한다. 설정한 전체 개수의 나머지는 시드로 채운다.
+- **적용 후 플레이**는 현재 라운드를 편집한 규칙으로 시작한다. **JSON 내보내기**는 본게임의 --data와 HTML의 공통 JSON 불러오기에 사용한다.
+- 공통 원본은 [game-data.json](../docs/detailed-design/game-data.json)이다. 이 폴더의 1.7 game-data.json은 개발 기록이다. 본게임은 공통 원본과 [객체별 PNG 시트](../docs/detailed-design/assets/sprites/README.md)를 저장소 내부에서 읽는다.
+
+## 사용자 실행 확인
+
+1. 기본 시드에서 Python과 HTML을 같은 덱·리스크로 시작한다. 같은 코인 순서로 1+1+2 또는 4개를 던진다. 중간에는 누적 앞뒤만 공개되고, 네 개가 모이면 족보와 점수 이후 이동을 한 번 처리해야 한다.
+2. 첫 몬스터의 시야 안 접근, 보스 대기, 교전 우선 순서를 확인한다. tester의 combat 장면과 편집한 특수칸으로 지름길 중간에 전투 → 칸 효과 → 남은 이동을 확인한다. 코인 앞뒷면과 패스, 마지막 HP 감소, 대표 말 weight 복구·증폭을 비교한다.
+3. finish 장면에서 관문 → 완주가 각각 보이고 점수가 한 번만 정산되는지 확인한다. 보상 → 상점에서만 출전을 바꾸고 다음 라운드에 반영되는지 확인한다.
+4. HTML에서 늘린 보드 칸 또는 턴 수를 JSON으로 저장하고 Python --data로 열어 같은 라운드에서 대조한다. 유효하지 않은 JSON은 현재 게임을 보존해야 한다.
+5. 필요하면 사용자가 diagnose.py --group all 또는 개별 분류를 실행한다. 1.8 빌드·플레이·진단은 사용자 확인 전이다.
+
+## 1.7 실행 기록
 
 실제 pico2d 창으로 플레이·장면별 수동 확인을 하는 Python 시험 구현이다. HTML을 여는 래퍼가 아니다. 규칙은 `engine.py`, 화면은 `app.py`, 장면은 `scenes.py`, 레이어 데이터는 `view_model.py`로 분리했다. 시드 20261109로 Windows 창에서 업기 체험과 기본 덱 1-1을 플레이했다. 1-2에서 상점 구매 윷을 뽑아 던지기까지 확인했고, Python 단위 테스트 37건이 통과했다. [첫 3턴 체험](../docs/yutochess-revised-design.md#첫-3턴-실행-기록) · [기본 덱 완주와 다음 라운드 기록](../docs/yutochess-revised-design.md#실제-런-1라운드-완주-기록)
 

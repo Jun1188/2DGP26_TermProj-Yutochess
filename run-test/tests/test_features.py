@@ -8,14 +8,20 @@ class FeatureTests(unittest.TestCase):
         g.enemy_phase()
         self.assertEqual((b['pos'], g.state['rng']), old); self.assertIsNone(b['targetPieceId'])
 
-    def test_boss_detects_at_three_edges(self):
-        g = scene('boss:detect'); g.place(g.active(), '2'); b = g.state['guards'][2]
-        self.assertEqual(len(g.board_path(b['pos'], '2')) - 1, 3)
-        g.enemy_phase(); self.assertEqual(b['targetPieceId'], 0)
+    def test_monster_detects_at_three_edges_and_moves_one_step(self):
+        g = scene('boss:detect')
+        monster = g.state['guards'][2]
+        self.assertEqual(len(g.board_path(monster['pos'], '1')) - 1, 3)
+        g.enemy_phase()
+        self.assertEqual((monster['targetPieceId'], monster['pos']), (0, '3'))
 
-    def test_locked_target_is_not_replaced_by_nearer_piece(self):
-        g = scene('boss:track'); g.place(g.state['groups'][1], '9'); b = g.state['guards'][2]
-        g.enemy_phase(); self.assertEqual(b['targetPieceId'], 0)
+    def test_monster_reselects_a_nearer_visible_piece(self):
+        g = scene('boss:detect')
+        monster = g.state['guards'][2]
+        monster['targetPieceId'] = 0
+        g.place(g.state['groups'][1], '3')
+        g.enemy_phase()
+        self.assertEqual((monster['targetPieceId'], monster['pos']), (1, '3'))
 
     def test_finished_target_is_replaced(self):
         g = scene('boss:combat'); b = g.state['guards'][2]; b['targetPieceId'] = 0
@@ -30,7 +36,7 @@ class FeatureTests(unittest.TestCase):
 
     def test_boss_strikes_first_and_survivor_counters(self):
         g = scene('boss:combat'); result = g.fight(g.active(), g.state['guards'][2], True)
-        self.assertEqual([e['side'] for e in result['events']], ['boss', 'player'])
+        self.assertEqual([e['side'] for e in result['events'][:2]], ['enemy', 'player'])
         self.assertGreater(result['player_after'], 0)
 
     def test_regular_tile_positive_and_negative_feedback(self):
