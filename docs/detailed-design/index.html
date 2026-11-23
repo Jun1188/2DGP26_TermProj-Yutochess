@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -151,9 +151,10 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
 
 <main>
 <section id="boxing">
-  <h2>게임 테스트베드 · 플레이 / 편집</h2><p class="lead">선택형 첫 3턴 체험 또는 기본값으로 바로 시작 → 실제 3막 9라운드 코어 루프. 덱 특성 → 리스크 선택 → 출전 윷 편집 → 투척·업기·보스 전투 → 완주 정산 → 라운드 결과 → 상점 / 추가 이자.</p>
-  <div id="boxingGame" tabindex="0" aria-label="윷토체스 게임 및 장면 편집기"><p class="note">게임 데이터를 불러오는 중입니다. 실패하면 아래 문서의 데이터 선택 도구에서 game-data.json을 선택하세요.</p></div>
-  <p class="note">편집 모드는 기본 weight·HP·공격과 추가 배율만 입력합니다. 현재 HP·최대 HP·공격은 공통 계산 결과이며 적용 예정 수치를 먼저 보여줍니다. 업기 체험에서 던질 윷 네 개를 고른 뒤 둘째 턴에 지름길로 가면 중앙 수문장과 싸울 수 있습니다.</p>
+  <h2>윷토체스 플레이 · 1.8</h2>
+  <p class="lead">게임을 시작하고 덱을 고르세요. 윷코인 네 개를 일부씩 던져 길을 열고, 말을 완주시키면 점수가 정산됩니다.</p>
+  <div id="boxingGame" tabindex="0" aria-label="윷토체스 게임 및 편집기"><p class="note">게임 데이터를 읽는 중입니다.</p></div>
+  <p class="note">개발자 메뉴에서 체험 장면과 턴·보드·배치를 편집할 수 있습니다.</p>
 </section>
 
 <header class="cover">
@@ -162,21 +163,20 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
   <p>업고, 곱하고, 돌파한다. 윷으로 키우는 로그라이크 덱빌딩</p>
   <div class="meta">
     <span>2026년도 2반 · 2024184011 게임공학과 변준영</span>
-    <span>문서 v1.7 초안 · 2026-11-13</span>
+    <span>플레이 1.8 · 상세 기획 기록</span>
     <span>근거: 1차 기획서(PPTX 10장)</span>
   </div>
 </header>
 
 <div class="note">
-  <b>읽는 법.</b> 1차 기획서(PPTX)를 기준으로 비어 있던 규칙과 수치를 채웠습니다.
+  <b>읽는 법.</b> 상단의 1.8 실행판과 JSON 표는 현재 규칙입니다. 아래 서술에는 이전 기획의 개발 기록도 포함됩니다.
   <span class="tag ppt">원안</span>은 PPTX에 있던 내용, <span class="tag new">보완</span>은 이번에 새로 정한 내용,
   <span class="tag ref">참고</span>는 Notion v0.2(AI 제안)에서 가져온 아이디어, <span class="tag ask">미확정</span>은 구조만 정하고 목록·수치는 바뀔 수 있는 항목입니다.
   표·수치는 모두 <code>game-data.json</code>에서 읽어 그리며, 플레이테스트 전 초깃값입니다. 확정한 결정은 18장에 모았습니다.
 </div>
-<div class="note decide loader" id="loader">
-  <b>데이터를 읽지 못했습니다.</b> 브라우저가 로컬 파일(<code>file://</code>)에서 JSON 읽기를 막았습니다.
-  이 폴더에서 <code>python -m http.server</code>를 실행한 뒤 <code>http://localhost:8000</code>으로 열거나, 아래에서 <code>game-data.json</code>을 직접 고르세요.
-  <div style="margin-top:8px"><input type="file" id="jsonFile" accept=".json,application/json"></div>
+<div class="note decide" id="loader"><details><summary>공통 JSON 불러오기</summary>
+  <b>게임 데이터 선택</b> 공통 설정을 바꾸려면 이곳에서 1.8 JSON을 불러오세요. 직접 연 HTML은 내장 기본값을 사용합니다.
+  <div style="margin-top:8px"><input type="file" id="jsonFile" accept=".json,application/json"><p id="jsonLoadError" role="alert"></p></div></details>
 </div>
 
 <!-- 1 -->
@@ -312,20 +312,20 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
 
 <script id="embeddedGameData" type="application/json">
 {
-  "schemaVersion": 7,
+  "schemaVersion": 8,
   "id": "yutochess-game-data",
-  "version": "1.7.0-draft",
+  "version": "1.8.0",
   "source": {
     "design": "docs/2dgp_1차기획서-제출용.pptx (변준영, 2026-11)",
     "reference": "Notion '윷토체스 | 상세 기획명세 v0.2 제안' (AI 작성, 참고만)",
-    "note": "2026-11-09 개정. 점수 weight와 전투 HP/공격력을 분리하되 기본 능력치·weight 계수·윷 배율로 연동한다. 3막 9라운드 박싱과 편집기를 위한 초깃값이며 실제 균형·3·3·3 달성은 미검증이다. 리스크 선택·덱 카드·마스터 판 전체 특성은 별도 데이터 부류다. 기본 이동속도, 특수 수문장과 추가 보스, 특수칸·마스터 주기 갱신을 포함한다. 1.5: 투척 후 기본 이동 자동 확정, 갈림길만 선택. 전투 HP 박스·이펙트·결과 수동 닫기. 정사각 본판과 아래 관문·완주 분리. 1.6: 수문장 옆 출발과 한 바퀴 귀환, 상단 토글로 여는 다음 칸 예측, 수문장 강화와 라운드별 일반 보스 증가. 결과→상점/추가 이자 선택. 상점 영역 분리·말별 관리·조합 아이콘. 2026-11-10: 기본값+추가 배율만 편집하고 현재 수치는 공통 계산으로 산출한다. 보스 위험 배율을 항목별 1회만 반영한다. 매턴 드로우→공개→직접 4개 선택→투척→반환을 분리하며 자동 선택을 제거한다. 1.7: 일반 보스 시야·고정 대상 추적·랜덤 윷 턴과 보스 선공. 빅 라운드 확장판·갱신 충격, 진행도별 특수칸과 모든 요소 선택형 체험. 경로 선택을 보드 옆에 붙이고 일반 칸 +10/-5 및 출처별 매턴 점수 피드백을 추가했다."
+    "note": "2026-11-09 개정. 점수 weight와 전투 HP/공격력을 분리하되 기본 능력치·weight 계수·윷 배율로 연동한다. 3막 9라운드 박싱과 편집기를 위한 초깃값이며 실제 균형·3·3·3 달성은 미검증이다. 리스크 선택·덱 카드·마스터 판 전체 특성은 별도 데이터 부류다. 기본 이동속도, 특수 수문장과 추가 보스, 특수칸·마스터 주기 갱신을 포함한다. 1.5: 투척 후 기본 이동 자동 확정, 갈림길만 선택. 전투 HP 박스·이펙트·결과 수동 닫기. 정사각 본판과 아래 관문·완주 분리. 1.6: 수문장 옆 출발과 한 바퀴 귀환, 상단 토글로 여는 다음 칸 예측, 수문장 강화와 라운드별 일반 보스 증가. 결과→상점/추가 이자 선택. 상점 영역 분리·말별 관리·조합 아이콘. 2026-11-10: 기본값+추가 배율만 편집하고 현재 수치는 공통 계산으로 산출한다. 보스 위험 배율을 항목별 1회만 반영한다. 매턴 드로우→공개→직접 4개 선택→투척→반환을 분리하며 자동 선택을 제거한다. 1.7: 일반 보스 시야·고정 대상 추적·랜덤 윷 턴과 보스 선공. 빅 라운드 확장판·갱신 충격, 진행도별 특수칸과 모든 요소 선택형 체험. 경로 선택을 보드 옆에 붙이고 일반 칸 +10/-5 및 출처별 매턴 점수 피드백을 추가했다. 1.8: 순차 윷코인, 숫자 족보, 경로 강제 전투·칸 효과, 고정 보스와 이동 몬스터, 본게임 및 tester 분리."
   },
   "rules": {
     "piecesPerPlayer": 4,
-    "deckSize": 8,
-    "handSize": 6,
+    "deckSize": 16,
+    "handSize": 8,
     "sticksPerToss": 4,
-    "tossesPerRound": 8,
+    "tossesPerRound": 20,
     "swapsPerRound": 3,
     "maxSwapCards": 4,
     "extraTossOn": [
@@ -339,7 +339,7 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
     "scoring": {
       "mode": "finish_weight_only",
       "initialPieceWeight": 100,
-      "growth": "(N + addN) * (M + addM) * product(xMult)",
+      "growth": "(윷 칩 + 포커 보너스 + 기타 칩) × (윷 배수 + 추가 배수) × 곱배수",
       "stackSupportBonus": 0.5,
       "mergeBurst": "highest_weight_carrier * stackSupportBonus * newly_added_supports",
       "gainOwner": "carrier",
@@ -349,23 +349,23 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "comment": "업기는 합류한 지원 말마다 주말의 현재 weight를 증폭한다. 분리할 수 없어 같은 합류의 반복 증폭은 없다. 미정산 weight는 HP와 별도이며 HP/공격력 계수에 연결된다."
     },
     "guardianCombat": {
-      "mode": "stationary_keepers_and_mobile_bosses",
+      "mode": "stationary_bosses_mobile_monsters",
       "shortcutPost": "C",
       "gatePost": "G",
       "gateStopsBeforeFinish": true,
       "respawn": false,
-      "comment": "C·G 수문장은 고정. 일반 보스는 플레이어 턴 뒤 시야 3칸 이내의 첫 말을 발견하고 추적한다. 시야는 보스별 편집 가능. 경로 연결의 최단 칸 수로 발견하며 미출발·완주·사망 말은 제외한다. 발견 후 시야 밖이어도 같은 말을 추적하고, 사망·완주 시 다시 탐색한다. 보스 1체당 표시 윷 1개 포함 공정한 윷 4개를 1회 투척하며 윷·모 추가 투척은 없다. 빽도는 이전 보스 이동 이력을 1칸 되짚고 이력이 없으면 대기한다. 접촉 시 보스 선공·생존 말 반격, 다른 보스 칸 통과 불가.",
+      "comment": "일반 몬스터만 시야 안 가장 가까운 말을 향해 한 칸 이동합니다. 보스는 배치된 칸을 지킵니다.",
       "gatekeepersPerRound": 2,
       "visionRange": 3,
       "pFlat": 0.5
     },
-    "startingDeckMax": 8,
+    "startingDeckMax": 20,
     "minDeckSize": 4,
     "deckTraitSlots": 3,
     "pieceTraitSlots": 2,
-    "deckReturn": "used_return_shuffle_each_turn",
+    "deckReturn": "used_return_shuffle_end_of_turn",
     "movementFormula": "forward=max(1, 윷 이동 + 주말 기본 이동속도 - 1 + 말 이동보너스 + 판 전체 이동보너스). 빽도는 -1 고정.",
-    "moveSelection": "진행 말은 투척 전에 고르거나 기본 말 유지. 투척 뒤에는 1개 결과를 자동 적용하며 실제 갈림길에서만 경로 선택.",
+    "moveSelection": "첫 코인을 던질 때 이동할 말을 확정합니다. 총 네 코인이 모인 후 한 번 이동하며 실제 갈림길만 선택합니다.",
     "handFlow": {
       "phases": [
         "DRAW",
@@ -374,8 +374,8 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
         "MOVE"
       ],
       "autoSelect": false,
-      "refill": "유지한 손패를 남기고 목표 손패 수까지 드로우한다. 덱 더미에서 새 카드가 손패로 이동하는 모션 동안 뒷면을 보이고, 완료 후 공개한다. 공개 뒤 플레이어가 직접 4개를 선택한다. 동작 줄이기 설정이면 모션을 생략한다.",
-      "usedReturn": "사용한 윷 4개는 즉시 드로우 더미에 반환·셔플한다. 턴 종료 후 DRAW에서 다음 보충을 기다린다. 교체도 반환→드로우→공개→선택을 거친다."
+      "refill": "기존 손패를 유지하고 정해진 수까지 뽑습니다. 앞뒤가 나온 코인을 보고 남은 슬롯을 채우세요.",
+      "usedReturn": "투척과 전투에 쓴 윷코인은 턴이 끝날 때 함께 덱에 반환합니다."
     }
   },
   "boxing": {
@@ -399,7 +399,7 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
     "pieceUpgradeAttack": 2,
     "pieceTraitCost": 4,
     "deckCapacityCost": 5,
-    "deckCapacityMax": 16,
+    "deckCapacityMax": 32,
     "traitUpgradeCost": 3,
     "overflowStep": 600,
     "overflowCoins": 1,
@@ -409,7 +409,8 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
     "pieceMoveSpeed": 1,
     "moveAnimationMs": 1100,
     "shortcutSoloDamageX": 0.6,
-    "gateDamageX": 0.75
+    "gateDamageX": 0.75,
+    "collectionMax": 64
   },
   "hands": [
     {
@@ -555,7 +556,7 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
   "sticks": [
     {
       "id": "wood",
-      "name": "나무 윷",
+      "name": "나무 코인",
       "family": "wood",
       "rarity": "basic",
       "price": 2,
@@ -568,11 +569,12 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "icons": [
         "tree",
         "plus"
-      ]
+      ],
+      "rank": 1
     },
     {
       "id": "marked",
-      "name": "표시 윷",
+      "name": "표시 코인",
       "family": "wood",
       "rarity": "basic",
       "price": 2,
@@ -586,11 +588,12 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "icons": [
         "mark",
         "reverse"
-      ]
+      ],
+      "rank": 1
     },
     {
       "id": "bamboo",
-      "name": "대나무 윷",
+      "name": "대나무 코인",
       "family": "wood",
       "rarity": "common",
       "price": 3,
@@ -603,11 +606,12 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "icons": [
         "bamboo",
         "multiply"
-      ]
+      ],
+      "rank": 2
     },
     {
       "id": "flame",
-      "name": "불꽃 윷",
+      "name": "불꽃 코인",
       "family": "fire",
       "rarity": "common",
       "price": 3,
@@ -620,11 +624,12 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "icons": [
         "flame",
         "plus"
-      ]
+      ],
+      "rank": 5
     },
     {
       "id": "lead",
-      "name": "납 윷",
+      "name": "납 코인",
       "family": "iron",
       "rarity": "common",
       "price": 3,
@@ -637,11 +642,12 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "icons": [
         "iron",
         "moon"
-      ]
+      ],
+      "rank": 3
     },
     {
       "id": "feather",
-      "name": "깃털 윷",
+      "name": "깃털 코인",
       "family": "sky",
       "rarity": "common",
       "price": 3,
@@ -654,11 +660,12 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "icons": [
         "feather",
         "multiply"
-      ]
+      ],
+      "rank": 6
     },
     {
       "id": "twin",
-      "name": "쌍둥이 윷",
+      "name": "쌍둥이 코인",
       "family": "wood",
       "rarity": "rare",
       "price": 5,
@@ -673,11 +680,12 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "icons": [
         "twin",
         "plus"
-      ]
+      ],
+      "rank": 4
     },
     {
       "id": "pouch",
-      "name": "복조리 윷",
+      "name": "복조리 코인",
       "family": "wood",
       "rarity": "rare",
       "price": 5,
@@ -692,11 +700,12 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "icons": [
         "coin",
         "plus"
-      ]
+      ],
+      "rank": 2
     },
     {
       "id": "anvil",
-      "name": "모루 윷",
+      "name": "모루 코인",
       "family": "iron",
       "rarity": "rare",
       "price": 5,
@@ -709,11 +718,12 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "icons": [
         "anvil",
         "shield"
-      ]
+      ],
+      "rank": 5
     },
     {
       "id": "dragon",
-      "name": "황룡 윷",
+      "name": "황룡 코인",
       "family": "fire",
       "rarity": "rare",
       "price": 6,
@@ -727,11 +737,12 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
         "dragon",
         "plus",
         "multiply"
-      ]
+      ],
+      "rank": 6
     },
     {
       "id": "galaxy",
-      "name": "은하 윷",
+      "name": "은하 코인",
       "family": "sky",
       "rarity": "legendary",
       "price": 8,
@@ -744,7 +755,134 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "icons": [
         "star",
         "multiply"
-      ]
+      ],
+      "rank": 4
+    },
+    {
+      "id": "coin1",
+      "name": "1 코인",
+      "family": "wood",
+      "rarity": "basic",
+      "price": 2,
+      "pFlat": 0.5,
+      "chips": 5,
+      "addMult": 0,
+      "xMult": 1,
+      "trigger": "always",
+      "effect": "기본 윷가락.",
+      "icons": [
+        "tree",
+        "plus"
+      ],
+      "rank": 1
+    },
+    {
+      "id": "coin2",
+      "name": "2 코인",
+      "family": "wood",
+      "rarity": "basic",
+      "price": 2,
+      "pFlat": 0.5,
+      "chips": 5,
+      "addMult": 0,
+      "xMult": 1,
+      "trigger": "always",
+      "effect": "기본 윷가락.",
+      "icons": [
+        "tree",
+        "plus"
+      ],
+      "rank": 2
+    },
+    {
+      "id": "coin3",
+      "name": "3 코인",
+      "family": "wood",
+      "rarity": "basic",
+      "price": 2,
+      "pFlat": 0.5,
+      "chips": 5,
+      "addMult": 0,
+      "xMult": 1,
+      "trigger": "always",
+      "effect": "기본 윷가락.",
+      "icons": [
+        "tree",
+        "plus"
+      ],
+      "rank": 3
+    },
+    {
+      "id": "coin4",
+      "name": "4 코인",
+      "family": "wood",
+      "rarity": "basic",
+      "price": 2,
+      "pFlat": 0.5,
+      "chips": 5,
+      "addMult": 0,
+      "xMult": 1,
+      "trigger": "always",
+      "effect": "기본 윷가락.",
+      "icons": [
+        "tree",
+        "plus"
+      ],
+      "rank": 4
+    },
+    {
+      "id": "coin5",
+      "name": "5 코인",
+      "family": "wood",
+      "rarity": "basic",
+      "price": 2,
+      "pFlat": 0.5,
+      "chips": 5,
+      "addMult": 0,
+      "xMult": 1,
+      "trigger": "always",
+      "effect": "기본 윷가락.",
+      "icons": [
+        "tree",
+        "plus"
+      ],
+      "rank": 5
+    },
+    {
+      "id": "coin6",
+      "name": "6 코인",
+      "family": "wood",
+      "rarity": "basic",
+      "price": 2,
+      "pFlat": 0.5,
+      "chips": 5,
+      "addMult": 0,
+      "xMult": 1,
+      "trigger": "always",
+      "effect": "기본 윷가락.",
+      "icons": [
+        "tree",
+        "plus"
+      ],
+      "rank": 6
+    },
+    {
+      "id": "joker",
+      "name": "조커 코인",
+      "family": "wood",
+      "rarity": "basic",
+      "price": 8,
+      "pFlat": 0.5,
+      "chips": 0,
+      "addMult": 0,
+      "xMult": 1,
+      "trigger": "always",
+      "effect": "기본 윷가락.",
+      "icons": [
+        "tree",
+        "plus"
+      ],
+      "rank": null
     }
   ],
   "stickUpgrade": {
@@ -1151,6 +1289,24 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "healthX": 1.4,
       "gimmick": "gateArmor",
       "effect": "받는 선공 피해 ×0.75. 피격 후 HP 절반 이하면 반격 ×1.5. 관문에 정지하고 처치 후 완주 정산."
+    },
+    {
+      "id": "scout",
+      "name": "도깨비 길잡이",
+      "kind": "monster",
+      "gimmick": "none",
+      "move": [
+        1
+      ],
+      "start": "2",
+      "direction": "nearest_visible",
+      "weight": 40,
+      "healthX": 1,
+      "attackX": 1,
+      "baseHealth": 24,
+      "baseAttack": 6,
+      "visionRange": 3,
+      "effect": "시야에 들어온 가장 가까운 말을 향해 한 칸 접근합니다."
     }
   ],
   "run": {
@@ -1197,7 +1353,23 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
             "fieldTraits": [
               "calm"
             ],
-            "pulseDamage": 0
+            "pulseDamage": 0,
+            "monsters": [
+              {
+                "id": "scout",
+                "post": "2"
+              }
+            ],
+            "tilePlacements": [
+              {
+                "pos": "5",
+                "type": "fortune"
+              },
+              {
+                "pos": "7",
+                "type": "well"
+              }
+            ]
           },
           {
             "id": "1-2",
@@ -1240,7 +1412,14 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
               "calm",
               "leanWind"
             ],
-            "pulseDamage": 0
+            "pulseDamage": 0,
+            "monsters": [
+              {
+                "id": "scout",
+                "post": "3"
+              }
+            ],
+            "tilePlacements": []
           },
           {
             "id": "1-3",
@@ -1286,7 +1465,14 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
               "leanWind",
               "hotBoard"
             ],
-            "pulseDamage": 5
+            "pulseDamage": 5,
+            "monsters": [
+              {
+                "id": "scout",
+                "post": "3"
+              }
+            ],
+            "tilePlacements": []
           }
         ]
       },
@@ -1337,7 +1523,14 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
               "leanWind",
               "hotBoard"
             ],
-            "pulseDamage": 0
+            "pulseDamage": 0,
+            "monsters": [
+              {
+                "id": "scout",
+                "post": "3"
+              }
+            ],
+            "tilePlacements": []
           },
           {
             "id": "2-2",
@@ -1383,7 +1576,14 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
               "leanWind",
               "hotBoard"
             ],
-            "pulseDamage": 0
+            "pulseDamage": 0,
+            "monsters": [
+              {
+                "id": "scout",
+                "post": "3"
+              }
+            ],
+            "tilePlacements": []
           },
           {
             "id": "2-3",
@@ -1429,7 +1629,14 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
               "leanWind",
               "hotBoard"
             ],
-            "pulseDamage": 10
+            "pulseDamage": 10,
+            "monsters": [
+              {
+                "id": "scout",
+                "post": "3"
+              }
+            ],
+            "tilePlacements": []
           }
         ]
       },
@@ -1480,7 +1687,14 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
               "leanWind",
               "hotBoard"
             ],
-            "pulseDamage": 0
+            "pulseDamage": 0,
+            "monsters": [
+              {
+                "id": "scout",
+                "post": "3"
+              }
+            ],
+            "tilePlacements": []
           },
           {
             "id": "3-2",
@@ -1526,7 +1740,14 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
               "leanWind",
               "hotBoard"
             ],
-            "pulseDamage": 0
+            "pulseDamage": 0,
+            "monsters": [
+              {
+                "id": "scout",
+                "post": "3"
+              }
+            ],
+            "tilePlacements": []
           },
           {
             "id": "3-3",
@@ -1572,7 +1793,14 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
               "leanWind",
               "hotBoard"
             ],
-            "pulseDamage": 15
+            "pulseDamage": 15,
+            "monsters": [
+              {
+                "id": "scout",
+                "post": "3"
+              }
+            ],
+            "tilePlacements": []
           }
         ]
       }
@@ -1654,7 +1882,12 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "name": "나무꾼 덱",
       "theme": "균형",
       "sticks": {
-        "wood": 7,
+        "coin1": 3,
+        "coin2": 3,
+        "coin3": 3,
+        "coin4": 2,
+        "coin5": 2,
+        "coin6": 2,
         "marked": 1
       },
       "coins": 4,
@@ -1666,9 +1899,14 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "name": "깃털 덱",
       "theme": "공격",
       "sticks": {
-        "wood": 5,
-        "feather": 2,
-        "marked": 1
+        "coin1": 2,
+        "coin2": 2,
+        "coin3": 2,
+        "coin4": 2,
+        "coin5": 3,
+        "coin6": 3,
+        "marked": 1,
+        "joker": 1
       },
       "coins": 4,
       "modifier": "한 번의 큰 판 특성 카드 1장.",
@@ -1679,7 +1917,13 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "name": "장돌뱅이 덱",
       "theme": "경제",
       "sticks": {
-        "wood": 8
+        "coin1": 4,
+        "coin2": 3,
+        "coin3": 2,
+        "coin4": 2,
+        "coin5": 2,
+        "coin6": 2,
+        "marked": 1
       },
       "coins": 10,
       "modifier": "이자를 보는 눈 특성 카드 1장. 시작 10냥.",
@@ -2090,7 +2334,8 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "flame",
       "bamboo",
       "dragon",
-      "galaxy"
+      "galaxy",
+      "joker"
     ],
     "deckTraits": [
       "sturdy",
@@ -2426,7 +2671,327 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
     "drawMotion": "덱의 현재 드로우 더미 개수를 표시한다. 새로 뽑은 윷만 덱에서 손패로 차례로 날아오고 남은 윷은 앞면을 유지한다. 모션 중 중복 입력을 막고 완료 후 손패를 공개한다. 연출은 난수를 소비하지 않으며 모션 임시 요소는 완료 시 제거한다.",
     "routeChoice": "투척 뒤 갈림길이면 보드와 경로 선택을 같은 UI 영역에 붙인다. 데스크톱은 보드 옆, 좁은 화면은 축소한 보드 바로 아래에 선택 버튼을 둔다. 경로·도착점·칸 효과·보유점수/HP 예측을 함께 읽으며 보드를 덮지 않는다.",
     "scoreFeedback": "이동 연출 시작부터 윷가락·일반 칸·특수칸 등 출처별 보유점수 +/-와 합계를 보인다. 연출 중에는 적용 예정, 확정 뒤에는 이번 턴 변화로 표시한다. 회복처럼 weight 변화가 없으면 +0과 HP 효과를 구분한다.",
-    "scoreAnimation": "보유·완주·남은 목표 점수가 실제 바뀔 때 방향/종류/변화 강도 3단계로 숫자 보간·이동·확대. 윷은 위로 튕김, 일반 칸은 작은 이동, 특수칸은 기울임, 업기는 확대, 전투는 좌우 반동, 완주는 큰 확대와 빛. 단순 재렌더에는 재시작하지 않는다. 동작 줄이기에서는 모션·보간 생략."
+    "scoreAnimation": "보유·완주·남은 목표 점수가 실제 바뀔 때 방향/종류/변화 강도 3단계로 숫자 보간·이동·확대. 윷은 위로 튕김, 일반 칸은 작은 이동, 특수칸은 기울임, 업기는 확대, 전투는 좌우 반동, 완주는 큰 확대와 빛. 단순 재렌더에는 재시작하지 않는다. 동작 줄이기에서는 모션·보간 생략.",
+    "motion": {
+      "stepMs": 200,
+      "tossMs": 430,
+      "scoreMs": 480,
+      "strikeMs": 320,
+      "resultMs": 620
+    },
+    "sprites": {
+      "cell": 48,
+      "objects": {
+        "coin": {
+          "file": "assets/sprites/coin.png",
+          "clips": {
+            "front": {
+              "row": 0,
+              "frames": 1
+            },
+            "back": {
+              "row": 1,
+              "frames": 1
+            },
+            "toss": {
+              "row": 2,
+              "frames": 8
+            }
+          }
+        },
+        "joker": {
+          "file": "assets/sprites/joker.png",
+          "clips": {
+            "front": {
+              "row": 0,
+              "frames": 1
+            },
+            "back": {
+              "row": 1,
+              "frames": 1
+            },
+            "toss": {
+              "row": 2,
+              "frames": 8
+            }
+          }
+        },
+        "pawn": {
+          "file": "assets/sprites/pawn.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 1
+            },
+            "walk": {
+              "row": 1,
+              "frames": 6
+            },
+            "attack": {
+              "row": 2,
+              "frames": 6
+            },
+            "hit": {
+              "row": 3,
+              "frames": 4
+            },
+            "defeat": {
+              "row": 4,
+              "frames": 6
+            }
+          }
+        },
+        "scout": {
+          "file": "assets/sprites/scout.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 4
+            },
+            "walk": {
+              "row": 1,
+              "frames": 6
+            },
+            "attack": {
+              "row": 2,
+              "frames": 6
+            },
+            "hit": {
+              "row": 3,
+              "frames": 4
+            },
+            "defeat": {
+              "row": 4,
+              "frames": 6
+            }
+          }
+        },
+        "goblin": {
+          "file": "assets/sprites/goblin.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 4
+            },
+            "attack": {
+              "row": 1,
+              "frames": 8
+            },
+            "hit": {
+              "row": 2,
+              "frames": 4
+            },
+            "defeat": {
+              "row": 3,
+              "frames": 6
+            }
+          }
+        },
+        "tiger": {
+          "file": "assets/sprites/tiger.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 4
+            },
+            "attack": {
+              "row": 1,
+              "frames": 8
+            },
+            "hit": {
+              "row": 2,
+              "frames": 4
+            },
+            "defeat": {
+              "row": 3,
+              "frames": 6
+            }
+          }
+        },
+        "reaper": {
+          "file": "assets/sprites/reaper.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 4
+            },
+            "attack": {
+              "row": 1,
+              "frames": 8
+            },
+            "hit": {
+              "row": 2,
+              "frames": 4
+            },
+            "defeat": {
+              "row": 3,
+              "frames": 6
+            }
+          }
+        },
+        "shortcutKeeper": {
+          "file": "assets/sprites/shortcutKeeper.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 4
+            },
+            "attack": {
+              "row": 1,
+              "frames": 8
+            },
+            "hit": {
+              "row": 2,
+              "frames": 4
+            },
+            "defeat": {
+              "row": 3,
+              "frames": 6
+            }
+          }
+        },
+        "finishKeeper": {
+          "file": "assets/sprites/finishKeeper.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 4
+            },
+            "attack": {
+              "row": 1,
+              "frames": 8
+            },
+            "hit": {
+              "row": 2,
+              "frames": 4
+            },
+            "defeat": {
+              "row": 3,
+              "frames": 6
+            }
+          }
+        },
+        "fortune": {
+          "file": "assets/sprites/fortune.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 1
+            },
+            "activate": {
+              "row": 1,
+              "frames": 6
+            }
+          }
+        },
+        "well": {
+          "file": "assets/sprites/well.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 1
+            },
+            "activate": {
+              "row": 1,
+              "frames": 6
+            }
+          }
+        },
+        "tax": {
+          "file": "assets/sprites/tax.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 1
+            },
+            "activate": {
+              "row": 1,
+              "frames": 6
+            }
+          }
+        },
+        "node": {
+          "file": "assets/sprites/node.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 1
+            }
+          }
+        },
+        "deck": {
+          "file": "assets/sprites/deck.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 1
+            }
+          }
+        },
+        "impact": {
+          "file": "assets/sprites/impact.png",
+          "clips": {
+            "burst": {
+              "row": 0,
+              "frames": 8
+            }
+          }
+        },
+        "score": {
+          "file": "assets/sprites/score.png",
+          "clips": {
+            "burst": {
+              "row": 0,
+              "frames": 8
+            }
+          }
+        },
+        "tile": {
+          "file": "assets/sprites/tile.png",
+          "clips": {
+            "burst": {
+              "row": 0,
+              "frames": 6
+            }
+          }
+        },
+        "haste": {
+          "file": "assets/sprites/haste.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 1
+            },
+            "activate": {
+              "row": 1,
+              "frames": 6
+            }
+          }
+        },
+        "thorns": {
+          "file": "assets/sprites/thorns.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 1
+            },
+            "activate": {
+              "row": 1,
+              "frames": 6
+            }
+          }
+        },
+        "felt": {
+          "file": "assets/sprites/felt.png",
+          "clips": {
+            "idle": {
+              "row": 0,
+              "frames": 1
+            }
+          }
+        }
+      }
+    }
   },
   "bigBoard": {
     "comment": "빅 라운드: 외곽 28칸. 일반판 외곽 20칸보다 8칸 확장. 좌표 0~7, 관문/완주는 아래 별도.",
@@ -2791,9 +3356,57 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "x8"
     ],
     "comment": "일반 칸 도착 시 주말에게 기본 +10, 손실 칸 -5. 특수칸·살아 있는 보스 칸·출발/귀환/중앙/관문/완주는 제외. 윷가락·일반/특수칸·업기·전투·판 전체 변화는 매 턴 출처별 부호와 합계를 표시. 보유 weight이며 완주 시 목표 점수에 정산한다."
+  },
+  "coinRules": {
+    "rankMin": 1,
+    "rankMax": 6,
+    "poker": [
+      {
+        "id": "four",
+        "name": "포카드",
+        "n": 80,
+        "m": 0,
+        "x": 1.8
+      },
+      {
+        "id": "straight",
+        "name": "4연속",
+        "n": 40,
+        "m": 0,
+        "x": 1.4
+      },
+      {
+        "id": "three",
+        "name": "트리플",
+        "n": 60,
+        "m": 2,
+        "x": 1
+      },
+      {
+        "id": "twoPair",
+        "name": "투페어",
+        "n": 40,
+        "m": 1,
+        "x": 1
+      },
+      {
+        "id": "pair",
+        "name": "원페어",
+        "n": 20,
+        "m": 0,
+        "x": 1
+      }
+    ],
+    "battle": {
+      "pressure": 0.8,
+      "front": 1.5,
+      "back": 0.75,
+      "monsterVictory": 1.25
+    }
   }
 }
 </script>
+<script src="editor-data.js"></script>
 <script src="boxing-core.js"></script>
 <script src="boxing-game.js"></script>
 <script src="design-view.js"></script>

@@ -39,11 +39,18 @@ def load_scene(game: Game, key='stack', seed=None):
     s['practice_fixed'] = key == 'stack'
     s['forced'] = None if key in ('play', 'stack') else value if category == 'hand' else 'do'
     if key == 'stack': game.place(g, '4'); game.place(s['groups'][1], '5'); game.grow(s['pieces'][1], 400)
-    if key == 'combat': game.place(g, 'a2', 'diagA'); game.grow(s['pieces'][0], 100)
+    if key == 'combat':
+        game.place(g, 'a2', 'diagA')
+        game.grow(s['pieces'][0], 1800)
+        for plan in s['master']['plans']:
+            plan['tiles'] = [dict(pos='C', type='fortune')]
+        s['forced'] = 'gae'
     if key == 'finish':
         game.place(g, 'J'); gate = next(b for b in s['guards'] if b['role'] == 'gate')
         game.grow(s['pieces'][0], max(s['target'] + game.config['overflowStep'], int(game.stats(gate)['maxHp'] / (game.config['pieceAttackWeightCoeff'] * game.config['gateDamageX'])) * 2 + 100))
-    if key == 'failure': s['tosses'] = 1
+    if key == 'failure':
+        s['tosses'] = 1
+        s['guards'] = [guard for guard in s['guards'] if guard['role'] != 'monster']
     if category == 'normal': game.place(g, '3' if value == 'loss' else '1')
     if category == 'tile':
         game.place(g, '4'); s['pieces'][0]['hp'] = max(1, s['pieces'][0]['hp'] - 30)
@@ -64,7 +71,7 @@ def load_scene(game: Game, key='stack', seed=None):
             boss.update(kind=value, name=definition['name'], gimmick=definition['gimmick'], weight=int(definition['weight'] * game.row['bossScale'] + .5)); boss['hp'] = game.stats(boss)['maxHp']
         s['master']['plans'] = [dict(tiles=[], roundTraitId='calm') for _ in s['master']['plans']]
         game.place(g, '1' if value in ('outside', 'detect') else '2')
-        boss.update(pos='10' if value == 'outside' else '5' if value == 'detect' else '4', history=[] if value in ('outside', 'detect') else ['3'], targetPieceId=None)
+        boss.update(pos='10' if value == 'outside' else '4', history=[] if value in ('outside', 'detect') else ['3'], targetPieceId=None)
         s['pieces'][0]['healthScale'] = 6; s['pieces'][0]['hp'] = game.stats(s['pieces'][0])['maxHp']
     if key in ('reward', 'choice', 'shop') or category == 'product':
         s['score'] = s['target'] + game.config['overflowStep']; game.finish_turn()

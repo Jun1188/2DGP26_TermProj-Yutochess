@@ -62,6 +62,7 @@ class App:
 
     def draw_splash(self):
         if self.splash == 'title':
+            self.sprite_frame('pawn', 'idle', 633, 657, 120)
             self.text(504, 558, '윷토체스', GOLD, True)
             self.text(504, 509, '윷코인으로 길을 열고, 말을 완주시키세요.', INK)
             self.button(503, 401, 264, 46, '게임 시작', lambda: setattr(self, 'splash', 'deck'))
@@ -73,7 +74,7 @@ class App:
                 self.box(x, 442, 292, 172, (48, 42, 42))
                 self.sprite_frame(('coin', 'joker', 'deck')[i], 'front', x + 146, 578, 48)
                 self.button(x + 16, 467, 260, 50, deck['name'], lambda key=deck['id']: self.pick_starter(key))
-                self.text(x + 20, 537, f"{deck['theme']}  ·  {deck['coins']}냥  ·  코인 16개", GOLD)
+                self.text(x + 20, 537, f"{deck['theme']}  ·  {deck['coins']}냥  ·  코인 {self.game.rules['deckSize']}개", GOLD)
                 if self.details:
                     self.lines(x + 16, 455, deck['modifier'], 24)
             self.button(174, 390, 142, 34, '세부사항', lambda: setattr(self, 'details', not self.details))
@@ -153,7 +154,6 @@ class App:
         return self.xy(unit['pos'])
 
     def reset_score_feedback(self):
-        self.board_motion = None
         self.key_route = None
         self.preview_revision = None
         self.route_previews = {}
@@ -217,7 +217,7 @@ class App:
         if self.splash or self.action or self.throw_until:
             return
         s = self.game.state
-        if self.edit or (s['phase'] == 'REWARD' and self.board_motion): return
+        if self.edit or self.action is not None: return
         if s['phase'] == 'DRAW':
             self.game.draw_hand()
             duration = DEAL_FLIGHT + DEAL_STAGGER * max(0, len(s['last_draw']) - 1)
@@ -235,7 +235,6 @@ class App:
         self.reduced = not self.reduced
         if self.reduced:
             self.drawing_until = 0
-            self.board_motion = None
             self.roll_start = 0
             self.fx_rows.clear()
             self.metric_start = 0
@@ -311,6 +310,7 @@ class App:
             self.text(890, 665, f"기본 피해 {fx['attack']} / 반격 {fx['counter']}  ·  " + ('적 선공' if fx['bossFirst'] else '아군 선공'))
             rules = g.data['coinRules']['battle']
             self.text(890, 632, f"앞면 ×{rules['front']:g}  /  뒷면 ×{rules['back']:g}  ·  첫 타격", GOLD)
+            self.text(890, 610, f"전투 유효 weight {fx['combatWeight']:,}", MUTED)
             for i, uid in enumerate(fx['coins']):
                 coin = g.sticks[g.item(uid)['type']]
                 x, y = 890 + (i % 2) * 177, 577 - (i // 2) * 33
@@ -325,8 +325,13 @@ class App:
                 self.box(890, 650, round(320 * value / max(1, fx['before'])), 8, RED)
             self.sprite_frame('impact', 'burst', 1052, 571, 96, progress)
         elif kind == 'wagerResult':
-            self.sprite_frame('coin', 'front' if fx['face'] == 'flat' else 'back', 1052, 630, 96)
-            self.text(890, 540, f"첫 타격 ×{fx['factor']:g}", GOLD, True)
+            flipping = not self.reduced and progress < .65
+            coin = g.sticks[g.item(fx['item'])['type']]
+            self.sprite_frame('joker' if coin['rank'] is None else 'coin',
+                              'toss' if flipping else 'front' if fx['face'] == 'flat' else 'back',
+                              1052, 630, 96, progress / .65)
+            if not flipping:
+                self.text(890, 540, f"첫 타격 ×{fx['factor']:g}", GOLD, True)
         elif kind == 'battleEnd':
             self.text(890, 676, '격파' if fx['win'] else '말 쓰러짐', GOLD if fx['win'] else RED, True)
             if fx['win']:
@@ -336,6 +341,8 @@ class App:
             delta = fx.get('delta', 0)
             self.sprite_frame('tile' if kind == 'tile' else 'score', 'burst', 1080, 580, 96, progress)
             self.text(890, 680, f"{delta:+,}", GREEN if delta >= 0 else RED, True)
+            if fx.get('detail'):
+                self.lines(890, 640, fx['detail'], 32, GOLD)
             value = fx.get('value')
             if value:
                 poker = value['poker']['name'] if value['poker'] else '숫자 족보 없음'
@@ -356,6 +363,11 @@ class App:
             g = self.game
             self.text(21, 150, f"시드 {g.state['seed']}  ·  rev {g.state['revision']}", MUTED)
             self.text(21, 127, f"난수 {g.state['rng']}", MUTED)
+        roll = self.game.state.get('roll_detail')
+        if self.details and roll and roll.get('value'):
+            self.text(21, 445, '이번 투척 · 칩 / 배수 / 곱', GOLD)
+            for i, (source, n, m, x) in enumerate(roll['value']['lines'][:6]):
+                self.text(21, 420 - 21 * i, f"{source[:9]} {n:g} / {m:g} / ×{x:.2f}", MUTED)
 
     def draw_hover_path(self, path):
         points = [self.xy(self.game.active()['pos'])] + [self.xy(step['pos']) for step in path]
@@ -384,26 +396,6 @@ class App:
                 return x, y, 'idle'
             ax, ay = self.xy(action['origin'])
             return ax + (x - ax) * progress, ay + (y - ay) * progress, 'walk'
-        motion = self.board_motion
-        travel_xy = None
-        landing = 0
-        if motion:
-            points = motion['points']
-            elapsed = time.monotonic() - motion['start']
-            travel = (len(points) - 1) * motion['step']
-            if self.edit or self.reduced or elapsed >= travel + .14:
-                self.board_motion = None
-            elif elapsed < travel:
-                for layer in ('pieces', 'bosses', 'specials'):
-                    if layer in layers: layers[layer] = motion['before'][layer]
-                step = min(int(elapsed / motion['step']), len(points) - 2)
-                t = min(1, elapsed / motion['step'] - step)
-                eased = t * t * (3 - 2 * t)
-                (ax, ay), (bx, by) = points[step:step + 2]
-                travel_xy = round(ax + (bx - ax) * eased), round(ay + (by - ay) * eased + 4 * math.sin(math.pi * t))
-            else:
-                landing = 1 - (elapsed - travel) / .14
-
         if 'board' in layers:
             for y in range(325, 819, 48):
                 for x in range(290, 857, 48):
@@ -432,14 +424,17 @@ class App:
                 x, y, clip = motion_position(b['id'], True, x, y)
                 if action.get('type') == 'strike' and action.get('pos') == b['pos']:
                     clip = 'hit' if action['side'] == 'player' else 'attack'
-                self.sprite_frame(b['kind'], clip, x, y, 52, progress if clip != 'idle' else 0)
+                self.sprite_frame(b['kind'], clip, x, y, 52, progress if clip != 'idle' else 0 if self.reduced else time.monotonic() % 1)
                 self.text(x - 18, y + 25, str(b['hp']), RED)
         if layers.get('path'): self.draw_hover_path(layers['path'])
         active = self.game.active()
         if 'pieces' in layers:
-            for unit in layers['pieces']:
-                moving = travel_xy is not None and unit['id'] == motion['moving_id']
-                x, y = travel_xy if moving else self.piece_xy(unit)
+            visible = layers['pieces']
+            if action.get('type') == 'step' and not action['enemy'] and action['pos'] == 'END':
+                group = next(g for g in self.game.state['groups'] if g['id'] == action['id'])
+                visible = [*visible, dict(id=group['id'], ids=group['ids'], pos='END')]
+            for unit in visible:
+                x, y = self.piece_xy(unit)
                 if unit['pos'] is not None:
                     x, y, clip = motion_position(unit['id'], False, x, y)
                 else:
@@ -451,11 +446,10 @@ class App:
                 self.text(x - 4 * len(label), y - 21, label)
                 if active and active['id'] == unit['id']:
                     self.box(x - 18, y - 18, 36, 36, GOLD, False)
-        if landing and 'fx' in layers:
-            x, y = points[-1]
-            radius = 19 + round((1 - landing) * (4 + 3 * motion['strength']))
-            color = tuple(round(bg + landing * (fg - bg)) for bg, fg in zip((20, 25, 36), motion['color']))
-            self.box(x - radius, y - radius, radius * 2, radius * 2, color, False)
+        if action.get('type') == 'strike' and action['side'] == 'player' and action['after'] == 0:
+            self.sprite_frame(action['sprite'], 'defeat', *self.xy(action['pos']), 52, progress)
+        if action.get('type') == 'strike' and action.get('defeated'):
+            self.sprite_frame('pawn', 'defeat', *self.xy(action['pos']), 42, progress)
         self.text(280, 825, f"보드 {len(self.game.board['nodes'])}칸  ·  특수칸 {len(self.game.plan_now()['tiles'])}개", GOLD)
         living_ids = {i for group in self.game.living() for i in group['ids']}
         for i in range(4):
@@ -468,7 +462,6 @@ class App:
         if self.edit or self.throw_until or self.game.state.get('rolled') or self.game.state['phase'] not in ('DRAW', 'REVEAL', 'SELECT'): return
         group = next((g for g in self.game.living() if index in g['ids']), None)
         if group is not None:
-            self.board_motion = None
             self.game.state['active'] = group['id']
             self.game.touch()
 
@@ -510,7 +503,7 @@ class App:
                     self.hover_path = projection
                     self.box(900, y, 350, 33, GOLD, False)
                 self.text(900, y + 59, '칸 ' + str(len(projection['path'])) + ' / W ' + str(projection['before']) + ' → ' + str(projection['after']), MUTED)
-                self.text(900, y + 39, '예상 정산 +' + str(projection['score_gain']) + ' / 전투 ' + str(len(projection['state']['events'])), MUTED)
+                self.text(900, y + 39, '내기 없이 예상 정산 +' + str(projection['score_gain']) + ' / 전투 ' + str(len(projection['state']['events'])), MUTED)
         elif s['phase'] in ('PREP', 'REWARD'):
             ready = s['phase'] == 'REWARD' or len(s['deck']) >= g.rules['minDeckSize']
             title = ('이 덱으로 출전' if s['phase'] == 'PREP' else f"보상 수령  +{s['reward']['total']}냥")
@@ -624,7 +617,7 @@ class App:
             if concealed:
                 order = s['last_draw'].index(uid)
                 end = self.drawing_until - DEAL_STAGGER * (len(s['last_draw']) - 1 - order)
-                left = 0 if self.reduced else max(0., min(1., (end - time.monotonic()) / DEAL_FLIGHT)) ** 2
+                left = 0 if self.reduced else max(0., min(1., (end - time.monotonic()) / DEAL_FLIGHT))
                 cx = round((x + w / 2) * (1 - left) + (deck_x + deck_w / 2) * left)
                 cy = round((y + h / 2) * (1 - left) + (deck_y + deck_h / 2) * left)
                 self.sprite_frame('deck', 'idle', cx, cy, 68)
@@ -681,6 +674,8 @@ class App:
             value = detail['value']
             self.text(693, 575, f"{value['n']:,} × {value['m']:g} × {value['x']:.2f}", MUTED)
             self.text(693, 552, f"윷 성장 +{value['gain']:,}", GREEN)
+            if value['poker']:
+                self.text(693, 534, value['poker']['name'], GOLD)
         else:
             self.text(693, 598, detail.get('skipped', '이동 경로를 고르세요.'), MUTED)
 
@@ -776,14 +771,13 @@ class App:
                 self.p.update_canvas()
                 return
         self.tick_motion(now)
-        finishing = self.game.state['phase'] == 'REWARD' and self.board_motion is not None
         if self.testing and not self.action and not self.throw_until:
             self.tester_sidebar()
         else:
             self.sidebar()
-        if not finishing and not self.action and not self.throw_until:
+        if not self.action and not self.throw_until:
             self.right_panel()
-        between = self.game.state['phase'] in ('REWARD', 'CHOICE', 'TRAIT', 'PREP', 'SHOP') and not self.edit and not finishing
+        between = self.game.state['phase'] in ('REWARD', 'CHOICE', 'TRAIT', 'PREP', 'SHOP') and not self.edit
         layers = visible_layers(snapshot_layers(self.game, self.hover_path), self.layers)
         if 'fx' in layers and not between: self.draw_score_effect()
         if 'ui' in layers:
@@ -814,7 +808,7 @@ class App:
                 for key in self.game.data['presentation']['sprites']['objects']:
                     self.load_art(key)
             else:
-                for key in ('coin', 'joker', 'deck'):
+                for key in ('coin', 'joker', 'deck', 'pawn'):
                     try:
                         self.load_art(key)
                     except (OSError, RuntimeError):

@@ -87,7 +87,10 @@ class Game:
         self.touch()
 
     def living(self): return [g for g in self.state['groups'] if g['ids'] and g['pos'] != 'END']
-    def active(self): return next((g for g in self.living() if g['id'] == self.state['active']), next(iter(self.living()), None))
+    def active(self):
+        groups = self.living()
+        default = min(groups, key=lambda g: (-self.weight(g), g['id']), default=None)
+        return next((g for g in groups if g['id'] == self.state['active']), default)
     def weight(self, group): return sum(self.state['pieces'][i]['weight'] for i in group['ids'])
     def carrier(self, group): return min(group['ids'], key=lambda i: (-self.state['pieces'][i]['weight'], i))
     @staticmethod
@@ -111,8 +114,7 @@ class Game:
         for kind, count in deck['sticks'].items():
             for _ in range(count): s['deck'].append(self.add_item(kind))
         s['templates'] = [dict(id=i, level=0, baseWeight=c['pieceBaseWeight'], baseHealth=c['pieceBaseHealth'], baseAttack=c['pieceBaseAttack'], healthCoeff=c['pieceHealthWeightCoeff'], attackCoeff=c['pieceAttackWeightCoeff'], healthScale=1, attackScale=1, moveSpeed=c['pieceMoveSpeed'], traits=[]) for i in range(4)]
-        if not practice:
-            self.offer_risks()
+        self.offer_risks()
         if prepare:
             s.update(phase='TRAIT', target=self.row['target'])
         else:
@@ -160,7 +162,7 @@ class Game:
                 unit.update(baseHealth=b['baseHealth'], baseAttack=b['baseAttack'], healthCoeff=0, attackCoeff=0,
                             healthFactor=1, attackFactor=1, visionRange=b['visionRange'])
             unit['hp'] = self.stats(unit)['maxHp']; s['guards'].append(unit)
-        candidates = [n['id'] for n in self.board['nodes'] if n['id'] not in {'0', 'J', 'C', 'G', 'END'} and not any(b['pos'] == n['id'] for b in s['guards'])]
+        candidates = [n['id'] for n in self.board['nodes'] if n['id'] not in {'0', 'J', 'C', 'G', 'END'}]
         plans = []
         for index in range(self.data['gameMaster']['planCount']):
             pinned = deepcopy(self.row.get('tilePlacements', []))
@@ -231,15 +233,20 @@ class Game:
         s = self.state; h = pending['hand']
         n = h['chips'] + finish * (self.rules['finishChipsPerPiece'] + (100 if 'tortoise' in s['charms'] else 0)) * (2 if s['risk']['id'] == 'rush' else 1)
         m, x = h['mult'] + self.sum_trait('addMultPerLevel'), 1
+        lines = [(h['name'] + ' 기본', n, m, 1)]
         poker = self.poker(pending['items'])
         if poker:
             n += poker['n']; m += poker['m']; x *= poker['x']
+            lines.append((poker['name'], poker['n'], poker['m'], poker['x']))
         for uid, face in zip(pending['items'], pending['faces']):
             item = self.item(uid); stick = self.sticks[item['type']]
+            before = (n, m, x)
             for level in self.data['stickUpgrade']['levels']:
                 if level['level'] <= item['level']:
                     n += level['bonus'].get('chips', 0); m += level['bonus'].get('addMult', 0); x *= level['bonus'].get('xMult', 1)
             if stick['trigger'] in ('always', face): n += stick['chips']; m += stick['addMult']; x *= stick['xMult']
+            if before != (n, m, x):
+                lines.append((stick['name'], n - before[0], m - before[1], x / before[2]))
         for family in self.data['families']:
             count = sum(self.sticks[self.item(uid)['type']]['family'] == family['id'] for uid in pending['items'])
             tiers = [int(k) for k in family['bonus'] if int(k) <= count]
@@ -256,7 +263,7 @@ class Game:
         x *= 1 + self.sum_trait('growthPerLevel')
         if h['id'] in self.rules['extraTossOn']: x *= 1 + self.sum_trait('bigHandXPerLevel')
         x *= (1 + (self.rules['scoring']['stackSupportBonus'] + self.sum_trait('supportPerLevel') + (.25 if s['risk']['id'] == 'piggyback' else 0)) * (size - 1)) * (self.factor(piece, 'growthX') if piece else 1)
-        return dict(n=n, m=m, x=x, poker=poker, gain=min(self.config['maxWeight'], math.floor(n * m * x)))
+        return dict(n=n, m=m, x=x, poker=poker, lines=lines, gain=min(self.config['maxWeight'], math.floor(n * m * x)))
 
     def toss(self, forced=None):
         s = self.state
@@ -308,8 +315,8 @@ class Game:
     def route_options(self, group=None):
         g = group or self.active()
         if g is None: return []
-        ids = ['outer' if g['pos'] in ('5', '10') else g['route']]
         branch = self.board['branchOnStop'].get(g['pos'])
+        ids = ['outer' if branch and g['pos'] in self.board['routes']['outer'] else g['route']]
         if self.state['pending'] and self.state['pending']['hand']['move'] >= 0 and branch and self.state['risk']['id'] != 'shortcut' and not self.boss_at(g['pos']): ids.append(branch)
         seen, out = set(), []
         for key in ids:
@@ -376,7 +383,10 @@ class Game:
         self.grow(p, effect.get('weight', 0))
         p['hp'] = max(0, min(self.stats(p)['maxHp'], p['hp'] + effect.get('heal', 0) - effect.get('damage', 0)))
         p['moveBonus'] = min(3, p['moveBonus'] + effect.get('speed', 0)); self.cleanup()
-        self.change(source, p['weight'] - before, label); self.log(source + ' ' + label)
+        self.change(source, p['weight'] - before, label)
+        if tile:
+            s['feedback'][-1]['detail'] = effect['effect']
+        self.log(source + ' ' + label)
 
     def finish_steps(self, steps):
         while True:
@@ -415,7 +425,7 @@ class Game:
             return max(1, damage)
 
         wager = yield dict(type='wager', title=boss['name'], coins=s['hand'][:], pos=boss['pos'],
-                           group=group_name, playerHp=hp(), enemyHp=boss['hp'],
+                           group=group_name, playerHp=hp(), enemyHp=boss['hp'], combatWeight=sum(math.floor(s['pieces'][i]['weight'] * rules['pressure']) for i in group['ids']),
                            attack=player_attack(), counter=enemy_attack(), bossFirst=boss_first)
         factor = 1
         if wager in s['hand']:
@@ -429,12 +439,12 @@ class Game:
                 old = boss['hp']
                 damage = min(old, max(1, math.floor(player_attack() * factor)))
                 boss['hp'] -= damage; factor = 1
-                event = dict(type='strike', side='player', damage=damage, before=old, after=boss['hp'], pos=boss['pos'], id=boss['id'])
+                event = dict(type='strike', side='player', damage=damage, before=old, after=boss['hp'], pos=boss['pos'], id=boss['id'], sprite=boss['kind'])
             else:
-                old = hp()
+                old, ids = hp(), group['ids'][:]
                 damage = min(old, enemy_attack())
                 self.damage(group, damage)
-                event = dict(type='strike', side='enemy', damage=damage, before=old, after=hp(), pos=boss['pos'], id=group['id'])
+                event = dict(type='strike', side='enemy', damage=damage, before=old, after=hp(), pos=boss['pos'], id=group['id'], defeated=[i for i in ids if i not in group['ids']])
             events.append(event)
             yield event
             player_turn = not player_turn
@@ -554,7 +564,7 @@ class Game:
                     offset = len(s['feedback'])
                     self.apply_tile(g)
                     for feedback in s['feedback'][offset:]:
-                        yield dict(type='tile', title=feedback['label'], delta=feedback['delta'], pos=g['pos'])
+                        yield dict(type='tile', title=feedback['label'], delta=feedback['delta'], detail=feedback.get('detail'), pos=g['pos'])
 
             partner = next((x for x in s['groups'] if x is not g and g['pos'] not in (None, 'END')
                             and self.same(x['pos'], g['pos'])), None) if g['ids'] and path else None
@@ -572,7 +582,7 @@ class Game:
                 offset = len(s['feedback'])
                 self.apply_tile(g)
                 for feedback in s['feedback'][offset:]:
-                    yield dict(type='tile', title=feedback['source'], delta=feedback['delta'], pos=g['pos'])
+                    yield dict(type='tile', title=feedback['source'], delta=feedback['delta'], detail=feedback.get('detail'), pos=g['pos'])
             if g['ids'] and g['pos'] in ('G', 'END') and not self.boss_at('G'):
                 p = s['pieces'][self.carrier(g)]
                 base = self.calculate(s['pending'], p, len(g['ids']))
@@ -592,10 +602,12 @@ class Game:
                       stationary_fight=not path and any(not e['boss_first'] for e in s['events']))
         if s['score'] < s['target']:
             yield from self.enemy_steps()
-            offset = len(s['feedback'])
+            offset, old_plan = len(s['feedback']), s['master']['index']
             self.master_phase()
             for feedback in s['feedback'][offset:]:
                 yield dict(type='tile', title=feedback['source'], delta=feedback['delta'])
+            if s['master']['index'] != old_plan:
+                yield dict(type='tile', title='특수칸 재배치', detail=self.field()['name'], delta=0)
         self.finish_turn(run_enemies=False)
         return dict(path=path, arrival=arrival, before=before, after=self.weight(g),
                     score_gain=s['score'] - before_score, group=group_name, value=value)

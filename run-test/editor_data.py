@@ -19,7 +19,9 @@ def validate_data(data):
             if not 0 <= coin["pFlat"] <= 1 or (coin["rank"] is not None and coin["rank"] not in range(1, 7)):
                 raise ValueError("잘못된 코인 숫자 또는 앞면 확률")
         for deck in data["starterDecks"]:
-            if not set(deck["sticks"]) <= coin_ids or sum(deck["sticks"].values()) != data["rules"]["deckSize"]:
+            if (not set(deck["sticks"]) <= coin_ids
+                    or any(type(count) is not int or count < 0 for count in deck["sticks"].values())
+                    or sum(deck["sticks"].values()) != data["rules"]["deckSize"]):
                 raise ValueError("시작 덱 코인 유형 또는 개수 오류")
         for board_name in ("board", "bigBoard"):
             board = data[board_name]
@@ -94,6 +96,7 @@ def edit_board(board, action, first, second=None):
         data["nodes"].append({key: (by_id[first][key] + by_id[second][key]) / 2 for key in ("x", "y")} | {"id": ident})
     else:
         protected = ANCHORS | set(data["branchOnStop"]) | {"C"}
+        protected.update(path[-1] for path in data['drawPaths'].values())
         if first in protected or by_id[first].get("aliasOf") or any(n.get("aliasOf") == first for n in data["nodes"]):
             raise ValueError("출발·완주·갈림길·별칭 칸은 보호됩니다.")
         for path in paths:

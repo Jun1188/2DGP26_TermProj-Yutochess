@@ -55,7 +55,7 @@
     }
     function reset(seed) {
       s={version:3,lastFeedback:[],lastEnemyTurns:[],seed:seed>>>0,rng:seed>>>0,serial:0,revision:0,round:0,phase:'MENU',handFlow:1,lastDraw:[],practice:false,activeGroupId:null,lastRoll:null,lastTurn:null,turn:0,startedAt:Date.now(),
-        collection:[],deck:[],capacity:R.startingDeckMax,deckTraits:[],charms:[],coins:D.economy.startCoins,
+        collection:[],deck:[],rolled:[],rollFaces:[],used:[],capacity:R.startingDeckMax,deckTraits:[],charms:[],coins:D.economy.startCoins,
         templates:Array.from({length:R.piecesPerPlayer},(_,id)=>({id,level:0,baseWeight:C.pieceBaseWeight,baseHealth:C.pieceBaseHealth,baseAttack:C.pieceBaseAttack,
           healthCoeff:C.pieceHealthWeightCoeff,attackCoeff:C.pieceAttackWeightCoeff,moveSpeed:C.pieceMoveSpeed,healthScale:1,attackScale:1,traits:[]})),
         master:null,pieces:[],groups:[],guards:[],hand:[],draw:[],selected:[],pending:null,riskOffers:[],trait:null,target:0,score:0,total:0,tosses:0,swaps:0,
@@ -127,14 +127,15 @@
     function calculate(pending,st=s,p=null,size=1,finishCount=0) {
       let n=pending.hand.chips+finishCount*(R.finishChipsPerPiece+(st.charms.includes('tortoise')?100:0))*(st.trait?.id==='rush'?2:1);
       let m=pending.hand.mult+sumTrait('addMultPerLevel',st),x=1;
-      const lines=[pending.hand.name+' N '+n+' / M '+m], bonus=poker(pending.items,st);
+      const lines=[pending.hand.name+' · 시작 '+n+'칩 / '+m+'배수'], bonus=poker(pending.items,st);
       if(bonus){n+=bonus.n;m+=bonus.m;x*=bonus.x;lines.push(bonus.name+' · +'+bonus.n+'칩 / +'+bonus.m+'배수 / ×'+bonus.x);}
       pending.items.forEach((uid,index)=>{
         const i=item(uid,st),b=stickById[i.type],up=upgradeBonus(i);
         n+=up.n;m+=up.m;x*=up.x;
         const on=b.trigger==='always'||b.trigger===pending.faces[index];
         if(on){n+=b.chips;m+=b.addMult;x*=b.xMult;}
-        lines.push(b.name+' '+(pending.faces[index]==='flat'?'배':'등')+(on?' 발동':' 미발동'));
+        const dn=up.n+(on?b.chips:0),dm=up.m+(on?b.addMult:0),dx=up.x*(on?b.xMult:1);
+        if(dn||dm||dx!==1)lines.push(b.name+' · +'+dn+'칩 / +'+dm+'배수 / ×'+dx);
       });
       for(const f of D.families){const count=pending.items.filter(uid=>stickById[item(uid,st).type].family===f.id).length;const tier=Object.keys(f.bonus).map(Number).filter(v=>v<=count).sort((a,b)=>b-a)[0];if(tier){const b=f.bonus[tier];n+=b.chips||0;m+=b.addMult||0;x*=b.xMult||1;}}
       if(pending.hand.id==='backdo')m+=4;
@@ -199,7 +200,8 @@
     }
     function routeOptions(g,st=s) {
       if(!g)return [];
-      const current=['5','10'].includes(g.pos)?'outer':g.route,ids=[current],branch=g.pos!=null?board(st).branchOnStop[g.pos]:null;
+      const branch=g.pos!=null?board(st).branchOnStop[g.pos]:null;
+      const current=branch&&board(st).routes.outer.includes(g.pos)?'outer':g.route,ids=[current];
       if(st.pending?.hand.move>=0&&branch&&st.trait.id!=='shortcut'&&!st.guards.some(b=>b.hp>0&&samePos(b.pos,g.pos)))ids.push(branch);
       const seen=new Set();
       return [...new Set(ids)].filter(id=>{const route=board(st).routes[id],index=g.pos==null?0:route.indexOf(g.pos);if(index<0)return false;const key=route.slice(index).join('>');if(seen.has(key))return false;seen.add(key);return true;}).map(id=>({id,name:id===branch?'지름길':'현재 길'}));
@@ -236,7 +238,7 @@
       g.ids=g.ids.filter(id=>!st.pieces[id].dead);st.groups=st.groups.filter(g=>g.ids.length);return g.ids.length>0;
     }
     function makeMaster() {
-      const candidates=board().nodes.map(n=>n.id).filter(id=>!['0','J','C','G','END'].includes(id)&&!s.guards.some(b=>b.pos===id));
+      const candidates=board().nodes.map(n=>n.id).filter(id=>!['0','J','C','G','END'].includes(id));
       const plans=[];
       for(let i=0;i<D.gameMaster.planCount;i++){
         const tiles=copy(row().tilePlacements||[]),count=row().tileCount-tiles.length;
@@ -273,7 +275,7 @@
       if(effect.heal)p.hp=Math.min(stats(p,st).maxHp,p.hp+effect.heal);
       if(effect.damage)p.hp=Math.max(0,p.hp-effect.damage);
       if(effect.speed)p.moveBonus=Math.min(3,(p.moveBonus||0)+effect.speed);
-      events.push({type:'master',title:'특수칸 · '+effect.name,message:effect.effect});log('마스터 특수칸 '+effect.name+' → 말 '+'ABCD'[p.id]+' · '+effect.effect,st);removeDepleted(st);feedback(st,'특수칸',p.weight-before,effect.name+' · '+effect.effect);
+      events.push({type:'master',title:'특수칸 · '+effect.name,message:effect.effect});log('마스터 특수칸 '+effect.name+' → 말 '+'ABCD'[p.id]+' · '+effect.effect,st);removeDepleted(st);feedback(st,'특수칸',p.weight-before,effect.name);st.lastFeedback.at(-1).detail=effect.effect;
     }
     function masterPhase(st,events) {
       if(!st.master)return;
@@ -316,7 +318,7 @@
         return Math.max(1,damage);
       }
       const wager=yield {type:'wager',title:boss.name,coins:[...st.hand],pos:boss.pos,group:groupName,playerHp:hp(),enemyHp:boss.hp,
-        attack:playerAttack(),counter:enemyAttack(),bossFirst};
+        attack:playerAttack(),counter:enemyAttack(),combatWeight:g.ids.reduce((sum,id)=>sum+Math.floor(st.pieces[id].weight*rules.pressure),0),bossFirst};
       let factor=1;
       if(st.hand.includes(wager)){
         st.hand.splice(st.hand.indexOf(wager),1);st.used.push(wager);
@@ -330,8 +332,8 @@
           hit=Math.min(boss.hp,attack);boss.hp-=hit;st.record.maxHit=Math.max(st.record.maxHit,hit);
           yield {type:'strike',side:'player',title:groupName+' 타격',damage:hit,before,after:boss.hp,pos:boss.pos,id:boss.id};
         }else{
-          const before=hp();counter=Math.min(before,enemyAttack());applyDamage(g,counter,st);
-          yield {type:'strike',side:'enemy',title:boss.name+' 타격',damage:counter,before,after:hp(),pos:boss.pos,id:g.id};
+          const before=hp(),ids=[...g.ids];counter=Math.min(before,enemyAttack());applyDamage(g,counter,st);
+          yield {type:'strike',side:'enemy',title:boss.name+' 타격',damage:counter,before,after:hp(),pos:boss.pos,id:g.id,defeated:ids.filter(id=>!g.ids.includes(id))};
         }
         playerTurn=!playerTurn;
       }
@@ -418,7 +420,7 @@
           if(at())battle=yield* fight(g,at(),st);
           if(g.ids.length&&special()){
             const offset=st.lastFeedback.length;applyTile(g,st,[]);
-            for(const f of st.lastFeedback.slice(offset))yield {type:'tile',title:f.label,delta:f.delta,pos:g.pos};
+            for(const f of st.lastFeedback.slice(offset))yield {type:'tile',title:f.label,delta:f.delta,detail:f.detail,pos:g.pos};
           }
         }
         const partner=g.ids.length&&path.length&&st.groups.find(x=>x!==g&&g.pos!=null&&g.pos!=='END'&&samePos(x.pos,g.pos));
@@ -451,8 +453,9 @@
       let enemyTurns=[];
       if(st.score<st.target){
         enemyTurns=yield* enemyPhase(st);
-        const offset=st.lastFeedback.length;masterPhase(st,[]);
+        const offset=st.lastFeedback.length,oldPlan=st.master.index;masterPhase(st,[]);
         for(const f of st.lastFeedback.slice(offset))yield {type:'tile',title:f.source,delta:f.delta};
+        if(st.master.index!==oldPlan)yield {type:'tile',title:'특수칸 재배치',detail:field(st).name,delta:0};
       }
       updateRecord(st);
       const turnEnd={playerHp:g.ids.reduce((n,id)=>n+st.pieces[id].hp,0),playerMaxHp:g.ids.reduce((n,id)=>n+stats(st.pieces[id],st).maxHp,0),
@@ -472,7 +475,7 @@
     }
     function recordTurn(p) {
       s.lastTurn={turn:s.turn,hand:s.pending.hand.id,group:p.groupName,n:p.value.n,m:p.value.m,x:p.value.x,poker:p.value.poker,
-        gain:p.value.gain,weightBefore:p.weightBefore,weightAfter:p.weightAfter,scoreGain:p.scoreGain,arrival:p.arrival,
+        gain:p.value.gain,lines:p.value.lines,weightBefore:p.weightBefore,weightAfter:p.weightAfter,scoreGain:p.scoreGain,arrival:p.arrival,
         steps:p.path.length,stationaryFight:!p.path.length&&!!p.battle,skipped:!!s.lastRoll.skipped,events:p.events||[]};
     }
     function* playMove(gid,routeId) {
@@ -543,18 +546,22 @@
     function removePieceTrait(id,index) {if(s.phase!=='SHOP'||!s.templates[id]?.traits[index])return;s.templates[id].traits.splice(index,1);log('말 '+'ABCD'[id]+' 특성 삭제.');touched();}
     function scenario(kind,practice=false) {
       const [category,value,ref]=kind.split(':');
-      reset(C.defaultSeed);chooseDeck(category==='starter'?value:'woodcutter');
+      reset(C.defaultSeed);
       if(category==='round')s.round=Number(value);
       else if(category==='boss')s.round=1;
       else if(category==='field')s.round=3;
+      chooseDeck(category==='starter'?value:'woodcutter');
       const riskId=category==='risk'?value:'standard';s.riskOffers=[riskId];chooseRisk(riskId);startRound();
       s.practice=practice;s.practiceScene=kind;s.practiceFixed=practice&&kind==='stack';s.lastEnemyTurns=[];s.lastFeedback=[];
       const g=s.groups[0];
       const place=(unit,pos,route='outer')=>{unit.pos=pos;unit.route=route;unit.history=board().routes[route].slice(0,board().routes[route].indexOf(pos)).map(p=>({pos:p==='0'?null:p,route}));};
       if(kind==='finish'){place(g,'J');grow(s.pieces[0],Math.max(s.target+C.overflowStep,Math.ceil(stats(s.guards.find(b=>b.role==='gate')).maxHp/(C.pieceAttackWeightCoeff*C.gateDamageX))*2));}
-      if(kind==='combat'){place(g,'a2','diagA');grow(s.pieces[0],100);}
+      if(kind==='combat'){
+        place(g,'a2','diagA');grow(s.pieces[0],1800);
+        for(const plan of s.master.plans)plan.tiles=[{pos:'C',type:'fortune'}];
+      }
       if(kind==='stack'){place(g,'4');place(s.groups[1],'5');grow(s.pieces[1],400);}
-      if(kind==='failure')s.tosses=1;
+      if(kind==='failure'){s.tosses=1;s.guards=s.guards.filter(g=>g.role!=='monster');}
       if(category==='tile'){
         place(g,'4');s.pieces[0].hp=Math.max(1,s.pieces[0].hp-30);
         s.master.plans=s.master.plans.map(p=>({tiles:[{pos:'5',type:value}],roundTraitId:'calm'}));
@@ -568,13 +575,13 @@
       }
       if(category==='normal')place(g,value==='loss'?'3':'1');
       if(category==='boss'){
-        const boss=s.guards.find(b=>b.role==='extra');
         const type=D.guardians.find(b=>b.id===value&&b.kind==='boss');
+        const boss=s.guards.find(b=>b.role===(type?'extra':'monster'));
         if(type){const old=D.guardians.find(b=>b.id===boss.kind);boss.healthFactor*=type.healthX/old.healthX;boss.attackFactor*=type.attackX/old.attackX;boss.weight=Math.round(type.weight*row().bossScale);boss.kind=type.id;boss.name=type.name;boss.gimmick=type.gimmick;boss.hp=stats(boss).maxHp;}
         s.master.plans=s.master.plans.map(()=>({tiles:[],roundTraitId:'calm'}));
         place(g,value==='outside'||value==='track'?'1':'2');
         boss.pos=value==='outside'||value==='track'?'10':'4';boss.history=['3'];
-        if(value==='detect'){place(g,'1');boss.pos='5';boss.history=[];}
+        if(value==='detect'){place(g,'1');boss.pos='4';boss.history=[];}
         boss.targetPieceId=value==='track'?0:null;
         const p=s.pieces[0];p.healthScale=6;p.hp=stats(p).maxHp;
       }
@@ -583,7 +590,7 @@
         s.coins=100;
         if(category==='product')s.shop[0]={kind:value,ref,index:0,sold:false};
       }
-      log('[장면] '+kind+' · 플레이어 고정 결과는 체험 UI에 표시. 일반 보스 윷은 난수.');touched();
+      log('[장면] '+kind+' · 고정 투척은 체험 UI에서 확인.');touched();
     }
     function replaceState(next) {s=next;s.lastDraw??=[];s.handFlow=1;touched();}
     function reconcile() {if(['DRAW','REVEAL','SELECT','MOVE'].includes(s.phase)&&(s.score>=s.target||!living().length||(s.phase!=='MOVE'&&s.tosses<=0)))finishTurn(true);}

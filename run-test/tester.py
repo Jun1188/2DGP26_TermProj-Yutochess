@@ -2,7 +2,6 @@
 import argparse
 from copy import deepcopy
 import json
-from pathlib import Path
 
 from app import App, GOLD, MUTED
 from editor_data import edit_board, validate_data, write_data
@@ -179,12 +178,22 @@ class TesterApp(App):
         unit = self.edit_unit()
         self.button(900, 748, 350, 30, '편집 대상 ' + str(unit['id']) + ' (다음)', lambda: setattr(self, 'edit_index', self.edit_index + 1))
         self.lines(900, 722, '보드 칸을 클릭하면 선택한 말/보스를 이동합니다.', 26)
-        for row, (key, delta, title) in enumerate([('weight', 100, '보유 W'), ('healthScale', .1, '추가 HP 배율'), ('attackScale', .1, '추가 공격 배율')] + ([('visionRange', 1, '시야')] if unit.get('role') == 'extra' else [])):
+        for row, (key, delta, title) in enumerate([('weight', 100, '보유 W'), ('healthScale', .1, '추가 HP 배율'), ('attackScale', .1, '추가 공격 배율')] + ([('visionRange', 1, '시야')] if unit.get('role') == 'monster' else [])):
             y = 640 - row * 52
             self.text(900, y + 25, title + ' ' + str(unit.get(key)))
             self.button(900, y - 7, 60, 27, '-', lambda key=key, delta=delta: self.adjust(key, -delta))
             self.button(970, y - 7, 60, 27, '+', lambda key=key, delta=delta: self.adjust(key, delta))
         self.lines(900, 405, 'HP/공격 ' + str(self.game.stats(unit)) + '\n받은 피해량을 보존합니다.', 28)
+        state = self.game.state
+        self.text(900, 332, f"경과 턴 {state['turn']}  /  남은 투척 {state['tosses']}", GOLD)
+        for i, (key, delta, title) in enumerate((('turn', -1, '턴 -'), ('turn', 1, '턴 +'),
+                                                 ('tosses', -1, '투척 -'), ('tosses', 1, '투척 +'))):
+            self.button(900 + i * 81, 294, 76, 27, title, lambda k=key,d=delta: self.edit_clock(k, d))
+
+    def edit_clock(self, key, delta):
+        state = self.game.state
+        state[key] = max(0, min(99, state[key] + delta))
+        self.game.touch()
 
     def teleport(self, pos):
         unit = self.edit_unit()
@@ -199,7 +208,6 @@ class TesterApp(App):
                 self.game.place(group, pos, route)
 
     def diagnostic_step(self, kind):
-        self.board_motion = None
         self.key_route = None
         s = self.game.state; s['feedback'] = []; s['events'] = []
         if kind == 'enemy': self.game.enemy_phase()
