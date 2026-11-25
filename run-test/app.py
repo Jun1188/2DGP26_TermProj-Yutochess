@@ -180,6 +180,8 @@ class App:
         if self.loading_bar >= 1:
             if not self.testing:
                 self.game.start(starter=self.starter, prepare=True)
+                deck = next(row for row in self.game.data['starterDecks'] if row['id'] == self.starter)
+                self.announce(f"{deck['name']} · {len(self.game.state['deck'])}장")
             self.splash = None
             self.reset_score_feedback()
 

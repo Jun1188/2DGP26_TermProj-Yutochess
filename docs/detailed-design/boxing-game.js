@@ -595,7 +595,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       const rows=st.riskOffers.map(id=>{
         const risk=D.riskChoices.find(row=>row.id===id);
         return {label:esc(risk.name)+' 선택',action:'risk',value:id,
-          body:'<p class="yuto-risk-up">얻는 것 · '+esc(risk.upside||'보상 ×'+fix(risk.rewardX))+'</p><p class="yuto-risk-down">감수할 것 · '+esc(risk.downside||'목표 ×'+fix(risk.targetX))+'</p>'+
+          body:'<p>'+graphic(['node','fortune','warning'][Math.min(2,risk.risk)],'idle',52)+'</p><p class="yuto-risk-up">얻는 것 · '+esc(risk.upside||'보상 ×'+fix(risk.rewardX))+'</p><p class="yuto-risk-down">감수할 것 · '+esc(risk.downside||'목표 ×'+fix(risk.targetX))+'</p>'+
           (playPane==='risk-detail'?'<p>'+esc(risk.effect)+'</p>':'')};
       });
       return picker(core.row().id+' · 리스크 선택',rows,button(playPane?'상세 닫기':'리스크 상세','play-detail','risk-detail'),'다음 조건');
@@ -800,6 +800,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     previewChoice=null;inspectedPos=null;
     if(!core.toss(hand)){render();return;}
     hover=null;throwing={items:s().rollBatch.items,flipping:!reduced()};render();
+    if(compact())root.querySelector('.yuto-main-board')?.scrollIntoView({block:'center',behavior:'instant'});
     animateFor(reduced()?100:D.presentation.motion.tossMs,advanceSpriteFrames,()=>{
       throwing.flipping=false;render();
       timer=setTimeout(()=>{throwing=null;resolveRoll();},s().phase==='MOVE'?(reduced()?500:650):190);
