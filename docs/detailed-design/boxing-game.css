@@ -504,3 +504,63 @@ html:has(#boxingGame.choosing-route) { overflow-anchor: none; scroll-behavior: a
 .box-loss-marker { fill: var(--red); font: bold 12px Consolas, monospace; pointer-events: none; }
 .yuto-roll-docked { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .4rem 0 .7rem; }
 .yuto-roll-docked .box-faces { flex-wrap: wrap; }
+
+/* Focused play keeps the board and the current decision in one column. */
+#boxingGame.yuto-focus-mode {
+  --yuto-felt: #172d2a; --yuto-ink: #f4e7ca; --yuto-jade: #b4dfbb;
+  position: relative; background: var(--yuto-felt); color: var(--yuto-ink);
+}
+#boxingGame.yuto-focus-mode .box-stage:empty { display: none; }
+#boxingGame.yuto-focus-mode .box-play-controls { padding: 0; margin: 0; }
+#boxingGame.yuto-focus-mode .box-map-viewport { position: relative; overflow: clip; }
+#boxingGame.yuto-focus-mode .box-map-viewport > div > svg {
+  display: block; width: 100%; max-height: min(55svh, 570px); margin: auto;
+}
+#boxingGame.yuto-focus-mode :is(.box-node-label, .box-loss-marker) { display: none; }
+#boxingGame.yuto-focus-mode .box-map-space:is([data-value="0"],[data-value="C"],[data-value="G"],[data-value="END"]) .box-node-label { display: initial; }
+.yuto-main-metrics { display: flex; justify-content: center; align-items: baseline; gap: .5rem 1.6rem; flex-wrap: wrap; padding: .6rem; }
+.yuto-main-metrics b { color: var(--yuto-jade); font-size: 1.3em; font-variant-numeric: tabular-nums; }
+.yuto-pick { max-width: 44rem; margin: 0 auto; padding: .55rem 1rem 1rem; text-align: center; }
+.yuto-pick h4 { margin: .2rem 0 .35rem; color: var(--yuto-ink); }
+.yuto-pick p { margin: .35rem 0; }
+.yuto-actions { display: flex; justify-content: center; gap: .4rem; flex-wrap: wrap; margin-top: .55rem; }
+.yuto-slots, .yuto-count { color: var(--yuto-jade); font-variant-numeric: tabular-nums; }
+.yuto-read-card {
+  display: inline-grid; grid-template-columns: auto 76px 1fr; gap: .5rem; position: relative; align-items: center;
+  width: min(100%, 372px); border: 1px solid #718073; padding: .28rem .68rem;
+  border-radius: .6rem; background: #203b35; color: #fff1d3; text-align: left;
+}
+.yuto-read-card .yuto-rank { font-size: 1.9rem; text-align: center; min-width: 2rem; }
+.yuto-read-card strong, .yuto-read-card small, .yuto-read-card div > span { display: block; }
+.yuto-read-card.is-selected { border-color: #f6cd74; background: #35503b; transform: translateY(-4px); }
+.yuto-read-card.has-selection-fx { animation: yuto-select .28s ease-out; }
+.yuto-read-card.has-selection-fx > .yuto-sprite:nth-of-type(2) { position: absolute; left: 3.4rem; animation: yuto-select-spark .3s ease-out both; }
+.yuto-draw { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: center; }
+.yuto-dealing .box-hand > article { min-height: 45px; max-height: 72px; }
+.yuto-risk-up { color: #b9e8b9; } .yuto-risk-down { color: #f5c4a4; }
+#boxingGame :is(.yuto-roll-overlay, .yuto-live-fx) {
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  max-width: calc(100% - 1rem); min-width: min(82%, 310px);
+  pointer-events: none; text-align: center;
+}
+#boxingGame .yuto-alert { color: #ffe1d8; border: 2px solid #ff716c; background: #3d1619f5; }
+#boxingGame .yuto-lucky { color: #fff2ba; border: 2px solid #eeb754; background: #3d2d14f5; }
+.yuto-alert strong, .yuto-lucky strong { font-size: clamp(1.15rem, 4vw, 1.9rem); }
+.yuto-equation { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .36rem; min-width: min(75vw, 300px); }
+.yuto-equation small,.yuto-equation b { display: block; }
+.yuto-equation b { font-size: clamp(14px, 3vw, 1.2rem); }
+.yuto-focus-mode [data-score-reveal] { opacity: .12; }
+.yuto-notice {
+  z-index: 6; position: absolute; left: 50%; top: 43%; transform: translate(-50%, -50%);
+  border: 1px solid #9bc1a8; border-radius: .5rem; background: #142822f7; color: #ffedc6;
+  padding: .65rem 1rem; pointer-events: none; text-align: center; animation: yuto-notice-in .19s ease-out both;
+}
+#boxingGame .yuto-opening { background: #3d1619f5; border: 2px solid #ff716c; color: #ffe1d8; }
+.yuto-opening .yuto-sprite { display: inline-block; vertical-align: middle; }
+@keyframes yuto-select { from { transform: translateY(2px); } to { transform: translateY(-4px); } }
+@keyframes yuto-select-spark { from { opacity: .9; transform: scale(.6); } to { opacity: 0; transform: scale(1.4); } }
+@keyframes yuto-notice-in { from { opacity: 0; transform: translate(-50%, -43%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .yuto-read-card.has-selection-fx,.yuto-read-card.has-selection-fx > .yuto-sprite:nth-of-type(2),.yuto-notice { animation: none; }
+  .yuto-focus-mode [data-score-reveal] { opacity: 1; }
+}

@@ -13,12 +13,31 @@ class RoundTests(unittest.TestCase):
                 for plan in g.state['master']['plans']: self.assertEqual(len(plan['tiles']), count)
                 self.assertEqual(g.board['routes']['outer'][-3:], ['J', 'G', 'END'])
 
-    def test_first_round_has_a_monster_and_two_fixed_bosses(self):
+    def test_first_round_has_two_monsters_and_two_fixed_bosses(self):
         for risk in Game().data['riskChoices']:
             with self.subTest(risk=risk['id']):
                 g = Game(); g.start(risk=risk['id'])
-                self.assertEqual([unit['role'] for unit in g.state['guards']], ['shortcut', 'gate', 'monster'])
-                self.assertEqual(g.state['guards'][2]['pos'], '2')
+                self.assertEqual([unit['role'] for unit in g.state['guards']], ['shortcut', 'gate', 'monster', 'monster'])
+                self.assertEqual([unit['pos'] for unit in g.state['guards'][2:]], ['1', '7'])
+
+    def test_opening_decks_hold_one_joker_and_defer_marked_yut(self):
+        for starter in Game().data['starterDecks']:
+            with self.subTest(starter=starter['id']):
+                g = Game()
+                g.start(starter=starter['id'])
+                g.draw_hand()
+                s = g.state
+                opening = [g.sticks[g.item(uid)['type']] for uid in s['hand']]
+                self.assertEqual(len(s['deck']), 24)
+                self.assertEqual(s['capacity'], 28)
+                self.assertEqual(sum(coin['id'] == 'joker' for coin in opening), 1)
+                self.assertFalse(any(coin.get('marked') for coin in opening))
+
+    def test_first_shop_offers_a_purchasable_joker(self):
+        g = scene('shop')
+        self.assertEqual(g.state['shop'][0]['ref'], 'joker')
+        self.assertTrue(g.buy(0))
+        self.assertEqual(g.state['collection'][-1]['type'], 'joker')
 
     def test_big_round_pulse_excludes_waiting_pieces(self):
         for index, damage in [(2, 5), (5, 10), (8, 15)]:

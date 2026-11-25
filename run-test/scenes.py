@@ -40,7 +40,13 @@ def load_scene(game: Game, key='stack', seed=None):
     s['scene'] = key
     s['practice_fixed'] = key == 'stack'
     s['forced'] = None if key in ('play', 'stack') else value if category == 'hand' else 'do'
-    if key == 'stack': game.place(g, '4'); game.place(s['groups'][1], '5'); game.grow(s['pieces'][1], 400)
+    if key == 'stack':
+        # Keep the fixed three-turn stacking lesson independent of the new live opening.
+        s['guards'] = [unit for unit in s['guards'] if unit['kind'] != 'trailScout']
+        scout = next((unit for unit in s['guards'] if unit['kind'] == 'scout' and unit['pos'] == '1'), None)
+        if scout:
+            scout['pos'] = '2'
+        game.place(g, '4'); game.place(s['groups'][1], '5'); game.grow(s['pieces'][1], 400)
     if key == 'combat':
         game.place(g, 'a2', 'diagA')
         game.grow(s['pieces'][0], 1800)

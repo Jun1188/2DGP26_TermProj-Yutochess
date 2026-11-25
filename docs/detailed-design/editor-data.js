@@ -54,7 +54,7 @@
       requireValue(Array.isArray(row.extraBossPosts)&&row.extraBossPosts.every(id=>physical.has(id)&&physical.get(id)===id&&!['0','J','END'].includes(id))&&
         new Set(row.extraBossPosts).size===row.extraBossPosts.length,row.id+': 추가 보스 위치 오류');
     }
-    const {sprites,motion}=data.presentation;
+    const {sprites,motion,alerts}=data.presentation;
     requireValue(sprites.cell===48&&[...requiredSprites,...tileKinds,...units].every(key=>Object.hasOwn(sprites.objects,key)),
       '필수 스프라이트 또는 48px 셀 규격 오류');
     for(const [key,sheet] of Object.entries(sprites.objects)){
@@ -67,6 +67,12 @@
         '스프라이트 행은 0부터 연속되어야 합니다: '+key);
     }
     for(const key of motionKeys)requireValue(Number.isFinite(motion[key])&&motion[key]>0,'애니메이션 시간은 양수여야 합니다: '+key);
+    for(const coin of data.sticks)if(Object.hasOwn(coin,'sprite')){
+      requireValue(typeof coin.sprite==='string'&&Object.hasOwn(sprites.objects,coin.sprite),'윷 스프라이트 참조 오류: '+coin.id);
+    }
+    if(alerts!==undefined)requireValue(alerts&&['lowHpRatio','lowScoreRatio'].every(key=>Number.isFinite(alerts[key])&&alerts[key]>0&&alerts[key]<1)&&
+      Number.isInteger(alerts.lateTosses)&&alerts.lateTosses>0&&Number.isFinite(alerts.luckyFactor)&&alerts.luckyFactor>=1&&
+      ['telegraphMs','scoreRevealMs'].every(key=>Number.isFinite(alerts[key])&&alerts[key]>0),'경고·배율 연출 기준 오류');
     return data;
   }
   function editBoard(data,action,first,second){

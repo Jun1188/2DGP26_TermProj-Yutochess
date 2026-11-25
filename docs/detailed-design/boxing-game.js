@@ -16,6 +16,33 @@
   let configDraft=null,configText=null,configSection='board';
   const developerKey='developer';
   const locked=()=>edit||drawing||!!throwing||!!turnStream||!!loading;
+  let developerOpen=false,playPane='',playIndex=0,playContext='',selectedEffect=null,wagerIndex=0,notice=null,noticeTimer;
+  const compact=()=>!edit&&!s().practice&&!developerOpen;
+  const alerts=()=>D.presentation.alerts||{};
+  function pane(next=''){
+    playPane=next;
+    playIndex=0;
+  }
+  function announce(text,opening=false){
+    clearTimeout(noticeTimer);
+    notice={text,opening:false};
+    function dismiss(){
+      notice=null;
+      root.querySelector('.yuto-notice')?.remove();
+    }
+    noticeTimer=setTimeout(()=>{
+      dismiss();
+      if(!opening||s().turn!==0||activeFx||throwing)return;
+      notice={text:'첫 길목 · 도깨비 길잡이',opening:true};
+      if(compact()&&!drawing)root.insertAdjacentHTML('beforeend',noticeHtml());
+      noticeTimer=setTimeout(dismiss,1080);
+    },1250);
+  }
+  function noticeHtml(){
+    if(!notice||activeFx||throwing)return '';
+    return '<div class="yuto-notice'+(notice.opening?' yuto-opening':'')+'" role="status">'+
+      (notice.opening?graphic('warning','burst',54)+'<strong>WARNING</strong> ':'')+esc(notice.text)+'</div>';
+  }
   const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   const assetBase=new URL('.',document.currentScript.src);
   function graphic(key,clip='idle',size=48){
@@ -32,9 +59,10 @@
       Array.from({length:spec.frames},(_,i)=>i*cell+' '+spec.row*cell+' '+cell+' '+cell).join(';')+'"/>':'';
     return '<svg class="yuto-board-sprite" data-sprite-idle="'+!!idle+'" data-sprite-frames="'+spec.frames+'" data-sprite-row="'+spec.row+'" x="'+(-size/2)+'" y="'+(-size/2)+'" width="'+size+'" height="'+size+'" viewBox="0 '+spec.row*cell+' '+cell+' '+cell+'" aria-hidden="true"><image href="'+esc(new URL(object.file,assetBase).href)+'" width="'+columns*cell+'" height="'+Object.keys(object.clips).length*cell+'"/>'+idle+'</svg>';
   }
+  const moveClip=key=>D.presentation.sprites.objects[key]?.clips.move?'move':'walk';
   function coinArt(uid,clip,size=48){
     const coin=core.stickById[core.item(uid).type];
-    return graphic(coin.rank===null?'joker':'coin',clip,size);
+    return graphic(coin.sprite||(coin.rank===null?'joker':'coin'),clip,size);
   }
   let boardKind='',scoreSnapshot=null,feedbackKey='',scoreFrames=[],scoreEvents=[],tempFxEnabled=true;
   const scoreKind=source=>({'윷가락':'roll','일반 칸':'tile','특수칸':'special','업기':'stack','전투':'combat','판 전체':'field','빅 기믹':'field','완주':'finish','완주 정산':'finish'})[source]||'field';
@@ -150,7 +178,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
   function refreshPathPreview() {
     if(refreshingPreview)return;refreshingPreview=true;
     try {
-      const svg=root.querySelector('.box-map-viewport > svg'),focused=document.activeElement;
+      const svg=root.querySelector('.box-map-viewport > svg,.yuto-main-board .box-map-viewport > div > svg'),focused=document.activeElement;
       const restore=svg?.contains(focused)?{action:focused.dataset.action,value:focused.dataset.value}:null;
       if(svg)svg.outerHTML=board();
       const panel=root.querySelector('#boxRouteInspector');if(panel)panel.innerHTML=routeInspector();
@@ -269,7 +297,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       const finalHit=activeFx?.type==='strike'&&activeFx.side==='player'&&activeFx.id===g.id&&activeFx.after===0;
       if(g.hp===0&&!edit&&!finalHit)continue;
       const [x,y]=xy(g.pos);if(g.hp>0)threat+='<circle cx="'+x+'" cy="'+y+'" r="27" class="box-danger"/>';
-      enemy+='<g transform="translate('+x+','+y+')" data-edit-kind="boss" data-edit-id="'+g.id+'" role="button" tabindex="0" data-action="inspect-space" data-value="'+g.pos+'" aria-label="'+esc(g.name+' · '+spaceInfo(g.pos))+'" class="box-guard '+(g.hp===0&&!finalHit?'fallen':'')+'"><title>'+esc(g.name)+' · HP '+num(g.hp)+' · W '+num(g.weight)+' · '+esc(gimmickText(g))+'</title><rect x="-18" y="-18" width="36" height="36" rx="3"/><text y="5">'+(g.role==='gate'?'門':'鬼')+'</text><text y="-26" class="box-guard-hp">'+num(g.hp)+'</text>'+boardSprite(g.kind,finalHit?'defeat':activeFx?.type==='step'&&activeFx.enemy&&activeFx.id===g.id?'walk':activeFx?.type==='strike'&&activeFx.pos===g.pos?(activeFx.side==='player'?'hit':'attack'):'idle',56)+'</g>';
+      enemy+='<g transform="translate('+x+','+y+')" data-edit-kind="boss" data-edit-id="'+g.id+'" role="button" tabindex="0" data-action="inspect-space" data-value="'+g.pos+'" aria-label="'+esc(g.name+' · '+spaceInfo(g.pos))+'" class="box-guard '+(g.hp===0&&!finalHit?'fallen':'')+'"><title>'+esc(g.name)+' · HP '+num(g.hp)+' · W '+num(g.weight)+' · '+esc(gimmickText(g))+'</title><rect x="-18" y="-18" width="36" height="36" rx="3"/><text y="5">'+(g.role==='gate'?'門':'鬼')+'</text><text y="-26" class="box-guard-hp">'+num(g.hp)+'</text>'+boardSprite(g.kind,finalHit?'defeat':activeFx?.type==='step'&&activeFx.enemy&&activeFx.id===g.id?moveClip(g.kind):activeFx?.type==='strike'&&activeFx.pos===g.pos?(activeFx.side==='player'?'hit':'attack'):'idle',56)+'</g>';
     }
     // Shared physical squares use one marker; the active group owns its interaction.
     const markers=new Map();
@@ -288,7 +316,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     for(const {g,groups,point:[x,y]} of markers.values()){
       const shape=D.presentation.pieceIcons[core.carrier(g)],description=groups.map(unit=>'말 '+core.name(unit)+' · '+labelPos(unit.pos)).join(' / ');
       const label=core.name(g)+(groups.length>1?'+'+(groups.length-1):'');
-      units+='<g transform="translate('+x+','+y+')" class="box-piece '+(g.id===active?.id?'active':'')+'" role="button" tabindex="0" data-action="active" data-value="'+g.id+'" data-edit-kind="unit" data-edit-id="'+core.carrier(g)+'" aria-label="'+esc(description)+'"><title>'+esc(description)+'</title><circle r="20"/>'+boardSprite('pawn',activeFx?.type==='step'&&activeFx.id===g.id&&!activeFx.enemy?'walk':activeFx?.type==='strike'&&core.samePos(activeFx.pos,g.pos)?(activeFx.side==='player'?'attack':'hit'):'idle',49)+'<text y="23">'+esc(label)+'</text></g>';
+      units+='<g transform="translate('+x+','+y+')" class="box-piece '+(g.id===active?.id?'active':'')+'" role="button" tabindex="0" data-action="active" data-value="'+g.id+'" data-edit-kind="unit" data-edit-id="'+core.carrier(g)+'" aria-label="'+esc(description)+'"><title>'+esc(description)+'</title><circle r="20"/>'+boardSprite('pawn',activeFx?.type==='step'&&activeFx.id===g.id&&!activeFx.enemy?moveClip('pawn'):activeFx?.type==='strike'&&core.samePos(activeFx.pos,g.pos)?(activeFx.side==='player'?'attack':'hit'):'idle',49)+'<text y="23">'+esc(label)+'</text></g>';
     }
     // A single hovered/explicitly requested candidate gets one path and one terminal arrow.
     const r=!turnStream&&ctx?.row;
@@ -411,6 +439,172 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
         .replace(' data-action=', ' aria-pressed="'+equipped+'" data-action=');
     }).join('');
   }
+  function picker(title,entries,back,cycle='다음',extra=''){
+    const row=entries[playIndex%Math.max(1,entries.length)];
+    return '<div class="yuto-pick"><h4>'+title+'</h4>'+extra+(row?'<p class="yuto-count">'+(playIndex%entries.length+1)+' / '+entries.length+'</p>'+row.body:'<p>선택할 항목이 없습니다.</p>')+
+      '<div class="yuto-actions">'+(row?button(row.label,row.action,row.value,row.off,'box-primary'):'')+
+      (entries.length>1?button(cycle,'play-page',entries.length):'')+back+'</div></div>';
+  }
+  const backTo=(key='')=>button('돌아가기','play-pane',key);
+  function coinSummary(id){
+    const coin=core.stickById[core.item(id).type],rank=coin.rank??'J';
+    const effect=selectedEffect?.uid===id&&performance.now()-selectedEffect.time<300;
+    return '<div class="yuto-read-card'+(s().selected.includes(id)?' is-selected':'')+(effect?' has-selection-fx':'')+'">'+
+      '<b class="yuto-rank">'+esc(rank)+(coin.marked?' ★':'')+'</b>'+coinArt(id,'front',76)+
+      (effect?graphic('select','burst',54):'')+'<div><strong>'+esc(coin.name)+'</strong><span>앞면 '+Math.round(coin.pFlat*100)+'% · 기본점수 +'+num(coin.chips)+'</span>'+
+      (coin.rank===null?'<small>족보에 필요한 숫자 대신</small>':'')+'</div></div>';
+  }
+  function helpPanel(){
+    const pokerRows=D.coinRules.poker.filter(row=>!D.coinRules.matchCountOnly||['four','three','pair'].includes(row.id));
+    if(playPane==='help')return '<div class="yuto-pick"><h4>도움말</h4><div class="yuto-actions">'+
+      button('족보 보기','play-pane','hands')+button('점수 획득 방식 보기','play-pane','points')+backTo()+'</div></div>';
+    const hands=D.hands.map(hand=>esc(hand.name)+' '+(hand.move<0?'뒤로 1칸':hand.move+'칸')).join(' · ');
+    const previous=s().lastTurn;
+    const result=previous?.lines?.length?'<p>직전 투척 · '+num(previous.n)+' × '+fix(previous.m)+' × '+fix(previous.x)+' = '+num(previous.gain)+'</p><ul>'+previous.lines.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul>':'';
+    const detail=playPane==='hands'
+      ?'<p>앞뒷면 조합으로 말이 움직입니다. '+hands+'</p><p>숫자 조합으로 점수를 얻습니다. '+pokerRows.map(row=>esc(row.label||row.name)).join(' · ')+'</p><p>조커는 족보에 필요한 숫자 하나를 대신합니다.</p>'
+      :'<p>'+graphic('chip','idle',27)+' 기본점수 × 배율 × 추가배율 = 말에 쌓이는 점수</p><p>칩은 기본점수에 더합니다. 패 숫자는 족보를, 앞면 확률은 윷 결과를 바꿉니다.</p><p>말이 완주하면 쌓인 점수가 확정됩니다.</p>'+result;
+    return '<div class="yuto-pick"><h4>'+(playPane==='hands'?'족보 보기':'점수 획득 방식 보기')+'</h4>'+detail+'<div class="yuto-actions">'+backTo('help')+'</div></div>';
+  }
+  function compactHand(){
+    const st=s(),g=core.activeGroup();
+    if(playPane==='help'||playPane==='hands'||playPane==='points')return helpPanel();
+    if(turnStream)return '';
+    if(throwing)return '<div class="yuto-pick" aria-live="polite">윷 결과를 확인하는 중</div>';
+    if(st.phase==='DRAW')return '<div class="yuto-pick yuto-draw">'+deckPanel()+button('행동 메뉴','play-pane','menu')+
+      (st.round===0&&st.turn===0&&D.onboarding.opening?.firstHandJoker?'<p>조커가 든 첫 손패를 뽑아 길을 여세요.</p>':'')+'</div>';
+    if(st.phase==='REVEAL')return drawing?'<div class="yuto-dealing">'+handCards(true,false)+'</div>':
+      '<div class="yuto-pick">'+button('손패 공개','reveal-hand','',false,'box-primary')+'</div>';
+    if(st.phase==='MOVE'&&g){
+      const rows=core.routeOptions(g).map(option=>{
+        const p=core.preview(g.id,option.id);
+        const obstacles=p.battles.length?' · 교전 예상':'';
+        return {label:'이 길로 이동',action:'route',value:option.id,body:'<p><b>'+esc(option.name)+'</b> → '+esc(labelPos(p.arrival))+obstacles+'</p>'+
+          '<p>'+p.path.length+'칸 · 내기 없이 예상한 보유점수 '+num(p.weightAfter)+'</p>'+
+          (previewChoice?.mode==='explicit'&&previewChoice.key===st.pending.hand.id+':'+option.id?'<p>'+esc(arrivalNotes({arrival:p.arrival,path:p.path,origin:g.pos,groupId:g.id}))+'</p>':'')};
+      });
+      const option=core.routeOptions(g)[playIndex%Math.max(1,rows.length)];
+      const key=option?st.pending.hand.id+':'+option.id:'';
+      return picker('갈림길 선택',rows,option?previewButton('경로 보기','preview-path',key,g.id,key,false):'','다른 길');
+    }
+    if(playPane==='piece'){
+      const rows=core.living().map(group=>({label:'이 말을 움직이기',action:'active',value:group.id,body:'<p>말 '+esc(core.name(group))+' · '+esc(labelPos(group.pos))+'</p>'}));
+      return picker('움직일 말',rows,backTo('menu'),'다음 말');
+    }
+    if(playPane==='menu'){
+      return '<div class="yuto-pick"><h4>행동 메뉴</h4><div class="yuto-actions">'+
+        button('도움말','play-pane','help')+button('설정·상세','play-pane','settings')+backTo()+'</div></div>';
+    }
+    if(playPane==='settings'){
+      const canChange=!st.rolled.length&&['DRAW','SELECT'].includes(st.phase);
+      return '<div class="yuto-pick"><h4>설정·상세</h4><div class="yuto-actions">'+
+        button('움직일 말 변경','play-pane','piece',!canChange)+button('개발자 보기','play-developer')+backTo('menu')+'</div></div>';
+    }
+    if(st.phase!=='SELECT')return '';
+    const count=st.selected.length,filled=st.rolled.length;
+    const status='<p class="yuto-slots">말 '+esc(g?core.name(g):'—')+' · 확정 '+filled+'/4 · 선택 '+count+
+      (count?' · '+st.selected.map(uid=>esc(core.stickById[core.item(uid).type].rank??'J')).join(' / '):'')+'</p>';
+    if(playPane==='throw'){
+      const odds=!filled&&count===4?core.outcomes(st.selected):null;
+      return '<div class="yuto-pick"><h4>'+count+'개 던지기</h4>'+status+(odds?'<p>'+odds.rows.filter(row=>row.p>0).map(row=>esc(row.hand.name)+' '+(row.p*100).toFixed(0)+'%').join(' · ')+'</p>':'')+
+        '<div class="yuto-actions">'+button('던지기','toss','',!count||!g,'box-primary')+
+        button('선택 패 교체 · '+st.swaps+'회','swap','',!count||!!filled||st.swaps<=0)+backTo()+'</div></div>';
+    }
+    const rows=st.hand.map(uid=>({label:st.selected.includes(uid)?'선택 해제':'이 패 선택',action:'card',value:uid,
+      off:!st.selected.includes(uid)&&count+filled>=4,body:coinSummary(uid)}));
+    return picker('윷패 선택',rows,button(count?'던지기·교체':'행동 메뉴','play-pane',count?'throw':'menu'),'다음 패',status);
+  }
+  function compactShop(){
+    const st=s();
+    if(playPane==='target'){
+      const o=st.shop.find(row=>row.index===shopTarget);
+      if(!o)return '';
+      return picker('특성을 붙일 말',st.templates.map(t=>({label:'말 '+('ABCD'[t.id])+'에 적용',action:'buy',value:o.index+':'+t.id,
+        off:t.traits.includes(o.ref)||t.traits.length>=D.rules.pieceTraitSlots,body:'<p>말 '+('ABCD'[t.id])+' · 특성 '+t.traits.length+'/'+D.rules.pieceTraitSlots+'</p>'})),backTo(),'다음 말');
+    }
+    if(playPane==='shop-menu'){
+      const reload=D.economy.rerollBase+st.rerolls*D.economy.rerollStep;
+      return '<div class="yuto-pick"><h4>상점 메뉴</h4><div class="yuto-actions">'+button('다시 뽑기 · '+reload+'냥','reroll','',st.coins<reload)+
+        button('덱·말 관리 / 다음 라운드','play-pane','shop-services')+backTo()+'</div></div>';
+    }
+    if(playPane==='shop-services'){
+      return '<div class="yuto-pick"><h4>다음 라운드 준비</h4><div class="yuto-actions">'+button('관리 항목','play-pane','manage')+
+        button('다음 리스크 선택','next','',st.deck.length<D.rules.minDeckSize,'box-primary')+backTo('shop-menu')+'</div></div>';
+    }
+    if(playPane==='manage'){
+      const entries=[['출전 윷','inventory'],['출전 상한','capacity'],['덱 특성','traits'],['말 강화·특성','shop-pieces']];
+      return picker('관리 항목',entries.map(([name,key])=>({label:'열기',action:'play-pane',value:key,body:'<p>'+name+'</p>'})),backTo('shop-services'),'다음 항목');
+    }
+    if(playPane==='capacity'){
+      const price=core.price(D.boxing.deckCapacityCost);
+      return '<div class="yuto-pick"><h4>출전 상한 '+st.capacity+' / '+D.boxing.deckCapacityMax+'</h4><div class="yuto-actions">'+
+        button('한 장 늘리기 · '+price+'냥','capacity','',st.capacity>=D.boxing.deckCapacityMax||st.coins<price)+backTo('manage')+'</div></div>';
+    }
+    if(playPane==='inventory'){
+      return picker('출전 윷 '+st.deck.length+'/'+st.capacity,st.collection.map(item=>{
+        const equipped=st.deck.includes(item.uid);
+        return {label:'이 윷 관리',action:'play-item',value:item.uid,body:coinSummary(item.uid)+'<p>'+(equipped?'출전 중':'보관 중')+' · Lv.'+item.level+'</p>'};
+      }),backTo('manage'),'다음 윷');
+    }
+    if(playPane==='item'||playPane==='item-more'){
+      const item=core.item(managedItem);
+      if(!item)return '<div class="yuto-pick"><p>이 윷은 보유함에서 빠졌습니다.</p>'+backTo('inventory')+'</div>';
+      const equipped=st.deck.includes(item.uid);
+      const upgrade=D.stickUpgrade.levels.find(row=>row.level===item.level+1);
+      return '<div class="yuto-pick">'+coinSummary(item.uid)+'<div class="yuto-actions">'+(playPane==='item'
+        ?button(equipped?'출전에서 빼기':'출전에 넣기','loadout',item.uid,!equipped&&st.deck.length>=st.capacity)+button('강화·판매','play-pane','item-more')+backTo('inventory')
+        :button(upgrade?'강화 · '+core.price(upgrade.cost)+'냥 ('+Math.round(upgrade.success*100)+'%)':'최대 강화','upgrade-stick',item.uid,!upgrade||st.coins<core.price(upgrade.cost))+
+         button('판매·삭제','play-pane','item-remove')+backTo('item'))+'</div></div>';
+    }
+    if(playPane==='item-remove'){
+      return '<div class="yuto-pick"><h4>윷 판매·삭제</h4><div class="yuto-actions">'+
+        button('판매','sell-stick',managedItem,st.collection.length<=D.rules.minDeckSize)+
+        button('삭제 · '+core.price(D.economy.removeStickCost)+'냥','delete-stick',managedItem,st.collection.length<=D.rules.minDeckSize||st.coins<core.price(D.economy.removeStickCost))+
+        backTo('item-more')+'</div></div>';
+    }
+    if(playPane==='traits'){
+      const entries=st.deckTraits.flatMap((t,index)=>[
+        {label:'강화',action:'upgrade-trait',value:index,off:t.level>=3||st.coins<core.price(D.boxing.traitUpgradeCost*t.level)},
+        {label:'삭제',action:'remove-trait',value:index}
+      ].map(row=>({...row,body:'<p>'+esc(core.traitById[t.id].name)+' Lv.'+t.level+' · '+row.label+'</p>'})));
+      return picker('덱 특성',entries,backTo('manage'),'다음 항목');
+    }
+    if(playPane==='shop-pieces'){
+      const entries=st.templates.flatMap(t=>[
+        {label:'말 강화',action:'upgrade-piece',value:t.id,off:t.level>=6||st.coins<core.price(D.boxing.pieceUpgradeCost*(t.level+1)),text:'Lv.'+t.level},
+        ...t.traits.map((id,index)=>({label:'특성 삭제',action:'remove-piece-trait',value:t.id+':'+index,text:core.pieceTraitById[id].name}))
+      ].map(row=>({...row,body:'<p>말 '+('ABCD'[t.id])+' · '+esc(row.text)+' · '+row.label+'</p>'})));
+      return picker('말 관리',entries,backTo('manage'),'다음 항목');
+    }
+    return picker('상점 · '+st.coins+'냥',st.shop.map(o=>{
+      const product=core.product(o),price=core.price(product.price);
+      return {label:o.sold?'구매 완료':price+'냥에 구매',action:o.kind==='pieceTrait'?'play-target':'buy',value:o.index,
+        off:o.sold||st.coins<price,body:'<p><strong>'+esc(product.name)+'</strong></p><p>'+esc(product.effect)+'</p>'};
+    }),button('상점 메뉴','play-pane','shop-menu'),'다음 상품');
+  }
+  let shopTarget=0,managedItem=0;
+  function compactStage(){
+    const st=s();
+    if(st.phase==='MENU'&&splash==='deck'&&!loading){
+      const rows=D.starterDecks.map((deck,i)=>({label:esc(deck.name)+' 선택',action:'deck',value:deck.id,
+        body:'<p>'+graphic(['coin1','feather','anvil'][i%3],'front',72)+'</p><p><strong>'+esc(deck.name)+'</strong> · '+esc(deck.style||deck.theme)+'</p><p>'+esc(deck.summary||deck.modifier)+'</p>'+
+          (playPane==='deck-detail'?'<p>'+esc(Object.entries(deck.sticks).filter(([,n])=>n).map(([id,n])=>core.stickById[id].name+' '+n).join(' · '))+'</p>':'<p>'+num(D.rules.deckSize)+'장 · 조커 '+num(deck.sticks.joker)+'장</p>')}));
+      return picker('시작 덱 선택',rows,button(playPane?'상세 닫기':'덱 상세','play-detail','deck-detail'),'다음 덱');
+    }
+    if(st.phase==='TRAIT'){
+      const rows=st.riskOffers.map(id=>{
+        const risk=D.riskChoices.find(row=>row.id===id);
+        return {label:esc(risk.name)+' 선택',action:'risk',value:id,
+          body:'<p class="yuto-risk-up">얻는 것 · '+esc(risk.upside||'보상 ×'+fix(risk.rewardX))+'</p><p class="yuto-risk-down">감수할 것 · '+esc(risk.downside||'목표 ×'+fix(risk.targetX))+'</p>'+
+          (playPane==='risk-detail'?'<p>'+esc(risk.effect)+'</p>':'')};
+      });
+      return picker(core.row().id+' · 리스크 선택',rows,button(playPane?'상세 닫기':'리스크 상세','play-detail','risk-detail'),'다음 조건');
+    }
+    if(st.phase==='SHOP')return compactShop();
+    if(st.phase==='WIN'||st.phase==='LOSE')return '<div class="yuto-pick"><h4>'+ (st.phase==='WIN'?'3막 완주':'라운드 종료')+'</h4><p>확정점수 '+num(st.score)+' / '+num(st.target)+'</p><div class="yuto-actions">'+
+      button('같은 시드로 다시 시작','start-real')+button('개발자 보기','play-developer')+'</div></div>';
+    return stage();
+  }
   function stage() {
     const st=s(),phase=st.phase;
     if(phase==='MENU'){
@@ -487,21 +681,32 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       if(!st.rolled?.length||location!==(throwing?'board':'dock'))return '';
       const style=throwing?'yuto-roll-overlay':'yuto-roll-docked';
       return '<section class="'+style+'" aria-live="polite"><b>윷코인 '+st.rolled.length+'/4'+
-        (!throwing?.flipping&&st.pending?' · '+esc(st.pending.hand.name):'')+'</b>'+rollFaces({items:st.rolled,faces:st.rollFaces})+'</section>';
+        (!throwing?.flipping&&st.pending?' · '+esc(st.pending.hand.name)+' · '+(st.lastRoll?.skipped?'이동 없음':st.pending.hand.move<0?'뒤로 1칸':st.pending.hand.move+'칸'):'')+'</b>'+rollFaces({items:st.rolled,faces:st.rollFaces})+'</section>';
     }
-    if(fx.type==='step'||location!==(fx.type==='wager'?'modal':'board'))return '';
+    if(location!==(fx.type==='wager'?'modal':'board'))return '';
+    if(fx.type==='step')return fx.title?'<section class="yuto-live-fx yuto-cue" role="status"><strong>'+esc(fx.title)+'</strong></section>':'';
+    if(fx.type==='telegraph'||fx.type==='alert'){
+      return '<section class="yuto-live-fx yuto-alert" role="status">'+graphic('warning','burst',64)+'<strong>WARNING</strong><b>'+esc(fx.title)+'</b><span>'+esc(fx.detail||'')+'</span></section>';
+    }
     if(fx.type==='wager'){
       const rules=D.coinRules.battle;
       return '<div class="box-battle-scrim"><section class="box-battle-panel yuto-live-battle" role="dialog" aria-modal="true" aria-label="코인 내기">'+
         '<h4>'+esc(fx.title)+'</h4><p>말 '+esc(fx.group)+' HP '+fx.playerHp+' · 적 HP '+fx.enemyHp+'</p><p>'+
-        (fx.bossFirst?'적 선공':'아군 선공')+' · 기본 피해 '+fx.attack+' / 반격 '+fx.counter+'</p><p>전투 유효 weight '+num(fx.combatWeight)+'</p>'+
-        '<p>앞면 ×'+rules.front+' / 뒷면 ×'+rules.back+' · 아군 첫 타격</p><div class="box-battle-actions">'+
-        fx.coins.map((uid,i)=>{const coin=core.stickById[core.item(uid).type];return button(coinArt(uid,'front',40)+(i+1)+' '+esc(coin.name)+' · '+Math.round(coin.pFlat*100)+'%','wager',uid);}).join('')+
-        button('코인 없이 싸우기','wager','',false,'box-primary')+'</div></section></div>';
+        (fx.bossFirst?'적 선공':'아군 선공')+' · 기본 피해 '+fx.attack+' / 반격 '+fx.counter+'</p>'+
+        '<p>앞면 ×'+rules.front+' / 뒷면 ×'+rules.back+' · 아군 첫 타격</p>'+
+        (compact()?coinSummary(fx.coins[wagerIndex%fx.coins.length]):'<p>전투 유효 weight '+num(fx.combatWeight)+'</p>')+
+        '<div class="box-battle-actions">'+
+        (compact()?
+          button('이 윷 걸기','wager',fx.coins[wagerIndex%fx.coins.length],false,'box-primary')+
+          (fx.coins.length>1?button('다음 윷','wager-page'):''):
+          fx.coins.map((uid,i)=>{const coin=core.stickById[core.item(uid).type];return button(coinArt(uid,'front',40)+(i+1)+' '+esc(coin.name)+' · '+Math.round(coin.pFlat*100)+'%','wager',uid);}).join(''))+
+        button('패스 · 기본 타격','wager')+'</div></section></div>';
     }
     if(fx.type==='strike'){
-      return '<section class="yuto-live-fx" aria-live="polite">'+graphic('impact','burst',64)+'<strong>'+esc(fx.title)+' · 피해 '+fx.damage+
-        '</strong><span>남은 HP <b data-hp-value>'+fx.before+'</b></span><progress data-hp-bar value="'+fx.before+'" max="'+Math.max(1,fx.before)+'"></progress></section>';
+      const limit=fx.maxHp*(alerts().lowHpRatio??.25),warn=fx.side==='enemy'&&fx.before>limit&&fx.after<=limit&&fx.after>0;
+      return '<section class="yuto-live-fx'+(warn?' yuto-alert':'')+'" role="status">'+graphic(warn?'warning':'impact','burst',64)+
+        (warn?'<strong>WARNING · 아군 HP 위험</strong>':'')+'<strong>'+esc(fx.title)+' · 피해 '+fx.damage+
+        '</strong><span>남은 HP <b data-hp-value>'+fx.before+'</b></span><progress data-hp-bar value="'+fx.before+'" max="'+Math.max(1,fx.maxHp??fx.before)+'"></progress></section>';
     }
     if(fx.type==='wagerResult'){
       const flipping=fx.flipping&&!reduced();
@@ -509,14 +714,21 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
         (flipping?'<b>코인 내기</b>':'<b>'+esc(fx.title)+' · 첫 타격 ×'+fx.factor+'</b>')+'</section>';
     }
     if(fx.type==='battleEnd'){
-      return '<section class="yuto-live-fx" aria-live="polite">'+graphic(fx.win?'score':'impact','burst',64)+'<b>'+esc(fx.title)+
-        (fx.win?' 격파 · weight '+num(fx.restored)+' 복구 · ×'+fix(fx.multiplier):' · 말 쓰러짐')+'</b><b>'+
+      const jackpot=fx.win&&fx.multiplier>=(alerts().luckyFactor??1.8);
+      return '<section class="yuto-live-fx'+(jackpot?' yuto-lucky':'')+'" role="status">'+graphic(fx.win?'score':'impact','burst',64)+
+        (jackpot?'<strong>LUCKY</strong>':'')+'<b>'+esc(fx.title)+
+        (fx.win?' 격파 · 보유점수 ×'+fix(fx.multiplier):' · 말 쓰러짐')+'</b><b>'+
         signedScore(fx.delta)+'</b></section>';
     }
-    const value=fx.value;
-    return '<section class="yuto-live-fx" aria-live="polite">'+graphic(fx.type==='tile'?'tile':'score','burst',64)+
-      '<b>'+esc(fx.title)+' · '+signedScore(fx.delta)+'</b>'+(fx.detail?'<span>'+esc(fx.detail)+'</span>':'')+
-      (value?'<span>'+esc(value.poker?.name||'숫자 족보 없음')+' · '+num(value.n)+' × '+num(value.m)+' × '+fix(value.x)+'</span>':'')+'</section>';
+    const value=fx.value,lucky=(value?.x??fx.multiplier??1)>=(alerts().luckyFactor??1.8)||(fx.type==='tile'&&fx.positive);
+    const limit=fx.maxHp*(alerts().lowHpRatio??.25),warn=fx.type==='tile'&&fx.hpBefore>limit&&fx.hpAfter<=limit&&fx.hpAfter>0;
+    const health=fx.hpAfter!=null&&fx.hpBefore!==fx.hpAfter?'<span>HP <b data-tile-hp>'+fx.hpBefore+'</b> / '+fx.maxHp+'</span>':'';
+    const ranks=value?.poker?.jokerRanks||[];
+    const score=value?'<div class="yuto-equation">'+[['기본점수',num(value.n)],['배율','×'+fix(value.m)],['추가배율','×'+fix(value.x)],['보유점수',signedScore(fx.delta)]].map(([label,amount],index)=>
+      '<span data-score-reveal="'+index+'"><small>'+label+'</small><b>'+amount+'</b></span>').join('')+'</div>':'';
+    return '<section class="yuto-live-fx'+(warn?' yuto-alert':lucky?' yuto-lucky':'')+'" role="status">'+graphic(warn?'warning':lucky?'score':fx.type==='tile'?'tile':'score','burst',64)+
+      (warn?'<strong>WARNING · 아군 HP 위험</strong>':lucky?'<strong>LUCKY</strong>':'')+'<b>'+esc(fx.title)+(value?'':' · '+signedScore(fx.delta))+'</b>'+(fx.detail?'<span>'+esc(fx.detail)+'</span>':'')+
+      (value?.poker?'<span>'+esc(value.poker.label||value.poker.name)+(ranks.length?' · 조커 → '+ranks.join(', '):'')+'</span>':'')+health+score+'</section>';
   }
   async function pickStarter(id){
     if(loading||s().phase!=='MENU')return;
@@ -547,7 +759,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       })));
       if(minTime)await new Promise(resolve=>setTimeout(resolve,Math.max(0,minTime-(performance.now()-start))));
       if(core!==owner)return;
-      core.chooseDeck(id);forced='';message='';
+      core.chooseDeck(id);forced='';message='';announce(D.starterDecks.find(deck=>deck.id===id).name+' · '+s().deck.length+'장');
     }catch(error){
       if(core===owner)message=error.message;
     }finally{
@@ -590,7 +802,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     hover=null;throwing={items:s().rollBatch.items,flipping:!reduced()};render();
     animateFor(reduced()?100:D.presentation.motion.tossMs,advanceSpriteFrames,()=>{
       throwing.flipping=false;render();
-      timer=setTimeout(()=>{throwing=null;resolveRoll();},reduced()?90:260);
+      timer=setTimeout(()=>{throwing=null;resolveRoll();},s().phase==='MOVE'?(reduced()?500:650):190);
     });
   }
   function resolveRoll(){
@@ -614,6 +826,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     }
     const fx=activeFx={...result.value};
     if(fx.type==='wagerResult')fx.flipping=true;
+    if(fx.type==='wager')wagerIndex=0;
     render();
     if(fx.type==='wagerResult'){
       animateFor(reduced()?100:D.presentation.motion.tossMs,advanceSpriteFrames,()=>{
@@ -625,14 +838,24 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       root.querySelector('[data-action="wager"]')?.focus({preventScroll:true});
       return;
     }
-    const duration={score:'scoreMs',tile:'scoreMs',step:'stepMs',strike:'strikeMs',battleEnd:'resultMs',wagerResult:'tossMs'}[fx.type];
+    const duration=fx.type==='telegraph'||fx.type==='alert'?(alerts().telegraphMs??600):fx.value?(alerts().scoreRevealMs??960):
+      D.presentation.motion[{score:'scoreMs',tile:'scoreMs',step:'stepMs',strike:'strikeMs',battleEnd:'resultMs'}[fx.type]||'scoreMs'];
     const token=fx.type==='step'?root.querySelector(fx.enemy?'[data-edit-id="'+fx.id+'"].box-guard':'[data-action="active"][data-value="'+fx.id+'"].box-piece'):null;
     const [ax,ay]=fx.type==='step'?boardPoint(fx.origin):[0,0], [bx,by]=fx.type==='step'?boardPoint(fx.pos):[0,0];
     const hpValue=root.querySelector('[data-hp-value]'),hpBar=root.querySelector('[data-hp-bar]');
-    animateFor(reduced()?100:D.presentation.motion[duration],t=>{
+    const activeHp=fx.type==='strike'&&fx.side==='enemy'&&core.activeGroup()?.id===fx.id?root.querySelector('[data-active-hp]'):null;
+    const scores=[...root.querySelectorAll('[data-score-reveal]')],tileHp=root.querySelector('[data-tile-hp]');
+    const pause=reduced()?(fx.type==='step'?70:fx.value?520:Math.min(430,duration)):duration;
+    animateFor(pause,t=>{
       advanceSpriteFrames(t);
-      if(token)token.setAttribute('transform','translate('+(ax+(bx-ax)*t)+' '+(ay+(by-ay)*t)+')');
-      if(hpBar){const hp=fx.before+(fx.after-fx.before)*t;hpBar.value=hp;hpValue.textContent=num(Math.round(hp));}
+      for(const [index,node] of scores.entries())node.style.opacity=reduced()?1:Math.max(.12,Math.min(1,(t-index*.19)*6));
+      const position=reduced()?1:t;
+      if(token)token.setAttribute('transform','translate('+(ax+(bx-ax)*position)+' '+(ay+(by-ay)*position)+')');
+      if(tileHp)tileHp.textContent=num(Math.round(fx.hpBefore+(fx.hpAfter-fx.hpBefore)*position));
+      if(hpBar){
+        const hp=fx.before+(fx.after-fx.before)*(reduced()?1:t);hpBar.value=hp;hpValue.textContent=num(Math.round(hp));
+        if(activeHp)activeHp.textContent=num(Math.round(hp));
+      }
     },()=>advanceTurn());
   }
   function draftTarget(section){
@@ -874,11 +1097,40 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     const focused=document.activeElement?.closest('[data-action]'),focusAction=focused?.dataset.action,focusValue=focused?.dataset.value;
     const st=s(),focus=root.contains(document.activeElement),play=['DRAW','REVEAL','SELECT','MOVE','RESOLVE'].includes(st.phase),showBoard=play||edit;
     const showResult=showBoard||st.phase==='LOSE';
+    const context=[st.phase,st.round,splash].join(':');
+    if(context!==playContext){pane();playContext=context;}
+    if(compact()){
+      root.classList.toggle('editing',false);
+      root.classList.toggle('choosing-route',st.phase==='MOVE'&&!turnStream);
+      root.classList.toggle('board-wide',false);
+      root.classList.add('yuto-focus-mode');
+      const live=core.living().reduce((sum,group)=>sum+core.weight(group),0),active=core.activeGroup();
+      const hp=active?active.ids.reduce((sum,id)=>sum+st.pieces[id].hp,0):0;
+      const maxHp=active?active.ids.reduce((sum,id)=>sum+core.stats(st.pieces[id]).maxHp,0):0;
+      const stats=play?'<div class="yuto-main-metrics"><small>'+esc(core.row().id)+' · 남은 투척 '+st.tosses+'</small><span>보유점수 <b data-score-metric="live">'+num(live)+'</b></span><span>완주 확정 <b data-score-metric="settled">'+num(st.score)+'</b> / '+num(st.target)+'</span>'+
+        (active?'<small>말 '+esc(core.name(active))+' · HP <span data-active-hp>'+hp+'</span> / '+maxHp+'</small>':'')+'</div>':'';
+      const arena=play?'<div class="box-board yuto-main-board">'+animationPanel('dock')+
+        '<div class="box-map-viewport"><div inert>'+board()+'</div>'+animationPanel('board')+'</div></div><div class="box-play-controls">'+compactHand()+'</div>':'';
+      root.innerHTML=stats+arena+'<div class="box-stage">'+compactStage()+'</div>'+
+        (message?'<p class="box-feedback" role="status">'+esc(message)+'</p>':'')+
+        noticeHtml()+animationPanel('modal');
+      const modal=root.querySelector('.box-battle-scrim');
+      if(modal)for(const child of root.children)child.inert=child!==modal;
+      refreshPathPreview();
+      animateScores();
+      if(focus){
+        const buttons=[...root.querySelectorAll('button:not(:disabled)')].filter(node=>!node.closest('[inert]'));
+        const next=buttons.find(el=>el.dataset.action===focusAction&&el.dataset.value===focusValue);
+        (next||buttons[0]||root).focus({preventScroll:true});
+      }
+      return;
+    }
+    root.classList.remove('yuto-focus-mode');
     const result=showResult&&!throwing&&!turnStream&&!st.rolled?.length?turnResult():'';
     root.classList.toggle('choosing-route',st.phase==='MOVE'&&!turnStream);root.classList.toggle('next-preview-open',nextPreviewOpen);root.classList.toggle('editing',edit);root.classList.toggle('board-wide',boardWide);root.style.setProperty('--box-score-width',layout.scoreWidth+'px');root.style.setProperty('--box-intel-width',layout.intelWidth+'px');root.style.setProperty('--box-accent',layout.accent);root.style.fontSize=layout.fontSize+'px';
     const toolbar='<div class="box-top"><div><h3>윷토체스</h3></div><details data-box-detail="'+developerKey+'" class="box-header-tools"><summary>개발자</summary><label>런 시드<input id="boxSeed" type="number" min="0" max="4294967295" value="'+st.seed+'"></label>'+
       button('새 런','reset','',locked()&&!edit)+' '+button(edit?'편집 종료 → 플레이':'편집 모드','editor','',!!turnStream||!!throwing||drawing||!!loading)+' '+button('체험 장면','practice','',locked())+
-      '<small>난수 '+st.rng+' · revision '+st.revision+'</small></details></div>';
+      '<small>난수 '+st.rng+' · revision '+st.revision+'</small></details>'+(developerOpen&&!edit&&!st.practice?button('간결한 플레이로','play-developer'):'')+'</div>';
     const status=st.phase==='MENU'?'':'<div class="box-status" aria-live="polite"><b>'+core.row().act+'막 · '+core.row().id+'</b><span>'+phaseNames[st.phase]+'</span>'+(play?'<span>투척 '+st.tosses+' / 교체 '+st.swaps+'</span><span>출전 '+st.deck.length+'/'+st.capacity+'</span>':'')+(st.practice?'<b>체험 모드 · 실제 런과 분리</b>':'')+'</div>';
     const intro=st.practice?practicePanel():'';
     const game=showBoard?(!turnStream?enemySummary(st.lastEnemyTurns):'')+'<div class="box-layout"><aside class="box-score">'+roster()+'</aside><div class="box-board">'+mapTools()+animationPanel('dock')+'<div class="box-map-and-route"><div class="box-map-viewport" tabindex="0" role="region" aria-label="윷판 지도">'+board()+animationPanel('board')+'</div>'+routePanel()+'</div><section id="boxRouteInspector" class="box-route-inspector" aria-live="polite">'+routeInspector()+'</section><p class="box-board-key">● 내 말　■ 보스　◇ 특수칸</p></div><aside class="box-intel">'+movementPanel()+intel()+'</aside></div><div class="box-play-controls" aria-label="하단 덱과 손패 조작">'+handPanel()+'</div>':'';
@@ -900,7 +1152,14 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     const object=event.target.closest('[data-edit-kind]');if(edit&&object){selection=object.dataset.editKind+':'+object.dataset.editId;render();return;}
     const target=event.target.closest('[data-action]');if(!target||target.disabled)return;const action=target.dataset.action,value=target.dataset.value;
     if(action==='wager'&&activeFx?.type==='wager'){advanceTurn(value?Number(value):undefined);return;}
+    if(action==='wager-page'&&activeFx?.type==='wager'){wagerIndex=(wagerIndex+1)%activeFx.coins.length;render();return;}
     if(turnStream||throwing||drawing||loading)return;
+    if(action==='play-developer'){developerOpen=!developerOpen;pane();render();return;}
+    if(action==='play-pane'){pane(value);render();return;}
+    if(action==='play-detail'){playPane=playPane?'':value;render();return;}
+    if(action==='play-page'){playIndex=(playIndex+1)%Number(value);previewChoice=null;render();return;}
+    if(action==='play-target'){shopTarget=Number(value);pane('target');render();return;}
+    if(action==='play-item'){managedItem=Number(value);pane('item');render();return;}
     if(action.startsWith('config-')){handleConfig(action);return;}
     if(action==='choose-starter'||action==='title'){splash=action==='title'?'title':'deck';message='';render();return;}
     if(action==='editor'){
@@ -921,7 +1180,13 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     if(action==='previous-next'||action==='next-next'){const rows=movementRows();nextPreviewIndex=Math.max(0,Math.min(rows.length-1,nextPreviewIndex+(action==='next-next'?1:-1)));previewChoice=null;inspectedPos=null;render();return;}
     if(action==='clear-preview'){previewChoice=null;inspectedPos=null;refreshPathPreview();return;}
     if(action==='inspect-space'&&!edit){inspectedPos=value;refreshPathPreview();return;}
-    if(action==='preview-path'){const explicit=event.detail===0||event.pointerType==='touch';showPathPreview(+target.dataset.previewGroup,value,explicit?'explicit':'pointer');if(explicit)root.querySelector('.box-map-viewport')?.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return;}
+    if(action==='preview-path'){
+      const explicit=compact()||event.detail===0||event.pointerType==='touch';
+      showPathPreview(+target.dataset.previewGroup,value,explicit?'explicit':'pointer');
+      if(compact())render();
+      if(explicit)root.querySelector('.box-map-viewport')?.scrollIntoView({block:'nearest',behavior:reduced()?'auto':'smooth'});
+      return;
+    }
     if(edit&&['add-tile','delete-tile'].includes(action)){
       try{
         syncDraft();
@@ -949,25 +1214,35 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       case 'practice':scoreSnapshot=null;feedbackKey='';core.scenario('stack',true);forced='';break;
       case 'practice-scene':{scoreSnapshot=null;feedbackKey='';const scene=root.querySelector('#boxPracticeScene').value;core.scenario(scene,true);forced=s().practiceFixed?'':scene.startsWith('hand:')?scene.split(':')[1]:scene==='combat'?'gae':'do';hover=null;break;}
       case 'deck':pickStarter(value);return;
-      case 'risk':core.chooseRisk(value);core.startRound();break;
-      case 'loadout':core.toggleDeck(+value);break;
+      case 'risk':core.chooseRisk(value);core.startRound();announce(s().trait.name+' · 완주 목표 '+num(s().target),s().round===0&&!!D.onboarding.opening);break;
+      case 'loadout':core.toggleDeck(+value);if(compact())announce('출전 윷 '+s().deck.length+' / '+s().capacity+'장');break;
       case 'start':core.startRound();break;
       case 'draw-hand':drawCards();return;
       case 'reveal-hand':core.revealHand();render();root.querySelector('[data-action="card"]')?.focus({preventScroll:true});return;
-      case 'card':core.select(+value);break;
+      case 'card':{
+        core.select(+value);
+        selectedEffect=s().selected.includes(+value)?{uid:+value,time:performance.now()}:null;
+        if(compact()&&selectedEffect&&s().selected.length+s().rolled.length===4)announce('윷 결과 슬롯 4개 준비');
+        break;
+      }
       case 'swap':core.swap();break;
       case 'toss':tossAndMove();return;
-      case 'active':core.setActive(+value);break;
+      case 'active':core.setActive(+value);if(compact()){pane();announce('이동할 말 '+core.name(core.activeGroup()));}break;
       case 'route':beginMove(core.activeGroup().id,value);return;
       case 'resume':resolveRoll();return;
       case 'reward':core.claimReward();break;
       case 'next':core.nextRound();hover=null;break;
-      case 'buy':{const [index,target=0]=value.split(':').map(Number);core.buy(index,target,Number(root.querySelector('#boxReplace')?.value)||0);break;}
+      case 'buy':{
+        const [index,target=0]=value.split(':').map(Number),offer=s().shop[index],alreadySold=offer?.sold;
+        core.buy(index,target,Number(root.querySelector('#boxReplace')?.value)||0);
+        if(compact()&&!alreadySold&&offer?.sold){announce(core.product(offer).name+' 구매 · 남은 '+s().coins+'냥');if(playPane==='target')pane();}
+        break;
+      }
       case 'reroll':core.reroll();break;
-      case 'capacity':core.capacity();break;
-      case 'upgrade-stick':core.upgradeStick(+root.querySelector('#boxOwned').value);break;
-      case 'delete-stick':core.removeItem(+root.querySelector('#boxOwned').value);break;
-      case 'sell-stick':core.removeItem(+root.querySelector('#boxOwned').value,true);break;
+      case 'capacity':{const capacity=s().capacity;core.capacity();if(compact()&&capacity!==s().capacity)announce('출전 상한 '+s().capacity+'장');break;}
+      case 'upgrade-stick':core.upgradeStick(compact()?+value:+root.querySelector('#boxOwned').value);break;
+      case 'delete-stick':core.removeItem(compact()?+value:+root.querySelector('#boxOwned').value);if(compact())pane('inventory');break;
+      case 'sell-stick':core.removeItem(compact()?+value:+root.querySelector('#boxOwned').value,true);if(compact())pane('inventory');break;
       case 'upgrade-trait':core.upgradeDeckTrait(+value);break;
       case 'remove-trait':core.removeDeckTrait(+value);break;
       case 'upgrade-piece':core.upgradePiece(+value);break;
@@ -977,7 +1252,8 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     render();
     if(action==='buy'){
       const offer=s().shop[parseInt(value,10)];
-      if(offer?.kind==='stick'&&offer.sold)root.querySelector('details[data-box-detail="deck-edit"]').open=true;
+      const detail=root.querySelector('details[data-box-detail="deck-edit"]');
+      if(offer?.kind==='stick'&&offer.sold&&detail)detail.open=true;
     }
     const onward={reward:'enter-shop','enter-shop':'buy',next:'risk','skip-shop':'risk',risk:'draw-hand'}[action];
     if(onward)root.querySelector('[data-action="'+onward+'"]:not(:disabled)')?.focus();
@@ -1027,7 +1303,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
   });
   root.addEventListener('keydown',event=>{
     if(activeFx?.type==='wager'){
-      const buttons=[...root.querySelectorAll('.box-battle-panel [data-action="wager"]')];
+      const buttons=[...root.querySelectorAll('.box-battle-panel button:not(:disabled)')];
       if(event.key==='Tab'&&buttons.length){
         event.preventDefault();
         const current=buttons.indexOf(document.activeElement);
@@ -1036,19 +1312,25 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
         buttons[next].focus();
       }else if(event.key==='Escape'){
         event.preventDefault();if(!event.repeat)advanceTurn();
-      }else if(/^[1-8]$/.test(event.key)){
+      }else if(!compact()&&/^[1-8]$/.test(event.key)){
         const uid=activeFx.coins[Number(event.key)-1];
         if(uid!==undefined){event.preventDefault();if(!event.repeat)advanceTurn(uid);}
       }
       return;
     }
     if(event.target.matches('input,select,textarea,summary')||locked())return;
-    if(event.key==='Escape'){event.preventDefault();previewChoice=null;inspectedPos=null;refreshPathPreview();return;}
+    if(event.key==='Escape'){
+      event.preventDefault();previewChoice=null;inspectedPos=null;
+      if(compact()&&playPane){pane();render();}
+      else if(compact()&&s().phase==='MENU'&&splash==='deck'){splash='title';render();}
+      else refreshPathPreview();
+      return;
+    }
     const mapNode=event.target.closest('[data-action="inspect-space"]');
     if(mapNode&&['Enter',' '].includes(event.key)){event.preventDefault();inspectedPos=mapNode.dataset.value;refreshPathPreview();return;}
     const token=event.target.closest('.box-piece');
     if(token&&['Enter',' '].includes(event.key)){event.preventDefault();core.setActive(+token.dataset.value);render();return;}
-    if(s().phase==='SELECT'){
+    if(!compact()&&s().phase==='SELECT'){
       const handCard=event.target.closest('[data-action="card"]');
       if(event.key===' '&&(handCard||!event.target.closest('button,a,[role="button"],.box-map-viewport'))){
         event.preventDefault();if(!event.repeat)tossAndMove();

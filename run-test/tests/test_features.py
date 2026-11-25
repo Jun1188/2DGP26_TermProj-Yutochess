@@ -81,6 +81,14 @@ class FeatureTests(unittest.TestCase):
         self.assertTrue(g.buy(0)); self.assertEqual(g.state['coins'], before - cost)
         self.assertFalse(g.buy(0)); self.assertEqual(g.state['coins'], before - cost)
 
+    def test_same_number_rules_and_joker_substitution(self):
+        g = scene()
+        make = lambda *types: [g.add_item(kind) for kind in types]
+        self.assertIsNone(g.poker(make('coin1', 'coin2', 'coin3', 'coin4')))
+        self.assertEqual(g.poker(make('coin1', 'coin1', 'coin2', 'coin2'))['id'], 'pair')
+        three = g.poker(make('coin3', 'coin3', 'joker', 'coin5'))
+        self.assertEqual((three['id'], three['jokerRanks']), ('three', [3]))
+
     def test_probability_table_is_normalized_and_read_only(self):
         g = scene('hand:backdo'); g.draw_hand()
         items = sorted(g.state['hand'], key=lambda uid: not g.sticks[g.item(uid)['type']].get('marked', False))[:4]

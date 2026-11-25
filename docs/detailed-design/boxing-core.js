@@ -100,10 +100,19 @@
     function startRound() {
       if(s.phase!=='PREP')return;
       if(s.deck.length<R.minDeckSize||s.deck.length>s.capacity){log('출전 윷은 '+R.minDeckSize+'~'+s.capacity+'개여야 합니다.');return;}
-      s.phase='DRAW';s.lastDraw=[];s.rolled=[];s.rollFaces=[];s.used=[];s.rollBatch=null;s.activeGroupId=0;s.lastRoll=null;s.lastTurn=null;s.lastEnemyTurns=[];s.lastFeedback=[];s.turn=0;s.score=0;s.reward=null;s.pending=null;s.selected=[];
+      s.phase='DRAW';s.lowScoreWarned=false;s.lastDraw=[];s.rolled=[];s.rollFaces=[];s.used=[];s.rollBatch=null;s.activeGroupId=0;s.lastRoll=null;s.lastTurn=null;s.lastEnemyTurns=[];s.lastFeedback=[];s.turn=0;s.score=0;s.reward=null;s.pending=null;s.selected=[];
       const delta=s.deckTraits.reduce((n,t)=>n+(traitById[t.id].tossDelta||0),0);
       s.tosses=Math.max(1,(row().turnLimit??R.tossesPerRound)+delta+(s.charms.includes('lucky')?1:0)-(s.trait.id==='lastStand'?3:0));
       s.swaps=s.trait.id==='lastStand'?0:R.swapsPerRound;s.hand=[];s.draw=shuffle(s.deck);
+      const opening=D.onboarding.opening;
+      if(opening&&s.round===0&&!s.practice){
+        const joker=[...s.draw].reverse().find(uid=>item(uid).type==='joker');
+        if(opening.markedAfterOpening)s.draw.sort((a,b)=>Number(!!stickById[item(b).type].marked)-Number(!!stickById[item(a).type].marked));
+        if(opening.firstHandJoker&&joker!=null){
+          s.draw.splice(s.draw.indexOf(joker),1);
+          s.draw.push(joker);
+        }
+      }
       s.pieces=s.templates.map(t=>{const p={...copy(t),weight:t.baseWeight+sumTrait('initialWeight'),healthFactor:1,attackFactor:1,hp:1,dead:false,settled:false,effects:[],moveBonus:0};p.hp=stats(p).maxHp;return p;});
       // Reserve groups are drawn at start 0; null prevents a returning piece from carrying untravelled reserves into the finish.
       s.groups=s.pieces.map(p=>({id:p.id,ids:[p.id],pos:null,route:'outer',history:[]}));s.guards=bossUnits();s.master=makeMaster();
@@ -113,7 +122,7 @@
     function poker(items,st=s) {
       if(items.length!==4)return null;
       const rules=D.coinRules,ranks=items.map(uid=>stickById[item(uid,st).type].rank);
-      let best=rules.poker.length;
+      let best=rules.poker.length,jokerRanks=[];
       function rankHand(index,chosen) {
         if(index<ranks.length){
           const rank=ranks[index];
@@ -123,18 +132,22 @@
         }
         const sorted=[...chosen].sort((a,b)=>a-b);
         const counts=[...new Set(sorted)].map(rank=>sorted.filter(v=>v===rank).length).sort((a,b)=>b-a);
-        const id=counts[0]===4?'four':counts.length===4&&sorted[3]-sorted[0]===3?'straight':
-          counts[0]===3?'three':counts[1]===2?'twoPair':counts[0]===2?'pair':null;
-        if(id)best=Math.min(best,rules.poker.findIndex(row=>row.id===id));
+        const id=counts[0]===4?'four':counts[0]===3?'three':counts[1]===2&&!rules.matchCountOnly?'twoPair':
+          counts[0]===2?'pair':!rules.matchCountOnly&&sorted[3]-sorted[0]===3?'straight':null;
+        const priority=rules.poker.findIndex(row=>row.id===id);
+        if(priority>=0&&priority<best){
+          best=priority;
+          jokerRanks=chosen.filter((_,slot)=>ranks[slot]===null);
+        }
       }
       rankHand(0,[]);
-      return rules.poker[best]||null;
+      return rules.poker[best]?{...rules.poker[best],jokerRanks}:null;
     }
     function calculate(pending,st=s,p=null,size=1,finishCount=0) {
       let n=pending.hand.chips+finishCount*(R.finishChipsPerPiece+(st.charms.includes('tortoise')?100:0))*(st.trait?.id==='rush'?2:1);
       let m=pending.hand.mult+sumTrait('addMultPerLevel',st),x=1;
       const lines=[pending.hand.name+' · 시작 '+n+'칩 / '+m+'배수'], bonus=poker(pending.items,st);
-      if(bonus){n+=bonus.n;m+=bonus.m;x*=bonus.x;lines.push(bonus.name+' · +'+bonus.n+'칩 / +'+bonus.m+'배수 / ×'+bonus.x);}
+      if(bonus){n+=bonus.n;m+=bonus.m;x*=bonus.x;lines.push((bonus.label||bonus.name)+' · +'+bonus.n+'칩 / +'+bonus.m+'배수 / ×'+bonus.x);}
       pending.items.forEach((uid,index)=>{
         const i=item(uid,st),b=stickById[i.type],up=upgradeBonus(i);
         n+=up.n;m+=up.m;x*=up.x;
@@ -276,12 +289,15 @@
         feedback(st,'일반 칸',p.weight-before,'말 '+'ABCD'[p.id]+' · '+g.pos+'번');
         events.push({type:'score',title:'일반 칸 '+(effect.weight>=0?'+':'')+effect.weight,message:'말 '+'ABCD'[p.id]+' 보유점수 '+before+' → '+p.weight});return;
       }
-      const effect=D.specialTiles.find(t=>t.id===tile.type),p=st.pieces[carrier(g,st)],before=p.weight;
+      const effect=D.specialTiles.find(t=>t.id===tile.type),p=st.pieces[carrier(g,st)];
+      const before=p.weight,hpBefore=p.hp,speedBefore=p.moveBonus||0;
       if(effect.weight)grow(p,effect.weight,st);
       if(effect.heal)p.hp=Math.min(stats(p,st).maxHp,p.hp+effect.heal);
       if(effect.damage)p.hp=Math.max(0,p.hp-effect.damage);
       if(effect.speed)p.moveBonus=Math.min(3,(p.moveBonus||0)+effect.speed);
       events.push({type:'master',title:'특수칸 · '+effect.name,message:effect.effect});log('마스터 특수칸 '+effect.name+' → 말 '+'ABCD'[p.id]+' · '+effect.effect,st);removeDepleted(st);feedback(st,'특수칸',p.weight-before,effect.name);st.lastFeedback.at(-1).detail=effect.effect;
+      Object.assign(st.lastFeedback.at(-1),{positive:p.weight>before||p.hp>hpBefore||(p.moveBonus||0)>speedBefore,
+        hpBefore,hpAfter:p.hp,maxHp:stats(p,st).maxHp});
     }
     function masterPhase(st,events) {
       if(!st.master)return;
@@ -323,6 +339,7 @@
         if(boss.pickGimmick==='loneHunter'&&g.ids.length===1)damage=Math.floor(damage*1.25);
         return Math.max(1,damage);
       }
+      yield {type:'telegraph',title:boss.name,detail:bossFirst?'적 선공':'이동 중 강제 전투',pos:boss.pos};
       let wager;
       if(st.hand.length){
         const combatWeight=g.ids.reduce((sum,id)=>sum+Math.floor(st.pieces[id].weight*rules.pressure),0);
@@ -340,10 +357,10 @@
         if(playerTurn){
           const before=boss.hp;attack=Math.max(1,Math.floor(playerAttack()*factor));factor=1;
           hit=Math.min(boss.hp,attack);boss.hp-=hit;st.record.maxHit=Math.max(st.record.maxHit,hit);
-          yield {type:'strike',side:'player',title:groupName+' 타격',damage:hit,before,after:boss.hp,pos:boss.pos,id:boss.id};
+          yield {type:'strike',side:'player',title:groupName+' 타격',damage:hit,before,after:boss.hp,maxHp:bossMaxHp,pos:boss.pos,id:boss.id};
         }else{
           const before=hp(),ids=[...g.ids];counter=Math.min(before,enemyAttack());applyDamage(g,counter,st);
-          yield {type:'strike',side:'enemy',title:boss.name+' 타격',damage:counter,before,after:hp(),pos:boss.pos,id:g.id,defeated:ids.filter(id=>!g.ids.includes(id))};
+          yield {type:'strike',side:'enemy',title:boss.name+' 타격',damage:counter,before,after:hp(),maxHp:playerMaxHp,pos:boss.pos,id:g.id,defeated:ids.filter(id=>!g.ids.includes(id))};
         }
         playerTurn=!playerTurn;
       }
@@ -388,7 +405,7 @@
           const {g,path}=visible[0];enemy.targetPieceId=g.ids[0];report.message='시야 안 · 말 '+name(g);
           if(path.length>1){
             const origin=enemy.pos;enemy.pos=path[1];report.arrival=enemy.pos;report.path.push(enemy.pos);
-            yield {type:'step',id:enemy.id,origin,pos:enemy.pos,enemy:true};
+            yield {type:'step',id:enemy.id,origin,pos:enemy.pos,enemy:true,title:enemy.name+' · 말 '+name(g)+' 추적'};
           }
           const contact=targets.find(p=>p.pos===enemy.pos);
           if(contact)report.battle=yield* fight(contact,enemy,st,true);
@@ -430,7 +447,8 @@
           if(at())routeBattles.push(yield* fight(g,at(),st));
           if(g.ids.length&&special()){
             const offset=st.lastFeedback.length;applyTile(g,st,[]);
-            for(const f of st.lastFeedback.slice(offset))yield {type:'tile',title:f.label,delta:f.delta,detail:f.detail,pos:g.pos};
+            for(const f of st.lastFeedback.slice(offset))yield {type:'tile',title:f.label,delta:f.delta,detail:f.detail,positive:f.positive,pos:g.pos,
+              hpBefore:f.hpBefore,hpAfter:f.hpAfter,maxHp:f.maxHp};
           }
         }
         const partner=g.ids.length&&path.length&&st.groups.find(x=>x!==g&&g.pos!=null&&g.pos!=='END'&&samePos(x.pos,g.pos));
@@ -468,6 +486,11 @@
         const offset=st.lastFeedback.length,oldPlan=st.master.index;masterPhase(st,[]);
         for(const f of st.lastFeedback.slice(offset))yield {type:'tile',title:f.source,delta:f.delta};
         if(st.master.index!==oldPlan)yield {type:'tile',title:'특수칸 재배치',detail:field(st).name,delta:0};
+      }
+      const alerts=D.presentation.alerts;
+      if(alerts&&!st.lowScoreWarned&&st.target>0&&st.tosses>0&&st.tosses<=alerts.lateTosses&&st.score<=st.target*alerts.lowScoreRatio&&living(st).length){
+        st.lowScoreWarned=true;
+        yield {type:'alert',title:'완주 확정점수 부족',detail:st.score+' / '+st.target+'점 · 남은 투척 '+st.tosses+'회'};
       }
       updateRecord(st);
       const battle=routeBattles.at(-1)||null;
@@ -521,11 +544,12 @@
       if(s.phase!=='MOVE'||!p||p.revision!==s.revision)return false;
       s=p.next;recordTurn(p);finishTurn(true);return true;
     }
-    function rollShop() {
+    function rollShop(opening=false) {
       const choose=pool=>pool[Math.floor(random()*pool.length)];
       const third=choose(['pieceTrait','charm']);
       s.shop=[{kind:'stick',ref:choose(D.shopPool.sticks)},{kind:'deckTrait',ref:choose(D.shopPool.deckTraits)},
         {kind:third,ref:choose(third==='pieceTrait'?D.shopPool.pieceTraits:D.shopPool.charms)}].map((o,index)=>({...o,index,sold:false}));s.rerolls=0;
+      if(opening&&s.round===0&&D.economy.firstShopJoker&&D.shopPool.sticks.includes('joker'))s.shop[0].ref='joker';
     }
     function claimReward() {
       if(s.phase!=='REWARD')return;
@@ -533,7 +557,7 @@
       s.phase=s.round===allRounds.length-1?'WIN':'CHOICE';
       log('라운드 결과 보상 '+s.reward.sum+'냥 1회 수령.');touched();
     }
-    function enterShop() {if(s.phase!=='CHOICE')return;s.phase='SHOP';rollShop();log('상점 입장 · 현재 잔액으로 구매와 성장을 선택하세요.');touched();}
+    function enterShop() {if(s.phase!=='CHOICE')return;s.phase='SHOP';rollShop(true);log('상점 입장 · 현재 잔액으로 구매와 성장을 선택하세요.');touched();}
     function skipShop() {if(s.phase!=='CHOICE')return;const bonus=interest();s.coins+=bonus;log('상점 건너뛰기 · 추가 이자 +'+bonus+'냥 1회 지급.');advanceRound();}
     function advanceRound() {
       s.round++;s.practiceFixed=false;s.phase='TRAIT';s.trait=null;s.score=0;s.target=row().target;s.groups=[];s.pieces=[];s.guards=[];s.master=null;s.hand=[];s.draw=[];s.lastDraw=[];s.lastRoll=null;s.lastTurn=null;s.activeGroupId=null;
@@ -567,7 +591,7 @@
     function removePieceTrait(id,index) {if(s.phase!=='SHOP'||!s.templates[id]?.traits[index])return;s.templates[id].traits.splice(index,1);log('말 '+'ABCD'[id]+' 특성 삭제.');touched();}
     function scenario(kind,practice=false,seed=C.defaultSeed) {
       const [category,value,ref]=kind.split(':');
-      reset(seed);
+      reset(seed);s.practice=practice;
       if(category==='round')s.round=Number(value);
       else if(category==='boss')s.round=1;
       else if(category==='field')s.round=3;
@@ -581,7 +605,12 @@
         place(g,'a2','diagA');grow(s.pieces[0],1800);
         for(const plan of s.master.plans)plan.tiles=[{pos:'C',type:'fortune'}];
       }
-      if(kind==='stack'){place(g,'4');place(s.groups[1],'5');grow(s.pieces[1],400);}
+      if(kind==='stack'){
+        s.guards=s.guards.filter(unit=>unit.kind!=='trailScout');
+        const scout=s.guards.find(unit=>unit.kind==='scout'&&unit.pos==='1');
+        if(scout)scout.pos='2';
+        place(g,'4');place(s.groups[1],'5');grow(s.pieces[1],400);
+      }
       if(kind==='failure'){s.tosses=1;s.guards=s.guards.filter(g=>g.role!=='monster');}
       if(category==='tile'){
         place(g,'4');s.pieces[0].hp=Math.max(1,s.pieces[0].hp-30);

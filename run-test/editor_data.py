@@ -38,6 +38,17 @@ def validate_presentation(data, sprite_keys):
     for key in MOTION_KEYS:
         if not finite_number(motion[key]) or motion[key] <= 0:
             raise ValueError(f"애니메이션 시간은 양수여야 합니다: {key}")
+    for coin in data["sticks"]:
+        if "sprite" in coin and (not isinstance(coin["sprite"], str) or coin["sprite"] not in objects):
+            raise ValueError(f"윷 스프라이트 참조 오류: {coin['id']}")
+    if "alerts" in presentation:
+        alerts = presentation["alerts"]
+        if (not isinstance(alerts, dict)
+                or not all(finite_number(alerts.get(key)) and 0 < alerts[key] < 1 for key in ("lowHpRatio", "lowScoreRatio"))
+                or type(alerts.get("lateTosses")) is not int or alerts["lateTosses"] <= 0
+                or not finite_number(alerts.get("luckyFactor")) or alerts["luckyFactor"] < 1
+                or not all(finite_number(alerts.get(key)) and alerts[key] > 0 for key in ("telegraphMs", "scoreRevealMs"))):
+            raise ValueError("경고·배율 연출 기준 오류")
 
 
 def validate_data(data):
