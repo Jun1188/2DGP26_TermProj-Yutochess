@@ -755,6 +755,9 @@ class Game:
         elif level['onFail'] != 'keep': item['level'] = max(0, item['level'] - 1)
         self.touch(); return success
 
+    def sale_refund(self, uid):
+        return math.floor(self.sticks[self.item(uid)['type']]['price'] * self.data['economy']['sellRatio'])
+
     def remove_stick(self, uid, sell=False):
         s = self.state
         if s['phase'] != 'SHOP' or len(s['collection']) <= self.rules['minDeckSize']: return
@@ -763,7 +766,7 @@ class Game:
         item = next((entry for entry in s['collection'] if entry['uid'] == uid), None)
         if item is None:
             return
-        s['coins'] += math.floor(self.sticks[item['type']]['price'] * self.data['economy']['sellRatio']) if sell else -cost
+        s['coins'] += self.sale_refund(uid) if sell else -cost
         s['collection'].remove(item); s['deck'] = [i for i in s['deck'] if i != uid]; self.touch()
 
     def place(self, group, pos, route='outer'):
