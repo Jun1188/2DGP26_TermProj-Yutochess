@@ -5,12 +5,15 @@ from scenes import next_player_hand
 class StepTests(unittest.TestCase):
     def test_stack_scene_plays_three_hands_once(self):
         g = scene('stack')
+        picks = {'do': '5', 'geol': '8', 'mo': '13'}
         for expected in ('do', 'geol', 'mo'):
             ready(g, next_player_hand(g))
             self.assertEqual(g.state['last_roll'], expected)
             if expected == 'geol':
-                self.assertEqual(len(g.route_options()), 2)
-            self.assertTrue(g.commit(g.preview('outer')))
+                options = g.route_options()
+                self.assertIn('8', options)
+                self.assertIn('C', options)
+            self.assertTrue(g.commit(g.preview(picks[expected])))
             if expected == 'do':
                 self.assertEqual(g.active()['ids'], [0, 1])
         self.assertIsNone(next_player_hand(g))
@@ -38,7 +41,7 @@ class StepTests(unittest.TestCase):
         g.grow(g.state['pieces'][0], 20000)
         g.plan_now()['tiles'] = [{'pos': 'C', 'type': 'fortune'}]
         ready(g, 'gae')
-        projection = g.preview('diagA')
+        projection = g.preview('a3')
         self.assertEqual([step['pos'] for step in projection['path']], ['C', 'a3'])
         fight = projection['state']['events'][0]
         self.assertEqual(fight['boss_after'], 0)
@@ -128,7 +131,7 @@ class StepTests(unittest.TestCase):
         self.assertEqual(g.state['coins'], before + interest); self.assertEqual(g.state['round'], 1)
 
     def test_boss_and_master_follow_player_move(self):
-        g = ready(scene('boss:combat')); p = g.preview()
+        g = ready(scene('boss:combat')); p = g.preview('3')
         self.assertTrue(p['state']['enemies']); self.assertTrue(p['state']['events'][0]['boss_first'])
         self.assertEqual(p['state']['phase'], 'DRAW')
 

@@ -2,6 +2,7 @@
 import argparse
 from copy import deepcopy
 import json
+import time
 
 from app import App, GOLD, MUTED
 from editor_data import edit_board, validate_data, write_data
@@ -15,6 +16,7 @@ class TesterApp(App):
         super().__init__(seed=seed, font=font, data=data)
         self.testing = True
         self.splash = None
+        self.motion_edit = False
         self.diagnostics = diagnostics
         self.rows = catalog(self.game.data)
         self.page = next((i // 8 for i, row in enumerate(self.rows) if row[0] == scene), 0)
@@ -38,15 +40,17 @@ class TesterApp(App):
         bar.pack(fill='x')
         area = tk.Text(body, wrap='none', undo=True, font=('Consolas', 11))
         area.pack(fill='both', expand=True, pady=8)
-        keys = ['board', 'bigBoard'] + [row['id'] for act in draft['run']['acts'] for row in act['rounds']]
+        keys = ['board', 'bigBoard', 'gridBoard', 'motion'] + [row['id'] for act in draft['run']['acts'] for row in act['rounds']]
         switch = ttk.Combobox(bar, values=keys, state='readonly', width=16)
         switch.pack(side='left')
-        selected = keys[self.game.state['round'] + 2]
+        selected = keys[self.game.state['round'] + 4]
         switch.set(selected)
 
         def target(key):
-            if key in ('board', 'bigBoard'):
+            if key in ('board', 'bigBoard', 'gridBoard'):
                 return draft, key
+            if key == 'motion':
+                return draft['presentation'], 'motion'
             for act in draft['run']['acts']:
                 for i, row in enumerate(act['rounds']):
                     if row['id'] == key:
@@ -128,7 +132,7 @@ class TesterApp(App):
         ttk.Button(bar, text='JSON 불러오기', command=import_config).pack(side='right')
         footer = ttk.Frame(body)
         footer.pack(fill='x')
-        ttk.Label(footer, text='라운드: turnLimit · bosses · monsters · tileCount · tilePlacements').pack(side='left')
+        ttk.Label(footer, text='라운드: turnLimit · obstacles · lossNodes · bosses · monsters · tileCount · tilePlacements').pack(side='left')
         ttk.Button(footer, text='적용 후 플레이', command=apply_config).pack(side='right')
         ttk.Button(footer, text='JSON 내보내기', command=lambda: apply_config(True)).pack(side='right')
         text_for_value()
@@ -173,9 +177,51 @@ class TesterApp(App):
         self.game.edit_unit(unit, **{key: round(value, 3)})
         self.reset_score_feedback()
 
+    def adjust_motion(self, key, delta, low, high):
+        defaults = dict(drawMs=340, drawStaggerMs=45, drawArcPx=24, drawAngleDeg=-8)
+        value = float(self.motion_config.get(key, defaults[key])) + delta
+        value = max(low, min(high, round(value)))
+        self.motion_config[key] = value
+        self.game.data['presentation']['motion'][key] = value
+        self.message = f'드로우 연출 {key} = {value}'
+
+    def replay_draw_motion(self):
+        s = self.game.state
+        if s['phase'] == 'DRAW':
+            self.game.draw_hand()
+        elif s['phase'] in ('REVEAL', 'SELECT') and s['hand']:
+            if not s['last_draw']:
+                s['last_draw'] = s['hand'][:]
+            s['phase'] = 'REVEAL'
+        else:
+            self.message = '드로우/손패 단계에서 미리볼 수 있습니다.'
+            return
+        draw_ms, stagger_ms, _, _ = self.draw_motion()
+        duration = draw_ms / 1000 + (stagger_ms / 1000) * max(0, len(s['last_draw']) - 1)
+        self.drawing_until = time.monotonic() + (0 if self.reduced else duration)
+        self.message = f'드로우 미리보기 · 속도 {int(draw_ms)}ms / 각도 {int(self.draw_motion()[3])}°'
+
     def editor_panel(self):
+        self.button(900, 748, 170, 30, '유닛 편집' if self.motion_edit else '드로우 연출', lambda: setattr(self, 'motion_edit', not self.motion_edit))
+        if self.motion_edit:
+            self.button(1080, 748, 170, 30, '드로우 미리보기', self.replay_draw_motion)
+            self.lines(900, 718, '드로우 속도·간격·포물선·각도를 실시간 조정합니다.', 26)
+            draw_ms, stagger_ms, arc_px, angle_deg = self.draw_motion()
+            rows = [
+                ('drawMs', 20, 60, 1500, f'드로우 속도 {int(draw_ms)} ms'),
+                ('drawStaggerMs', 5, 0, 300, f'카드 간격 {int(stagger_ms)} ms'),
+                ('drawArcPx', 4, 0, 120, f'포물선 높이 {int(arc_px)} px'),
+                ('drawAngleDeg', 3, -90, 90, f'출발 각도 {int(angle_deg)}°'),
+            ]
+            for row, (key, step, low, high, label) in enumerate(rows):
+                y = 635 - row * 68
+                self.text(900, y + 28, label)
+                self.button(900, y - 6, 70, 28, f'-{step}', lambda k=key, d=-step, lo=low, hi=high: self.adjust_motion(k, d, lo, hi))
+                self.button(980, y - 6, 70, 28, f'+{step}', lambda k=key, d=step, lo=low, hi=high: self.adjust_motion(k, d, lo, hi))
+            self.lines(900, 340, 'JSON 편집기(motion)에서 내보내면 HTML 판과 공유됩니다.', 28)
+            return
         unit = self.edit_unit()
-        self.button(900, 748, 350, 30, '편집 대상 ' + str(unit['id']) + ' (다음)', lambda: setattr(self, 'edit_index', self.edit_index + 1))
+        self.button(1080, 748, 170, 30, '대상 ' + str(unit['id']) + ' (다음)', lambda: setattr(self, 'edit_index', self.edit_index + 1))
         self.lines(900, 722, '보드 칸을 클릭하면 선택한 말/보스를 이동합니다.', 26)
         for row, (key, delta, title) in enumerate([('weight', 100, '보유 W'), ('healthScale', .1, '추가 HP 배율'), ('attackScale', .1, '추가 공격 배율')] + ([('visionRange', 1, '시야')] if unit.get('role') == 'monster' else [])):
             y = 640 - row * 52
@@ -195,6 +241,8 @@ class TesterApp(App):
         self.game.touch()
 
     def teleport(self, pos):
+        if pos in set(self.game.row.get('obstacles', [])):
+            return
         unit = self.edit_unit()
         if unit.get('role'):
             if pos in ('END', 'J'): return
@@ -203,7 +251,10 @@ class TesterApp(App):
             if pos == 'END': return
             group = next((g for g in self.game.living() if unit['id'] in g['ids']), None)
             if group:
-                route = group['route'] if pos in self.game.board['routes'][group['route']] else next(k for k, path in self.game.board['routes'].items() if pos in path)
+                if self.game.is_grid:
+                    route = 'outer'
+                else:
+                    route = group['route'] if pos in self.game.board['routes'][group['route']] else next((k for k, path in self.game.board['routes'].items() if pos in path), 'outer')
                 self.game.place(group, pos, route)
 
     def diagnostic_step(self, kind):

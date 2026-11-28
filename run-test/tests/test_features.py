@@ -102,3 +102,80 @@ class FeatureTests(unittest.TestCase):
         self.assertEqual(g.state['capacity'], old + 1)
         self.assertTrue(g.upgrade_deck_trait(0)); self.assertEqual(g.state['deck_traits'][0]['level'], 2)
         g.remove_deck_trait(0); self.assertEqual(g.state['deck_traits'], [])
+
+    def test_draw_motion_validation_and_defaults(self):
+        from editor_data import validate_data
+        g = scene()
+        data = deepcopy(g.data)
+        motion = data['presentation']['motion']
+        self.assertEqual((motion['drawMs'], motion['drawStaggerMs'], motion['drawArcPx'], motion['drawAngleDeg']), (340, 45, 24, -8))
+        for key in ('drawMs', 'drawStaggerMs', 'drawArcPx', 'drawAngleDeg'):
+            motion.pop(key)
+        validate_data(data)
+        for key, bad in (('drawMs', 10), ('drawStaggerMs', -1), ('drawArcPx', 200), ('drawAngleDeg', 120)):
+            broken = deepcopy(data)
+            broken['presentation']['motion'][key] = bad
+            with self.assertRaises(ValueError):
+                validate_data(broken)
+
+    def test_grid_round_8way_obstacles_and_no_corner_cutting(self):
+        g = scene('round:1')
+        self.assertTrue(g.is_grid)
+        obstacles = set(g.row['obstacles'])
+        # Place active piece on start '0' (6,8) and roll 'do' (1 step)
+        g.place(g.active(), '0')
+        ready(g, 'do')
+        dests = g.destinations()
+        # '0'=(6,8), '1'=(6,7), 'p5x8'=(5,8), diagonal 'p5x7'=(5,7) should be 1 step away if not blocked
+        self.assertIn('1', dests)
+        self.assertIn('p5x7', dests)
+        self.assertEqual(len(dests['p5x7']), 1)
+        self.assertFalse(set(dests) & obstacles)
+        # Verify diagonal corner-cutting is blocked when both orthogonal neighbors are obstacles
+        g2 = scene('round:1')
+        g2.row['obstacles'] = ['1', 'p5x8']
+        g2.place(g2.active(), '0')
+        ready(g2, 'do')
+        self.assertNotIn('p5x7', g2.destinations())
+
+    def test_move_limit_caps_range_and_shop_adjusts_next_round(self):
+        g = scene('shop')
+        self.assertEqual(g.move_limit(g.state['templates'][0]), 5)
+        self.assertTrue(g.set_move_limit(0, -1))
+        self.assertTrue(g.set_move_limit(0, -1))
+        self.assertEqual(g.move_limit(g.state['templates'][0]), 3)
+        # Clamp bounds 1..8
+        for _ in range(10):
+            g.set_move_limit(1, 1)
+        self.assertEqual(g.move_limit(g.state['templates'][1]), 8)
+        self.assertFalse(g.set_move_limit(1, 1))
+        for _ in range(10):
+            g.set_move_limit(2, -1)
+        self.assertEqual(g.move_limit(g.state['templates'][2]), 1)
+        self.assertFalse(g.set_move_limit(2, -1))
+        # Advance to next round (1-2 grid) and verify moveLimit=3 caps a 5-step 'mo' roll
+        g.advance_round()
+        g.set_risk('standard')
+        g.start_round()
+        self.assertEqual(g.move_limit(g.state['pieces'][0]), 3)
+        ready(g, 'mo')
+        dests = g.destinations()
+        self.assertTrue(dests)
+        self.assertLessEqual(max(len(path) for path in dests.values()), 3)
+
+    def test_grid_round_backdo_returns_to_previous_tile(self):
+        g = scene('round:1')
+        g.place(g.active(), '1')
+        g.draw_hand(); g.reveal_hand()
+        marked = next((uid for uid in g.state['hand'] if g.sticks[g.item(uid)['type']].get('marked')), None)
+        if marked is None:
+            marked = g.add_item('marked')
+            g.state['hand'][0] = marked
+            g.state['deck'].append(marked)
+        chosen = [marked] + [u for u in g.state['hand'] if u != marked][:3]
+        for u in chosen:
+            g.select(u)
+        self.assertTrue(g.toss('backdo'))
+        self.assertEqual(g.route_options(), ['back'])
+        proj = g.preview('back')
+        self.assertIsNone(proj['arrival'])

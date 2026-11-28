@@ -6,12 +6,25 @@ class RoundTests(unittest.TestCase):
     def test_all_nine_rounds_have_correct_board_and_tile_counts(self):
         expected = [2, 3, 5, 3, 4, 6, 4, 5, 7]
         normal_size = len(Game().data['board']['routes']['outer'])
+        grid_size = len(Game().data['gridBoard']['routes']['outer'])
+        obstacle_layouts = set()
         for index, count in enumerate(expected):
             with self.subTest(round=index):
-                g = scene('round:' + str(index)); big = index % 3 == 2
-                self.assertEqual(len(g.board['routes']['outer']), normal_size + (8 if big else 0))
+                g = scene('round:' + str(index))
+                if index == 0:
+                    self.assertFalse(g.is_grid)
+                    self.assertEqual(len(g.board['routes']['outer']), normal_size)
+                else:
+                    self.assertTrue(g.is_grid)
+                    self.assertEqual(len(g.board['routes']['outer']), grid_size)
+                    obstacles = tuple(g.row['obstacles'])
+                    self.assertTrue(obstacles)
+                    obstacle_layouts.add(obstacles)
+                    for plan in g.state['master']['plans']:
+                        self.assertFalse({t['pos'] for t in plan['tiles']} & set(obstacles))
                 for plan in g.state['master']['plans']: self.assertEqual(len(plan['tiles']), count)
                 self.assertEqual(g.board['routes']['outer'][-3:], ['J', 'G', 'END'])
+        self.assertEqual(len(obstacle_layouts), 8)
 
     def test_first_round_has_two_monsters_and_two_fixed_bosses(self):
         for risk in Game().data['riskChoices']:

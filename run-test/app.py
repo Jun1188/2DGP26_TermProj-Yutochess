@@ -27,6 +27,8 @@ class App:
         self.selection_fx = None
         self.notice_text = ''
         self.notice_until = 0
+        self.deck_reveal_started = None
+        self.selected_round = None
         self.opening_cue_until = 0
         self.load_error = ''
         self.loaded_art = {}
@@ -34,6 +36,8 @@ class App:
         self.loading_tick = 0
         self.starter = None
         self.deck_page = 0
+        self.map_overview = True
+        self.card_back = None
         self.motion_config = self.game.data['presentation']['motion']
         self.action = self.action_fx = None
         self.throw_until = self.throw_started = 0
@@ -57,12 +61,21 @@ class App:
 
     def announce(self, text):
         self.notice_text = text
-        self.notice_until = time.monotonic() + 1.25
+        self.notice_until = time.monotonic() + 2.6
 
     def coin_art(self, coin):
         return coin.get('sprite', 'joker' if coin['rank'] is None else 'coin')
 
-    def sprite_frame(self, key, clip, x, y, size=48, progress=0.0):
+    def draw_motion(self):
+        m = self.motion_config
+        return (
+            float(m.get('drawMs', DEAL_FLIGHT * 1000)),
+            float(m.get('drawStaggerMs', DEAL_STAGGER * 1000)),
+            float(m.get('drawArcPx', 24)),
+            float(m.get('drawAngleDeg', -8)),
+        )
+
+    def sprite_frame(self, key, clip, x, y, size=48, progress=0.0, angle=0.0):
         spec = self.game.data['presentation']['sprites']
         entry = spec['objects'].get(key)
         if not entry or key not in self.loaded_art:
@@ -71,8 +84,12 @@ class App:
         cell = spec['cell']
         frames = entry['clips'].get(clip) or next(iter(entry['clips'].values()))
         frame = min(frames['frames'] - 1, max(0, int(progress * frames['frames'])))
-        image.clip_draw(frame * cell, image.h - cell * (frames['row'] + 1), cell, cell,
-                        round(x), round(y), round(size), round(size))
+        if angle and hasattr(image, 'clip_composite_draw'):
+            image.clip_composite_draw(frame * cell, image.h - cell * (frames['row'] + 1), cell, cell,
+                                      math.radians(angle), '', round(x), round(y), round(size), round(size))
+        else:
+            image.clip_draw(frame * cell, image.h - cell * (frames['row'] + 1), cell, cell,
+                            round(x), round(y), round(size), round(size))
         return True
 
     def read_art(self, key, data):
@@ -93,6 +110,56 @@ class App:
     def load_art(self, key):
         self.loaded_art[key] = self.read_art(key, self.game.data)
 
+    def load_card_back(self):
+        if self.card_back is not None or not getattr(self, 'p', None):
+            return self.card_back
+        for path in (ROOT / 'assets' / 'yut-card-back.png', SHARED / 'assets' / 'yut-card-back.png'):
+            if path.is_file():
+                try:
+                    self.card_back = self.p.load_image(str(path))
+                    return self.card_back
+                except (OSError, RuntimeError):
+                    pass
+        return None
+
+    def draw_deck_cover(self, x, y, w, h, clickable=False, count=0):
+        hot = clickable and x <= self.mouse[0] <= x + w and y - 22 <= self.mouse[1] <= y + h
+        for offset in (6, 3):
+            self.box(x + offset, y - offset, w, h, (35, 52, 50))
+            self.box(x + offset, y - offset, w, h, (132, 118, 86), False)
+        image = self.load_card_back()
+        if image is not None and hasattr(image, 'draw'):
+            self.box(x, y, w, h, (25, 42, 42))
+            image.draw(round(x + w / 2), round(y + h / 2), round(w), round(h))
+        else:
+            self.box(x, y, w, h, (47, 67, 65))
+            self.sprite_frame('deck', 'idle', x + w // 2, y + h // 2, min(w, h) - 10)
+        border = GOLD if (clickable or hot) else (155, 138, 98)
+        self.box(x, y, w, h, border, False)
+        if hot:
+            self.box(x - 1, y - 1, w + 2, h + 2, GOLD, False)
+        self.text(x + 2, y - 18, ('뽑기' if clickable else '윷 덱') + f' · {count}장', GOLD if clickable else INK)
+        if clickable:
+            self.buttons.append((x, y - 22, w + 6, h + 22, self.primary))
+
+    def toggle_map(self):
+        self.map_overview = not self.map_overview
+
+    def label_pos(self, pos):
+        return {None: '출발', '0': '출발', 'J': '귀환', 'C': '중앙', 'G': '관문', 'END': '완주', 'back': '직전 칸'}.get(pos, str(pos))
+
+    def pick_destination(self, dest):
+        if self.key_route == dest:
+            self.move(dest)
+        else:
+            self.key_route = dest
+
+    def adjust_move_limit(self, index, delta):
+        if self.game.set_move_limit(index, delta):
+            lim = self.game.move_limit(self.game.state['templates'][index])
+            if self.compact:
+                self.announce(f"말 {'ABCD'[index]} 이동 상한 {lim}칸 · 다음 라운드 적용")
+
     def begin_loading(self):
         self.splash = 'loading'
         self.loading_tick = time.monotonic()
@@ -101,6 +168,9 @@ class App:
 
     def pick_starter(self, starter):
         self.starter = starter
+        self.map_overview = True
+        self.deck_reveal_started = self.selected_round = None
+        self.notice_until = self.opening_cue_until = 0
         self.begin_loading()
 
     def starter_page(self):
@@ -118,21 +188,30 @@ class App:
             return
         if self.splash == 'deck' and self.compact:
             decks = self.game.data['starterDecks']
-            self.text(400, 747, '시작 덱 선택', GOLD, True)
-            i = self.play_index % len(decks)
-            deck = decks[i]
-            self.sprite_frame(('coin1', 'feather', 'anvil')[i % 3], 'front', 617, 668, 92)
-            self.text(400, 606, f"{i + 1}/{len(decks)}  {deck['name']} · {deck.get('style', deck['theme'])}", INK, True)
-            self.lines(400, 562, deck.get('summary', deck['modifier']), 35)
-            if self.play_pane == 'deck-detail':
-                self.lines(400, 526, ' · '.join(f"{self.game.sticks[key]['name']} {count}" for key, count in deck['sticks'].items() if count), 35)
-            else:
-                self.text(400, 526, f"{self.game.rules['deckSize']}장 · 조커 {deck['sticks'].get('joker', 0)}장", GOLD)
-            self.quick_actions([
-                ('이 덱 선택', lambda: self.pick_starter(deck['id']), True),
-                ('다음 덱', lambda: self.cycle_index(len(decks)), len(decks) > 1),
-                ('덱 상세 닫기' if self.play_pane else '덱 상세', lambda: self.toggle_pane('deck-detail'), True),
-            ], y=392)
+            pages = max(1, (len(decks) + 2) // 3)
+            page = self.play_index % pages
+            visible = decks[page * 3:page * 3 + 3]
+            self.text(110, 764, '시작 덱 선택' + (f'  ({page + 1}/{pages})' if pages > 1 else ''), GOLD, True)
+            for idx, deck in enumerate(visible):
+                i = page * 3 + idx
+                x = 110 + idx * 360
+                self.box(x, 376, 340, 350, (32, 52, 49))
+                self.box(x, 376, 340, 350, GOLD, False)
+                self.sprite_frame(('coin1', 'feather', 'anvil')[i % 3], 'front', x + 170, 660, 84)
+                self.text(x + 18, 594, f"{idx + 1}. {deck['name']} · {deck.get('style', deck['theme'])}", INK, True)
+                self.lines(x + 18, 554, deck.get('summary', deck['modifier']), 21)
+                if self.play_pane == 'deck-detail':
+                    detail = ' · '.join(f"{self.game.sticks[key]['name']} {count}" for key, count in deck['sticks'].items() if count)
+                    self.lines(x + 18, 498, detail, 23, GOLD)
+                else:
+                    self.text(x + 18, 502, f"{self.game.rules['deckSize']}장 · 조커 {deck['sticks'].get('joker', 0)}장 · {deck['coins']}냥", GOLD)
+                self.button(x + 20, 394, 300, 42, f"{idx + 1}  이 덱 선택", lambda key=deck['id']: self.pick_starter(key))
+            actions = [('덱 상세 닫기' if self.play_pane == 'deck-detail' else '덱 상세 보기',
+                        lambda: self.toggle_pane('deck-detail'), True)]
+            if pages > 1:
+                actions.append(('다음 덱 목록', lambda: self.cycle_index(pages), True))
+            actions.append(('뒤로', lambda: setattr(self, 'splash', 'title'), True))
+            self.quick_actions(actions, y=306)
             return
         if self.splash == 'deck':
             self.text(174, 660, '시작 덱 선택', GOLD, True)
@@ -178,10 +257,9 @@ class App:
         target = ready if self.reduced else min(ready, (now - self.loading_tick) / .8)
         self.loading_bar = max(self.loading_bar, min(1, target))
         if self.loading_bar >= 1:
+            self.load_card_back()
             if not self.testing:
-                self.game.start(starter=self.starter, prepare=True)
-                deck = next(row for row in self.game.data['starterDecks'] if row['id'] == self.starter)
-                self.announce(f"{deck['name']} · {len(self.game.state['deck'])}장")
+                self.game.start(starter=self.starter, prepare=True, select_rounds=True)
             self.splash = None
             self.reset_score_feedback()
 
@@ -192,9 +270,13 @@ class App:
     def choose_risk(self, risk):
         if self.game.set_risk(risk) and self.game.start_round():
             self.reset_score_feedback()
-            self.announce(f"{self.game.state['risk']['name']} · 완주 목표 {self.game.state['target']:,}점")
-            if self.game.state['round'] == 0 and self.game.data['onboarding'].get('opening'):
-                self.opening_cue_until = self.notice_until + 1.08
+            self.map_overview = True
+            self.deck_reveal_started = time.monotonic()
+
+    def continue_round(self):
+        self.deck_reveal_started = None
+        if self.game.state['round'] == 0 and self.game.data['onboarding'].get('opening'):
+            self.opening_cue_until = time.monotonic() + 2.2
 
     def find_font(self):
         candidates = [self.font_path] if self.font_path else []
@@ -209,6 +291,14 @@ class App:
     def box(self, x, y, w, h, color=(38, 45, 60), filled=True):
         self.p.draw_rectangle(round(x), round(y), round(x + w), round(y + h), *color, filled=filled)
 
+    def dim_background(self):
+        from pico2d import pico2d as canvas
+        canvas.SDL_SetRenderDrawBlendMode(canvas.renderer, canvas.SDL_BLENDMODE_BLEND)
+        try:
+            self.p.draw_rectangle(0, 0, W, H, 10, 21, 27, 166, filled=True)
+        finally:
+            canvas.SDL_SetRenderDrawBlendMode(canvas.renderer, canvas.SDL_BLENDMODE_NONE)
+
     def button(self, x, y, w, h, title, callback, enabled=True):
         hot = x <= self.mouse[0] <= x + w and y <= self.mouse[1] <= y + h
         self.box(x, y, w, h, (65, 82, 110) if hot and enabled else (38, 45, 60))
@@ -222,17 +312,85 @@ class App:
                 self.text(x, y, paragraph[offset:offset + width], color); y -= 20
         return y
 
+    def _board_rect(self):
+        return (110, 282, 1170, 822) if (self.compact and not self.edit) else None
+
+    def _in_board_rect(self, x, y, pad=18):
+        rect = self._board_rect()
+        if rect is None:
+            return True
+        x0, y0, x1, y1 = rect
+        return x0 + pad <= x <= x1 - pad and y0 + pad <= y <= y1 - pad
+
+    @staticmethod
+    def _clip_line(ax, ay, bx, by, x0, y0, x1, y1):
+        dx, dy = bx - ax, by - ay
+        t0, t1 = 0.0, 1.0
+        for p, q in ((-dx, ax - x0), (dx, x1 - ax), (-dy, ay - y0), (dy, y1 - ay)):
+            if p == 0:
+                if q < 0:
+                    return None
+            else:
+                r = q / p
+                if p < 0:
+                    if r > t1: return None
+                    t0 = max(t0, r)
+                else:
+                    if r < t0: return None
+                    t1 = min(t1, r)
+        return round(ax + t0 * dx), round(ay + t0 * dy), round(ax + t1 * dx), round(ay + t1 * dy)
+
+    def _draw_board_line(self, ax, ay, bx, by, color):
+        rect = self._board_rect()
+        if rect is not None:
+            clipped = self._clip_line(ax, ay, bx, by, *rect)
+            if clipped is None:
+                return
+            ax, ay, bx, by = clipped
+        self.p.draw_line(round(ax), round(ay), round(bx), round(by), *color)
+
+    def _focus_logical(self):
+        board = self.game.board
+        nodes = {n['id']: n for n in board['nodes']}
+        def coord(pid):
+            n = nodes[self.game.physical(pid or '0')]
+            return float(n['x']), float(n['y'])
+        action = self.action_fx or {}
+        if action.get('type') == 'step' and not action.get('enemy'):
+            progress = 1.0 if self.reduced else self.effect_progress()
+            ax, ay = coord(action['origin'])
+            bx, by = coord(action['pos'])
+            return ax + (bx - ax) * progress, ay + (by - ay) * progress
+        active = self.game.active()
+        return coord(active['pos'] if active else '0')
+
     def xy(self, pos):
         board = self.game.board
+        nodes = board['nodes']
+        pid = self.game.physical(pos or '0')
+        if self.compact and not self.edit:
+            node = next(n for n in nodes if n['id'] == pid)
+            if self.map_overview:
+                max_x = max(n['x'] for n in nodes) or 1
+                max_y = max(n['y'] for n in nodes) or 1
+                scale = min(560 / max_x, 450 / max_y)
+                ox = 640 - max_x * scale / 2
+                oy = 552 + max_y * scale / 2
+                return round(ox + node['x'] * scale), round(oy - node['y'] * scale)
+            fx, fy = self._focus_logical()
+            zoom = 112.0
+            return round(640 + (node['x'] - fx) * zoom), round(552 - (node['y'] - fy) * zoom)
         if getattr(self, '_layout_board', None) is not board:
-            nodes = board['nodes']
             scale = min(460 / max(n['x'] for n in nodes), 440 / max(n['y'] for n in nodes))
             self._board_centers = {n['id']: (round(300 + n['x'] * scale), round(795 - n['y'] * scale)) for n in nodes}
             self._layout_board = board
-        return self._board_centers[self.game.physical(pos or '0')]
+        return self._board_centers[pid]
 
     def piece_xy(self, unit):
         if unit['pos'] is None:
+            if self.compact and not self.edit:
+                x0, y0 = self.xy('0')
+                return round(x0 + (unit['ids'][0] - 1.5) * 32), round(y0 - 28)
             return 300 + unit['ids'][0] * 70, 310
         return self.xy(unit['pos'])
 
@@ -294,11 +452,10 @@ class App:
             self.pane()
         self.key_route = None
         self.throw_started = time.monotonic()
-        self.throw_until = self.throw_started + (.12 if self.reduced else self.motion_config['tossMs'] / 1000 + .24)
+        flight = .10 if self.reduced else self.motion_config['tossMs'] / 1000
+        self.throw_until = self.throw_started + flight + (1.05 if g.state['phase'] == 'MOVE' else .36)
         self.roll_start = self.throw_started
         self.route_defer = g.state['phase'] == 'MOVE'
-        if self.route_defer:
-            self.throw_until += .48 if self.reduced else .44
 
     def primary(self):
         if self.splash or self.action or self.throw_until:
@@ -307,7 +464,12 @@ class App:
         if self.edit or self.action is not None: return
         if s['phase'] == 'DRAW':
             self.game.draw_hand()
-            duration = DEAL_FLIGHT + DEAL_STAGGER * max(0, len(s['last_draw']) - 1)
+            if self.compact:
+                flight, stagger = DEAL_FLIGHT, DEAL_STAGGER
+            else:
+                draw_ms, stagger_ms, _, _ = self.draw_motion()
+                flight, stagger = draw_ms / 1000, stagger_ms / 1000
+            duration = flight + stagger * max(0, len(s['last_draw']) - 1)
             self.drawing_until = time.monotonic() + (0 if self.reduced else duration)
         elif s['phase'] == 'REVEAL' and time.monotonic() >= self.drawing_until: self.game.reveal_hand()
         elif s['phase'] == 'SELECT': self.toss()
@@ -347,14 +509,19 @@ class App:
                      'strike': 'strikeMs', 'battleEnd': 'resultMs', 'wagerResult': 'tossMs'}
         fx['start'] = time.monotonic()
         alerts = self.game.data['presentation'].get('alerts', {})
-        if fx['type'] in ('telegraph', 'alert'):
+        if fx['type'] == 'master':
+            milliseconds = alerts.get('masterMs', 2200)
+        elif fx['type'] in ('telegraph', 'alert'):
             milliseconds = alerts.get('telegraphMs', 600)
         elif fx.get('value'):
             milliseconds = alerts.get('scoreRevealMs', 960)
         else:
             milliseconds = self.motion_config[durations.get(fx['type'], 'scoreMs')]
         if self.reduced:
-            milliseconds = 70 if fx['type'] == 'step' else 520 if fx.get('value') else min(430, milliseconds)
+            if fx['type'] == 'step':
+                milliseconds = 70
+            elif fx['type'] in ('tile', 'strike') and not fx.get('value'):
+                milliseconds = min(520, milliseconds)
         fx['duration'] = milliseconds / 1000
         if fx['type'] in ('score', 'tile', 'battleEnd', 'strike'):
             g, s = self.game, self.game.state
@@ -410,7 +577,7 @@ class App:
         kind = fx['type']
         if kind == 'step' and not fx.get('title'):
             return
-        if self.compact:
+        if self.compact or kind == 'master':
             self.draw_compact_effect(fx, self.effect_progress())
             return
         self.box(872, 421, 381, 352, (35, 40, 48))
@@ -491,17 +658,21 @@ class App:
                 end = max(1, length - 21)
                 tip_x, tip_y = ax + end * dx, ay + end * dy
                 for side in (-1, 1):
-                    self.p.draw_line(round(tip_x), round(tip_y),
-                                     round(tip_x - 8 * dx - side * 4 * dy),
-                                     round(tip_y - 8 * dy + side * 4 * dx), *GOLD)
+                    self._draw_board_line(tip_x, tip_y,
+                                          tip_x - 8 * dx - side * 4 * dy,
+                                          tip_y - 8 * dy + side * 4 * dx, GOLD)
             for start in range(0, math.ceil(end), 9):
                 stop = min(start + 4, end)
-                self.p.draw_line(round(ax + start * dx), round(ay + start * dy),
-                                 round(ax + stop * dx), round(ay + stop * dy), *GOLD)
+                self._draw_board_line(ax + start * dx, ay + start * dy,
+                                      ax + stop * dx, ay + stop * dy, GOLD)
 
     def draw_board(self, layers):
         action = self.action_fx or {}
         progress = 1 if self.reduced else self.effect_progress()
+        rect = self._board_rect()
+        if rect is not None:
+            x0, y0, x1, y1 = rect
+            self.box(x0, y0, x1 - x0, y1 - y0, (22, 42, 42))
         def motion_position(ident, enemy, x, y):
             if action.get('type') != 'step' or action['id'] != ident or action['enemy'] != enemy:
                 return x, y, 'idle'
@@ -511,30 +682,63 @@ class App:
             clips = self.game.data['presentation']['sprites']['objects'][key]['clips']
             return ax + (bx - ax) * progress, ay + (by - ay) * progress, 'move' if 'move' in clips else 'walk'
         if 'board' in layers:
-            for y in range(325, 819, 48):
-                for x in range(290, 857, 48):
-                    self.sprite_frame('felt', 'idle', x, y)
-            for route in layers['board']['paths'].values():
-                for a, b in zip(route, route[1:]): self.p.draw_line(*self.xy(a), *self.xy(b), 90, 104, 128)
+            if rect is not None:
+                x0, y0, x1, y1 = rect
+                for y in range(y0 + 24, y1 - 12, 48):
+                    for x in range(x0 + 24, x1 - 12, 48):
+                        self.sprite_frame('felt', 'idle', x, y)
+            else:
+                for y in range(325, 819, 48):
+                    for x in range(290, 857, 48):
+                        self.sprite_frame('felt', 'idle', x, y)
+            obstacles = set(layers['board'].get('obstacles', []))
+            if layers['board'].get('grid'):
+                edges = self.game.map_edges(False)
+                seen_edges = set()
+                for a, nbrs in edges.items():
+                    for b in nbrs:
+                        pair = (a, b) if a < b else (b, a)
+                        if pair in seen_edges:
+                            continue
+                        seen_edges.add(pair)
+                        self._draw_board_line(*self.xy(a), *self.xy(b), (78, 102, 118))
+                self._draw_board_line(*self.xy('G'), *self.xy('END'), (122, 146, 136))
+            else:
+                for route in layers['board']['paths'].values():
+                    for a, b in zip(route, route[1:]):
+                        self._draw_board_line(*self.xy(a), *self.xy(b), (90, 104, 128))
             landmarks = {'0': '출발', 'C': '중앙', 'G': '관문', 'END': '완주'}
             normal_tiles = self.game.data['normalTiles']
+            loss_nodes = set(self.game.loss_nodes)
             for n in layers['board']['nodes']:
                 pos = n['id']
                 x, y = self.xy(pos)
+                if not self._in_board_rect(x, y, 20):
+                    continue
+                if pos in obstacles:
+                    self.box(x - 16, y - 16, 32, 32, (26, 34, 38))
+                    self.box(x - 16, y - 16, 32, 32, (104, 122, 128), False)
+                    self.p.draw_line(round(x - 10), round(y - 10), round(x + 10), round(y + 10), 104, 122, 128)
+                    self.p.draw_line(round(x - 10), round(y + 10), round(x + 10), round(y - 10), 104, 122, 128)
+                    continue
                 self.sprite_frame('node', 'idle', x, y, 32 if n.get('tag') else 24)
-                if pos in normal_tiles['lossNodes']:
+                if pos in loss_nodes:
                     self.text(x + 11, y + 6, f"{normal_tiles['loss']:+d}", RED)
                 label = pos if self.edit or self.diagnostics else landmarks.get(pos)
                 if label: self.text(x - 10, y - 24, label, MUTED)
         if 'specials' in layers:
             for t in layers['specials']:
-                x, y = self.xy(t['pos']); effect = next(v for v in self.game.data['specialTiles'] if v['id'] == t['type'])
+                x, y = self.xy(t['pos'])
+                if not self._in_board_rect(x, y, 22):
+                    continue
                 active_tile = action.get('type') == 'tile' and action.get('pos') == t['pos']
                 self.sprite_frame(t['type'], 'activate' if active_tile else 'idle', x, y, 40, progress if active_tile else 0)
         if 'bosses' in layers:
             for b in layers['bosses']:
                 x, y = self.xy(b['pos'])
                 x, y, clip = motion_position(b['id'], True, x, y)
+                if not self._in_board_rect(x, y, 24):
+                    continue
                 if action.get('type') == 'strike' and action.get('pos') == b['pos']:
                     clip = 'hit' if action['side'] == 'player' else 'attack'
                 self.sprite_frame(b['kind'], clip, x, y, 52, progress if clip != 'idle' else 0 if self.reduced else time.monotonic() % 1)
@@ -543,6 +747,18 @@ class App:
                     hp = round(action['before'] + (action['after'] - action['before']) * progress)
                 self.text(x - 18, y + 25, str(hp), RED)
         if layers.get('path'): self.draw_hover_path(layers['path'])
+        if self.game.state['phase'] == 'MOVE' and not self.edit and not self.action and not self.throw_until:
+            for dest in self.game.route_options():
+                target_pos = self.preview_route(dest)['arrival'] if dest == 'back' else dest
+                dx, dy = self.xy(target_pos)
+                if not self._in_board_rect(dx, dy, 22):
+                    continue
+                chosen = self.key_route == dest
+                ring_color = GOLD if chosen else GREEN
+                self.box(dx - 17, dy - 17, 34, 34, ring_color, False)
+                if chosen:
+                    self.box(dx - 19, dy - 19, 38, 38, GOLD, False)
+                self.buttons.append((dx - 17, dy - 17, 34, 34, lambda d=dest: self.pick_destination(d)))
         active = self.game.active()
         if 'pieces' in layers:
             for unit in layers['pieces']:
@@ -551,6 +767,8 @@ class App:
                     x, y, clip = motion_position(unit['id'], False, x, y)
                 else:
                     clip = 'idle'
+                if not self._in_board_rect(x, y, 22):
+                    continue
                 if action.get('type') == 'strike' and self.game.same(action.get('pos'), unit['pos']):
                     clip = 'attack' if action['side'] == 'player' else 'hit'
                 self.sprite_frame('pawn', clip, x, y, 42, progress if clip != 'idle' else 0)
@@ -559,9 +777,18 @@ class App:
                 if active and active['id'] == unit['id']:
                     self.box(x - 18, y - 18, 36, 36, GOLD, False)
         if action.get('type') == 'strike' and action['side'] == 'player' and action['after'] == 0:
-            self.sprite_frame(action['sprite'], 'defeat', *self.xy(action['pos']), 52, progress)
+            sx, sy = self.xy(action['pos'])
+            if self._in_board_rect(sx, sy, 22):
+                self.sprite_frame(action['sprite'], 'defeat', sx, sy, 52, progress)
         if action.get('type') == 'strike' and action.get('defeated'):
-            self.sprite_frame('pawn', 'defeat', *self.xy(action['pos']), 42, progress)
+            sx, sy = self.xy(action['pos'])
+            if self._in_board_rect(sx, sy, 22):
+                self.sprite_frame('pawn', 'defeat', sx, sy, 42, progress)
+        if rect is not None:
+            x0, y0, x1, y1 = rect
+            self.box(x0, y0, x1 - x0, y1 - y0, (86, 114, 114), False)
+            mode_tag = '전체 지도' if self.map_overview else '말 주변 시야'
+            self.text(x0 + 12, y1 - 18, f"{self.game.row['id']} · {mode_tag} (M 전환)", MUTED)
         if self.compact:
             return
         self.text(280, 825, f"보드 {len(self.game.board['nodes'])}칸  ·  특수칸 {len(self.game.plan_now()['tiles'])}개", GOLD)
@@ -587,12 +814,16 @@ class App:
             self.text(900, y + 35, g.traits[trait['id']]['name'] + ' Lv' + str(trait['level']))
             self.button(900, y, 165, 28, '특성 강화', lambda i=i: g.upgrade_deck_trait(i))
             self.button(1080, y, 165, 28, '특성 삭제', lambda i=i: g.remove_deck_trait(i))
-        self.button(900, 490, 350, 28, '말 특성 대상: ' + 'ABCD'[self.target], lambda: setattr(self, 'target', (self.target + 1) % 4))
+        self.button(900, 490, 350, 28, '말 관리 대상: ' + 'ABCD'[self.target], lambda: setattr(self, 'target', (self.target + 1) % 4))
+        lim = g.move_limit(s['templates'][self.target])
+        self.text(900, 464, f"이동 상한 {lim}칸 (1~{g.move_range['max']} · 다음 라운드)", GOLD)
+        self.button(1146, 452, 48, 26, '−', lambda: self.adjust_move_limit(self.target, -1), lim > 1)
+        self.button(1202, 452, 48, 26, '+', lambda: self.adjust_move_limit(self.target, 1), lim < g.move_range['max'])
         for i, trait in enumerate(s['templates'][self.target]['traits']):
-            self.button(900, 450 - i * 35, 350, 30, g.piece_traits[trait]['name'] + ' 삭제', lambda i=i: g.remove_piece_trait(self.target, i))
-        self.text(900, 365, '보유 부적: ' + ', '.join(s['charms']), MUTED)
-        self.button(900, 320, 350, 30, '출전 상한 +1 (' + str(g.price(g.config['deckCapacityCost'])) + '냥)', g.expand_capacity)
-        self.button(900, 278, 350, 30, '다음 라운드 리스크 선택', g.advance_round, len(s['deck']) >= g.rules['minDeckSize'])
+            self.button(900, 412 - i * 35, 350, 30, g.piece_traits[trait]['name'] + ' 삭제', lambda i=i: g.remove_piece_trait(self.target, i))
+        self.text(900, 350, '보유 부적: ' + ', '.join(s['charms']), MUTED)
+        self.button(900, 310, 350, 30, '출전 상한 +1 (' + str(g.price(g.config['deckCapacityCost'])) + '냥)', g.expand_capacity)
+        self.button(900, 272, 350, 30, '다음 라운드 리스크 선택', g.advance_round, len(s['deck']) >= g.rules['minDeckSize'])
 
     def reroll(self):
         s = self.game.state; e = self.game.data['economy']; cost = e['rerollBase'] + s['rerolls'] * e['rerollStep']
@@ -610,16 +841,23 @@ class App:
         self.text(900, 795, phase_names[s['phase']] + (' · ' + g.field()['name'] if show_field else ''), GOLD)
         if self.edit and s['pieces']: self.editor_panel(); return
         if s['phase'] == 'MOVE':
-            self.text(900, 773, '1·2 경로 보기  /  Enter 이동  /  Esc 미리보기 닫기', MUTED)
-            for i, route in enumerate(g.route_options()):
-                projection = self.preview_route(route); y = 675 - i * 100
-                title = f'{i + 1}  ' + ('지름길' if i else '현재 길') + ' → ' + str(projection['arrival'] or '대기') + ' 이동'
+            options = g.route_options()
+            pages = max(1, (len(options) + 3) // 4)
+            page = self.play_index % pages
+            visible = options[page * 4:page * 4 + 4]
+            self.text(900, 773, f'도착 {len(options)}곳 · 보드 클릭/1~4 미리보기 / Enter 이동', MUTED)
+            for i, route in enumerate(visible):
+                projection = self.preview_route(route); y = 685 - i * 96
+                title = f'{i + 1}  {self.label_pos(route)} → {self.label_pos(projection["arrival"])} 이동'
                 hot = self.button(900, y, 350, 33, title, lambda route=route: self.move(route))
                 if self.key_route == route or (self.key_route is None and hot):
                     self.hover_path = projection
                     self.box(900, y, 350, 33, GOLD, False)
-                self.text(900, y + 59, '칸 ' + str(len(projection['path'])) + ' / W ' + str(projection['before']) + ' → ' + str(projection['after']), MUTED)
-                self.text(900, y + 39, '내기 없이 예상 정산 +' + str(projection['score_gain']) + ' / 전투 ' + str(len(projection['state']['events'])), MUTED)
+                self.text(900, y + 57, '칸 ' + str(len(projection['path'])) + ' / W ' + str(projection['before']) + ' → ' + str(projection['after']), MUTED)
+                self.text(900, y + 38, '내기 없이 예상 정산 +' + str(projection['score_gain']) + ' / 전투 ' + str(len(projection['state']['events'])), MUTED)
+            if pages > 1:
+                self.button(900, 278, 170, 28, f'이전 ({page + 1}/{pages})', lambda: setattr(self, 'play_index', (page - 1) % pages))
+                self.button(1080, 278, 170, 28, '다음 목록', lambda: self.cycle_index(pages))
             return
         elif s['phase'] in ('PREP', 'REWARD'):
             ready = s['phase'] == 'REWARD' or len(s['deck']) >= g.rules['minDeckSize']
@@ -660,7 +898,12 @@ class App:
             self.button(900, 496, 170, 28, '구매 대상 ' + 'ABCD'[self.target], lambda: setattr(self, 'target', (self.target + 1) % 4))
             self.button(1080, 496, 170, 28, '상품 다시 뽑기', self.reroll)
             for i in range(4): self.button(900 + (i % 2) * 177, 455 - (i // 2) * 35, 170, 30, '말 ' + 'ABCD'[i] + ' 강화 Lv' + str(s['templates'][i]['level']), lambda i=i: g.upgrade_piece(i))
-            self.button(900, 375, 350, 30, '다음 라운드 리스크 선택', g.advance_round, len(s['deck']) >= g.rules['minDeckSize'])
+            self.button(900, 375, 350, 30, '다음 라운드 선택' if s['select_rounds'] else '다음 리스크 선택',
+                        g.advance_round, len(s['deck']) >= g.rules['minDeckSize'])
+            if s['select_rounds']:
+                cost = g.round_refill_cost()
+                self.button(900, 333, 350, 30, '초기화권 충전 완료' if s['round_refill_bought'] else f'초기화권 +1 · {cost}냥',
+                            self.round_refill, not s['round_refill_bought'] and s['coins'] >= cost)
             return
         else:
             self.text(900, 741, '런 완료' if s['phase'] == 'WIN' else '런 종료', GOLD, True)
@@ -706,14 +949,8 @@ class App:
         if phase not in ('DRAW', 'REVEAL', 'SELECT', 'MOVE'): return
         deck_x, deck_y, deck_w, deck_h = 1150, 64, 92, 138
         self.box(269, 39, 986, 169, (23, 53, 53))
-        for offset in (6, 3, 0):
-            self.box(deck_x + offset, deck_y - offset, deck_w, deck_h, (47, 67, 65))
-            self.box(deck_x + offset, deck_y - offset, deck_w, deck_h, (192, 166, 111), False)
-        self.sprite_frame('deck', 'idle', deck_x + deck_w // 2, deck_y + deck_h // 2, 80)
         draw = phase == 'DRAW'
-        if draw and not self.edit:
-            self.buttons.append((deck_x, deck_y - 25, deck_w + 6, deck_h + 25, self.primary))
-        self.text(deck_x - 2, deck_y - 17, ('뽑기' if draw else '윷 덱') + f" · {len(s['draw'])}장", GOLD)
+        self.draw_deck_cover(deck_x, deck_y, deck_w, deck_h, clickable=draw and not self.edit, count=len(s['draw']))
         picked = len(s['selected'])
         filled = len(s.get('rolled', []))
         self.text(277, 231, f"손패 {len(s['hand'])}장  ·  던짐 {filled}/4  ·  선택 {picked}", INK)
@@ -735,12 +972,17 @@ class App:
             fresh = uid in s['last_draw']
             concealed = phase == 'REVEAL' and fresh
             if concealed:
+                draw_ms, stagger_ms, arc_px, angle_deg = self.draw_motion()
+                flight, stagger = max(.01, draw_ms / 1000), stagger_ms / 1000
                 order = s['last_draw'].index(uid)
-                end = self.drawing_until - DEAL_STAGGER * (len(s['last_draw']) - 1 - order)
-                left = 0 if self.reduced else max(0., min(1., (end - time.monotonic()) / DEAL_FLIGHT))
-                cx = round((x + w / 2) * (1 - left) + (deck_x + deck_w / 2) * left)
-                cy = round((y + h / 2) * (1 - left) + (deck_y + deck_h / 2) * left)
-                self.sprite_frame('deck', 'idle', cx, cy, 68)
+                end = self.drawing_until - stagger * (len(s['last_draw']) - 1 - order)
+                progress = 1. if self.reduced else max(0., min(1., 1. - (end - time.monotonic()) / flight))
+                if progress <= 0:
+                    continue
+                eased = 1. - (1. - progress) ** 3
+                cx = round((deck_x + deck_w / 2) + ((x + w / 2) - (deck_x + deck_w / 2)) * eased)
+                cy = round((deck_y + deck_h / 2) + ((y + h / 2) - (deck_y + deck_h / 2)) * eased + math.sin(progress * math.pi) * arc_px)
+                self.sprite_frame('coin', 'back', cx, cy, round(42 + 22 * eased), angle=angle_deg * (1. - eased))
                 continue
             can_pick = phase == 'SELECT' and not self.edit and not self.throw_until and (selected or picked + filled < 4)
             if can_pick:
@@ -883,9 +1125,13 @@ class App:
             if phase == 'PREP':
                 self.text(300, 482, f"{s['risk']['name']}   ·   목표 {s['target']:,}점", GOLD)
 
-    def quick_actions(self, rows, y=62):
+    def quick_actions(self, rows, y=62, width=202, gap=12):
+        if not rows:
+            return
+        total = len(rows) * width + (len(rows) - 1) * gap
+        start = max(40, (W - total) // 2)
         for i, (text, action, enabled) in enumerate(rows):
-            self.button(330 + i * 210, y, 202, 39, text, action, enabled)
+            self.button(start + i * (width + gap), y, width, 38, text, action, enabled)
 
     def cycle_index(self, count):
         if count:
@@ -944,15 +1190,45 @@ class App:
         self.pane()
         self.announce('이동할 말 ' + self.game.name(group))
 
+    def compact_coin_tile(self, uid, x, y, w=282, h=124, label=None, callback=None, enabled=True, badge=''):
+        g, s = self.game, self.game.state
+        item = g.item(uid)
+        coin = g.sticks[item['type']]
+        selected = uid in s['selected']
+        t = time.monotonic() - self.selection_fx[1] if self.selection_fx and self.selection_fx[0] == uid else 1
+        if selected and badge == '':
+            y += 6 if self.reduced else round(6 * min(1, t / .15))
+        self.box(x, y, w, h, (47, 72, 60) if selected else (34, 53, 50))
+        self.box(x, y, w, h, GOLD if selected else MUTED, False)
+        self.text(x + 12, y + h - 32, str(coin['rank'] or 'J') + ('★' if coin.get('marked') else ''), GOLD, True)
+        self.sprite_frame(self.coin_art(coin), 'front', x + 62, y + h - 52, 54)
+        if selected and badge == '' and t < .28 and not self.reduced:
+            self.sprite_frame('select', 'burst', x + 62, y + h - 52, 62, t / .28)
+        level = f" +{item['level']}" if item['level'] else ''
+        head = (badge + ' ' if badge else '') + coin['name'] + level
+        self.text(x + 98, y + h - 24, head[:17], GREEN if '[출전]' in badge else GOLD if '[보관]' in badge else INK)
+        condition = {'flat': '앞면 ', 'back': '뒷면 '}.get(coin['trigger'], '')
+        chips = f" · +{coin['chips']}칩" if not condition and coin['chips'] else ''
+        self.text(x + 98, y + h - 46, f"앞면 {coin['pFlat']:.0%}{chips}", GOLD)
+        bonuses = []
+        if condition and coin['chips']:
+            bonuses.append(f"+{coin['chips']}칩")
+        if coin['addMult']:
+            bonuses.append(f"배율 +{coin['addMult']}")
+        if coin['xMult'] != 1:
+            bonuses.append(f"×{coin['xMult']:g}")
+        hint = condition + ' · '.join(bonuses)
+        if coin['rank'] is None:
+            hint = '숫자 대체(조커)'
+        elif coin.get('marked'):
+            hint = '단독 앞면 빽도 · +4배'
+        if hint:
+            self.text(x + 98, y + h - 68, hint[:18], MUTED)
+        if label and callback:
+            self.button(x + 10, y + 8, w - 20, 28, label, callback, enabled)
+
     def compact_help(self):
         rules = self.game.data['coinRules']
-        if self.play_pane == 'help':
-            self.quick_actions([
-                ('족보 보기', lambda: self.pane('hands'), True),
-                ('점수 획득 방식 보기', lambda: self.pane('points'), True),
-                self.quick_return(),
-            ])
-            return
         if self.play_pane == 'hands':
             self.text(340, 200, '앞뒷면 조합으로 말이 움직입니다.')
             hands = self.game.data['hands']
@@ -965,6 +1241,8 @@ class App:
                 if row['x'] != 1: bonus.append(f"추가배율 ×{row['x']:g}")
                 self.text(340 + 310*(i//3), 153 - 21*(i%3), row.get('label', row['name']) + ' · ' + ' / '.join(bonus), GOLD)
             self.text(340, 239, '족보 보기 · 조커는 숫자 하나를 대신합니다.', GOLD, True)
+            self.quick_actions([('점수 획득 방식 보기', lambda: self.pane('points'), True), self.quick_return('menu')])
+            return
         elif self.play_pane == 'sources':
             value = (self.game.state.get('roll_detail') or {}).get('value') or {}
             rows = value.get('lines', [])
@@ -982,12 +1260,13 @@ class App:
             self.text(340, 143, '앞면 확률은 이동 결과에 쓰이고, 완주하면 보유점수가 확정됩니다.')
             self.sprite_frame('chip','idle',838,207,34)
             value = (self.game.state.get('roll_detail') or {}).get('value')
+            actions = [('족보 보기', lambda: self.pane('hands'), True)]
             if value:
                 self.text(340, 118, f"직전 투척 · {value['n']:,} × {value['m']:g} × {value['x']:.2f} = {value['gain']:,}점", GOLD)
                 if value.get('lines'):
-                    self.quick_actions([('항목별 점수 출처', lambda: self.pane('sources'), True), self.quick_return('help')])
-                    return
-        self.quick_actions([self.quick_return('help')])
+                    actions.insert(0, ('항목별 점수 출처', lambda: self.pane('sources'), True))
+            actions.append(self.quick_return('menu'))
+            self.quick_actions(actions)
 
     def compact_hand(self, now):
         g, s = self.game, self.game.state
@@ -995,123 +1274,235 @@ class App:
         if self.action or self.throw_until:
             return
         area = self.play_pane
-        if area in ('help', 'hands', 'points', 'sources'):
+        if area in ('hands', 'points', 'sources'):
             self.compact_help()
         elif phase == 'MOVE':
             options = g.route_options()
             if not options:
                 return
-            route = options[self.play_index % len(options)]
-            projection = self.preview_route(route)
-            self.text(340, 221, '갈림길 선택 · '+('외곽길' if route == 'outer' else '지름길'), GOLD, True)
-            self.text(340, 176, f"{projection['arrival'] or '출발'}번 · {len(projection['path'])}칸 · 내기 없이 예상 보유 {projection['after']:,}점")
-            self.text(340, 145, f"예상 전투 {len(projection['state']['events'])}회", MUTED)
-            if self.key_route == route:
-                self.hover_path = projection
-            self.quick_actions([
-                ('이 길로 이동', lambda: self.move(route), True),
-                ('다른 길', lambda: self.cycle_index(len(options)), len(options) > 1),
-                ('경로 닫기' if self.key_route == route else '경로 보기',
-                 lambda: setattr(self, 'key_route', None if self.key_route == route else route), True),
-            ])
+            active = g.active()
+            lim = g.move_limit(s['pieces'][g.carrier(active)]) if active else g.move_range['default']
+            hand = s['pending']['hand']
+            selected_dest = self.key_route if self.key_route in options else options[0]
+            if self.key_route in options:
+                self.hover_path = self.preview_route(self.key_route)
+            pages = max(1, (len(options) + 5) // 6)
+            page = self.play_index % pages
+            visible = options[page * 6:page * 6 + 6]
+            self.text(56, 248, f"{hand['name']} · 이동 상한 {lim}칸 · 도착 {len(options)}곳 (보드 클릭 또는 아래 선택)", GOLD, True)
+            projection = self.preview_route(selected_dest)
+            self.box(56, 104, 360, 128, (32, 50, 48))
+            self.box(56, 104, 360, 128, GOLD, False)
+            self.text(72, 206, f"선택: {self.label_pos(selected_dest)} → {self.label_pos(projection['arrival'])}", GOLD, True)
+            self.text(72, 174, f"{len(projection['path'])}칸 이동 · 보유 {projection['before']:,} → {projection['after']:,}")
+            self.text(72, 146, f"예상 전투 {len(projection['state']['events'])}회 · 정산 +{projection['score_gain']:,}", MUTED)
+            self.text(72, 118, '같은 칸을 다시 누르거나 아래 버튼으로 확정', MUTED)
+            for idx, dest in enumerate(visible):
+                proj = self.preview_route(dest)
+                cx = 436 + (idx % 3) * 266
+                cy = 176 - (idx // 3) * 72
+                picked = self.key_route == dest
+                mark = ' ⚔' if proj['state']['events'] else (' ★' if proj['arrival'] in ('G', 'END') else '')
+                title = f"{idx + 1}  {self.label_pos(dest)} · {len(proj['path'])}칸{mark}"
+                self.button(cx, cy, 252, 56, title, lambda d=dest: self.pick_destination(d))
+                if picked:
+                    self.box(cx - 1, cy - 1, 254, 58, GOLD, False)
+            actions = [('이 칸으로 이동', lambda d=selected_dest: self.move(d), True)]
+            if pages > 1:
+                actions.append(('이전 도착', lambda: setattr(self, 'play_index', (page - 1) % pages), True))
+                actions.append((f'다음 도착 ({page + 1}/{pages})', lambda: self.cycle_index(pages), True))
+            actions.append(('경로 닫기' if self.key_route in options else '경로 보기',
+                            lambda d=selected_dest: setattr(self, 'key_route', '' if self.key_route in options else d), True))
+            self.quick_actions(actions, y=46, width=216, gap=14)
         elif area == 'menu':
+            can_piece = not s.get('rolled') and phase in ('DRAW', 'SELECT')
             self.quick_actions([
-                ('도움말', lambda: self.pane('help'), True),
-                ('설정·상세', lambda: self.pane('settings'), True),
-                self.quick_return(),
-            ])
-        elif area == 'settings':
-            self.quick_actions([
-                ('움직일 말 변경', lambda: self.pane('piece'), not s.get('rolled')),
-                ('게임 설정', lambda: self.pane('controls'), True),
-                self.quick_return('menu'),
-            ])
-        elif area == 'controls':
-            self.quick_actions([
-                ('동작 줄이기 ' + ('켜짐' if self.reduced else '꺼짐'), self.toggle_motion, True),
+                ('족보 보기', lambda: self.pane('hands'), True),
+                ('점수 획득 방식', lambda: self.pane('points'), True),
+                ('움직일 말 변경', lambda: self.pane('piece'), can_piece),
+                ('동작 줄이기 ' + ('ON' if self.reduced else 'OFF'), self.toggle_motion, True),
                 ('개발자 보기', lambda: setattr(self, 'developer', True), True),
-                self.quick_return('settings'),
-            ])
+            ], y=120, width=188, gap=12)
+            self.quick_actions([self.quick_return()], y=58)
         elif area == 'piece':
             groups = g.living()
-            if not groups:
-                self.quick_actions([self.quick_return('settings')])
-                return
-            group = groups[self.play_index % len(groups)]
-            self.text(340, 170, f"움직일 말 {g.name(group)} · {self.play_index % len(groups)+1}/{len(groups)}", GOLD, True)
-            self.quick_actions([
-                ('이 말을 움직이기', lambda: self.compact_piece(group), True),
-                ('다음 말', lambda: self.cycle_index(len(groups)), len(groups) > 1),
-                self.quick_return('settings'),
-            ])
+            active = g.active()
+            self.text(110, 236, '움직일 말 선택', GOLD, True)
+            if groups:
+                for idx, group in enumerate(groups[:4]):
+                    x = 110 + idx * 268
+                    is_cur = active and group['id'] == active['id']
+                    self.box(x, 114, 252, 106, (44, 68, 58) if is_cur else (34, 52, 50))
+                    self.box(x, 114, 252, 106, GOLD if is_cur else MUTED, False)
+                    self.text(x + 16, 190, f"말 {g.name(group)} · {self.label_pos(group['pos'])}", GOLD if is_cur else INK, True)
+                    self.text(x + 16, 162, f"보유 {g.weight(group):,}점", MUTED)
+                    self.button(x + 14, 122, 224, 30, '현재 선택됨' if is_cur else '이 말을 움직이기',
+                                lambda grp=group: self.compact_piece(grp), not is_cur)
+            self.quick_actions([self.quick_return('menu')], y=54)
         elif phase == 'DRAW':
-            self.sprite_frame('deck', 'idle', 425, 169, 101)
-            self.text(510, 178, f"덱에 남은 윷 {len(s['draw'])}장", GOLD, True)
-            if s['round'] == 0 and s['turn'] == 0 and g.data['onboarding'].get('opening'):
-                self.text(510, 143, '조커가 든 첫 손패를 뽑아 길을 여세요.', MUTED)
-            self.quick_actions([('윷 뽑기', self.primary, True), ('행동 메뉴', lambda: self.pane('menu'), True)])
+            self.draw_deck_cover(46, 92, 96, 136, count=len(s['draw']))
+            handed = s['hand']
+            self.text(176, 246, '덱에서 손패로', GOLD, True)
+            if handed:
+                for idx, uid in enumerate(handed[:4]):
+                    self.compact_coin_tile(uid, 176 + idx * 264, 106, w=252, h=124)
+            else:
+                self.box(176, 106, 1044, 124, (28, 44, 43))
+                self.box(176, 106, 1044, 124, (78, 100, 96), False)
+                cue = '조커가 든 첫 손패를 뽑아 길을 여세요.' if (s['round'] == 0 and s['turn'] == 0 and g.data['onboarding'].get('opening')) else '윷을 뽑아 손패를 보충하세요.'
+                self.text(204, 174, cue, INK, True)
+                self.text(204, 138, 'M 키로 전체 지도와 말 주변 시야를 전환할 수 있습니다.', MUTED)
+            self.quick_actions([('윷 뽑기 [Space]', self.primary, True),
+                                ('행동 메뉴', lambda: self.pane('menu'), True)], y=46, width=210)
         elif phase == 'REVEAL':
             if now >= self.drawing_until:
                 g.reveal_hand()
             else:
-                t = 0 if self.reduced else max(0., min(1., (self.drawing_until - now) / DEAL_FLIGHT))
-                for i in range(len(s['last_draw'])):
-                    self.sprite_frame('deck', 'idle', 365 + 54*i + t*(440 - 54*i), 156 + t*24, 52)
-                self.text(340, 232, '덱에서 손패로 윷을 옮기는 중', GOLD)
+                self.draw_deck_cover(46, 92, 96, 136, clickable=False, count=len(s['draw']))
+                flight, stagger = DEAL_FLIGHT, DEAL_STAGGER
+                existing = [uid for uid in s['hand'] if uid not in s['last_draw']]
+                for idx, uid in enumerate(existing[:4]):
+                    self.compact_coin_tile(uid, 176 + idx * 264, 106, w=252, h=124)
+                count = len(s['last_draw'])
+                for i in range(count):
+                    end = self.drawing_until - stagger * (count - 1 - i)
+                    progress = 1. if self.reduced else max(0., min(1., 1. - (end - now) / flight))
+                    if progress <= 0:
+                        continue
+                    tx = 208 + (len(existing) + i) * 132
+                    cx = 94 + (tx - 94) * progress
+                    cy = 160 + 8 * progress
+                    self.sprite_frame('coin', 'back', cx, cy, 38 + 20 * progress)
+                self.text(176, 246, '덱에서 손패로 윷을 펼치는 중', GOLD, True)
         elif phase == 'SELECT':
+            self.draw_deck_cover(46, 92, 96, 136, clickable=False, count=len(s['draw']))
             handed = s['hand']
             selected = len(s['selected'])
             filled = len(s.get('rolled', []))
             active = g.active()
+            pages = max(1, (len(handed) + 3) // 4)
+            page = self.play_index % pages
             text = f"확정 {filled}/4 · 선택 {selected}장"
             if active:
                 text = f"말 {g.name(active)} · " + text
             if selected:
                 ranks = [str(g.sticks[g.item(uid)['type']]['rank'] or 'J') for uid in s['selected']]
                 text += ' · ' + ' / '.join(ranks)
-            self.text(340, 241, text, GOLD)
-            if area == 'throw':
-                if not filled and selected == 4:
-                    odds = g.outcomes(s['selected'])
-                    self.lines(340, 200, ' · '.join(f"{g.hands[key]['name']} {row['probability']:.0%}" for key, row in odds.items() if row['probability']), 51)
-                self.quick_actions([
-                    (f'{selected}개 던지기', self.toss, bool(selected and active)),
-                    (f"교체 · {s['swaps']}회", self.compact_swap, bool(selected and s['swaps'] and not filled)),
-                    self.quick_return(),
-                ])
-            elif handed:
-                i = self.play_index % len(handed)
-                uid = handed[i]
+            self.text(176, 246, text, GOLD)
+            if not filled and selected == 4:
+                odds = g.outcomes(s['selected'])
+                summary = ' · '.join(f"{g.hands[key]['name']} {row['probability']:.0%}" for key, row in odds.items() if row['probability'])
+                self.text(650, 246, summary[:48], INK)
+            for idx, uid in enumerate(handed[page * 4:page * 4 + 4]):
                 picked = uid in s['selected']
-                self.compact_coin(uid, 340, 130)
-                self.text(751, 181, f"{i+1} / {len(handed)}", MUTED)
-                self.quick_actions([
-                    ('선택 해제' if picked else '이 패 선택', lambda: self.compact_pick(uid), picked or selected + filled < 4),
-                    ('다음 패', lambda: self.cycle_index(len(handed)), len(handed) > 1),
-                    ('던지기·교체' if selected else '행동 메뉴', lambda: self.pane('throw' if selected else 'menu'), True),
-                ])
+                self.compact_coin_tile(
+                    uid, 176 + idx * 264, 106, w=252, h=124,
+                    label=f"{idx + 1}  {'선택 해제' if picked else '이 패 선택'}",
+                    callback=lambda u=uid: self.compact_pick(u),
+                    enabled=picked or selected + filled < 4,
+                )
+            actions = [
+                (f'{selected}개 던지기' if selected else '패를 고르세요', self.toss, bool(selected and active)),
+                (f"교체 · {s['swaps']}회", self.compact_swap, bool(selected and s['swaps'] and not filled)),
+            ]
+            if pages > 1:
+                actions.append((f'다른 패 ({page + 1}/{pages})', lambda: self.cycle_index(pages), True))
+            actions.append(('행동 메뉴', lambda: self.pane('menu'), True))
+            self.quick_actions(actions, y=46, width=210, gap=14)
 
     def compact_swap(self):
         self.game.swap()
         self.pane()
 
+    def round_picker(self):
+        g, s = self.game, self.game.state
+        cards = g.round_cards()
+        selected = next((card for card in cards if card['index'] == self.selected_round and not card['done']), None)
+        types = dict(normal='일반', elite='정예', boss='보스')
+        sprites = dict(normal='node', elite='fortune', boss='warning')
+        self.text(94, 782, f"{g.row['act']}막 · 라운드 선택", GOLD, True)
+        self.text(94, 743, f"초기화권 {s['round_rerolls']}개", INK)
+        for slot, card in enumerate(cards):
+            x = 94 + slot * 369
+            self.box(x, 367, 354, 350, (32, 52, 49))
+            self.box(x, 367, 354, 350, GOLD if card == selected else MUTED, False)
+            self.sprite_frame(sprites[card['type']], 'idle', x + 178, 649, 78)
+            self.text(x + 20, 586, f"{card['id']} {types[card['type']]}", GOLD, True)
+            self.text(x + 20, 542, card['condition'])
+            self.text(x + 20, 508, f"목표 {card['target']:,}점 · 기본 보상 {card['reward']}냥", MUTED)
+            if card['done']:
+                self.text(x + 20, 436, '완료', GREEN)
+            else:
+                if card['unlock']:
+                    self.text(x + 20, 465, card['unlock'], MUTED)
+                if selected is None:
+                    self.button(x + 20, 399, 314, 43, '이 라운드 검토',
+                                lambda index=card['index']: setattr(self, 'selected_round', index))
+        if selected is not None:
+            index = selected['index']
+            self.quick_actions([
+                (selected['id'] + ' 시작', lambda: self.choose_round(index), selected['available']),
+                ('이 카드 초기화', lambda: g.reroll_round(index), s['round_rerolls'] > 0),
+                ('돌아가기', lambda: setattr(self, 'selected_round', None), True),
+            ], y=290)
+
+    def choose_round(self, index):
+        if self.game.choose_round(index):
+            self.selected_round = None
+
+    def round_refill(self):
+        g, s = self.game, self.game.state
+        if g.buy_round_refill():
+            self.announce(f"라운드 초기화권 {s['round_rerolls']}개")
+
+    def deck_reveal(self, now):
+        g, s = self.game, self.game.state
+        self.buttons.clear()
+        self.dim_background()
+        self.box(143, 202, 994, 519, (24, 44, 41))
+        self.box(143, 202, 994, 519, GOLD, False)
+        self.text(176, 673, f"{s['risk']['name']} · 완주 목표 {s['target']:,}점", MUTED)
+        deck = next((row for row in g.data['starterDecks'] if row['id'] == self.starter), None)
+        self.text(176, 617, deck['name'] if deck else '출전 덱', GOLD, True)
+        age = 3 if self.reduced else now - self.deck_reveal_started
+        if age >= .22:
+            self.text(176, 570, f"출전 윷 {len(s['deck'])}장", INK, True)
+        contents = {}
+        for uid in s['deck']:
+            kind = g.item(uid)['type']
+            contents[kind] = contents.get(kind, 0) + 1
+        shown = max(0, int((age - .4) / .07) + 1) if age >= .4 else 0
+        for idx, (kind, count) in enumerate(list(contents.items())[:shown]):
+            coin = g.sticks[kind]
+            x, y = 176 + idx % 4 * 232, 500 - idx // 4 * 41
+            self.box(x, y - 7, 218, 32, (36, 62, 54))
+            self.text(x + 9, y + 4, f"{coin['rank'] or 'J'}  {coin['name']} · {count}장", INK)
+        self.button(887, 226, 213, 42, '계속 [Space]', self.continue_round)
+
     def compact_risk(self):
         g, s = self.game, self.game.state
-        i = self.play_index % len(s['risk_offers'])
-        key = s['risk_offers'][i]
-        risk = next(row for row in g.data['riskChoices'] if row['id'] == key)
-        self.sprite_frame(('node', 'fortune', 'warning')[min(2,risk['risk'])], 'idle', 625, 654, 86)
-        self.text(351, 720, f"{g.row['id']} 리스크 선택", GOLD, True)
-        self.text(351, 590, f"{i+1}/{len(s['risk_offers'])} · {risk['name']}", INK, True)
-        self.text(351, 542, '얻는 것 · ' + risk.get('upside', f"보상 ×{risk['rewardX']:g}"), GREEN)
-        self.text(351, 507, '감수할 것 · ' + risk.get('downside', f"목표 ×{risk['targetX']:g}"), RED)
-        if self.play_pane:
-            self.lines(351, 466, risk['effect'], 47)
+        self.buttons.clear()
+        self.dim_background()
+        self.box(58, 228, 1164, 578, (24, 44, 41))
+        self.box(58, 228, 1164, 578, GOLD, False)
+        self.text(110, 764, f"{g.row['id']} 리스크 선택", GOLD, True)
+        for idx, key in enumerate(s['risk_offers'][:3]):
+            risk = next(row for row in g.data['riskChoices'] if row['id'] == key)
+            x = 110 + idx * 360
+            self.box(x, 344, 340, 382, (32, 52, 49))
+            self.box(x, 344, 340, 382, GOLD, False)
+            self.sprite_frame(('node', 'fortune', 'warning')[min(2, risk['risk'])], 'idle', x + 170, 660, 76)
+            self.text(x + 18, 594, f"{idx + 1}. {risk['name']}", INK, True)
+            self.lines(x + 18, 550, '얻는 것 · ' + risk.get('upside', f"보상 ×{risk['rewardX']:g}"), 21, GREEN)
+            self.lines(x + 18, 504, '감수할 것 · ' + risk.get('downside', f"목표 ×{risk['targetX']:g}"), 21, RED)
+            if self.play_pane == 'risk-detail':
+                self.lines(x + 18, 441, risk['effect'], 23, MUTED)
+            self.text(x + 18, 474, f"목표 {math.floor(g.row['target'] * risk['targetX'] + .5):,}점", GOLD)
+            self.button(x + 20, 357, 300, 42, f"{idx + 1}  이 조건 선택", lambda k=key: self.choose_risk(k))
         self.quick_actions([
-            ('이 조건 선택', lambda: self.choose_risk(key), True),
-            ('다음 조건', lambda: self.cycle_index(len(s['risk_offers'])), len(s['risk_offers']) > 1),
-            ('상세 닫기' if self.play_pane else '리스크 상세', lambda: self.toggle_pane('risk-detail'), True)
-        ], y=391)
+            ('상세 닫기' if self.play_pane == 'risk-detail' else '리스크 상세 보기',
+             lambda: self.toggle_pane('risk-detail'), True),
+        ], y=272)
 
     def compact_buy(self, index, target=0):
         g, s = self.game, self.game.state
@@ -1128,134 +1519,179 @@ class App:
     def compact_shop(self):
         g, s = self.game, self.game.state
         panel = self.play_pane
-        self.text(340, 758, f"상점 · {s['coins']}냥", GOLD, True)
+        self.text(110, 774, f"상점 · {s['coins']}냥   ·   출전 {len(s['deck'])}/{s['capacity']}장", GOLD, True)
         back = self.quick_return
-        if panel == 'shop-menu':
-            e = g.data['economy']
-            cost = e['rerollBase'] + s['rerolls'] * e['rerollStep']
-            self.quick_actions([(f'상품 다시 뽑기 · {cost}냥', self.reroll, s['coins'] >= cost),
-                                ('덱·말 관리 / 다음', lambda: self.pane('shop-services'), True), back()], y=412)
-            return
-        if panel == 'shop-services':
-            self.text(340, 642, f"다음 라운드 준비 · 출전 {len(s['deck'])}/{s['capacity']}장")
-            self.quick_actions([('관리 항목', lambda: self.pane('shop-manage'), True),
-                                ('다음 리스크 선택', g.advance_round, len(s['deck']) >= g.rules['minDeckSize']),
-                                back('shop-menu')], y=412)
-            return
-        if panel == 'shop-capacity':
-            cost = g.price(g.config['deckCapacityCost'])
-            self.text(340, 642, f"출전 상한 {s['capacity']}/{g.config['deckCapacityMax']}장", INK, True)
-            def expand():
-                if g.expand_capacity():
-                    self.announce(f"출전 상한 {s['capacity']}장")
-            self.quick_actions([(f'상한 1장 늘리기 · {cost}냥', expand, s['coins'] >= cost and s['capacity'] < g.config['deckCapacityMax']),
-                                back('shop-manage')], y=412)
-            return
-        if panel in ('shop-item','shop-item-services','shop-remove'):
-            uid = self.managed_item
-            item = g.item(uid)
-            self.compact_coin(uid, 340, 579)
-            equipped = uid in s['deck']
-            self.text(340, 540, ('출전 중' if equipped else '보관 중') + f" · Lv.{item['level']}", MUTED)
-            if panel == 'shop-item':
-                def toggle():
-                    g.toggle_deck(uid)
-                    self.announce(f"출전 윷 {len(s['deck'])} / {s['capacity']}장")
-                actions = [('출전에서 빼기' if equipped else '출전에 넣기', toggle,
-                            equipped or len(s['deck']) < s['capacity']),
-                           ('강화·판매', lambda: self.pane('shop-item-services'), True), back('shop-inventory')]
-            elif panel == 'shop-item-services':
-                level = next((r for r in g.data['stickUpgrade']['levels'] if r['level'] == item['level'] + 1), None)
-                def upgrade():
-                    result = g.upgrade_stick(uid)
-                    self.announce(f"{'강화 성공' if result else '강화 실패'} · Lv.{item['level']}")
-                actions = [(f"강화 · {g.price(level['cost'])}냥 ({level['success']:.0%})" if level else '최대 강화',
-                            upgrade, bool(level and s['coins'] >= g.price(level['cost']))),
-                           ('판매·삭제', lambda: self.pane('shop-remove'), True), back('shop-item')]
-            else:
-                def remove(sell):
-                    g.remove_stick(uid, sell)
-                    self.announce(f"{'판매' if sell else '삭제'} 완료 · 잔액 {s['coins']}냥")
-                    self.pane('shop-inventory')
-                cost = g.price(g.data['economy']['removeStickCost'])
-                stock = len(s['collection']) > g.rules['minDeckSize']
-                actions = [(f'판매 · +{g.sale_refund(uid)}냥', lambda: remove(True), stock), (f'삭제 · {cost}냥', lambda: remove(False), stock and s['coins'] >= cost),
-                           back('shop-item-services')]
-            self.quick_actions(actions, y=412)
-            return
-        entries = []
-        cycle = '다음 항목'
-        return_to = 'shop-manage'
         if panel == 'shop-target':
             offer = s['shop'][self.shop_target]
-            cost = g.price(g.product(offer)['price'])
-            entries = [(f"말 {'ABCD'[t['id']]} · 특성 {len(t['traits'])}개", '이 말에 적용',
-                        lambda ix=t['id']: self.compact_buy(self.shop_target, ix),
-                        not offer['sold'] and s['coins'] >= cost and offer['ref'] not in t['traits'] and
-                        len(t['traits']) < g.rules['pieceTraitSlots']) for t in s['templates']]
-            return_to, cycle = '', '다음 말'
-        elif panel == 'shop-manage':
-            rows = [('출전 윷', 'shop-inventory'), ('출전 상한', 'shop-capacity'), ('덱 특성', 'shop-traits'), ('말 강화·특성', 'shop-pieces')]
-            entries = [(name, '열기', lambda key=key: self.pane(key), True) for name, key in rows]
-            return_to = 'shop-services'
-        elif panel == 'shop-inventory':
-            items = sorted(s['collection'], key=lambda item: (item['uid'] in s['deck'], -item['uid']))
-            for item in items:
-                uid = item['uid']
-                coin = g.sticks[item['type']]
-                entries.append((f"{'[출전]' if uid in s['deck'] else '[보관]'} {coin['name']} · Lv.{item['level']} · #{uid}", '이 윷 관리',
-                                lambda uid=uid: self.compact_manage(uid), True))
-            if entries:
-                uid = items[self.play_index % len(entries)]['uid']
-                self.compact_coin(uid, 340, 530)
-            cycle = '다음 윷'
-        elif panel == 'shop-traits':
-            for i, trait in enumerate(s['deck_traits']):
-                cost = g.price(g.config['traitUpgradeCost'] * trait['level'])
-                name = g.traits[trait['id']]['name'] + f" Lv.{trait['level']}"
-                entries.extend([(name + ' · 강화', f'특성 강화 · {cost}냥', lambda i=i: g.upgrade_deck_trait(i),
-                                 trait['level'] < 3 and s['coins'] >= cost),
-                                (name + ' · 삭제', '특성 삭제', lambda i=i: g.remove_deck_trait(i), True)])
-        elif panel == 'shop-pieces':
-            for t in s['templates']:
-                i = t['id']
-                name = '말 ' + 'ABCD'[i]
-                cost = g.price(g.config['pieceUpgradeCost'] * (t['level'] + 1))
-                entries.append((name + f" Lv.{t['level']}", f'말 강화 · {cost}냥', lambda i=i: g.upgrade_piece(i),
-                                t['level'] < 6 and s['coins'] >= cost))
-                for j, key in enumerate(t['traits']):
-                    entries.append((name + ' · ' + g.piece_traits[key]['name'], '특성 삭제', lambda i=i,j=j: g.remove_piece_trait(i,j), True))
-        else:
-            def target(index):
-                self.shop_target = index
-                self.pane('shop-target')
-            for i, offer in enumerate(s['shop']):
-                product = g.product(offer)
-                cost = g.price(product['price'])
-                action = (lambda i=i: target(i)) if offer['kind'] == 'pieceTrait' else (lambda i=i: self.compact_buy(i))
-                entries.append((product['name'], '구매 완료' if offer['sold'] else f'{cost}냥에 구매', action,
-                                not offer['sold'] and s['coins'] >= cost))
-            if entries:
-                offer = s['shop'][self.play_index % len(entries)]
-                self.lines(340, 586, g.product(offer)['effect'], 46)
-            cycle = '다음 상품'
-        back_action = back(return_to) if panel else ('상점 메뉴', lambda: self.pane('shop-menu'), True)
-        if not entries:
-            self.text(340, 659, '선택할 항목이 없습니다.', MUTED)
-            self.quick_actions([back_action], y=412)
+            product = g.product(offer)
+            cost = g.price(product['price'])
+            self.text(110, 728, f"특성을 붙일 말 선택 · {product['name']} ({cost}냥)", INK, True)
+            for idx, t in enumerate(s['templates']):
+                x = 110 + idx * 268
+                enabled = (not offer['sold'] and s['coins'] >= cost and offer['ref'] not in t['traits']
+                           and len(t['traits']) < g.rules['pieceTraitSlots'])
+                self.box(x, 456, 252, 220, (32, 52, 49))
+                self.box(x, 456, 252, 220, GOLD if enabled else MUTED, False)
+                self.text(x + 18, 634, f"말 {'ABCD'[t['id']]} · Lv.{t['level']}", INK, True)
+                self.text(x + 18, 594, f"특성 {len(t['traits'])}/{g.rules['pieceTraitSlots']}", GOLD)
+                self.button(x + 16, 474, 220, 38, f"말 {'ABCD'[t['id']]}에 적용",
+                            lambda ix=t['id']: self.compact_buy(self.shop_target, ix), enabled)
+            self.quick_actions([back('')], y=370)
             return
-        index = self.play_index % len(entries)
-        name, label, action, enabled = entries[index]
-        self.text(340, 652, f"{index + 1}/{len(entries)} · {name}", INK, True)
-        def apply():
-            before = s['revision']
-            action()
-            if panel in ('shop-traits', 'shop-pieces') and s['revision'] != before:
-                self.announce(f"{name.split(' · ')[0]} · {label} 완료 · 잔액 {s['coins']}냥")
-        self.quick_actions([(label, apply, enabled), (cycle, lambda: self.cycle_index(len(entries)), len(entries) > 1), back_action], y=412)
+        if panel == 'shop-manage':
+            cap_cost = g.price(g.config['deckCapacityCost'])
+            cap_full = s['capacity'] >= g.config['deckCapacityMax']
+            def expand():
+                if g.expand_capacity():
+                    self.announce(f"출전 상한 {s['capacity']}장 · 잔액 {s['coins']}냥")
+            cards = [
+                ('출전 윷', f"출전 {len(s['deck'])}/{s['capacity']}장 · 보유 {len(s['collection'])}장", '보유함 열기', lambda: self.pane('shop-inventory'), True),
+                ('출전 상한', f"{s['capacity']} / {g.config['deckCapacityMax']}장", '최대 상한' if cap_full else f'상한 +1 · {cap_cost}냥', expand, not cap_full and s['coins'] >= cap_cost),
+                ('덱 특성', f"{len(s['deck_traits'])} / {g.rules['deckTraitSlots']} 슬롯", '덱 특성 관리', lambda: self.pane('shop-traits'), True),
+                ('말 강화·특성', '말 A~D 성장 관리', '말 관리 열기', lambda: self.pane('shop-pieces'), True),
+            ]
+            for idx, (title, sub, label, action, enabled) in enumerate(cards):
+                x = 110 + idx * 268
+                self.box(x, 456, 252, 220, (32, 52, 49))
+                self.box(x, 456, 252, 220, GOLD, False)
+                self.text(x + 18, 634, title, GOLD, True)
+                self.lines(x + 18, 588, sub, 16, INK)
+                self.button(x + 16, 474, 220, 38, label, action, enabled)
+            self.quick_actions([back('')], y=370)
+            return
+        if panel == 'shop-inventory':
+            items = sorted(s['collection'], key=lambda item: (item['uid'] in s['deck'], -item['uid']))
+            pages = max(1, (len(items) + 3) // 4)
+            page = self.play_index % pages
+            self.text(110, 728, f"보유함 · {page + 1}/{pages}쪽 (보관 윷 우선)", INK, True)
+            for idx, item in enumerate(items[page * 4:page * 4 + 4]):
+                uid = item['uid']
+                equipped = uid in s['deck']
+                self.compact_coin_tile(
+                    uid, 60 + idx * 295, 500, w=282, h=164,
+                    label='이 윷 관리', callback=lambda u=uid: self.compact_manage(u),
+                    badge='[출전]' if equipped else '[보관]',
+                )
+            actions = []
+            if pages > 1:
+                actions.append(('이전 4장', lambda: setattr(self, 'play_index', (page - 1) % pages), page > 0))
+                actions.append(('다음 4장', lambda: self.cycle_index(pages), True))
+            actions.append(back('shop-manage'))
+            self.quick_actions(actions, y=406)
+            return
+        if panel == 'shop-item':
+            uid = self.managed_item
+            item = next((entry for entry in s['collection'] if entry['uid'] == uid), None)
+            if item is None:
+                self.text(440, 560, '이 윷은 보유함에서 빠졌습니다.', MUTED)
+                self.quick_actions([back('shop-inventory')], y=430)
+                return
+            equipped = uid in s['deck']
+            self.compact_coin(uid, 442, 540)
+            self.text(442, 506, ('출전 중' if equipped else '보관 중') + f" · Lv.{item['level']} · #{uid}", GOLD)
+            level = next((r for r in g.data['stickUpgrade']['levels'] if r['level'] == item['level'] + 1), None)
+            def toggle():
+                g.toggle_deck(uid)
+                self.announce(f"출전 윷 {len(s['deck'])} / {s['capacity']}장")
+            def upgrade():
+                result = g.upgrade_stick(uid)
+                self.announce(f"{'강화 성공' if result else '강화 실패'} · Lv.{item['level']} · 잔액 {s['coins']}냥")
+            def remove(sell):
+                g.remove_stick(uid, sell)
+                self.announce(f"{'판매' if sell else '삭제'} 완료 · 잔액 {s['coins']}냥")
+                self.pane('shop-inventory')
+            stock = len(s['collection']) > g.rules['minDeckSize']
+            remove_cost = g.price(g.data['economy']['removeStickCost'])
+            self.quick_actions([
+                ('출전에서 빼기' if equipped else '출전에 넣기', toggle, equipped or len(s['deck']) < s['capacity']),
+                (f"강화 · {g.price(level['cost'])}냥 ({level['success']:.0%})" if level else '최대 강화',
+                 upgrade, bool(level and s['coins'] >= g.price(level['cost']))),
+                (f'판매 · +{g.sale_refund(uid)}냥', lambda: remove(True), stock),
+                (f'삭제 · {remove_cost}냥', lambda: remove(False), stock and s['coins'] >= remove_cost),
+            ], y=412, width=228, gap=14)
+            self.quick_actions([back('shop-inventory')], y=346)
+            return
+        if panel == 'shop-traits':
+            self.text(110, 728, '덱 특성 관리', INK, True)
+            if not s['deck_traits']:
+                self.text(110, 620, '보유한 덱 특성이 없습니다.', MUTED)
+            for idx, trait in enumerate(s['deck_traits']):
+                x = 110 + idx * 360
+                cost = g.price(g.config['traitUpgradeCost'] * trait['level'])
+                maxed = trait['level'] >= 3
+                info = g.traits[trait['id']]
+                self.box(x, 456, 340, 230, (32, 52, 49))
+                self.box(x, 456, 340, 230, GOLD, False)
+                self.text(x + 18, 646, f"{info['name']} · Lv.{trait['level']}", GOLD, True)
+                self.lines(x + 18, 606, info['effect'], 22, INK)
+                def do_up(i=idx, title=info['name']):
+                    if g.upgrade_deck_trait(i):
+                        self.announce(f"{title} 강화 완료 · 잔액 {s['coins']}냥")
+                def do_rm(i=idx, title=info['name']):
+                    g.remove_deck_trait(i)
+                    self.announce(f"{title} 삭제 완료")
+                self.button(x + 18, 514, 304, 34, '최대 단계' if maxed else f'특성 강화 · {cost}냥', do_up, not maxed and s['coins'] >= cost)
+                self.button(x + 18, 470, 304, 34, '특성 삭제', do_rm)
+            self.quick_actions([back('shop-manage')], y=370)
+            return
+        if panel == 'shop-pieces':
+            self.text(110, 728, '말 강화 · 이동 상한 · 특성 관리', INK, True)
+            for idx, t in enumerate(s['templates']):
+                x = 110 + idx * 268
+                cost = g.price(g.config['pieceUpgradeCost'] * (t['level'] + 1))
+                maxed = t['level'] >= 6
+                lim = g.move_limit(t)
+                self.box(x, 386, 252, 308, (32, 52, 49))
+                self.box(x, 386, 252, 308, GOLD, False)
+                self.text(x + 16, 662, f"말 {'ABCD'[t['id']]} · Lv.{t['level']}", GOLD, True)
+                self.text(x + 16, 632, f"W {t['baseWeight']} / HP {t['baseHealth']} / 공 {t['baseAttack']}", MUTED)
+                self.text(x + 16, 598, f"이동 상한 {lim}칸", INK)
+                self.button(x + 148, 586, 40, 28, '−', lambda i=t['id']: self.adjust_move_limit(i, -1), lim > 1)
+                self.button(x + 194, 586, 40, 28, '+', lambda i=t['id']: self.adjust_move_limit(i, 1), lim < g.move_range['max'])
+                def do_up(i=t['id']):
+                    if g.upgrade_piece(i):
+                        self.announce(f"말 {'ABCD'[i]} 강화 완료 · 잔액 {s['coins']}냥")
+                self.button(x + 16, 536, 220, 34, '최대 단계' if maxed else f'말 강화 · {cost}냥', do_up, not maxed and s['coins'] >= cost)
+                for j, key in enumerate(t['traits']):
+                    def do_rm(i=t['id'], k=j, title=g.piece_traits[key]['name']):
+                        g.remove_piece_trait(i, k)
+                        self.announce(f"말 {'ABCD'[i]} · {title} 삭제")
+                    self.button(x + 16, 488 - j * 42, 220, 32, g.piece_traits[key]['name'] + ' 삭제', do_rm)
+            self.quick_actions([back('shop-manage')], y=322)
+            return
+        def target(index):
+            self.shop_target = index
+            self.pane('shop-target')
+        kind_names = dict(stick='윷', deckTrait='덱 특성', pieceTrait='말 특성', charm='부적')
+        for i, offer in enumerate(s['shop'][:3]):
+            product = g.product(offer)
+            cost = g.price(product['price'])
+            x = 110 + i * 360
+            enabled = not offer['sold'] and s['coins'] >= cost
+            self.box(x, 420, 340, 314, (32, 52, 49))
+            self.box(x, 420, 340, 314, GOLD if enabled else MUTED, False)
+            self.text(x + 18, 700, f"{i + 1}. {kind_names[offer['kind']]}", GOLD)
+            self.text(x + 18, 662, product['name'], INK, True)
+            self.lines(x + 18, 618, product['effect'], 22, MUTED)
+            action = (lambda ix=i: target(ix)) if offer['kind'] == 'pieceTrait' else (lambda ix=i: self.compact_buy(ix))
+            self.button(x + 20, 440, 300, 42, '구매 완료' if offer['sold'] else f'{cost}냥에 구매', action, enabled)
+        e = g.data['economy']
+        reroll_cost = e['rerollBase'] + s['rerolls'] * e['rerollStep']
+        self.quick_actions([
+            (f'다시 뽑기 · {reroll_cost}냥', self.reroll, s['coins'] >= reroll_cost),
+            ('덱·말 관리', lambda: self.pane('shop-manage'), True),
+            ('다음 라운드 선택' if s['select_rounds'] else '다음 리스크 선택', g.advance_round,
+             len(s['deck']) >= g.rules['minDeckSize']),
+        ], y=336, width=220, gap=18)
+        if s['select_rounds']:
+            cost = g.round_refill_cost()
+            label = '초기화권 충전 완료' if s['round_refill_bought'] else f'초기화권 +1 · {cost}냥'
+            self.text(172, 281, f"보유 초기화권 {s['round_rerolls']}개", MUTED)
+            self.button(335, 260, 242, 42, label, self.round_refill,
+                        not s['round_refill_bought'] and s['coins'] >= cost)
 
     def draw_notice(self, message, left):
-        lift = int(10 * max(0, (left - 1.04) / .21)) if not self.reduced else 0
+        lift = int(10 * max(0, (left - 2.39) / .21)) if not self.reduced else 0
         rows = max(1, (len(message) + 31) // 32)
         height = 28 + 20 * rows
         self.box(357, 610 - lift - height, 510, height, (25, 48, 42))
@@ -1270,22 +1706,35 @@ class App:
         if kind == 'step':
             self.draw_notice(fx['title'], 0)
             return
+        if kind == 'master':
+            self.box(353, 486, 574, 154, (24, 44, 41))
+            self.box(353, 486, 574, 154, GOLD, False)
+            self.text(377, 605, fx['title'], GOLD, True)
+            self.lines(377, 565, fx['detail'], 36, INK)
+            self.text(377, 506, f"남은 개입 자원 {fx['budget']}", MUTED)
+            return
         if kind == 'wager':
-            self.box(0, 0, W, H, (20, 29, 30))
-            self.box(300, 289, 680, 342, (40, 50, 45))
-            self.box(300, 289, 680, 342, GOLD, False)
-            self.text(331, 585, fx['title'] + ' · 전투 내기', GOLD, True)
-            self.text(331, 552, f"내 말 HP {fx['playerHp']} · 적 HP {fx['enemyHp']} · " + ('적 선공' if fx['bossFirst'] else '아군 선공'))
+            self.buttons.clear()
+            self.dim_background()
+            self.box(110, 250, 1060, 410, (40, 50, 45))
+            self.box(110, 250, 1060, 410, GOLD, False)
+            self.text(142, 618, fx['title'] + ' · 전투 내기', GOLD, True)
+            self.text(142, 584, f"내 말 HP {fx['playerHp']} · 적 HP {fx['enemyHp']} · " + ('적 선공' if fx['bossFirst'] else '아군 선공'))
             rules = g.data['coinRules']['battle']
-            self.text(331, 528, f"기본 피해 {fx['attack']} / 반격 {fx['counter']}")
-            self.text(331, 505, f"앞면 ×{rules['front']:g} · 뒷면 ×{rules['back']:g} · 아군 첫 타격")
-            uid = fx['coins'][self.wager_index % len(fx['coins'])]
-            self.compact_coin(uid, 331, 407)
-            self.quick_actions([
-                ('이 윷 걸기', lambda: self.choose_wager(uid), True),
-                ('다음 윷', lambda: setattr(self,'wager_index',self.wager_index+1), len(fx['coins']) > 1),
-                ('패스 · 기본 타격', self.choose_wager, True),
-            ], y=318)
+            self.text(142, 558, f"기본 피해 {fx['attack']} / 반격 {fx['counter']}   ·   앞면 ×{rules['front']:g} / 뒷면 ×{rules['back']:g} · 아군 첫 타격", GOLD)
+            pages = max(1, (len(fx['coins']) + 2) // 3)
+            page = self.wager_index % pages
+            for idx, uid in enumerate(fx['coins'][page * 3:page * 3 + 3]):
+                self.compact_coin_tile(
+                    uid, 142 + idx * 338, 386, w=322, h=136,
+                    label=f'{idx + 1}  이 윷 걸기',
+                    callback=lambda u=uid: self.choose_wager(u),
+                )
+            actions = []
+            if pages > 1:
+                actions.append((f'다른 윷 ({page + 1}/{pages})', lambda: setattr(self, 'wager_index', (page + 1) % pages), True))
+            actions.append(('패스 · 기본 타격', self.choose_wager, True))
+            self.quick_actions(actions, y=292, width=230, gap=16)
             return
         limit = fx.get('maxHp', 0)*alerts.get('lowHpRatio', .25)
         warning = kind in ('telegraph', 'alert') or (kind=='strike' and fx['side']=='enemy' and fx['before']>limit>=fx['after']>0)
@@ -1364,8 +1813,14 @@ class App:
             self.compact_hand(now)
             layers = visible_layers(snapshot_layers(g, self.hover_path), self.layers)
             self.draw_board(layers)
+            self.button(1030, 846, 216, 34, '전체 지도 · + 확대 [M]' if self.map_overview else '말 주변 · − 축소 [M]',
+                        self.toggle_map, not self.action and not self.throw_until)
             self.draw_action()
+        elif phase == 'ROUND':
+            self.round_picker()
         elif phase == 'TRAIT':
+            self.text(84, 770, f"{g.row['act']}막 · {g.row['id']}", GOLD, True)
+            self.draw_deck_cover(97, 546, 108, 162, count=len(s['deck']))
             self.compact_risk()
         elif phase == 'SHOP':
             self.compact_shop()
@@ -1388,12 +1843,14 @@ class App:
                                 ('개발자 보기', lambda: setattr(self, 'developer', True), True)], y=423)
         if self.message and self.message != '장면 선택 후 드로우 → 공개 → 윷 4개 선택 → 투척':
             self.text(22, 16, self.message[:84], MUTED)
-        if not self.action and not self.throw_until:
+        if self.deck_reveal_started is not None:
+            self.deck_reveal(now)
+        elif not self.action and not self.throw_until:
             if self.notice_until > now:
                 self.draw_notice(self.notice_text, self.notice_until-now)
             elif s['round'] == 0 and s['turn'] == 0 and self.opening_cue_until > now:
                 self.draw_compact_effect(dict(type='telegraph',title='첫 길목 · 도깨비 길잡이',detail='1번 칸의 길을 막고 있습니다.'),
-                                         1-(self.opening_cue_until-now)/1.08)
+                                         1-(self.opening_cue_until-now)/2.2)
 
     def render(self):
         if self.metric_round != self.game.state['round']: self.reset_score_feedback()
@@ -1414,6 +1871,16 @@ class App:
         self.tick_motion(now)
         if self.compact:
             self.render_compact(now)
+            self.present()
+            return
+        if self.game.state['phase'] == 'ROUND':
+            self.round_picker()
+            self.present()
+            return
+        if self.game.state['phase'] == 'TRAIT' and self.game.state['select_rounds'] and not self.edit:
+            self.text(84, 770, f"{self.game.row['act']}막 · {self.game.row['id']}", GOLD, True)
+            self.draw_deck_cover(97, 546, 108, 162, count=len(self.game.state['deck']))
+            self.compact_risk()
             self.present()
             return
         if self.testing and not self.action and not self.throw_until:
@@ -1440,13 +1907,17 @@ class App:
             self.draw_board(layers)
             self.draw_action()
             self.text(15, 12, self.message[:95], MUTED)
+        if self.deck_reveal_started is not None:
+            self.deck_reveal(now)
+        elif self.notice_until > now and not self.action and not self.throw_until:
+            self.draw_notice(self.notice_text, self.notice_until-now)
         if self.diagnostics:
             self.text(275, 805, '진단: rng=' + str(self.game.state['rng']) + ' rev=' + str(self.game.state['revision']) + ' turn=' + str(self.game.state['turn']), MUTED)
         self.present()
 
     def present(self):
-        view = (self.splash, self.game.state['phase'], self.edit, self.shop_services,
-                self.action_fx['type'] if self.action_fx else None)
+        view = (self.splash, self.game.state['phase'], self.play_pane, self.edit, self.shop_services,
+                self.deck_reveal_started, self.selected_round, self.action_fx['type'] if self.action_fx else None)
         if view != self.focus_view:
             self.key_focus = None
             self.focus_view = view
@@ -1467,11 +1938,22 @@ class App:
         confirm = key in (p.SDLK_RETURN, p.SDLK_SPACE)
         fx = self.action_fx
         wager_open = fx and fx['type'] == 'wager'
-        if self.compact and not self.splash:
+        if self.deck_reveal_started is not None:
+            if confirm:
+                self.activate(self.continue_round)
+            return
+        if (key == p.SDLK_m or key in (ord('+'), getattr(p, 'SDLK_KP_PLUS', -1))) and not self.splash and not self.action and not self.throw_until and state['phase'] in ('DRAW', 'REVEAL', 'SELECT', 'MOVE', 'RESOLVE'):
+            self.toggle_map()
+            return
+        round_picker = state['phase'] == 'ROUND'
+        risk_popup = state['phase'] == 'TRAIT' and state['select_rounds']
+        if (self.compact or round_picker or risk_popup) and not self.splash:
             if key == p.SDLK_ESCAPE:
                 self.key_focus = None
                 if wager_open:
                     self.choose_wager()
+                elif round_picker and self.selected_round is not None:
+                    self.selected_round = None
                 elif self.play_pane:
                     self.pane()
                 else:
@@ -1569,6 +2051,7 @@ class App:
             if self.testing:
                 self.begin_loading()
             else:
+                self.load_card_back()
                 for key in ('coin', 'joker', 'deck', 'pawn', 'coin1', 'feather', 'anvil'):
                     if key not in self.game.data['presentation']['sprites']['objects']:
                         continue
@@ -1593,6 +2076,10 @@ class App:
                             if hit:
                                 input_used = True
                                 self.activate(hit[4])
+                            elif self.compact and not self.splash and self.deck_reveal_started is None and not self.action and not self.throw_until and self.game.state['phase'] in ('DRAW', 'REVEAL', 'SELECT', 'MOVE'):
+                                if self._in_board_rect(*self.mouse, 0):
+                                    input_used = True
+                                    self.toggle_map()
                             elif self.edit and not self.splash:
                                 nearest = min(self.game.board['nodes'], key=lambda n: math.dist(self.xy(n['id']), self.mouse))
                                 if math.dist(self.xy(nearest['id']), self.mouse) <= 24:

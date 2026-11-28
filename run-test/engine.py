@@ -6,6 +6,7 @@ from pathlib import Path
 import json
 import math
 from itertools import product
+from master_search import choose as search_master
 
 ROOT = Path(__file__).resolve().parent
 
@@ -21,6 +22,8 @@ class Game:
     def __init__(self, data=None, seed=20261109):
         self.data = data if data is not None else load_data()
         self.rules, self.config = self.data['rules'], self.data['boxing']
+        self.round_selection = self.data['run'].get('roundSelection')
+        self.move_range = self.config.get('moveRange', dict(default=5, max=8))
         self.rounds = [dict(r, act=a['act']) for a in self.data['run']['acts'] for r in a['rounds']]
         self.sticks = {x['id']: x for x in self.data['sticks']}
         self.hands = {x['id']: x for x in self.data['hands']}
@@ -33,13 +36,37 @@ class Game:
             round=0, phase='DRAW', turn=0, score=0, total=0, coins=0, pieces=[], groups=[], guards=[],
             collection=[], deck=[], hand=[], draw=[], selected=[], pending=None, last_roll=None, roll_detail=None,
             feedback=[], enemies=[], events=[], log=[], master=None, deck_traits=[], charms=[],
-            templates=[], reward=None, shop=[], rerolls=0, active=0, serial=0, last_draw=[])
+            templates=[], reward=None, shop=[], rerolls=0, active=0, serial=0, last_draw=[],
+            select_rounds=False, completed_rounds=[], round_conditions={}, round_refill_bought=False,
+            round_rerolls=self.round_selection['initialRerolls'] if self.round_selection else 0)
 
     @property
-    def row(self): return self.rounds[self.state['round']]
+    def row(self):
+        index = self.state['round']
+        base = self.rounds[index]
+        condition = self.round_condition(index)
+        if not condition or condition is self.round_selection['conditions'][0]:
+            return base
+        return dict(base, target=math.floor(base['target'] * condition['targetX'] + .5),
+                    baseReward=math.floor(base['baseReward'] * condition['rewardX'] + .5))
+
+    def round_condition(self, index):
+        if self.round_selection:
+            return self.round_selection['conditions'][self.state['round_conditions'].get(index, 0)]
 
     @property
-    def board(self): return self.data['bigBoard' if self.row['type'] == 'boss' else 'board']
+    def board(self):
+        if self.is_grid:
+            return self.data['gridBoard']
+        return self.data['bigBoard' if self.row['type'] == 'boss' else 'board']
+
+    @property
+    def is_grid(self): return 'gridBoard' in self.data and 'obstacles' in self.row
+
+    @property
+    def loss_nodes(self): return self.row.get('lossNodes', self.data['normalTiles']['lossNodes'])
+
+    def move_limit(self, piece): return piece.get('moveLimit', self.move_range['default'])
 
     def random(self):
         s = self.state
@@ -105,7 +132,7 @@ class Game:
         uid = self.state['serial']; self.state['collection'].append(dict(uid=uid, type=kind, level=0))
         return uid
 
-    def start(self, seed=None, round_index=0, risk='standard', starter='woodcutter', practice=False, prepare=False):
+    def start(self, seed=None, round_index=0, risk='standard', starter='woodcutter', practice=False, prepare=False, select_rounds=False):
         self.reset(self.state['seed'] if seed is None else seed)
         s, c = self.state, self.config; s['round'] = round_index; s['practice'] = practice
         deck = next(d for d in self.data['starterDecks'] if d['id'] == starter)
@@ -113,11 +140,70 @@ class Game:
         s['deck_traits'] = [dict(id=deck['trait'], level=1)]
         for kind, count in deck['sticks'].items():
             for _ in range(count): s['deck'].append(self.add_item(kind))
-        s['templates'] = [dict(id=i, level=0, baseWeight=c['pieceBaseWeight'], baseHealth=c['pieceBaseHealth'], baseAttack=c['pieceBaseAttack'], healthCoeff=c['pieceHealthWeightCoeff'], attackCoeff=c['pieceAttackWeightCoeff'], healthScale=1, attackScale=1, moveSpeed=c['pieceMoveSpeed'], traits=[]) for i in range(4)]
-        self.offer_risks()
-        s.update(phase='TRAIT', target=self.row['target'])
+        s['templates'] = [dict(id=i, level=0, baseWeight=c['pieceBaseWeight'], baseHealth=c['pieceBaseHealth'], baseAttack=c['pieceBaseAttack'], healthCoeff=c['pieceHealthWeightCoeff'], attackCoeff=c['pieceAttackWeightCoeff'], healthScale=1, attackScale=1, moveSpeed=c['pieceMoveSpeed'], moveLimit=self.move_range['default'], traits=[]) for i in range(4)]
+        s['select_rounds'] = bool(select_rounds and prepare and self.round_selection)
+        s.update(phase='ROUND' if s['select_rounds'] else 'TRAIT', target=self.row['target'])
+        if not s['select_rounds']:
+            self.offer_risks()
         if not prepare and self.set_risk(risk):
             self.start_round()
+
+    def round_cards(self):
+        s = self.state
+        contenders = [(i, row) for i, row in enumerate(self.rounds) if row['act'] == self.row['act']]
+        completed = s['completed_rounds']
+        open_boss = all(i in completed for i, row in contenders if row['type'] != 'boss')
+        cards = []
+        for i, row in contenders:
+            condition = self.round_condition(i)
+            done = i in completed
+            unlock = ''
+            if row['id'] != '1-1' and 0 not in completed:
+                unlock = '1-1 완료 후 열림'
+            elif row['type'] == 'boss' and not open_boss:
+                unlock = '일반·정예 완료 후 열림'
+            cards.append(dict(index=i, id=row['id'], type=row['type'], condition=condition['name'],
+                              target=math.floor(row['target'] * condition['targetX'] + .5),
+                              reward=math.floor(row['baseReward'] * condition['rewardX'] + .5),
+                              done=done, unlock=unlock, available=not done and not unlock))
+        return cards
+
+    def choose_round(self, index):
+        s = self.state
+        if s['phase'] != 'ROUND' or not any(c['index'] == index and c['available'] for c in self.round_cards()):
+            return False
+        s.update(round=index, phase='TRAIT', risk=None)
+        s['target'] = self.row['target']
+        self.offer_risks()
+        self.touch()
+        return True
+
+    def reroll_round(self, index):
+        s = self.state
+        if (s['phase'] != 'ROUND' or s['round_rerolls'] <= 0
+                or not any(c['index'] == index and not c['done'] for c in self.round_cards())):
+            return False
+        current = s['round_conditions'].get(index, 0)
+        count = len(self.round_selection['conditions'])
+        s['round_conditions'][index] = (current + 1 + int(self.random() * (count - 1))) % count
+        s['round_rerolls'] -= 1
+        self.touch()
+        return True
+
+    def round_refill_cost(self):
+        return self.price(self.round_selection['refillCost']) if self.round_selection else None
+
+    def buy_round_refill(self):
+        s = self.state
+        cost = self.round_refill_cost()
+        if s['phase'] != 'SHOP' or not s['select_rounds'] or s['round_refill_bought'] or s['coins'] < cost:
+            return False
+        s['coins'] -= cost
+        s['round_rerolls'] += 1
+        s['round_refill_bought'] = True
+        self.log(f'라운드 초기화권 +1 · {cost}냥')
+        self.touch()
+        return True
 
     def offer_risks(self):
         allowed = ('standard', 'safe', 'rush') if self.state['round'] == 0 else (
@@ -180,7 +266,8 @@ class Game:
                 unit.update(baseHealth=b['baseHealth'], baseAttack=b['baseAttack'], healthCoeff=0, attackCoeff=0,
                             healthFactor=1, attackFactor=1, visionRange=b['visionRange'])
             unit['hp'] = self.stats(unit)['maxHp']; s['guards'].append(unit)
-        candidates = [n['id'] for n in self.board['nodes'] if 'aliasOf' not in n and n['id'] not in {'0', 'J', 'C', 'G', 'END'}]
+        walls = set(self.row.get('obstacles', []))
+        candidates = [n['id'] for n in self.board['nodes'] if 'aliasOf' not in n and n['id'] not in walls and n['id'] not in {'0', 'J', 'C', 'G', 'END'}]
         plans = []
         for index in range(self.data['gameMaster']['planCount']):
             pinned = deepcopy(self.row.get('tilePlacements', []))
@@ -194,6 +281,9 @@ class Game:
             field = 'calm' if s['round'] == 0 else fields[int(self.random() * len(fields))]['id']
             plans.append(dict(tiles=tiles, roundTraitId=field))
         s['master'] = dict(index=0, cycle=self.data['gameMaster']['cycleTurns'], plans=plans)
+        director = self.data['gameMaster'].get('director')
+        if director and s['select_rounds'] and not s.get('practice'):
+            s['master']['director'] = dict(budget=director['budget'], beat=0)
         self.touch(); self.log(self.row['id'] + ' 출전')
         return True
 
@@ -334,49 +424,81 @@ class Game:
         self.touch()
         return True
 
-    def route_options(self, group=None):
+    def destinations(self, group=None):
         g = group or self.active()
-        if g is None: return []
-        branch = self.board['branchOnStop'].get(g['pos'])
-        ids = ['outer' if branch and g['pos'] in self.board['routes']['outer'] else g['route']]
-        if self.state['pending'] and self.state['pending']['hand']['move'] >= 0 and branch and self.state['risk']['id'] != 'shortcut': ids.append(branch)
-        seen, out = set(), []
-        for key in ids:
-            path = self.board['routes'][key]
-            if g['pos'] is not None and g['pos'] not in path: continue
-            index = 0 if g['pos'] is None else path.index(g['pos']); suffix = tuple(path[index:])
-            if suffix not in seen: out.append(key); seen.add(suffix)
-        return out
+        pending = self.state['pending']
+        if g is None or pending is None:
+            return {}
+        hand = pending['hand']
+        if hand['move'] < 0:
+            return {'back': [g['history'][-1]] if g['history'] else []}
+        p = self.state['pieces'][self.carrier(g)]
+        distance = max(1, hand['move'] + p['moveSpeed'] - 1 + p['moveBonus'] + self.field()['speedBonus'])
+        paths = self.map_paths(g['pos'] or '0', limit=min(distance, self.move_limit(p)), player=True)
+        return {path[-1]: [dict(pos=pos, route=g['route']) for pos in path[1:]] for path in paths[1:]}
+
+    def route_options(self, group=None):
+        return list(self.destinations(group))
 
     def boss_at(self, pos): return next((b for b in self.state['guards'] if b['hp'] > 0 and self.same(b['pos'], pos)), None)
 
     def movement(self, g, route=None):
-        h = self.state['pending']['hand']
-        if h['move'] < 0: return [deepcopy(g['history'][-1])] if g['history'] else []
-        p = self.state['pieces'][self.carrier(g)]
-        count = max(1, h['move'] + p['moveSpeed'] - 1 + p['moveBonus'] + self.field()['speedBonus'])
-        options = self.route_options(g); route = route if route in options else options[0]
-        path = self.board['routes'][route]; index = path.index(g['pos'] or '0'); out = []
-        for pos in path[index + 1:index + 1 + count]:
-            out.append(dict(pos=pos, route=route))
-            if pos in ('G', 'END'): break
-        return out
+        options = self.destinations(g)
+        if route in options:
+            return deepcopy(options[route])
+        return deepcopy(options[next(reversed(options))]) if options else []
 
-    def board_path(self, start, target, blocked=()):
-        edges = {}
-        for route in self.board['routes'].values():
-            for a, b in zip(route, route[1:]):
-                if 'END' in (a, b) or a == b: continue
-                edges.setdefault(a, []); edges.setdefault(b, [])
-                if b not in edges[a]: edges[a].append(b)
-                if a not in edges[b]: edges[b].append(a)
+    def map_edges(self, player):
+        nodes = self.board['nodes']
+        edges = {n['id']: [] for n in nodes}
+
+        def join(a, b):
+            if b not in edges[a]:
+                edges[a].append(b)
+                edges[b].append(a)
+
+        if self.is_grid:
+            walls = set(self.row['obstacles'])
+            cells = {(n['x'], n['y']): n['id'] for n in nodes if n['id'] not in walls | {'G', 'END'}}
+            for (x, y), pos in cells.items():
+                for dx, dy in ((1, 0), (0, 1), (1, 1), (-1, 1)):
+                    next_pos = cells.get((x + dx, y + dy))
+                    if next_pos and (not dx or not dy or ((x + dx, y) in cells and (x, y + dy) in cells)):
+                        join(pos, next_pos)
+            join('J', 'G')
+        else:
+            for route in self.board['routes'].values():
+                for a, b in zip(route, route[1:]):
+                    if 'END' not in (a, b) and a != b:
+                        join(a, b)
+        if player:
+            for pos in edges['0']:
+                edges[pos].remove('0')
+            if not self.is_grid:
+                edges['J'] = ['G']
+        return edges
+
+    def map_paths(self, start, blocked=(), limit=math.inf, player=False, target=None):
+        edges = self.map_edges(player)
         queue, seen = deque([[start]]), {start}
+        paths = []
         while queue:
             path = queue.popleft()
-            if path[-1] == target: return path
-            for pos in edges.get(path[-1], []):
-                if pos not in seen and pos not in blocked: seen.add(pos); queue.append(path + [pos])
-        return None
+            last = path[-1]
+            if last == target:
+                return path
+            paths.append(path)
+            if len(path) - 1 >= limit or (player and last == 'G'):
+                continue
+            for pos in edges.get(last, []):
+                if pos in seen or pos in blocked:
+                    continue
+                seen.add(pos)
+                queue.append(path + [pos])
+        return paths if target is None else None
+
+    def board_path(self, start, target, blocked=()):
+        return self.map_paths(start, blocked, target=target)
 
     def cleanup(self):
         s = self.state
@@ -401,7 +523,7 @@ class Game:
             effect = next(t for t in self.data['specialTiles'] if t['id'] == tile['type']); source, label = '특수칸', effect['name']
         else:
             if group['pos'] in (None, '0', 'J', 'C', 'G', 'END') or self.boss_at(group['pos']): return
-            conf = self.data['normalTiles']; effect = dict(weight=conf['loss'] if group['pos'] in conf['lossNodes'] else conf['gain']); source, label = '일반 칸', str(group['pos'])
+            conf = self.data['normalTiles']; effect = dict(weight=conf['loss'] if group['pos'] in self.loss_nodes else conf['gain']); source, label = '일반 칸', str(group['pos'])
         self.grow(p, effect.get('weight', 0))
         p['hp'] = max(0, min(self.stats(p)['maxHp'], p['hp'] + effect.get('heal', 0) - effect.get('damage', 0)))
         p['moveBonus'] = min(3, p['moveBonus'] + effect.get('speed', 0)); self.cleanup()
@@ -530,6 +652,98 @@ class Game:
         s['enemies'] = reports
         return reports
 
+    def direct_round(self, config):
+        s = self.state
+        master = s['master']
+        director = master['director']
+        groups = self.living()
+        deployed = [group for group in groups if group['pos'] not in (None, '0')]
+        if director['beat'] >= len(config['beats']) or not deployed:
+            return None
+        beat = config['beats'][director['beat']]
+        units = [s['pieces'][i] for group in deployed for i in group['ids']]
+        max_hp = sum(self.stats(p)['maxHp'] for p in units)
+        health = sum(p['hp'] for p in units) / max_hp
+        expected = min(1, (s['turn'] + 1) / max(1, s['turn'] + s['tosses']))
+        pace = min(1.35, (s['score'] + .32 * sum(self.weight(g) for g in groups)) / max(1, s['target']))
+        monsters = [guard for guard in s['guards'] if guard['role'] == 'monster' and guard['hp'] > 0]
+        pressure = min(1, len(monsters) * .12)
+        # First matching behavior-tree branch admits the search actions.
+        branches = ((health < .48 or pace + .17 < expected, 'support'),
+                    (health >= .68 and pace > expected + .20, 'pressure'), (True, beat['tone']))
+        tone = next(tone for valid, tone in branches if valid)
+        max_spend = min(beat['maxSpend'], director['budget'])
+        actions = [dict(kind='hold', cost=0, bias=.12 if max_spend == 0 else 0)]
+        if max_spend >= 1:
+            injured = min(
+                (p for p in units if p['hp'] < self.stats(p)['maxHp']),
+                key=lambda p: (p['hp'] / self.stats(p)['maxHp'], p['id']), default=None)
+            if injured and tone != 'pressure':
+                heal = min(config['heal'], self.stats(injured)['maxHp'] - injured['hp'])
+                actions.append(dict(kind='event', cost=1, target=injured['id'], heal=heal,
+                                    health=heal/max_hp, pressure=-.06, bias=.18 if tone == 'support' else .04))
+            for offset in range(1, min(3, len(master['plans']))):
+                plan_index = (master['index'] + offset) % len(master['plans'])
+                trait = next(t for t in self.data['roundTraits'] if t['id'] == master['plans'][plan_index]['roundTraitId'])
+                harsh = trait['weightDrain'] > 0 or trait['attackX'] < 1
+                if tone == 'support' and harsh:
+                    continue
+                actions.append(dict(kind='rule', cost=1, plan_index=plan_index,
+                                    pace=-.06 if harsh else .06, pressure=.10 if harsh else -.05,
+                                    bias=.14 if tone == 'tempo' else .11 if harsh else .09))
+        if max_spend >= 1 and tone != 'support':
+            nodes = self.board['nodes']
+            blocked = set(self.row.get('obstacles', []))
+            edges = self.map_edges(False)
+            occupied = {g['pos'] for g in deployed} | {g['pos'] for g in s['guards'] if g['hp'] > 0}
+            focus = next((g for g in deployed if g['id'] == s['active']), deployed[0])
+            origin = next(n for n in nodes if n['id'] == focus['pos'])
+            spots = []
+            for node in nodes:
+                pos = node['id']
+                distance = abs(node['x'] - origin['x']) + abs(node['y'] - origin['y'])
+                if (2 <= distance <= 5 and 'aliasOf' not in node and pos not in {'0', 'J', 'C', 'G', 'END'}
+                        and pos not in blocked and pos not in occupied and edges[pos]):
+                    spots.append((distance, pos))
+            spots = [pos for _, pos in sorted(spots, key=lambda item: item[0])]
+            movable = [guard for guard in s['guards'] if guard['hp'] > 0 and guard['role'] in ('monster', 'extra')]
+            shift = next(((guard, pos) for guard in movable for pos in spots if pos in edges[guard['pos']]), None)
+            if shift:
+                guard, pos = shift
+                actions.append(dict(kind='move', cost=1, guard=guard, pos=pos, pressure=.12, pace=-.03,
+                                    bias=.16 if tone == 'pressure' else .06))
+            template = next((guard for guard in s['guards'] if guard['role'] == 'monster'), None)
+            if max_spend >= 2 and template and spots and len(monsters) < 3:
+                actions.append(dict(kind='spawn', cost=2, template=template, pos=spots[0], pressure=.22,
+                                    pace=-.04, bias=.25 if tone == 'pressure' else .10))
+        seed = (s['seed'] ^ (s['round']+1)*2654435761 ^ s['turn']*73244475) & 0xffffffff
+        action = search_master(actions, dict(health=health, pressure=pressure, pace=pace, expected=expected,
+                                             budget=director['budget'], bias=0), config, seed)
+        director['beat'] += 1
+        director['budget'] -= action['cost']
+        detail, movement = beat['line'], None
+        if action['kind'] == 'rule':
+            master['index'] = action['plan_index']
+            trait = self.field()
+            detail = f"판의 조건을 바꾸겠소. {trait['name']} · {trait['effect']}"
+        elif action['kind'] == 'event':
+            s['pieces'][action['target']]['hp'] += action['heal']
+            detail = f"이 길에서는 숨을 고르시오. 말 {'ABCD'[action['target']]} HP +{action['heal']}"
+        elif action['kind'] == 'move':
+            guard = action['guard']
+            movement = dict(type='step', id=guard['id'], origin=guard['pos'], pos=action['pos'], enemy=True)
+            guard.update(pos=action['pos'], targetPieceId=None)
+            detail = f"{guard['name']}의 길을 바꾸겠소. {action['pos']}번 칸으로 이동"
+        elif action['kind'] == 'spawn':
+            serial = max((int(guard['id'].split('-')[-1]) for guard in s['guards']), default=0) + 1
+            guard = dict(deepcopy(action['template']), id=f'boss-{serial}', pos=action['pos'],
+                         history=[], targetPieceId=None, lastRoll=None)
+            guard['hp'] = self.stats(guard)['maxHp']
+            s['guards'].append(guard)
+            detail = f"다른 길도 살펴보시오. {action['pos']}번 칸에 {guard['name']} 등장"
+        self.log(f"게임마스터 · {detail} · 남은 개입 {director['budget']}")
+        return dict(popup=dict(type='master', title='게임마스터', detail=detail, budget=director['budget']), movement=movement)
+
     def master_phase(self):
         s = self.state; drain = self.field()['weightDrain']
         if drain:
@@ -539,12 +753,17 @@ class Game:
                 if p['weight'] == 0 and p.get('role') != 'monster': p['hp'] = 0
             self.cleanup(); self.change('판 전체', sum(p['weight'] for p in s['pieces'] if not p['settled']) - before, self.field()['name'])
         if s['turn'] and s['turn'] % s['master']['cycle'] == 0:
+            config = self.data['gameMaster'].get('director')
+            use_director = ('director' in s['master']
+                            and s['turn'] >= config['tutorialFirstTurn' if s['round'] == 0 else 'firstTurn'])
             if self.row['pulseDamage']:
                 before = sum(p['weight'] for p in s['pieces'])
                 for g in self.living():
                     if g['pos'] is not None:
                         for i in g['ids']: s['pieces'][i]['hp'] = max(0, s['pieces'][i]['hp'] - self.row['pulseDamage'])
                 self.cleanup(); self.change('빅 기믹', sum(p['weight'] for p in s['pieces']) - before, '갱신 충격 HP -' + str(self.row['pulseDamage']))
+            if use_director:
+                return self.direct_round(config)
             s['master']['index'] = (s['master']['index'] + 1) % len(s['master']['plans']); self.log('마스터 갱신: ' + self.field()['name'])
 
     def preview(self, route=None):
@@ -639,10 +858,14 @@ class Game:
         if s['score'] < s['target']:
             yield from self.enemy_steps()
             offset, old_plan = len(s['feedback']), s['master']['index']
-            self.master_phase()
+            decision = self.master_phase()
             for feedback in s['feedback'][offset:]:
                 yield dict(type='tile', title=feedback['source'], delta=feedback['delta'])
-            if s['master']['index'] != old_plan:
+            if decision:
+                yield decision['popup']
+                if decision['movement']:
+                    yield decision['movement']
+            elif s['master']['index'] != old_plan:
                 yield dict(type='tile', title='특수칸 재배치', detail=self.field()['name'], delta=0)
         alerts = self.data['presentation'].get('alerts')
         if (alerts and not s.get('low_score_warned') and s['target'] > 0 and 0 < s['tosses'] <= alerts['lateTosses']
@@ -682,11 +905,17 @@ class Game:
     def claim_reward(self):
         s = self.state
         if s['phase'] != 'REWARD': return
-        s['coins'] += s['reward']['total']; s['total'] += s['score']; s['phase'] = 'WIN' if s['round'] == len(self.rounds) - 1 else 'CHOICE'; self.touch()
+        s['coins'] += s['reward']['total']; s['total'] += s['score']
+        if s['select_rounds']:
+            s['completed_rounds'].append(s['round'])
+        finished = (len(s['completed_rounds']) == len(self.rounds) if s['select_rounds']
+                    else s['round'] == len(self.rounds) - 1)
+        s['phase'] = 'WIN' if finished else 'CHOICE'
+        self.touch()
 
     def enter_shop(self):
         if self.state['phase'] != 'CHOICE': return
-        self.state.update(phase='SHOP', rerolls=0); self.roll_shop(opening=True); self.touch()
+        self.state.update(phase='SHOP', rerolls=0, round_refill_bought=False); self.roll_shop(opening=True); self.touch()
 
     def roll_shop(self, opening=False):
         pools = self.data['shopPool']; third = 'pieceTrait' if self.random() < .5 else 'charm'
@@ -722,9 +951,18 @@ class Game:
         s = self.state
         if s['phase'] != ('CHOICE' if skip_shop else 'SHOP'): return
         if skip_shop: s['coins'] += self.interest()
-        s['round'] += 1
-        s.update(phase='TRAIT', target=self.row['target'], score=0, pieces=[], groups=[], guards=[], master=None, hand=[], draw=[], selected=[], pending=None, feedback=[], enemies=[], events=[], last_roll=None, roll_detail=None)
-        self.offer_risks()
+        if s['select_rounds']:
+            act = self.row['act']
+            completed = s['completed_rounds']
+            if not any(row['act'] == act and i not in completed for i, row in enumerate(self.rounds)):
+                s['round'] = next(i for i, row in enumerate(self.rounds) if row['act'] != act and i not in completed)
+        else:
+            s['round'] += 1
+        s.update(phase='ROUND' if s['select_rounds'] else 'TRAIT', risk=None, target=self.row['target'], score=0,
+                 pieces=[], groups=[], guards=[], master=None, hand=[], draw=[], selected=[], pending=None,
+                 feedback=[], enemies=[], events=[], last_roll=None, roll_detail=None)
+        if not s['select_rounds']:
+            self.offer_risks()
         self.touch()
 
     def toggle_deck(self, uid):
@@ -733,6 +971,18 @@ class Game:
         if uid in s['deck']: s['deck'].remove(uid)
         elif len(s['deck']) < s['capacity']: s['deck'].append(uid)
         self.touch()
+
+    def set_move_limit(self, index, delta):
+        s = self.state
+        if s['phase'] != 'SHOP' or not 0 <= index < len(s['templates']) or delta not in (-1, 1):
+            return False
+        piece = s['templates'][index]
+        value = self.move_limit(piece) + delta
+        if not 1 <= value <= self.move_range['max']:
+            return False
+        piece['moveLimit'] = value
+        self.touch()
+        return True
 
     def upgrade_piece(self, index):
         s, c = self.state, self.config; p = s['templates'][index]; cost = self.price(c['pieceUpgradeCost'] * (p['level'] + 1))
@@ -770,6 +1020,15 @@ class Game:
         s['collection'].remove(item); s['deck'] = [i for i in s['deck'] if i != uid]; self.touch()
 
     def place(self, group, pos, route='outer'):
+        if self.is_grid:
+            valid = {n['id'] for n in self.board['nodes']} - set(self.row['obstacles'])
+            if pos is not None and pos not in valid: raise ValueError('경로에 없는 칸입니다.')
+            group.update(pos=pos, route=route, history=[])
+            if pos is not None:
+                steps = (self.board_path('0', pos) or [])[:-1]
+                group['history'] = [dict(pos=None if p == '0' else p, route=route) for p in steps]
+            self.touch()
+            return
         if pos is not None and pos not in self.board['routes'][route]: raise ValueError('경로에 없는 칸입니다.')
         group.update(pos=pos, route=route, history=[])
         if pos is not None: group['history'] = [dict(pos=None if p == '0' else p, route=route) for p in self.board['routes'][route][:self.board['routes'][route].index(pos)]]

@@ -1,0 +1,91 @@
+﻿<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>윷토체스 아트 후보 검토</title>
+<style>
+:root { color-scheme: dark; --bg:#15221f; --panel:#1c302a; --ink:#f3e8cf; --soft:#b8c6b6; --line:#476154; --gold:#f3c980; }
+* { box-sizing:border-box; }
+body { margin:0; font:15px/1.6 "Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--ink); background:var(--bg); }
+main { max-width:1300px; margin:auto; padding:clamp(18px,4vw,48px); }
+header { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:16px; margin-bottom:22px; border-bottom:1px solid var(--line); padding-bottom:16px; }
+h1,h2 { line-height:1.2; margin:.1em 0 .3em; }
+h1 { font:bold clamp(26px,5vw,48px)/1.15 "Batang",serif; color:var(--gold); }
+p { margin:.3em 0 .75em; }
+small, .muted { color:var(--soft); }
+button, select, input, textarea { font:inherit; }
+button { color:var(--ink); border:1px solid var(--line); border-radius:4px; background:#243d33; padding:7px 11px; cursor:pointer; }
+button:hover, button[aria-pressed=true] { border-color:var(--gold); }
+button:disabled { opacity:.5; cursor:default; }
+:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+button.primary { background:var(--gold); color:#20261e; font-weight:bold; }
+nav, .actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.layout { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr); gap:20px; }
+section { min-width:0; }
+.panel { padding:18px; background:var(--panel); border:1px solid var(--line); border-radius:8px; }
+.grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
+.candidate { min-width:0; padding:3px; text-align:left; }
+.portrait { display:block; width:100%; aspect-ratio:1; background-size:400% 400%; background-repeat:no-repeat; background-color:#282529; }
+.caption { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:5px; padding:3px 4px; }
+.candidate[aria-pressed=true] { background:#465343; }
+label { display:block; margin:.55em 0; }
+select, input:not([type=file]), textarea { width:100%; display:block; color:var(--ink); background:#142721; border:1px solid var(--line); border-radius:4px; padding:7px; }
+textarea { resize:vertical; }
+fieldset { margin:10px 0; padding:8px 10px; border:1px solid var(--line); border-radius:4px; }
+legend { color:var(--gold); }
+.tags { display:flex; flex-wrap:wrap; gap:5px; }
+.tags button { padding:3px 7px; font-size:.87rem; }
+.tags button[aria-pressed=true] { color:#161f19; background:var(--gold); }
+.terms { margin:.35rem 0 .5rem; }
+.terms dt { color:var(--soft); margin-bottom:4px; }
+.terms dd { margin:0; }
+.summary { margin-top:20px; }
+#combined { padding-left:24px; }
+#combined li { margin-bottom:5px; }
+#combined button { margin-left:6px; padding:1px 5px; font-size:.84rem; }
+#status { min-height:1.6em; color:var(--gold); }
+@media (max-width:800px) { .layout { grid-template-columns:1fr; } }
+@media (max-width:420px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><small>윷토체스 · 리소스 제작</small><h1>게임마스터 아트 검토</h1></div>
+  <nav aria-label="시트 작업">
+    <label for="sheet">검토 시트<select id="sheet"></select></label>
+    <button id="new-sheet" type="button">후속 시트 추가</button>
+    <button id="export" type="button">검토 기록 저장</button>
+    <button id="import" type="button">검토 기록 열기</button>
+  </nav>
+</header>
+<div class="layout">
+  <section class="panel">
+    <h2 id="sheet-title"></h2>
+    <p id="sheet-description" class="muted"></p>
+    <button id="relink" type="button" hidden>시트 이미지 연결</button>
+    <div id="cards" class="grid" aria-label="아트 후보 16개"></div>
+  </section>
+  <section class="panel">
+    <h2 id="candidate-title">후보 선택</h2>
+    <label>라벨<select id="label"></select></label>
+    <label>구체화할 점<textarea id="note" rows="2" maxlength="600"></textarea></label>
+    <p class="muted">초기 속성은 편집할 수 있습니다. 조합에 담을 속성을 누르면 그 후보가 출처로 남습니다.</p>
+    <div id="taxonomy"></div>
+  </section>
+</div>
+<section class="panel summary">
+  <h2>다음 시트에 반영할 내용</h2>
+  <p class="muted">후보에 ‘구체화’ 라벨을 붙이거나, 서로 다른 후보에서 속성만 골라 담으세요.</p>
+  <ul id="combined"></ul>
+  <label>생성 지시서<textarea id="brief" rows="7" readonly></textarea></label>
+  <div class="actions"><button id="copy" class="primary" type="button">지시서 복사</button></div>
+  <p id="status" role="status"></p>
+</section>
+<input type="file" id="image-file" accept="image/png,image/jpeg,image/webp" hidden>
+<input type="file" id="review-file" accept=".json,application/json" hidden>
+</main>
+<script src="review.js"></script>
+</body>
+</html>

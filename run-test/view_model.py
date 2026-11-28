@@ -6,7 +6,12 @@ LAYER_NAMES = ('board', 'pieces', 'bosses', 'specials', 'path', 'ui', 'fx')
 def snapshot_layers(game, projection=None):
     s = game.state
     return deepcopy(dict(
-        board=dict(nodes=[n for n in game.board['nodes'] if not n.get('aliasOf')], paths=game.board['drawPaths']),
+        board=dict(
+            nodes=[n for n in game.board['nodes'] if not n.get('aliasOf')],
+            paths=game.board['drawPaths'],
+            obstacles=list(game.row.get('obstacles', [])),
+            grid=game.is_grid,
+        ),
         pieces=[dict(id=g['id'], ids=g['ids'], pos=g['pos'], name=game.name(g), weight=game.weight(g)) for g in game.living()],
         bosses=[b for b in s['guards'] if b['hp'] > 0],
         specials=game.plan_now()['tiles'],

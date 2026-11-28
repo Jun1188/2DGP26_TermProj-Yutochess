@@ -37,7 +37,7 @@ class SelectedRound(unittest.TestCase):
         self.assertTrue(all(b['hp'] > 0 for b in g.state['guards']))
         g.draw_hand(); g.reveal_hand()
         for uid in g.state['hand'][:4]: g.select(uid)
-        self.assertTrue(g.toss('do')); p = g.preview(); self.assertIsNotNone(p); self.assertTrue(g.commit(p))
+        self.assertTrue(g.toss('do')); p = g.preview(g.route_options()[0]); self.assertIsNotNone(p); self.assertTrue(g.commit(p))
         self.assertIn(g.state['phase'], ('DRAW', 'REWARD', 'LOSE'))
 
 class SelectedLayer(unittest.TestCase):

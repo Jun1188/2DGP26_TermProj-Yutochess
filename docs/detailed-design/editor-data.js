@@ -8,6 +8,23 @@
   function requireValue(condition,reason){if(!condition)throw new Error(reason);}
   function validate(data){
     requireValue(data?.schemaVersion===8,'1.8 규칙 데이터(schemaVersion 8)가 필요합니다.');
+    const int=(value,min,max)=>Number.isInteger(value)&&value>=min&&value<=max;
+    const selection=data.run.roundSelection;
+    if(selection!==undefined){
+      requireValue(selection&&int(selection.initialRerolls,0,99)&&int(selection.refillCost,1,1000)&&
+        Array.isArray(selection.conditions)&&selection.conditions.length>=2&&selection.conditions.length<=12&&
+        new Set(selection.conditions.map(c=>c.id)).size===selection.conditions.length&&selection.conditions.every(c=>
+          typeof c.id==='string'&&c.id&&typeof c.name==='string'&&c.name&&
+          [c.targetX,c.rewardX].every(value=>Number.isFinite(value)&&value>=.25&&value<=4))&&
+        selection.conditions[0].targetX===1&&selection.conditions[0].rewardX===1,'라운드 선택 조건 값 오류');
+    }
+    const director=data.gameMaster.director;
+    if(director!==undefined)requireValue(director&&int(director.budget,1,50)&&
+      int(director.firstTurn,1,100)&&int(director.tutorialFirstTurn,1,100)&&int(director.heal,1,500)&&
+      int(director.iterations,16,160)&&int(director.horizon,1,5)&&Array.isArray(director.beats)&&
+      director.beats.length>=1&&director.beats.length<=12&&director.beats.every(beat=>
+        int(beat.maxSpend,0,director.budget)&&['tempo','support','pressure'].includes(beat.tone)&&typeof beat.line==='string'&&beat.line),
+      '게임마스터 개입 값 오류');
     const coins=new Set(data.sticks.map(coin=>coin.id));
     requireValue(coins.size===data.sticks.length,'중복 코인 ID');
     for(const coin of data.sticks)requireValue(Number.isFinite(coin.pFlat)&&coin.pFlat>=0&&coin.pFlat<=1&&
@@ -18,7 +35,8 @@
       requireValue(entries.every(([id,count])=>coins.has(id)&&Number.isInteger(count)&&count>=0)&&
         entries.reduce((sum,[,count])=>sum+count,0)===data.rules.deckSize,'시작 덱 코인 유형 또는 개수 오류');
     }
-    for(const name of ['board','bigBoard']){
+    const boardNames=['board','bigBoard',...(data.gridBoard?['gridBoard']:[])];
+    for(const name of boardNames){
       const board=data[name],ids=new Set(board.nodes.map(node=>node.id));
       requireValue(board.nodes.length===ids.size&&anchors.every(id=>ids.has(id)),name+': 중복 노드 또는 이동 기준점 오류');
       for(const n of board.nodes)requireValue(Number.isFinite(n.x)&&n.x>=0&&Number.isFinite(n.y)&&n.y>=0&&
@@ -31,27 +49,38 @@
       requireValue(board.routes.outer[0]==='0',name+': 외곽길은 출발 칸에서 시작해야 합니다.');
       for(const [start,route] of Object.entries(board.branchOnStop))requireValue(board.routes[route]?.[0]===start,name+': 갈림길 연결 오류');
     }
+    if(Object.hasOwn(data.boxing,'moveRange')){
+      const mr=data.boxing.moveRange;
+      requireValue(mr&&Number.isInteger(mr.default)&&Number.isInteger(mr.max)&&mr.default>=1&&mr.default<=mr.max,'이동 상한 설정 오류');
+    }
     const tileKinds=new Set(data.specialTiles.map(tile=>tile.id)),units=new Set(data.guardians.map(unit=>unit.id));
     const fields=new Set(data.roundTraits.map(trait=>trait.id));
     const bossKinds=new Set(data.guardians.filter(unit=>unit.kind==='boss').map(unit=>unit.id));
     for(const row of data.run.acts.flatMap(act=>act.rounds)){
-      const board=data[row.type==='boss'?'bigBoard':'board'];
+      const grid=Boolean(data.gridBoard&&Object.hasOwn(row,'obstacles'));
+      const board=grid?data.gridBoard:data[row.type==='boss'?'bigBoard':'board'];
       const physical=new Map(board.nodes.map(node=>[node.id,node.aliasOf||node.id]));
+      const walls=grid?row.obstacles:[];
+      requireValue(Array.isArray(walls)&&new Set(walls).size===walls.length&&walls.every(pos=>physical.has(pos)&&physical.get(pos)===pos&&!anchors.includes(pos)),row.id+': 장애물 위치 오류');
+      const wallSet=new Set(walls);
+      if(Object.hasOwn(row,'lossNodes')){
+        requireValue(Array.isArray(row.lossNodes)&&new Set(row.lossNodes).size===row.lossNodes.length&&row.lossNodes.every(pos=>physical.has(pos)&&physical.get(pos)===pos&&!anchors.includes(pos)&&!wallSet.has(pos)),row.id+': 손실 칸 위치 오류');
+      }
       const limit=Object.hasOwn(row,'turnLimit')?row.turnLimit:data.rules.tossesPerRound,tiles=Object.hasOwn(row,'tilePlacements')?row.tilePlacements:[];
       requireValue(Number.isInteger(limit)&&limit>=1&&limit<=99,row.id+': 턴 제한은 1~99');
       for(const [key,ids] of [['tileKinds',tileKinds],['fieldTraits',fields],['extraBossKinds',bossKinds]]){
         requireValue(Array.isArray(row[key])&&row[key].length&&row[key].every(id=>ids.has(id)),
           row.id+': '+key+' 목록이 비었거나 ID가 올바르지 않습니다.');
       }
-      requireValue(Array.isArray(tiles)&&tiles.every(t=>physical.has(t.pos)&&physical.get(t.pos)===t.pos&&!anchors.includes(t.pos)&&tileKinds.has(t.type))&&
+      requireValue(Array.isArray(tiles)&&tiles.every(t=>physical.has(t.pos)&&physical.get(t.pos)===t.pos&&!anchors.includes(t.pos)&&!wallSet.has(t.pos)&&tileKinds.has(t.type))&&
         new Set(tiles.map(t=>t.pos)).size===tiles.length,row.id+': 특수칸 위치 또는 종류 오류');
       const pinned=new Set(tiles.map(t=>t.pos));
-      const available=board.nodes.filter(n=>!anchors.includes(n.id)&&(n.id!=='C'||pinned.has('C'))&&!n.aliasOf).length;
+      const available=board.nodes.filter(n=>!anchors.includes(n.id)&&!wallSet.has(n.id)&&(grid||n.id!=='C'||pinned.has('C'))&&!n.aliasOf).length;
       requireValue(Number.isInteger(row.tileCount)&&tiles.length<=row.tileCount&&row.tileCount<=available,row.id+': 특수칸 수 오류');
       const occupants=[...row.bosses,...(row.monsters||[])];
-      requireValue(occupants.every(u=>physical.has(u.post)&&!['0','J','END'].includes(u.post)&&units.has(u.id))&&
+      requireValue(occupants.every(u=>physical.has(u.post)&&!['0','J','END'].includes(u.post)&&!wallSet.has(u.post)&&units.has(u.id))&&
         new Set(occupants.map(u=>physical.get(u.post))).size===occupants.length,row.id+': 몬스터·보스 배치 오류');
-      requireValue(Array.isArray(row.extraBossPosts)&&row.extraBossPosts.every(id=>physical.has(id)&&physical.get(id)===id&&!['0','J','END'].includes(id))&&
+      requireValue(Array.isArray(row.extraBossPosts)&&row.extraBossPosts.every(id=>physical.has(id)&&physical.get(id)===id&&!['0','J','END'].includes(id)&&!wallSet.has(id))&&
         new Set(row.extraBossPosts).size===row.extraBossPosts.length,row.id+': 추가 보스 위치 오류');
     }
     const {sprites,motion,alerts}=data.presentation;
@@ -67,12 +96,15 @@
         '스프라이트 행은 0부터 연속되어야 합니다: '+key);
     }
     for(const key of motionKeys)requireValue(Number.isFinite(motion[key])&&motion[key]>0,'애니메이션 시간은 양수여야 합니다: '+key);
+    for(const [key,min,max] of [['drawMs',60,1500],['drawStaggerMs',0,300],['drawArcPx',0,120],['drawAngleDeg',-90,90]]){
+      if(Object.hasOwn(motion,key))requireValue(Number.isFinite(motion[key])&&motion[key]>=min&&motion[key]<=max,'드로우 연출 수치 범위 오류('+min+'~'+max+'): '+key);
+    }
     for(const coin of data.sticks)if(Object.hasOwn(coin,'sprite')){
       requireValue(typeof coin.sprite==='string'&&Object.hasOwn(sprites.objects,coin.sprite),'윷 스프라이트 참조 오류: '+coin.id);
     }
     if(alerts!==undefined)requireValue(alerts&&['lowHpRatio','lowScoreRatio'].every(key=>Number.isFinite(alerts[key])&&alerts[key]>0&&alerts[key]<1)&&
       Number.isInteger(alerts.lateTosses)&&alerts.lateTosses>0&&Number.isFinite(alerts.luckyFactor)&&alerts.luckyFactor>=1&&
-      ['telegraphMs','scoreRevealMs'].every(key=>Number.isFinite(alerts[key])&&alerts[key]>0),'경고·배율 연출 기준 오류');
+      ['telegraphMs','scoreRevealMs',...(Object.hasOwn(alerts,'masterMs')?['masterMs']:[])].every(key=>Number.isFinite(alerts[key])&&alerts[key]>0),'경고·배율 연출 기준 오류');
     return data;
   }
   function editBoard(data,action,first,second){

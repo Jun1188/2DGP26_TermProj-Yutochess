@@ -6,10 +6,21 @@
     const stickById=Object.fromEntries(D.sticks.map(x=>[x.id,x]));
     const traitById=Object.fromEntries(D.deckTraits.map(x=>[x.id,x]));
     const pieceTraitById=Object.fromEntries(D.pieceTraits.map(x=>[x.id,x]));
+    const roundSelection=D.run.roundSelection;
     let s;
     const copy=value=>structuredClone(value);
-    const row=(st=s)=>allRounds[st.round];
-    const board=(st=s)=>row(st)?.type==='boss'?D.bigBoard:D.board;
+    const roundCondition=(index,st=s)=>roundSelection?.conditions[st.roundConditions?.[index]??0];
+    function row(st=s){
+      const base=allRounds[st.round],condition=roundCondition(st.round,st);
+      return !condition||condition===roundSelection.conditions[0]?base:{...base,
+        target:Math.round(base.target*condition.targetX),baseReward:Math.round(base.baseReward*condition.rewardX)};
+    }
+    const isGrid=(st=s)=>!!(D.gridBoard&&row(st)?.obstacles);
+    const board=(st=s)=>isGrid(st)?D.gridBoard:row(st)?.type==='boss'?D.bigBoard:D.board;
+    const obstacles=(st=s)=>new Set(row(st)?.obstacles||[]);
+    const lossNodes=(st=s)=>row(st)?.lossNodes||D.normalTiles.lossNodes;
+    const moveRange=C.moveRange||{default:5,max:8};
+    const moveLimit=piece=>piece?.moveLimit??moveRange.default;
     const item=(uid,st=s)=>st.collection.find(i=>i.uid===uid);
     const weight=(g,st=s)=>g.ids.reduce((n,id)=>n+st.pieces[id].weight,0);
     const boardPos=id=>board()?.nodes.find(n=>n.id===id)?.aliasOf||id;
@@ -57,17 +68,47 @@
       s={version:3,lastFeedback:[],lastEnemyTurns:[],seed:seed>>>0,rng:seed>>>0,serial:0,revision:0,round:0,phase:'MENU',handFlow:1,lastDraw:[],practice:false,activeGroupId:null,lastRoll:null,lastTurn:null,turn:0,startedAt:Date.now(),
         collection:[],deck:[],rolled:[],rollFaces:[],used:[],capacity:R.startingDeckMax,deckTraits:[],charms:[],coins:D.economy.startCoins,
         templates:Array.from({length:R.piecesPerPlayer},(_,id)=>({id,level:0,baseWeight:C.pieceBaseWeight,baseHealth:C.pieceBaseHealth,baseAttack:C.pieceBaseAttack,
-          healthCoeff:C.pieceHealthWeightCoeff,attackCoeff:C.pieceAttackWeightCoeff,moveSpeed:C.pieceMoveSpeed,healthScale:1,attackScale:1,traits:[]})),
+          healthCoeff:C.pieceHealthWeightCoeff,attackCoeff:C.pieceAttackWeightCoeff,moveSpeed:C.pieceMoveSpeed,moveLimit:moveRange.default,healthScale:1,attackScale:1,traits:[]})),
         master:null,pieces:[],groups:[],guards:[],hand:[],draw:[],selected:[],pending:null,riskOffers:[],trait:null,target:0,score:0,total:0,tosses:0,swaps:0,
-        shop:[],rerolls:0,reward:null,log:[],record:{maxGain:0,maxWeight:0,maxAttack:0,maxHp:0,maxHit:0,maxN:0,maxM:0,maxX:1,bosses:0}};
+        shop:[],rerolls:0,completedRounds:[],roundConditions:{},roundRerolls:roundSelection?.initialRerolls??0,roundRefillBought:false,reward:null,log:[],record:{maxGain:0,maxWeight:0,maxAttack:0,maxHp:0,maxHit:0,maxN:0,maxM:0,maxX:1,bosses:0}};
       log('윷토체스 · 업고, 곱하고, 돌파한다. 시작 덱을 선택하세요.');
     }
-    function chooseDeck(id) {
+    function chooseDeck(id,selectRounds=false) {
       if(s.phase!=='MENU')return;
       const d=D.starterDecks.find(d=>d.id===id);if(!d)return;
       s.starter=id;s.coins=d.coins;s.collection=[];s.deck=[];
       for(const [type,count] of Object.entries(d.sticks))for(let i=0;i<count;i++)s.deck.push(addItem(type));
-      s.deckTraits=[{id:d.trait,level:1}];s.target=row().target;s.phase='TRAIT';offerRisks();touched();log(d.name+' · '+traitById[d.trait].name+' 카드로 시작.');
+      s.deckTraits=[{id:d.trait,level:1}];s.selectRounds=selectRounds&&!!roundSelection;
+      s.target=row().target;s.phase=s.selectRounds?'ROUND':'TRAIT';if(!s.selectRounds)offerRisks();touched();log(d.name+' · '+traitById[d.trait].name+' 카드로 시작.');
+    }
+    function roundCards(){
+      const act=allRounds[s.round].act,completed=s.completedRounds??[];
+      const contenders=allRounds.map((base,index)=>({base,index})).filter(({base})=>base.act===act);
+      const openBoss=contenders.filter(({base})=>base.type!=='boss').every(({index})=>completed.includes(index));
+      return contenders.map(({base,index})=>{
+        const condition=roundCondition(index);
+        const done=completed.includes(index);
+        const unlock=base.id!=='1-1'&&!completed.includes(0)?'1-1 완료 후 열림':
+          base.type==='boss'&&!openBoss?'일반·정예 완료 후 열림':'';
+        return {index,id:base.id,type:base.type,condition:condition.name,target:Math.round(base.target*condition.targetX),
+          reward:Math.round(base.baseReward*condition.rewardX),done,unlock,available:!done&&!unlock};
+      });
+    }
+    function chooseRound(index){
+      if(s.phase!=='ROUND'||!roundCards().some(card=>card.index===index&&card.available))return false;
+      s.round=index;s.target=row().target;s.phase='TRAIT';offerRisks();touched();return true;
+    }
+    function rerollRound(index){
+      if(s.phase!=='ROUND'||s.roundRerolls<=0||!roundCards().some(card=>card.index===index&&!card.done))return false;
+      const current=s.roundConditions[index]??0,count=roundSelection.conditions.length;
+      s.roundConditions[index]=(current+1+Math.floor(random()*(count-1)))%count;
+      s.roundRerolls--;touched();return true;
+    }
+    const roundRefillCost=()=>roundSelection?price(roundSelection.refillCost):null;
+    function buyRoundRefill(){
+      const cost=roundRefillCost();
+      if(s.phase!=='SHOP'||!s.selectRounds||s.roundRefillBought||s.coins<cost)return false;
+      s.coins-=cost;s.roundRerolls++;s.roundRefillBought=true;log('라운드 초기화권 +1 · '+cost+'냥');touched();return true;
     }
     function chooseRisk(id) {
       if(s.phase!=='TRAIT'||!s.riskOffers.includes(id))return;
@@ -218,21 +259,21 @@
       return true;
     }
     function routeOptions(g,st=s) {
-      if(!g)return [];
-      const branch=g.pos!=null?board(st).branchOnStop[g.pos]:null;
-      const current=branch&&board(st).routes.outer.includes(g.pos)?'outer':g.route,ids=[current];
-      if(st.pending?.hand.move>=0&&branch&&st.trait.id!=='shortcut')ids.push(branch);
-      const seen=new Set();
-      return [...new Set(ids)].filter(id=>{const route=board(st).routes[id],index=g.pos==null?0:route.indexOf(g.pos);if(index<0)return false;const key=route.slice(index).join('>');if(seen.has(key))return false;seen.add(key);return true;}).map(id=>({id,name:id===branch?'지름길':'현재 길'}));
+      if(!g||!st.pending)return [];
+      const hand=st.pending.hand;
+      if(hand.move<0)return [{id:'back',name:'빽도',path:g.history.length?[g.history.at(-1)]:[]}];
+      const piece=st.pieces[carrier(g,st)];
+      const limit=Math.min(moveLimit(piece),Math.max(1,hand.move+piece.moveSpeed-1+(piece.moveBonus||0)+field(st).speedBonus));
+      const paths=mapPaths(g.pos??'0',st,new Set(),limit,true);
+      return paths.slice(1).map(path=>({
+        id:path.at(-1),name:path.at(-1)==='G'?'완주 관문':'도착 '+path.at(-1),
+        path:path.slice(1).map(pos=>({pos,route:g.route}))
+      }));
     }
     function plan(g,st=s) {
-      const raw=st.pending.hand.move,main=st.pieces[carrier(g,st)],count=raw<0?-1:Math.max(1,raw+main.moveSpeed-1+(main.moveBonus||0)+field(st).speedBonus);
-      if(count<0)return g.pos==null||!g.history.length?[]:[g.history.at(-1)||{pos:null,route:'outer'}];
-      let pos=g.pos??'0',route=g.pos==null?'outer':g.route;
-      const options=routeOptions(g,st);if(options.some(o=>o.id===st.pending.route))route=st.pending.route;else if(options.length)route=options[0].id;
-      const path=board(st).routes[route],out=[];let i=path.indexOf(pos);
-      for(let step=0;step<count;step++){i++;pos=path[i]||'END';out.push({pos,route});if(pos==='G'||pos==='END')break;}
-      return out;
+      const options=routeOptions(g,st);
+      const chosen=options.find(o=>o.id===st.pending.route);
+      return (chosen||options.at(-1))?.path||[];
     }
     function movementForecast(g=activeGroup()) {
       if(!g||!['SELECT','MOVE'].includes(s.phase))return [];
@@ -243,7 +284,7 @@
         if(!mover)return [{hand,route:g.route,path:[],arrival:g.pos,origin:g.pos,groupId:g.id,groupName:name(g),skipped:true}];
         const mock={...s,pending:{hand,route:null}};
         return routeOptions(mover,mock).map(option=>{
-          const st={...mock,pending:{hand,route:option.id}},path=plan(mover,st);
+          const path=option.path;
           return {hand,route:option.id,routeName:option.name,path,arrival:path.length?path.at(-1).pos:mover.pos,origin:mover.pos,groupId:mover.id,groupName:name(mover),skipped:false};
         });
       });
@@ -257,7 +298,8 @@
       g.ids=g.ids.filter(id=>!st.pieces[id].dead);st.groups=st.groups.filter(g=>g.ids.length);return g.ids.length>0;
     }
     function makeMaster() {
-      const candidates=board().nodes.filter(n=>!n.aliasOf&&!['0','J','C','G','END'].includes(n.id)).map(n=>n.id);
+      const blocked=obstacles();
+      const candidates=board().nodes.filter(n=>!n.aliasOf&&!blocked.has(n.id)&&!['0','J','C','G','END'].includes(n.id)).map(n=>n.id);
       const plans=[];
       for(let i=0;i<D.gameMaster.planCount;i++){
         const tiles=copy(row().tilePlacements||[]),count=row().tileCount-tiles.length;
@@ -269,7 +311,9 @@
         const roundTraitId=s.round===0?'calm':pool[Math.floor(random()*pool.length)].id;
         plans.push({tiles,roundTraitId});
       }
-      return {index:0,cycle:D.gameMaster.cycleTurns,plans};
+      const config=D.gameMaster.director,enabled=!!(config&&window.YutoSearch&&s.selectRounds&&!s.practice);
+      return {index:0,cycle:D.gameMaster.cycleTurns,plans,
+        ...(enabled?{director:{budget:config.budget,beat:0}}:{})};
     }
     function removeDepleted(st) {
       for(const p of st.pieces)if(!p.dead&&!p.settled&&(p.hp<=0||p.weight<=0)){p.hp=0;p.weight=0;p.dead=true;log('말 '+'ABCD'[p.id]+' 사망 · 미정산 weight 소멸.',st);}
@@ -279,7 +323,7 @@
     function feedback(st,source,delta,label,metric='live') {st.lastFeedback??=[];st.lastFeedback.push({source,delta,label,metric});}
     function normalTile(pos,st=s) {
       if(pos==null||['0','J','C','G','END'].includes(pos)||currentPlan(st)?.tiles.some(t=>samePos(t.pos,pos))||st.guards.some(b=>b.hp>0&&samePos(b.pos,pos)))return null;
-      return {weight:D.normalTiles.lossNodes.includes(pos)?D.normalTiles.loss:D.normalTiles.gain};
+      return {weight:lossNodes(st).includes(pos)?D.normalTiles.loss:D.normalTiles.gain};
     }
     function applyTile(g,st,events) {
       const tile=currentPlan(st)?.tiles.find(t=>samePos(t.pos,g.pos));if(!g.ids.length)return;
@@ -299,6 +343,80 @@
       Object.assign(st.lastFeedback.at(-1),{positive:p.weight>before||p.hp>hpBefore||(p.moveBonus||0)>speedBefore,
         hpBefore,hpAfter:p.hp,maxHp:stats(p,st).maxHp});
     }
+    function directRound(st, config) {
+      const master=st.master,director=master.director,beat=config.beats[director.beat],groups=living(st);
+      const deployed=groups.filter(group=>group.pos!=null&&group.pos!=='0');
+      if(!beat||!deployed.length)return null;
+      const units=deployed.flatMap(group=>group.ids.map(id=>st.pieces[id]));
+      const maxHp=units.reduce((n,p)=>n+stats(p,st).maxHp,0);
+      const health=units.reduce((n,p)=>n+p.hp,0)/maxHp;
+      const expected=Math.min(1,(st.turn+1)/Math.max(1,st.turn+st.tosses));
+      const pace=Math.min(1.35,(st.score+.32*groups.reduce((n,g)=>n+weight(g,st),0))/Math.max(1,st.target));
+      const monsters=st.guards.filter(guard=>guard.role==='monster'&&guard.hp>0);
+      const pressure=Math.min(1,monsters.length*.12);
+      // The first matching branch of the behavior tree controls the kinds of moves the search may consider.
+      const branches=[
+        {when:health<.48||pace+.17<expected,tone:'support'},
+        {when:health>=.68&&pace>expected+.20,tone:'pressure'},
+        {when:true,tone:beat.tone},
+      ];
+      const tone=branches.find(branch=>branch.when).tone;
+      const maxSpend=Math.min(beat.maxSpend,director.budget);
+      const actions=[{kind:'hold',cost:0,bias:maxSpend===0?.12:0}];
+      if(maxSpend>=1){
+        const injured=units.filter(p=>p.hp<stats(p,st).maxHp).sort((a,b)=>a.hp/stats(a,st).maxHp-b.hp/stats(b,st).maxHp||a.id-b.id)[0];
+        if(injured&&tone!=='pressure'){
+          const heal=Math.min(config.heal,stats(injured,st).maxHp-injured.hp);
+          actions.push({kind:'event',cost:1,target:injured.id,heal,health:heal/maxHp,pressure:-.06,bias:tone==='support'?.18:.04});
+        }
+        for(let offset=1;offset<Math.min(3,master.plans.length);offset++){
+          const planIndex=(master.index+offset)%master.plans.length;
+          const trait=D.roundTraits.find(row=>row.id===master.plans[planIndex].roundTraitId);
+          const harsh=trait.weightDrain>0||trait.attackX<1;
+          if(tone==='support'&&harsh)continue;
+          actions.push({kind:'rule',cost:1,planIndex,pace:harsh?-.06:.06,pressure:harsh?.10:-.05,
+            bias:tone==='tempo'?.14:harsh?.11:.09});
+        }
+      }
+      if(maxSpend>=1&&tone!=='support'){
+        const nodes=board(st).nodes,blocked=obstacles(st),edges=neighbors(st,false);
+        const occupied=new Set([...deployed.map(g=>g.pos),...st.guards.filter(g=>g.hp>0).map(g=>g.pos)]);
+        const focus=deployed.find(g=>g.id===st.activeGroupId)||deployed[0];
+        const origin=nodes.find(n=>n.id===focus.pos);
+        const spots=nodes.filter(n=>!n.aliasOf&&!['0','J','C','G','END'].includes(n.id)&&!blocked.has(n.id)&&!occupied.has(n.id)&&edges.get(n.id).size)
+          .map(n=>({pos:n.id,distance:Math.abs(n.x-origin.x)+Math.abs(n.y-origin.y)}))
+          .filter(n=>n.distance>=2&&n.distance<=5).sort((a,b)=>a.distance-b.distance).map(n=>n.pos);
+        const movable=st.guards.filter(guard=>guard.hp>0&&['monster','extra'].includes(guard.role));
+        const shift=movable.flatMap(guard=>spots.filter(pos=>edges.get(guard.pos).has(pos)).map(pos=>({guard,pos})))[0];
+        if(shift)actions.push({kind:'move',cost:1,guard:shift.guard,pos:shift.pos,pressure:.12,pace:-.03,bias:tone==='pressure'?.16:.06});
+        const template=st.guards.find(guard=>guard.role==='monster');
+        if(maxSpend>=2&&template&&spots.length&&monsters.length<3)
+          actions.push({kind:'spawn',cost:2,template,pos:spots[0],pressure:.22,pace:-.04,bias:tone==='pressure'?.25:.10});
+      }
+      const seed=(st.seed^(st.round+1)*2654435761^st.turn*73244475)>>>0;
+      const action=window.YutoSearch.choose(actions,{health,pressure,pace,expected,budget:director.budget,bias:0},config,seed);
+      director.beat++;director.budget-=action.cost;
+      let detail=beat.line, movement=null;
+      if(action.kind==='rule'){
+        master.index=action.planIndex;
+        detail='판의 조건을 바꾸겠소. '+field(st).name+' · '+field(st).effect;
+      }else if(action.kind==='event'){
+        st.pieces[action.target].hp+=action.heal;
+        detail='이 길에서는 숨을 고르시오. 말 '+'ABCD'[action.target]+' HP +'+action.heal;
+      }else if(action.kind==='move'){
+        const guard=action.guard;
+        movement={type:'step',id:guard.id,origin:guard.pos,pos:action.pos,enemy:true};
+        guard.pos=action.pos;guard.targetPieceId=null;
+        detail=guard.name+'의 길을 바꾸겠소. '+action.pos+'번 칸으로 이동';
+      }else if(action.kind==='spawn'){
+        const guard=copy(action.template),serial=Math.max(0,...st.guards.map(g=>Number(g.id.split('-').at(-1))||0))+1;
+        Object.assign(guard,{id:'boss-'+serial,pos:action.pos,history:[],targetPieceId:null,lastRoll:null});
+        guard.hp=stats(guard,st).maxHp;st.guards.push(guard);
+        detail='다른 길도 살펴보시오. '+action.pos+'번 칸에 '+guard.name+' 등장';
+      }
+      log('게임마스터 · '+detail+' · 남은 개입 '+director.budget,st);
+      return {popup:{type:'master',title:'게임마스터',detail,budget:director.budget},movement};
+    }
     function masterPhase(st,events) {
       if(!st.master)return;
       const trait=field(st);
@@ -309,13 +427,16 @@
         removeDepleted(st);feedback(st,'판 전체',st.pieces.filter(p=>!p.settled).reduce((n,p)=>n+p.weight,0)-before,trait.name);events.push({type:'master',title:'판 전체 · '+trait.name,message:'생존 말·보스 weight -'+trait.weightDrain+' · 정산한 말 제외'});log(trait.name+' 턴말 weight -'+trait.weightDrain,st);
       }
       if(st.turn>0&&st.turn%st.master.cycle===0){
-        st.master.index=(st.master.index+1)%st.master.plans.length;
+        const config=D.gameMaster.director,director=st.master.director;
+        const useDirector=!!director&&!!config&&!!window.YutoSearch&&st.turn>=(st.round===0?config.tutorialFirstTurn:config.firstTurn);
+        if(!useDirector)st.master.index=(st.master.index+1)%st.master.plans.length;
         if(row(st).pulseDamage){
           const before=st.pieces.reduce((n,p)=>n+p.weight,0);
           for(const g of living(st).filter(g=>g.pos!=null))for(const id of g.ids)st.pieces[id].hp=Math.max(0,st.pieces[id].hp-row(st).pulseDamage);
           removeDepleted(st);feedback(st,'빅 기믹',st.pieces.reduce((n,p)=>n+p.weight,0)-before,'갱신 충격 · HP -'+row(st).pulseDamage);
           events.push({type:'master',title:'빅 라운드 · 갱신 충격',message:'출전 말마다 HP -'+row(st).pulseDamage});log('빅 라운드 갱신 충격 · 출전 말마다 HP -'+row(st).pulseDamage,st);
         }
+        if(useDirector)return directRound(st,config);
         const next=currentPlan(st),active=field(st);events.push({type:'master',title:'게임 마스터 갱신',message:'특수칸 '+next.tiles.length+'개 재배치 · '+active.effect});log('게임 마스터: 특수칸 '+next.tiles.length+'개 / '+active.name+' → '+active.effect,st);
       }
     }
@@ -378,18 +499,45 @@
       return {bossId:boss.id,bossName:boss.name,groupName,gimmick:boss.gimmick,pickGimmick:boss.pickGimmick,attack,hit,counter,
         playerMaxHp,bossMaxHp,playerHpBefore,playerHpAfter:hp(),bossHpBefore,bossHpAfter:boss.hp,win:boss.hp===0,dead:!g.ids.length,bossFirst};
     }
-    function boardPath(from,to,st=s,blocked=new Set()) {
-      const edges=new Map();
-      for(const route of Object.values(board(st).routes))for(let i=1;i<route.length;i++){
-        const a=route[i-1],b=route[i];if(a==='END'||b==='END'||a===b)continue;
-        if(!edges.has(a))edges.set(a,new Set());if(!edges.has(b))edges.set(b,new Set());edges.get(a).add(b);edges.get(b).add(a);
+    function neighbors(st,player) {
+      const map=board(st),edges=new Map(map.nodes.map(n=>[n.id,new Set()])),walls=obstacles(st);
+      const join=(a,b)=>{edges.get(a).add(b);edges.get(b).add(a);};
+      if(isGrid(st)){
+        const cells=new Map(map.nodes.filter(n=>!walls.has(n.id)&&!['G','END'].includes(n.id))
+          .map(n=>[n.x+','+n.y,n.id]));
+        for(const {id,x,y} of map.nodes){
+          if(!cells.has(x+','+y))continue;
+          for(const [dx,dy] of [[1,0],[0,1],[1,1],[-1,1]]){
+            const next=cells.get((x+dx)+','+(y+dy));
+            if(next&&(!dx||!dy||cells.has((x+dx)+','+y)&&cells.has(x+','+(y+dy))))join(id,next);
+          }
+        }
+        join('J','G');
+      }else{
+        for(const route of Object.values(map.routes))for(let i=1;i<route.length;i++){
+          const a=route[i-1],b=route[i];if(a!=='END'&&b!=='END'&&a!==b)join(a,b);
+        }
       }
-      const queue=[[from]],seen=new Set([from]);
+      if(player){
+        for(const next of edges.get('0'))edges.get(next).delete('0');
+        if(!isGrid(st))edges.set('J',new Set(['G']));
+      }
+      return edges;
+    }
+    function mapPaths(from,st,blocked,limit,player=false,target=null) {
+      const edges=neighbors(st,player),queue=[[from]],seen=new Set([from]);
       for(let i=0;i<queue.length;i++){
-        const path=queue[i],last=path.at(-1);if(last===to)return path;
-        for(const n of edges.get(last)||[])if(!seen.has(n)&&!blocked.has(n)){seen.add(n);queue.push([...path,n]);}
+        const path=queue[i],last=path.at(-1);
+        if(last===target)return path;
+        if(path.length-1>=limit||player&&last==='G')continue;
+        for(const next of edges.get(last)||[])if(!seen.has(next)&&!blocked.has(next)){
+          seen.add(next);queue.push([...path,next]);
+        }
       }
-      return null;
+      return target===null?queue:null;
+    }
+    function boardPath(from,to,st=s,blocked=new Set()) {
+      return mapPaths(from,st,blocked,Infinity,false,to);
     }
     function* enemyPhase(st) {
       const reports=[];
@@ -483,9 +631,13 @@
       let enemyTurns=[];
       if(st.score<st.target){
         enemyTurns=yield* enemyPhase(st);
-        const offset=st.lastFeedback.length,oldPlan=st.master.index;masterPhase(st,[]);
+        const offset=st.lastFeedback.length,oldPlan=st.master.index;
+        const decision=masterPhase(st,[]);
         for(const f of st.lastFeedback.slice(offset))yield {type:'tile',title:f.source,delta:f.delta};
-        if(st.master.index!==oldPlan)yield {type:'tile',title:'특수칸 재배치',detail:field(st).name,delta:0};
+        if(decision){
+          yield decision.popup;
+          if(decision.movement)yield decision.movement;
+        }else if(st.master.index!==oldPlan)yield {type:'tile',title:'특수칸 재배치',detail:field(st).name,delta:0};
       }
       const alerts=D.presentation.alerts;
       if(alerts&&!st.lowScoreWarned&&st.target>0&&st.tosses>0&&st.tosses<=alerts.lateTosses&&st.score<=st.target*alerts.lowScoreRatio&&living(st).length){
@@ -554,14 +706,21 @@
     function claimReward() {
       if(s.phase!=='REWARD')return;
       s.coins+=s.reward.sum;s.total+=s.score;s.hand=[];s.draw=[];s.selected=[];s.lastDraw=[];
-      s.phase=s.round===allRounds.length-1?'WIN':'CHOICE';
+      if(s.selectRounds)s.completedRounds.push(s.round);
+      const finished=s.selectRounds?s.completedRounds.length===allRounds.length:s.round===allRounds.length-1;
+      s.phase=finished?'WIN':'CHOICE';
       log('라운드 결과 보상 '+s.reward.sum+'냥 1회 수령.');touched();
     }
-    function enterShop() {if(s.phase!=='CHOICE')return;s.phase='SHOP';rollShop(true);log('상점 입장 · 현재 잔액으로 구매와 성장을 선택하세요.');touched();}
+    function enterShop() {if(s.phase!=='CHOICE')return;s.phase='SHOP';s.roundRefillBought=false;rollShop(true);log('상점 입장 · 현재 잔액으로 구매와 성장을 선택하세요.');touched();}
     function skipShop() {if(s.phase!=='CHOICE')return;const bonus=interest();s.coins+=bonus;log('상점 건너뛰기 · 추가 이자 +'+bonus+'냥 1회 지급.');advanceRound();}
     function advanceRound() {
-      s.round++;s.practiceFixed=false;s.phase='TRAIT';s.trait=null;s.score=0;s.target=row().target;s.groups=[];s.pieces=[];s.guards=[];s.master=null;s.hand=[];s.draw=[];s.lastDraw=[];s.lastRoll=null;s.lastTurn=null;s.activeGroupId=null;
-      offerRisks();touched();
+      const act=row().act;
+      if(s.selectRounds){
+        if(!allRounds.some((r,index)=>r.act===act&&!s.completedRounds.includes(index)))s.round=allRounds.findIndex((r,index)=>r.act!==act&&!s.completedRounds.includes(index));
+      }else s.round++;
+      s.practiceFixed=false;s.phase=s.selectRounds?'ROUND':'TRAIT';s.trait=null;s.score=0;s.target=row().target;
+      s.groups=[];s.pieces=[];s.guards=[];s.master=null;s.hand=[];s.draw=[];s.lastDraw=[];s.lastRoll=null;s.lastTurn=null;s.activeGroupId=null;
+      if(!s.selectRounds)offerRisks();touched();
     }
     function nextRound() {if(s.phase==='SHOP')advanceRound();}
     function product(o) {if(o.kind==='stick')return stickById[o.ref];if(o.kind==='deckTrait')return traitById[o.ref];if(o.kind==='pieceTrait')return pieceTraitById[o.ref];return D.charms.find(c=>c.id===o.ref);}
@@ -589,6 +748,13 @@
     function upgradeDeckTrait(index) {const t=s.deckTraits[index],cost=t&&price(C.traitUpgradeCost*t.level);if(s.phase!=='SHOP'||!t||t.level>=3||s.coins<cost)return;s.coins-=cost;t.level++;log(traitById[t.id].name+' 특성 Lv.'+t.level);touched();}
     function removeDeckTrait(index) {if(s.phase!=='SHOP')return;const t=s.deckTraits[index];if(!t)return;s.deckTraits.splice(index,1);log(traitById[t.id].name+' 특성 카드 삭제.');touched();}
     function upgradePiece(id) {const p=s.templates[id],cost=p&&price(C.pieceUpgradeCost*(p.level+1));if(s.phase!=='SHOP'||!p||p.level>=6||s.coins<cost)return;s.coins-=cost;p.level++;p.baseWeight+=C.pieceUpgradeWeight;p.baseHealth+=C.pieceUpgradeHealth;p.baseAttack+=C.pieceUpgradeAttack;p.healthCoeff+=0.01;p.attackCoeff+=0.01;if(p.level%3===0)p.moveSpeed++;log('말 '+'ABCD'[id]+' 강화 Lv.'+p.level+' · 다음 라운드 적용.');touched();}
+    function setMoveLimit(id,delta) {
+      const piece=s.templates[id];
+      if(s.phase!=='SHOP'||!piece||![-1,1].includes(delta))return false;
+      const next=moveLimit(piece)+delta;
+      if(next<1||next>moveRange.max)return false;
+      piece.moveLimit=next;touched();return true;
+    }
     function removePieceTrait(id,index) {if(s.phase!=='SHOP'||!s.templates[id]?.traits[index])return;s.templates[id].traits.splice(index,1);log('말 '+'ABCD'[id]+' 특성 삭제.');touched();}
     function scenario(kind,practice=false,seed=C.defaultSeed) {
       const [category,value,ref]=kind.split(':');
@@ -600,7 +766,10 @@
       const riskId=category==='risk'?value:'standard';s.riskOffers=[riskId];chooseRisk(riskId);startRound();
       s.practice=practice;s.practiceScene=kind;s.practiceFixed=practice&&kind==='stack';s.lastEnemyTurns=[];s.lastFeedback=[];
       const g=s.groups[0];
-      const place=(unit,pos,route='outer')=>{unit.pos=pos;unit.route=route;unit.history=board().routes[route].slice(0,board().routes[route].indexOf(pos)).map(p=>({pos:p==='0'?null:p,route}));};
+      const place=(unit,pos,route='outer')=>{
+        const steps=isGrid()?(boardPath('0',pos)||[]).slice(0,-1):board().routes[route].slice(0,board().routes[route].indexOf(pos));
+        unit.pos=pos;unit.route=route;unit.history=steps.map(p=>({pos:p==='0'?null:p,route}));
+      };
       if(kind==='finish'){place(g,'J');grow(s.pieces[0],Math.max(s.target+C.overflowStep,Math.ceil(stats(s.guards.find(b=>b.role==='gate')).maxHp/(C.pieceAttackWeightCoeff*C.gateDamageX))*2));}
       if(kind==='combat'){
         place(g,'a2','diagA');grow(s.pieces[0],1800);
@@ -646,7 +815,7 @@
     function replaceState(next) {s=next;s.lastDraw??=[];s.handFlow=1;touched();}
     function reconcile() {if(['DRAW','REVEAL','SELECT','MOVE'].includes(s.phase)&&(s.score>=s.target||!living().length||(s.phase!=='MOVE'&&s.tosses<=0)))finishTurn(true);}
     reset(C.defaultSeed);
-    return {get state(){return s;},rounds:allRounds,stickById,traitById,pieceTraitById,row,board,boardPath,normalTile,item,weight,boardPos,samePos,living,activeGroup,setActive,routeOptions,movementForecast,carrier,name,stats,field,currentPlan,sumTrait,calculate,outcomes,interest,price,bossUnits,bossPlacements,risk,
-      reset,chooseDeck,chooseRisk,startRound,drawTurn,revealHand,handSize,select,swap,toss,plan,preview,commitMove,playMove,claimReward,enterShop,skipShop,nextRound,product,buy,reroll,toggleDeck,saleRefund,removeItem,upgradeStick,capacity,upgradeDeckTrait,removeDeckTrait,upgradePiece,removePieceTrait,scenario,replaceState,reconcile,log,touched,sync,retune,updateRecord};
+    return {get state(){return s;},rounds:allRounds,isGrid,obstacles,lossNodes,moveLimit,moveRange,setMoveLimit,stickById,traitById,pieceTraitById,row,board,boardPath,normalTile,item,weight,boardPos,samePos,living,activeGroup,setActive,routeOptions,movementForecast,carrier,name,stats,field,currentPlan,sumTrait,calculate,outcomes,interest,price,bossUnits,bossPlacements,risk,
+      reset,chooseDeck,roundCards,chooseRound,rerollRound,roundRefillCost,buyRoundRefill,chooseRisk,startRound,drawTurn,revealHand,handSize,select,swap,toss,plan,preview,commitMove,playMove,claimReward,enterShop,skipShop,nextRound,product,buy,reroll,toggleDeck,saleRefund,removeItem,upgradeStick,capacity,upgradeDeckTrait,removeDeckTrait,upgradePiece,removePieceTrait,scenario,replaceState,reconcile,log,touched,sync,retune,updateRecord};
   }};
 })();

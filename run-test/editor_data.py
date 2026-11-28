@@ -38,6 +38,9 @@ def validate_presentation(data, sprite_keys):
     for key in MOTION_KEYS:
         if not finite_number(motion[key]) or motion[key] <= 0:
             raise ValueError(f"애니메이션 시간은 양수여야 합니다: {key}")
+    for key, low, high in (("drawMs", 60, 1500), ("drawStaggerMs", 0, 300), ("drawArcPx", 0, 120), ("drawAngleDeg", -90, 90)):
+        if key in motion and (not finite_number(motion[key]) or not low <= motion[key] <= high):
+            raise ValueError(f"드로우 연출 수치 범위 오류({low}~{high}): {key}")
     for coin in data["sticks"]:
         if "sprite" in coin and (not isinstance(coin["sprite"], str) or coin["sprite"] not in objects):
             raise ValueError(f"윷 스프라이트 참조 오류: {coin['id']}")
@@ -47,7 +50,8 @@ def validate_presentation(data, sprite_keys):
                 or not all(finite_number(alerts.get(key)) and 0 < alerts[key] < 1 for key in ("lowHpRatio", "lowScoreRatio"))
                 or type(alerts.get("lateTosses")) is not int or alerts["lateTosses"] <= 0
                 or not finite_number(alerts.get("luckyFactor")) or alerts["luckyFactor"] < 1
-                or not all(finite_number(alerts.get(key)) and alerts[key] > 0 for key in ("telegraphMs", "scoreRevealMs"))):
+                or not all(finite_number(alerts.get(key)) and alerts[key] > 0 for key in ("telegraphMs", "scoreRevealMs"))
+                or ("masterMs" in alerts and (not finite_number(alerts["masterMs"]) or alerts["masterMs"] <= 0))):
             raise ValueError("경고·배율 연출 기준 오류")
 
 
@@ -55,6 +59,33 @@ def validate_data(data):
     if not isinstance(data, dict) or data.get("schemaVersion") != 8:
         raise ValueError("1.8 규칙 데이터(schemaVersion 8)가 필요합니다.")
     try:
+        def integer(value, low, high):
+            return type(value) is int and low <= value <= high
+
+        selection = data["run"].get("roundSelection")
+        if "roundSelection" in data["run"]:
+            if (not isinstance(selection, dict) or not integer(selection["initialRerolls"], 0, 99)
+                    or not integer(selection["refillCost"], 1, 1000)):
+                raise ValueError("라운드 선택 값 오류")
+            conditions = selection["conditions"]
+            if (not isinstance(conditions, list) or not 2 <= len(conditions) <= 12
+                    or not all(isinstance(c["id"], str) and c["id"] and isinstance(c["name"], str) and c["name"]
+                               and all(finite_number(c[key]) and .25 <= c[key] <= 4 for key in ("targetX", "rewardX"))
+                               for c in conditions)
+                    or len({c["id"] for c in conditions}) != len(conditions)
+                    or conditions[0]["targetX"] != 1 or conditions[0]["rewardX"] != 1):
+                raise ValueError("라운드 선택 조건 값 오류")
+        director = data["gameMaster"].get("director")
+        if "director" in data["gameMaster"]:
+            if (not isinstance(director, dict) or not integer(director["budget"], 1, 50)
+                    or not all(integer(director[key], 1, 100) for key in ("firstTurn", "tutorialFirstTurn"))
+                    or not integer(director["heal"], 1, 500) or not integer(director["iterations"], 16, 160)
+                    or not integer(director["horizon"], 1, 5) or not isinstance(director["beats"], list)
+                    or not 1 <= len(director["beats"]) <= 12
+                    or not all(integer(beat["maxSpend"], 0, director["budget"]) and
+                               beat["tone"] in ("tempo", "support", "pressure") and
+                               isinstance(beat["line"], str) and beat["line"] for beat in director["beats"])):
+                raise ValueError("게임마스터 개입 값 오류")
         if len({x["id"] for x in data["sticks"]}) != len(data["sticks"]):
             raise ValueError("중복 코인 ID")
         coin_ids = {x["id"] for x in data["sticks"]}
@@ -68,7 +99,8 @@ def validate_data(data):
                     or any(type(count) is not int or count < 0 for count in deck["sticks"].values())
                     or sum(deck["sticks"].values()) != data["rules"]["deckSize"]):
                 raise ValueError("시작 덱 코인 유형 또는 개수 오류")
-        for board_name in ("board", "bigBoard"):
+        board_names = ("board", "bigBoard") + (("gridBoard",) if "gridBoard" in data else ())
+        for board_name in board_names:
             board = data[board_name]
             ids = {n["id"] for n in board["nodes"]}
             if len(ids) != len(board["nodes"]) or not ANCHORS <= ids:
@@ -90,6 +122,11 @@ def validate_data(data):
             for origin, route in board["branchOnStop"].items():
                 if origin not in ids or board["routes"][route][0] != origin:
                     raise ValueError(f"{board_name}: 갈림길의 시작 칸이 일치하지 않습니다.")
+        if "moveRange" in data["boxing"]:
+            mr = data["boxing"]["moveRange"]
+            if (not isinstance(mr, dict) or type(mr.get("default")) is not int
+                    or type(mr.get("max")) is not int or not 1 <= mr["default"] <= mr["max"]):
+                raise ValueError("이동 상한 설정 오류")
         tiles = {t["id"] for t in data["specialTiles"]}
         units = {u["id"]: u["kind"] for u in data["guardians"]}
         fields = {t["id"] for t in data["roundTraits"]}
@@ -97,8 +134,22 @@ def validate_data(data):
         validate_presentation(data, REQUIRED_SPRITES | tiles | set(units))
         for act in data["run"]["acts"]:
             for row in act["rounds"]:
-                board = data["bigBoard" if row["type"] == "boss" else "board"]
+                is_grid = "gridBoard" in data and "obstacles" in row
+                board = data["gridBoard"] if is_grid else data["bigBoard" if row["type"] == "boss" else "board"]
                 ids = {n["id"] for n in board["nodes"]}
+                physical = {node["id"]: node.get("aliasOf", node["id"]) for node in board["nodes"]}
+                walls = row["obstacles"] if is_grid else []
+                if not isinstance(walls, list) or len(set(walls)) != len(walls) or any(
+                    pos not in physical or physical[pos] != pos or pos in ANCHORS for pos in walls
+                ):
+                    raise ValueError(f"{row['id']}: 장애물 위치 오류")
+                wall_set = set(walls)
+                if "lossNodes" in row:
+                    losses = row["lossNodes"]
+                    if not isinstance(losses, list) or len(set(losses)) != len(losses) or any(
+                        pos not in physical or physical[pos] != pos or pos in ANCHORS or pos in wall_set for pos in losses
+                    ):
+                        raise ValueError(f"{row['id']}: 손실 칸 위치 오류")
                 limit = row.get("turnLimit", data["rules"]["tossesPerRound"])
                 if type(limit) is not int or not 1 <= limit <= 99:
                     raise ValueError(f"{row['id']}: 턴 제한은 1~99")
@@ -107,25 +158,24 @@ def validate_data(data):
                     if not isinstance(pool, list) or not pool or not set(pool) <= allowed:
                         raise ValueError(f"{row['id']}: {key} 목록이 비었거나 ID가 올바르지 않습니다.")
                 places = row.get("tilePlacements", [])
-                physical = {node["id"]: node.get("aliasOf", node["id"]) for node in board["nodes"]}
                 if not isinstance(places, list) or len({t["pos"] for t in places}) != len(places) or any(
-                    t["pos"] not in physical or physical[t["pos"]] != t["pos"] or t["pos"] in ANCHORS or t["type"] not in tiles for t in places
+                    t["pos"] not in physical or physical[t["pos"]] != t["pos"] or t["pos"] in ANCHORS or t["pos"] in wall_set or t["type"] not in tiles for t in places
                 ):
                     raise ValueError(f"{row['id']}: 특수칸 위치 또는 종류 오류")
                 pinned = {t["pos"] for t in places}
-                available = {pos for pos, target in physical.items() if pos == target} - ANCHORS
-                if "C" not in pinned:
+                available = {pos for pos, target in physical.items() if pos == target} - ANCHORS - wall_set
+                if not is_grid and "C" not in pinned:
                     available.discard("C")
                 if type(row["tileCount"]) is not int or not len(places) <= row["tileCount"] <= len(available):
                     raise ValueError(f"{row['id']}: 특수칸 수 오류")
                 occupants = row["bosses"] + row.get("monsters", [])
                 if len({physical.get(u["post"]) for u in occupants}) != len(occupants) or any(
-                    u["post"] not in ids or u["post"] in {"0", "J", "END"} or u["id"] not in units for u in occupants
+                    u["post"] not in ids or u["post"] in {"0", "J", "END"} or u["post"] in wall_set or u["id"] not in units for u in occupants
                 ):
                     raise ValueError(f"{row['id']}: 몬스터·보스 배치 오류")
                 extra = row["extraBossPosts"]
                 if not isinstance(extra, list) or len(set(extra)) != len(extra) or any(
-                    pos not in physical or physical[pos] != pos or pos in {"0", "J", "END"} for pos in extra
+                    pos not in physical or physical[pos] != pos or pos in {"0", "J", "END"} or pos in wall_set for pos in extra
                 ):
                     raise ValueError(f"{row['id']}: 추가 보스 위치 오류")
     except (KeyError, TypeError, AttributeError, IndexError) as error:
