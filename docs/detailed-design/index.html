@@ -379,7 +379,10 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
     }
   },
   "boxing": {
-    "moveRange": {"default": 5, "max": 8},
+    "moveRange": {
+      "default": 5,
+      "max": 8
+    },
     "defaultSeed": 20261109,
     "pieceBaseWeight": 100,
     "pieceBaseHealth": 40,
@@ -1347,6 +1350,36 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
     }
   ],
   "run": {
+    "roundSelection": {
+      "initialRerolls": 3,
+      "refillCost": 4,
+      "conditions": [
+        {
+          "id": "standard",
+          "name": "기본 조건",
+          "targetX": 1,
+          "rewardX": 1
+        },
+        {
+          "id": "steady",
+          "name": "느긋한 길",
+          "targetX": 0.85,
+          "rewardX": 0.75
+        },
+        {
+          "id": "daring",
+          "name": "도전의 길",
+          "targetX": 1.15,
+          "rewardX": 1.35
+        },
+        {
+          "id": "fortune",
+          "name": "복의 길",
+          "targetX": 1.05,
+          "rewardX": 1.15
+        }
+      ]
+    },
     "acts": [
       {
         "act": 1,
@@ -2975,6 +3008,31 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
   "gameMaster": {
     "cycleTurns": 3,
     "planCount": 12,
+    "director": {
+      "budget": 5,
+      "firstTurn": 3,
+      "tutorialFirstTurn": 6,
+      "iterations": 40,
+      "horizon": 3,
+      "heal": 24,
+      "beats": [
+        {
+          "maxSpend": 1,
+          "tone": "support",
+          "line": "첫 갈림길은 천천히 살펴보시오."
+        },
+        {
+          "maxSpend": 2,
+          "tone": "pressure",
+          "line": "이제 다른 길도 시험해 볼 차례요."
+        },
+        {
+          "maxSpend": 2,
+          "tone": "tempo",
+          "line": "끝이 가까우니 남은 패를 잘 보시오."
+        }
+      ]
+    },
     "minTiles": 2,
     "maxTiles": 4,
     "comment": "라운드별 tileCount·tileKinds·fieldTraits로 계획 생성. 일반 외곽 20칸 / 빅 외곽 28칸. 빅 라운드는 3턴 갱신 때 출전 중인 말마다 pulseDamage HP 피해. 미출발·정산·사망 말 제외."
@@ -3670,8 +3728,9 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "lowScoreRatio": 0.25,
       "lateTosses": 4,
       "luckyFactor": 1.8,
-      "telegraphMs": 600,
-      "scoreRevealMs": 960
+      "telegraphMs": 1250,
+      "scoreRevealMs": 1600,
+      "masterMs": 2200
     }
   },
   "bigBoard": {
@@ -4382,7 +4441,7 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
     "matchCountOnly": true
   }
 }
-  </script>
+</script>
 <script src="editor-data.js"></script>
 <script src="master-search.js"></script>
 <script src="boxing-core.js"></script>
