@@ -703,16 +703,21 @@
         {kind:third,ref:choose(third==='pieceTrait'?D.shopPool.pieceTraits:D.shopPool.charms)}].map((o,index)=>({...o,index,sold:false}));s.rerolls=0;
       if(opening&&s.round===0&&D.economy.firstShopJoker&&D.shopPool.sticks.includes('joker'))s.shop[0].ref='joker';
     }
-    function claimReward() {
+    function claimReward(destination) {
       if(s.phase!=='REWARD')return;
       s.coins+=s.reward.sum;s.total+=s.score;s.hand=[];s.draw=[];s.selected=[];s.lastDraw=[];
       if(s.selectRounds)s.completedRounds.push(s.round);
       const finished=s.selectRounds?s.completedRounds.length===allRounds.length:s.round===allRounds.length-1;
       s.phase=finished?'WIN':'CHOICE';
       log('라운드 결과 보상 '+s.reward.sum+'냥 1회 수령.');touched();
+      if(!finished&&destination==='shop')enterShop();
+      if(!finished&&destination==='skip')skipShop();
     }
     function enterShop() {if(s.phase!=='CHOICE')return;s.phase='SHOP';s.roundRefillBought=false;rollShop(true);log('상점 입장 · 현재 잔액으로 구매와 성장을 선택하세요.');touched();}
-    function skipShop() {if(s.phase!=='CHOICE')return;const bonus=interest();s.coins+=bonus;log('상점 건너뛰기 · 추가 이자 +'+bonus+'냥 1회 지급.');advanceRound();}
+    function readyForNextRound() {
+      return s.deck.length>=R.minDeckSize&&s.deck.length<=s.capacity;
+    }
+    function skipShop() {if(s.phase!=='CHOICE'||!readyForNextRound())return;const bonus=interest();s.coins+=bonus;log('상점 건너뛰기 · 추가 이자 +'+bonus+'냥 1회 지급.');advanceRound();}
     function advanceRound() {
       const act=row().act;
       if(s.selectRounds){
@@ -722,7 +727,9 @@
       s.groups=[];s.pieces=[];s.guards=[];s.master=null;s.hand=[];s.draw=[];s.lastDraw=[];s.lastRoll=null;s.lastTurn=null;s.activeGroupId=null;
       if(!s.selectRounds)offerRisks();touched();
     }
-    function nextRound() {if(s.phase==='SHOP')advanceRound();}
+    function nextRound() {
+      if(s.phase==='SHOP'&&readyForNextRound())advanceRound();
+    }
     function product(o) {if(o.kind==='stick')return stickById[o.ref];if(o.kind==='deckTrait')return traitById[o.ref];if(o.kind==='pieceTrait')return pieceTraitById[o.ref];return D.charms.find(c=>c.id===o.ref);}
     function buy(index,targetPiece=0,replaceUid=0) {
       if(s.phase!=='SHOP')return;const o=s.shop[index];if(!o||o.sold)return;const data=product(o),cost=price(data.price);if(s.coins<cost){log('엽전이 부족합니다.');return;}
@@ -816,6 +823,6 @@
     function reconcile() {if(['DRAW','REVEAL','SELECT','MOVE'].includes(s.phase)&&(s.score>=s.target||!living().length||(s.phase!=='MOVE'&&s.tosses<=0)))finishTurn(true);}
     reset(C.defaultSeed);
     return {get state(){return s;},rounds:allRounds,isGrid,obstacles,lossNodes,moveLimit,moveRange,setMoveLimit,stickById,traitById,pieceTraitById,row,board,boardPath,normalTile,item,weight,boardPos,samePos,living,activeGroup,setActive,routeOptions,movementForecast,carrier,name,stats,field,currentPlan,sumTrait,calculate,outcomes,interest,price,bossUnits,bossPlacements,risk,
-      reset,chooseDeck,roundCards,chooseRound,rerollRound,roundRefillCost,buyRoundRefill,chooseRisk,startRound,drawTurn,revealHand,handSize,select,swap,toss,plan,preview,commitMove,playMove,claimReward,enterShop,skipShop,nextRound,product,buy,reroll,toggleDeck,saleRefund,removeItem,upgradeStick,capacity,upgradeDeckTrait,removeDeckTrait,upgradePiece,removePieceTrait,scenario,replaceState,reconcile,log,touched,sync,retune,updateRecord};
+      reset,chooseDeck,roundCards,chooseRound,rerollRound,roundRefillCost,buyRoundRefill,chooseRisk,startRound,drawTurn,revealHand,handSize,select,swap,toss,plan,preview,commitMove,playMove,readyForNextRound,claimReward,enterShop,skipShop,nextRound,product,buy,reroll,toggleDeck,saleRefund,removeItem,upgradeStick,capacity,upgradeDeckTrait,removeDeckTrait,upgradePiece,removePieceTrait,scenario,replaceState,reconcile,log,touched,sync,retune,updateRecord};
   }};
 })();

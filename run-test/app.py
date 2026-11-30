@@ -473,7 +473,7 @@ class App:
             self.drawing_until = time.monotonic() + (0 if self.reduced else duration)
         elif s['phase'] == 'REVEAL' and time.monotonic() >= self.drawing_until: self.game.reveal_hand()
         elif s['phase'] == 'SELECT': self.toss()
-        elif s['phase'] == 'REWARD': self.game.claim_reward()
+        elif s['phase'] == 'REWARD': self.game.claim_reward('shop' if s['select_rounds'] else None)
         elif s['phase'] == 'PREP' and len(s['deck']) >= self.game.rules['minDeckSize']:
             self.game.start_round()
             self.message = ''
@@ -859,10 +859,12 @@ class App:
                 self.button(900, 278, 170, 28, f'이전 ({page + 1}/{pages})', lambda: setattr(self, 'play_index', (page - 1) % pages))
                 self.button(1080, 278, 170, 28, '다음 목록', lambda: self.cycle_index(pages))
             return
-        elif s['phase'] in ('PREP', 'REWARD'):
-            ready = s['phase'] == 'REWARD' or len(s['deck']) >= g.rules['minDeckSize']
-            title = ('이 덱으로 출전' if s['phase'] == 'PREP' else f"보상 수령  +{s['reward']['total']}냥")
-            self.button(900, 735, 350, 36, title, self.primary, ready)
+        elif s['phase'] == 'REWARD':
+            for i, (label, callback, enabled) in enumerate(self.reward_actions()):
+                self.button(900, 735 - 45 * i, 350, 36, label, callback, enabled)
+            return
+        elif s['phase'] == 'PREP':
+            self.button(900, 735, 350, 36, '이 덱으로 출전', self.primary, len(s['deck']) >= g.rules['minDeckSize'])
             return
         elif s['phase'] in ('DRAW', 'REVEAL', 'SELECT'):
             forced = self.forced_hand()
@@ -876,7 +878,7 @@ class App:
                 return
         elif s['phase'] == 'CHOICE':
             self.button(900, 735, 350, 35, '1  상점 입장', g.enter_shop)
-            self.button(900, 690, 350, 35, '2  상점 건너뛰기 / 추가 이자 +' + str(g.interest()), lambda: g.advance_round(True))
+            self.button(900, 690, 350, 35, '2  상점 건너뛰기 / 추가 이자 +' + str(g.interest()), lambda: g.advance_round(True), g.ready_for_next_round())
             return
         elif s['phase'] == 'TRAIT':
             for i, key in enumerate(s['risk_offers']):
@@ -898,8 +900,7 @@ class App:
             self.button(900, 496, 170, 28, '구매 대상 ' + 'ABCD'[self.target], lambda: setattr(self, 'target', (self.target + 1) % 4))
             self.button(1080, 496, 170, 28, '상품 다시 뽑기', self.reroll)
             for i in range(4): self.button(900 + (i % 2) * 177, 455 - (i // 2) * 35, 170, 30, '말 ' + 'ABCD'[i] + ' 강화 Lv' + str(s['templates'][i]['level']), lambda i=i: g.upgrade_piece(i))
-            self.button(900, 375, 350, 30, '다음 라운드 선택' if s['select_rounds'] else '다음 리스크 선택',
-                        g.advance_round, len(s['deck']) >= g.rules['minDeckSize'])
+            self.button(900, 375, 350, 30, *self.shop_exit_action('다음 라운드 선택' if s['select_rounds'] else '다음 리스크 선택'))
             if s['select_rounds']:
                 cost = g.round_refill_cost()
                 self.button(900, 333, 350, 30, '초기화권 충전 완료' if s['round_refill_bought'] else f'초기화권 +1 · {cost}냥',
@@ -1516,6 +1517,24 @@ class App:
         self.managed_item = uid
         self.pane('shop-item')
 
+    def reward_actions(self):
+        g, s = self.game, self.game.state
+        final_round = (len(s['completed_rounds']) + 1 == len(g.rounds) if s['select_rounds']
+                       else s['round'] == len(g.rounds) - 1)
+        if final_round:
+            return [('보상 받고 런 결과 보기', self.primary, True)]
+        if s['select_rounds']:
+            bonus = g.interest(s['coins'] + s['reward']['total'])
+            return [('보상 받고 상점으로', self.primary, True),
+                    (f'상점 건너뛰기 · +{bonus}냥', lambda: g.claim_reward('skip'), g.ready_for_next_round())]
+        return [(f"보상 +{s['reward']['total']}냥 받기", self.primary, True)]
+
+    def shop_exit_action(self, label):
+        g, s = self.game, self.game.state
+        missing = max(0, g.rules['minDeckSize'] - len(s['deck']))
+        return (f'출전 윷 {missing}장 부족' if missing else label, g.advance_round,
+                g.ready_for_next_round())
+
     def compact_shop(self):
         g, s = self.game, self.game.state
         panel = self.play_pane
@@ -1577,7 +1596,9 @@ class App:
                 actions.append(('이전 4장', lambda: setattr(self, 'play_index', (page - 1) % pages), page > 0))
                 actions.append(('다음 4장', lambda: self.cycle_index(pages), True))
             actions.append(back('shop-manage'))
-            self.quick_actions(actions, y=406)
+            if s['select_rounds']:
+                actions.append(self.shop_exit_action('덱 확정 · 다음 라운드 선택'))
+            self.quick_actions(actions, y=406, width=242)
             return
         if panel == 'shop-item':
             uid = self.managed_item
@@ -1677,12 +1698,12 @@ class App:
             self.button(x + 20, 440, 300, 42, '구매 완료' if offer['sold'] else f'{cost}냥에 구매', action, enabled)
         e = g.data['economy']
         reroll_cost = e['rerollBase'] + s['rerolls'] * e['rerollStep']
-        self.quick_actions([
-            (f'다시 뽑기 · {reroll_cost}냥', self.reroll, s['coins'] >= reroll_cost),
-            ('덱·말 관리', lambda: self.pane('shop-manage'), True),
-            ('다음 라운드 선택' if s['select_rounds'] else '다음 리스크 선택', g.advance_round,
-             len(s['deck']) >= g.rules['minDeckSize']),
-        ], y=336, width=220, gap=18)
+        actions = [(f'다시 뽑기 · {reroll_cost}냥', self.reroll, s['coins'] >= reroll_cost)]
+        if s['select_rounds']:
+            actions.append(('출전 덱 편집', lambda: self.pane('shop-inventory'), True))
+        actions.extend([('덱·말 관리', lambda: self.pane('shop-manage'), True),
+                        self.shop_exit_action('다음 라운드 선택' if s['select_rounds'] else '다음 리스크 선택')])
+        self.quick_actions(actions, y=336, width=220, gap=18)
         if s['select_rounds']:
             cost = g.round_refill_cost()
             label = '초기화권 충전 완료' if s['round_refill_bought'] else f'초기화권 +1 · {cost}냥'
@@ -1828,10 +1849,10 @@ class App:
             self.metrics()
             self.between_rounds()
             if phase == 'REWARD':
-                actions = [(f"보상 +{s['reward']['total']}냥 받기", self.primary, True)]
+                actions = self.reward_actions()
             elif phase == 'CHOICE':
                 actions = [('상점으로', g.enter_shop, True),
-                           (f'상점 건너뛰기 · +{g.interest()}냥', lambda: g.advance_round(True), True)]
+                           (f'상점 건너뛰기 · +{g.interest()}냥', lambda: g.advance_round(True), g.ready_for_next_round())]
             else:
                 actions = [('라운드 출전', self.primary, len(s['deck']) >= g.rules['minDeckSize'])]
             self.quick_actions(actions, y=283)

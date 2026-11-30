@@ -899,10 +899,14 @@ class Game:
         else: s['phase'] = 'LOSE' if s['tosses'] <= 0 or not self.living() else 'DRAW'
         self.touch()
 
-    def interest(self): return min(self.data['economy']['interestCap'] + self.sum_trait('interestCapPerLevel'), self.state['coins'] // self.data['economy']['interestPer'])
+    def interest(self, coins=None):
+        if coins is None:
+            coins = self.state['coins']
+        economy = self.data['economy']
+        return min(economy['interestCap'] + self.sum_trait('interestCapPerLevel'), coins // economy['interestPer'])
     def price(self, value): return max(1, value - self.sum_trait('discountPerLevel'))
 
-    def claim_reward(self):
+    def claim_reward(self, destination=None):
         s = self.state
         if s['phase'] != 'REWARD': return
         s['coins'] += s['reward']['total']; s['total'] += s['score']
@@ -912,6 +916,10 @@ class Game:
                     else s['round'] == len(self.rounds) - 1)
         s['phase'] = 'WIN' if finished else 'CHOICE'
         self.touch()
+        if not finished and destination == 'shop':
+            self.enter_shop()
+        elif not finished and destination == 'skip':
+            self.advance_round(skip_shop=True)
 
     def enter_shop(self):
         if self.state['phase'] != 'CHOICE': return
@@ -947,9 +955,14 @@ class Game:
             s['charms'].append(key)
         s['coins'] -= cost; offer['sold'] = True; self.touch(); return True
 
+    def ready_for_next_round(self):
+        return self.rules['minDeckSize'] <= len(self.state['deck']) <= self.state['capacity']
+
     def advance_round(self, skip_shop=False):
         s = self.state
         if s['phase'] != ('CHOICE' if skip_shop else 'SHOP'): return
+        if not self.ready_for_next_round():
+            return
         if skip_shop: s['coins'] += self.interest()
         if s['select_rounds']:
             act = self.row['act']
