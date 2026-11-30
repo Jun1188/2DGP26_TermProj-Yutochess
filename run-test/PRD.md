@@ -1,6 +1,12 @@
 ﻿# pico2d run-test 요구사항
 
-1.8 현재 요구사항은 [저장소 PRD](../PRD.md)의 1.8 표를 따른다. main.py는 실제 게임, tester.py는 별도 장면 및 공통 JSON 편집, diagnose.py는 사용자 실행 진단이다. 규칙 원본과 스프라이트는 docs/detailed-design에 있다.
+최신 규칙·UI·리소스·성능·싱크 요구사항은 [저장소 PRD](../PRD.md#19-현재-구현-정리-2026-11-30)를 따른다. `main.py`는 실제 게임, `tester.py`는 별도 장면 및 공통 JSON 편집, `diagnose.py`는 사용자 실행 진단, `sync_check.py`는 HTML↔pico2d 데이터·자산·`uiSpec` 싱크 검증기다. 규칙 원본·`uiSpec`·스프라이트(38종)·UI/FX 리소스(44종)는 `docs/detailed-design`에 있으며 `run-test/game-data.json`과 동기화한다.
+
+## 1.9 pico2d 아키텍처 및 싱크 보강 (2026-11-30)
+
+- **렌더링·성능 (`app.py`, `view_model.py`)**: GPU 텍스트 텍스처 LRU 캐시(512개, 드롭 섀도 베이킹), `FrameViewModel` revision 기반 캐시(`hand_synergy`, `score_preview`, `route_options`, `snapshot_layers(fast=True)`), O(1) 보드 좌표/스케일 캐시(`_board_geom`), `sync=False` + 60 FPS 정밀 페이서 및 전 자원 프리로드로 `SELECT 3.86ms(259 FPS)` / `MOVE 3.58ms(279 FPS)` 달성.
+- **UI/FX·정렬**: JS 계열 폰트(`Pretendard` 우선 → `malgun.ttf`/`malgunbd.ttf`), `TTF_SizeUTF8` 실측 중앙 정렬, `_sanitize_text()` 누락 기호 치환, 탈박싱 명판/배너/카드/배경·3단계 화염 시트(`flame-box-blue/red-1~3.png`)·보드/카드 오라 FX 적용 및 14화면 실렌더 캡처 검증 완료.
+- **싱크 검증 (`sync_check.py`)**: `python run-test/sync_check.py --sync-data`로 `game-data.json` 양쪽 일치, 44종 UI/FX 자산, 38종 스프라이트 시트, HTML·pico2d `uiSpec` 연결 검증.
 
 ## 1.7 시험 구현 명세
 
