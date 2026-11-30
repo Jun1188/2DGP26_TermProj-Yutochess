@@ -9,10 +9,12 @@
   },
   "rules": {
     "piecesPerPlayer": 4,
+    "startingPieces": 1,
+    "maxPieces": 4,
     "deckSize": 24,
     "handSize": 8,
     "sticksPerToss": 4,
-    "tossesPerRound": 20,
+    "tossesPerRound": 12,
     "swapsPerRound": 3,
     "maxSwapCards": 4,
     "extraTossOn": [
@@ -47,7 +49,7 @@
       "pFlat": 0.5
     },
     "startingDeckMax": 28,
-    "minDeckSize": 4,
+    "minDeckSize": 20,
     "deckTraitSlots": 3,
     "pieceTraitSlots": 2,
     "deckReturn": "used_return_shuffle_end_of_turn",
@@ -73,15 +75,18 @@
     "pieceBaseAttack": 8,
     "pieceHealthWeightCoeff": 0.25,
     "pieceAttackWeightCoeff": 0.18,
-    "bossBaseHealth": 35,
+    "bossBaseHealth": 45,
     "bossBaseAttack": 14,
-    "bossHealthWeightCoeff": 0.35,
-    "bossAttackWeightCoeff": 0.18,
-    "riskHealthStep": 0.35,
-    "riskAttackStep": 0.25,
+    "bossHealthWeightCoeff": 0.22,
+    "bossAttackWeightCoeff": 0.09,
+    "riskHealthStep": 0.25,
+    "riskAttackStep": 0.18,
     "bossVictoryX": 1.5,
     "bossVictoryRiskStep": 0.25,
     "pieceUpgradeCost": 3,
+    "pieceUnlockCosts": [5, 8, 12],
+    "fuseStickCost": 2,
+    "fusePieceCost": 3,
     "pieceUpgradeWeight": 40,
     "pieceUpgradeHealth": 8,
     "pieceUpgradeAttack": 2,
@@ -89,7 +94,7 @@
     "deckCapacityCost": 5,
     "deckCapacityMax": 48,
     "traitUpgradeCost": 3,
-    "overflowStep": 600,
+    "overflowStep": 1200,
     "overflowCoins": 1,
     "animationStepMs": 1000,
     "maxWeight": 1000000000000,
@@ -975,9 +980,9 @@
         0
       ],
       "direction": "none",
-      "weight": 900,
-      "attackX": 1.3,
-      "healthX": 1.25,
+      "weight": 450,
+      "attackX": 1.05,
+      "healthX": 1.1,
       "gimmick": "supportResonance",
       "effect": "단독 말의 선공 피해 ×0.6. 2개 이상 업힌 묶음은 선공 ×1.25. 도착 칸에서 교전."
     },
@@ -990,9 +995,9 @@
         0
       ],
       "direction": "none",
-      "weight": 2400,
-      "attackX": 1.4,
-      "healthX": 1.4,
+      "weight": 950,
+      "attackX": 1.1,
+      "healthX": 1.15,
       "gimmick": "gateArmor",
       "effect": "받는 선공 피해 ×0.75. 피격 후 HP 절반 이하면 반격 ×1.5. 관문에 정지하고 처치 후 완주 정산."
     },
@@ -1006,11 +1011,11 @@
       ],
       "start": "2",
       "direction": "nearest_visible",
-      "weight": 40,
+      "weight": 140,
       "healthX": 1,
       "attackX": 1,
-      "baseHealth": 24,
-      "baseAttack": 6,
+      "baseHealth": 115,
+      "baseAttack": 32,
       "visionRange": 3,
       "effect": "시야에 들어온 가장 가까운 말을 향해 한 칸 접근합니다."
     },
@@ -1024,11 +1029,11 @@
       ],
       "start": "7",
       "direction": "nearest_visible",
-      "weight": 40,
+      "weight": 180,
       "healthX": 1,
       "attackX": 1,
-      "baseHealth": 28,
-      "baseAttack": 7,
+      "baseHealth": 145,
+      "baseAttack": 40,
       "visionRange": 3,
       "effect": "시야에 들어온 가장 가까운 말을 향해 한 칸 접근합니다."
     }
@@ -1051,8 +1056,8 @@
           {
             "id": "1-1",
             "type": "normal",
-            "target": 600,
-            "baseReward": 3,
+            "target": 750,
+            "baseReward": 2,
             "bosses": [
               {
                 "role": "shortcut",
@@ -1065,7 +1070,7 @@
                 "post": "G"
               }
             ],
-            "bossScale": 1,
+            "bossScale": 1.0,
             "baseRisk": 0,
             "extraBosses": 0,
             "extraBossPosts": [
@@ -1079,6 +1084,7 @@
               "reaper"
             ],
             "boardSize": "standard",
+            "mapName": "기본 윷판",
             "tileCount": 2,
             "tileKinds": [
               "fortune",
@@ -1112,8 +1118,8 @@
           {
             "id": "1-2",
             "type": "elite",
-            "target": 900,
-            "baseReward": 4,
+            "target": 1300,
+            "baseReward": 3,
             "bosses": [
               {
                 "role": "shortcut",
@@ -1126,13 +1132,13 @@
                 "post": "G"
               }
             ],
-            "bossScale": 1.35,
+            "bossScale": 1.25,
             "baseRisk": 0,
             "extraBosses": 1,
             "extraBossPosts": [
-              "p5x5",
-              "p1x4",
-              "p5x7"
+              "10",
+              "15",
+              "5"
             ],
             "extraBossKinds": [
               "goblin",
@@ -1140,6 +1146,8 @@
               "reaper"
             ],
             "boardSize": "standard",
+            "boardVariant": "crossBridge",
+            "mapName": "십자 다리 윷판",
             "tileCount": 3,
             "tileKinds": [
               "fortune",
@@ -1154,46 +1162,39 @@
             "monsters": [
               {
                 "id": "scout",
-                "post": "p4x8"
+                "post": "2"
               }
             ],
             "tilePlacements": [
               {
-                "pos": "p2x5",
+                "pos": "h1",
                 "type": "fortune"
               },
               {
-                "pos": "p5x6",
+                "pos": "12",
                 "type": "well"
               },
               {
-                "pos": "p4x5",
+                "pos": "7",
                 "type": "tax"
               }
             ],
-            "mapName": "갈림 오솔길",
-            "obstacles": [
-              "p3x3",
-              "p3x4",
-              "p3x6",
-              "p3x7",
-              "p2x7"
-            ],
             "lossNodes": [
-              "p2x4",
-              "p4x6"
+              "4",
+              "9",
+              "14"
             ]
           },
           {
             "id": "1-3",
             "type": "boss",
-            "target": 1300,
-            "baseReward": 5,
+            "target": 1900,
+            "baseReward": 4,
             "bosses": [
               {
                 "role": "shortcut",
                 "id": "shortcutKeeper",
-                "post": "p2x5"
+                "post": "C"
               },
               {
                 "role": "gate",
@@ -1201,13 +1202,13 @@
                 "post": "G"
               }
             ],
-            "bossScale": 1.7,
+            "bossScale": 1.55,
             "baseRisk": 1,
             "extraBosses": 2,
             "extraBossPosts": [
-              "p4x5",
-              "p3x3",
-              "p5x4"
+              "5",
+              "10",
+              "15"
             ],
             "extraBossKinds": [
               "goblin",
@@ -1215,6 +1216,10 @@
               "reaper"
             ],
             "boardSize": "expanded",
+            "mapName": "확장 대윷판 · 성문",
+            "obstacles": [
+              "a3"
+            ],
             "tileCount": 5,
             "tileKinds": [
               "fortune",
@@ -1231,45 +1236,37 @@
             "pulseDamage": 5,
             "monsters": [
               {
-                "id": "scout",
-                "post": "p5x8"
+                "id": "trailScout",
+                "post": "x1"
               }
             ],
             "tilePlacements": [
               {
-                "pos": "C",
+                "pos": "x2",
                 "type": "fortune"
               },
               {
-                "pos": "p1x4",
+                "pos": "6",
                 "type": "well"
               },
               {
-                "pos": "p5x5",
+                "pos": "x4",
                 "type": "haste"
               },
               {
-                "pos": "p3x7",
+                "pos": "13",
                 "type": "tax"
               },
               {
-                "pos": "p5x3",
+                "pos": "x7",
                 "type": "thorns"
               }
             ],
-            "mapName": "세 갈래 성문",
-            "obstacles": [
-              "p2x3",
-              "p2x4",
-              "p2x6",
-              "p2x7",
-              "p4x4",
-              "p4x6",
-              "p4x7"
-            ],
             "lossNodes": [
-              "p3x6",
-              "p4x3"
+              "4",
+              "9",
+              "x3",
+              "x6"
             ]
           }
         ]
@@ -1280,13 +1277,13 @@
           {
             "id": "2-1",
             "type": "normal",
-            "target": 1800,
-            "baseReward": 3,
+            "target": 2600,
+            "baseReward": 2,
             "bosses": [
               {
                 "role": "shortcut",
                 "id": "shortcutKeeper",
-                "post": "p2x5"
+                "post": "C"
               },
               {
                 "role": "gate",
@@ -1294,13 +1291,13 @@
                 "post": "G"
               }
             ],
-            "bossScale": 2.1,
+            "bossScale": 1.9,
             "baseRisk": 1,
             "extraBosses": 1,
             "extraBossPosts": [
-              "p5x6",
-              "p2x4",
-              "p1x3"
+              "10",
+              "12",
+              "5"
             ],
             "extraBossKinds": [
               "goblin",
@@ -1308,6 +1305,8 @@
               "reaper"
             ],
             "boardSize": "standard",
+            "boardVariant": "diamond",
+            "mapName": "마름모 8각 윷판",
             "tileCount": 3,
             "tileKinds": [
               "fortune",
@@ -1324,43 +1323,36 @@
             "pulseDamage": 0,
             "monsters": [
               {
-                "id": "scout",
-                "post": "p4x8"
+                "id": "trailScout",
+                "post": "2"
               }
             ],
             "tilePlacements": [
               {
-                "pos": "p5x7",
+                "pos": "4",
                 "type": "haste"
               },
               {
-                "pos": "C",
+                "pos": "8",
                 "type": "fortune"
               },
               {
-                "pos": "p0x5",
+                "pos": "12",
                 "type": "well"
               }
             ],
-            "mapName": "비탈 물길",
-            "obstacles": [
-              "p1x6",
-              "p2x6",
-              "p3x6",
-              "p4x6",
-              "p1x7",
-              "p4x3"
-            ],
             "lossNodes": [
-              "p2x7",
-              "p4x5"
+              "3",
+              "7",
+              "11",
+              "14"
             ]
           },
           {
             "id": "2-2",
             "type": "elite",
-            "target": 2400,
-            "baseReward": 4,
+            "target": 3500,
+            "baseReward": 3,
             "bosses": [
               {
                 "role": "shortcut",
@@ -1373,13 +1365,13 @@
                 "post": "G"
               }
             ],
-            "bossScale": 2.6,
+            "bossScale": 2.3,
             "baseRisk": 1,
             "extraBosses": 2,
             "extraBossPosts": [
-              "p2x6",
-              "p5x5",
-              "p3x4"
+              "5",
+              "15",
+              "10"
             ],
             "extraBossKinds": [
               "goblin",
@@ -1387,6 +1379,11 @@
               "reaper"
             ],
             "boardSize": "standard",
+            "boardVariant": "crossBridge",
+            "mapName": "가시 십자 다리",
+            "obstacles": [
+              "v1"
+            ],
             "tileCount": 4,
             "tileKinds": [
               "fortune",
@@ -1404,53 +1401,48 @@
             "monsters": [
               {
                 "id": "scout",
-                "post": "p5x8"
+                "post": "2"
+              },
+              {
+                "id": "trailScout",
+                "post": "11"
               }
             ],
             "tilePlacements": [
               {
-                "pos": "p1x7",
+                "pos": "6",
                 "type": "well"
               },
               {
-                "pos": "p2x3",
+                "pos": "h2",
                 "type": "fortune"
               },
               {
-                "pos": "p3x7",
+                "pos": "13",
                 "type": "thorns"
               },
               {
-                "pos": "p5x4",
+                "pos": "17",
                 "type": "tax"
               }
             ],
-            "mapName": "가시 회랑",
-            "obstacles": [
-              "p1x3",
-              "p1x4",
-              "p2x4",
-              "p2x5",
-              "p3x6",
-              "p4x6",
-              "p5x6"
-            ],
             "lossNodes": [
-              "p2x7",
-              "p4x5",
-              "p4x4"
+              "4",
+              "9",
+              "14",
+              "19"
             ]
           },
           {
             "id": "2-3",
             "type": "boss",
-            "target": 3200,
-            "baseReward": 5,
+            "target": 4600,
+            "baseReward": 4,
             "bosses": [
               {
                 "role": "shortcut",
                 "id": "shortcutKeeper",
-                "post": "p2x6"
+                "post": "C"
               },
               {
                 "role": "gate",
@@ -1458,13 +1450,13 @@
                 "post": "G"
               }
             ],
-            "bossScale": 3.2,
+            "bossScale": 2.8,
             "baseRisk": 2,
             "extraBosses": 2,
             "extraBossPosts": [
-              "p1x5",
-              "p4x4",
-              "p5x6"
+              "5",
+              "10",
+              "15"
             ],
             "extraBossKinds": [
               "goblin",
@@ -1472,6 +1464,11 @@
               "reaper"
             ],
             "boardSize": "expanded",
+            "mapName": "확장 대윷판 · 요새",
+            "obstacles": [
+              "a1",
+              "b2"
+            ],
             "tileCount": 6,
             "tileKinds": [
               "fortune",
@@ -1488,51 +1485,41 @@
             "pulseDamage": 10,
             "monsters": [
               {
-                "id": "scout",
-                "post": "p4x8"
+                "id": "trailScout",
+                "post": "x1"
               }
             ],
             "tilePlacements": [
               {
-                "pos": "p3x4",
+                "pos": "x2",
                 "type": "fortune"
               },
               {
-                "pos": "p0x6",
+                "pos": "7",
                 "type": "well"
               },
               {
-                "pos": "p5x4",
+                "pos": "x5",
                 "type": "haste"
               },
               {
-                "pos": "p2x7",
+                "pos": "12",
                 "type": "tax"
               },
               {
-                "pos": "p5x7",
+                "pos": "x8",
                 "type": "thorns"
               },
               {
-                "pos": "p2x4",
+                "pos": "16",
                 "type": "fortune"
               }
             ],
-            "mapName": "봉화 요새",
-            "obstacles": [
-              "p2x3",
-              "p3x3",
-              "p4x3",
-              "p5x3",
-              "p2x5",
-              "C",
-              "p4x5",
-              "p1x7"
-            ],
             "lossNodes": [
-              "p3x6",
-              "p4x7",
-              "p1x4"
+              "4",
+              "9",
+              "x4",
+              "x7"
             ]
           }
         ]
@@ -1543,13 +1530,13 @@
           {
             "id": "3-1",
             "type": "normal",
-            "target": 5000,
-            "baseReward": 3,
+            "target": 6500,
+            "baseReward": 2,
             "bosses": [
               {
                 "role": "shortcut",
                 "id": "shortcutKeeper",
-                "post": "p3x7"
+                "post": "C"
               },
               {
                 "role": "gate",
@@ -1557,13 +1544,13 @@
                 "post": "G"
               }
             ],
-            "bossScale": 4,
+            "bossScale": 3.4,
             "baseRisk": 2,
             "extraBosses": 2,
             "extraBossPosts": [
-              "p2x4",
-              "p4x5",
-              "p5x5"
+              "4",
+              "8",
+              "12"
             ],
             "extraBossKinds": [
               "goblin",
@@ -1571,6 +1558,11 @@
               "reaper"
             ],
             "boardSize": "standard",
+            "boardVariant": "diamond",
+            "mapName": "봉인 마름모 윷판",
+            "obstacles": [
+              "b1"
+            ],
             "tileCount": 4,
             "tileKinds": [
               "fortune",
@@ -1587,54 +1579,45 @@
             "pulseDamage": 0,
             "monsters": [
               {
-                "id": "scout",
-                "post": "p4x8"
+                "id": "trailScout",
+                "post": "2"
               }
             ],
             "tilePlacements": [
               {
-                "pos": "p2x5",
+                "pos": "a1",
                 "type": "fortune"
               },
               {
-                "pos": "p1x5",
+                "pos": "6",
                 "type": "well"
               },
               {
-                "pos": "p3x3",
+                "pos": "10",
                 "type": "haste"
               },
               {
-                "pos": "p2x7",
+                "pos": "13",
                 "type": "tax"
               }
             ],
-            "mapName": "교차 시장",
-            "obstacles": [
-              "p1x4",
-              "p3x4",
-              "p4x4",
-              "p5x4",
-              "C",
-              "p3x6",
-              "p5x7"
-            ],
             "lossNodes": [
-              "p2x6",
-              "p4x6",
-              "p5x6"
+              "3",
+              "7",
+              "11",
+              "14"
             ]
           },
           {
             "id": "3-2",
             "type": "elite",
-            "target": 7000,
-            "baseReward": 4,
+            "target": 9000,
+            "baseReward": 3,
             "bosses": [
               {
                 "role": "shortcut",
                 "id": "shortcutKeeper",
-                "post": "p4x6"
+                "post": "C"
               },
               {
                 "role": "gate",
@@ -1642,13 +1625,13 @@
                 "post": "G"
               }
             ],
-            "bossScale": 5,
+            "bossScale": 4.1,
             "baseRisk": 2,
             "extraBosses": 2,
             "extraBossPosts": [
-              "p4x5",
-              "p1x5",
-              "p5x5"
+              "6",
+              "12",
+              "18"
             ],
             "extraBossKinds": [
               "goblin",
@@ -1656,6 +1639,8 @@
               "reaper"
             ],
             "boardSize": "standard",
+            "boardVariant": "twinWing",
+            "mapName": "쌍날개 24칸 윷판",
             "tileCount": 5,
             "tileKinds": [
               "fortune",
@@ -1673,58 +1658,52 @@
             "monsters": [
               {
                 "id": "scout",
-                "post": "p5x8"
+                "post": "2"
+              },
+              {
+                "id": "trailScout",
+                "post": "14"
               }
             ],
             "tilePlacements": [
               {
-                "pos": "p3x7",
+                "pos": "4",
                 "type": "haste"
               },
               {
-                "pos": "p2x5",
+                "pos": "a1",
                 "type": "fortune"
               },
               {
-                "pos": "p0x6",
+                "pos": "11",
                 "type": "well"
               },
               {
-                "pos": "p5x6",
+                "pos": "17",
                 "type": "tax"
               },
               {
-                "pos": "p2x3",
+                "pos": "21",
                 "type": "thorns"
               }
             ],
-            "mapName": "빙곡 관문",
-            "obstacles": [
-              "p1x3",
-              "p2x4",
-              "p3x4",
-              "p4x4",
-              "p5x4",
-              "p1x6",
-              "p2x6",
-              "p3x6"
-            ],
             "lossNodes": [
-              "C",
-              "p4x7",
-              "p2x7"
+              "5",
+              "10",
+              "16",
+              "20"
             ]
           },
           {
             "id": "3-3",
             "type": "boss",
-            "target": 10000,
-            "baseReward": 6,
+            "target": 13000,
+            "baseReward": 4,
             "bosses": [
               {
                 "role": "shortcut",
                 "id": "shortcutKeeper",
-                "post": "p3x4"
+                "post": "C"
               },
               {
                 "role": "gate",
@@ -1732,13 +1711,13 @@
                 "post": "G"
               }
             ],
-            "bossScale": 6.2,
+            "bossScale": 5.0,
             "baseRisk": 3,
             "extraBosses": 3,
             "extraBossPosts": [
-              "p3x6",
-              "p1x5",
-              "p5x5"
+              "5",
+              "10",
+              "15"
             ],
             "extraBossKinds": [
               "goblin",
@@ -1746,6 +1725,11 @@
               "reaper"
             ],
             "boardSize": "expanded",
+            "mapName": "확장 대윷판 · 성채",
+            "obstacles": [
+              "a4",
+              "b2"
+            ],
             "tileCount": 7,
             "tileKinds": [
               "fortune",
@@ -1762,58 +1746,46 @@
             "pulseDamage": 15,
             "monsters": [
               {
-                "id": "scout",
-                "post": "p5x8"
+                "id": "trailScout",
+                "post": "x1"
               }
             ],
             "tilePlacements": [
               {
-                "pos": "p3x3",
+                "pos": "x2",
                 "type": "fortune"
               },
               {
-                "pos": "p0x4",
+                "pos": "6",
                 "type": "well"
               },
               {
-                "pos": "p5x7",
+                "pos": "x4",
                 "type": "haste"
               },
               {
-                "pos": "p1x6",
+                "pos": "11",
                 "type": "tax"
               },
               {
-                "pos": "p4x5",
+                "pos": "x6",
                 "type": "thorns"
               },
               {
-                "pos": "p1x7",
+                "pos": "15",
                 "type": "fortune"
               },
               {
-                "pos": "p5x4",
+                "pos": "x8",
                 "type": "well"
               }
             ],
-            "mapName": "최후의 성채",
-            "obstacles": [
-              "p1x3",
-              "p2x3",
-              "p4x3",
-              "p5x3",
-              "p2x4",
-              "p4x4",
-              "p2x6",
-              "p4x6",
-              "p2x7",
-              "p4x7"
-            ],
             "lossNodes": [
-              "C",
-              "p3x7",
-              "p1x4",
-              "p5x6"
+              "4",
+              "9",
+              "x3",
+              "x5",
+              "x7"
             ]
           }
         ]
@@ -1846,12 +1818,20 @@
     },
     "durationTargetMinutes": 30
   },
+  "difficulty": {
+    "enemyHpScale": 1.0,
+    "enemyAttackScale": 1.0,
+    "targetScale": 1.0,
+    "rewardScale": 1.0
+  },
   "economy": {
-    "startCoins": 4,
-    "perRemainingToss": 1,
+    "startCoins": 3,
+    "perRemainingToss": 0.25,
     "interestPer": 5,
-    "interestCap": 5,
-    "removeStickCost": 2,
+    "interestCap": 3,
+    "removeStickCost": 3,
+    "removeRerollCost": 2,
+    "equipDeckCost": 1,
     "rerollBase": 2,
     "rerollStep": 1,
     "sellRatio": 0.5,
@@ -1907,7 +1887,7 @@
         "marked": 1,
         "joker": 1
       },
-      "coins": 4,
+      "coins": 3,
       "modifier": "단단한 출발 특성 카드 1장.",
       "trait": "sturdy",
       "style": "균형형",
@@ -1928,11 +1908,11 @@
         "marked": 1,
         "joker": 1
       },
-      "coins": 4,
+      "coins": 3,
       "modifier": "한 번의 큰 판 특성 카드 1장.",
       "trait": "featherMind",
-      "style": "앞면형",
-      "summary": "앞면이 잘 나오는 윷이 많다."
+      "style": "공격형",
+      "summary": "숫자 조합과 공격 특성에 집중한 덱."
     },
     {
       "id": "peddler",
@@ -1950,13 +1930,147 @@
         "marked": 1,
         "joker": 1
       },
-      "coins": 10,
-      "modifier": "이자를 보는 눈 특성 카드 1장. 시작 10냥.",
+      "coins": 6,
+      "modifier": "이자를 보는 눈 특성 카드 1장. 시작 6냥.",
       "trait": "merchant",
       "style": "득점형",
       "summary": "5를 모으고 기본점수를 쌓기 쉽다."
     }
   ],
+  "boardVariants": {
+    "crossBridge": {
+      "nodes": [
+        {"id": "0", "x": 5, "y": 5, "tag": "start"},
+        {"id": "1", "x": 5, "y": 4},
+        {"id": "2", "x": 5, "y": 3},
+        {"id": "3", "x": 5, "y": 2},
+        {"id": "4", "x": 5, "y": 1},
+        {"id": "5", "x": 5, "y": 0, "tag": "corner"},
+        {"id": "6", "x": 4, "y": 0},
+        {"id": "7", "x": 3, "y": 0},
+        {"id": "8", "x": 2, "y": 0},
+        {"id": "9", "x": 1, "y": 0},
+        {"id": "10", "x": 0, "y": 0, "tag": "corner"},
+        {"id": "11", "x": 0, "y": 1},
+        {"id": "12", "x": 0, "y": 2},
+        {"id": "13", "x": 0, "y": 3},
+        {"id": "14", "x": 0, "y": 4},
+        {"id": "15", "x": 0, "y": 5, "tag": "corner"},
+        {"id": "16", "x": 1, "y": 5},
+        {"id": "17", "x": 2, "y": 5},
+        {"id": "18", "x": 3, "y": 5},
+        {"id": "19", "x": 4, "y": 5},
+        {"id": "h1", "x": 3.8, "y": 2.5},
+        {"id": "C", "x": 2.5, "y": 2.5, "tag": "center"},
+        {"id": "h2", "x": 1.2, "y": 2.5},
+        {"id": "v1", "x": 2.5, "y": 1.2},
+        {"id": "v2", "x": 2.5, "y": 3.8},
+        {"id": "J", "x": 5, "y": 5, "aliasOf": "0", "tag": "join"},
+        {"id": "G", "x": 5, "y": 6, "tag": "gate"},
+        {"id": "END", "x": 5, "y": 7, "tag": "finish"}
+      ],
+      "routes": {
+        "outer": ["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","J","G","END"],
+        "crossH": ["2","h1","C","h2","13","14","15","16","17","18","19","J","G","END"],
+        "crossV": ["7","v1","C","v2","17","18","19","J","G","END"],
+        "center": ["C","v2","17","18","19","J","G","END"]
+      },
+      "drawPaths": {
+        "outer": ["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","J"],
+        "crossH": ["2","h1","C","h2","13"],
+        "crossV": ["7","v1","C","v2","17"],
+        "finish": ["J","G","END"]
+      },
+      "branchOnStop": {"2": "crossH", "7": "crossV", "C": "center"}
+    },
+    "diamond": {
+      "nodes": [
+        {"id": "0", "x": 3.6, "y": 6.0, "tag": "start"},
+        {"id": "1", "x": 4.6, "y": 5.2},
+        {"id": "2", "x": 5.4, "y": 4.2},
+        {"id": "3", "x": 5.8, "y": 3.0},
+        {"id": "4", "x": 5.2, "y": 1.8, "tag": "corner"},
+        {"id": "5", "x": 4.2, "y": 0.8},
+        {"id": "6", "x": 3.0, "y": 0.2},
+        {"id": "7", "x": 1.8, "y": 0.8},
+        {"id": "8", "x": 0.8, "y": 1.8, "tag": "corner"},
+        {"id": "9", "x": 0.2, "y": 3.0},
+        {"id": "10", "x": 0.5, "y": 4.3},
+        {"id": "11", "x": 0.7, "y": 5.4},
+        {"id": "12", "x": 1.2, "y": 6.2, "tag": "corner"},
+        {"id": "13", "x": 2.0, "y": 6.2},
+        {"id": "14", "x": 2.8, "y": 6.2},
+        {"id": "a1", "x": 4.1, "y": 2.4},
+        {"id": "C", "x": 3.0, "y": 3.0, "tag": "center"},
+        {"id": "a2", "x": 1.8, "y": 3.7},
+        {"id": "b1", "x": 1.9, "y": 2.4},
+        {"id": "b2", "x": 3.3, "y": 4.5},
+        {"id": "J", "x": 3.6, "y": 6.0, "aliasOf": "0", "tag": "join"},
+        {"id": "G", "x": 3.6, "y": 7.0, "tag": "gate"},
+        {"id": "END", "x": 3.6, "y": 8.0, "tag": "finish"}
+      ],
+      "routes": {
+        "outer": ["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","J","G","END"],
+        "diagA": ["4","a1","C","a2","10","11","12","13","14","J","G","END"],
+        "diagB": ["8","b1","C","b2","J","G","END"],
+        "center": ["C","b2","J","G","END"]
+      },
+      "drawPaths": {
+        "outer": ["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","J"],
+        "diagA": ["4","a1","C","a2","10"],
+        "diagB": ["8","b1","C","b2","J"],
+        "finish": ["J","G","END"]
+      },
+      "branchOnStop": {"4": "diagA", "8": "diagB", "C": "center"}
+    },
+    "twinWing": {
+      "nodes": [
+        {"id": "0", "x": 6, "y": 5, "tag": "start"},
+        {"id": "1", "x": 6, "y": 4},
+        {"id": "2", "x": 6, "y": 3},
+        {"id": "3", "x": 6, "y": 2},
+        {"id": "4", "x": 6, "y": 1},
+        {"id": "5", "x": 6, "y": 0, "tag": "corner"},
+        {"id": "6", "x": 5, "y": 0},
+        {"id": "7", "x": 4, "y": 0},
+        {"id": "8", "x": 3, "y": 0, "tag": "corner"},
+        {"id": "9", "x": 2, "y": 0},
+        {"id": "10", "x": 1, "y": 0},
+        {"id": "11", "x": 0, "y": 0, "tag": "corner"},
+        {"id": "12", "x": 0, "y": 1},
+        {"id": "13", "x": 0, "y": 2},
+        {"id": "14", "x": 0, "y": 3},
+        {"id": "15", "x": 0, "y": 4},
+        {"id": "16", "x": 0, "y": 5, "tag": "corner"},
+        {"id": "17", "x": 1, "y": 5},
+        {"id": "18", "x": 2, "y": 5},
+        {"id": "19", "x": 3, "y": 5},
+        {"id": "20", "x": 4, "y": 5},
+        {"id": "21", "x": 5, "y": 5},
+        {"id": "a1", "x": 4.5, "y": 1.6},
+        {"id": "C", "x": 3.0, "y": 2.5, "tag": "center"},
+        {"id": "a2", "x": 1.5, "y": 3.4},
+        {"id": "b1", "x": 1.5, "y": 1.6},
+        {"id": "b2", "x": 4.5, "y": 3.4},
+        {"id": "J", "x": 6, "y": 5, "aliasOf": "0", "tag": "join"},
+        {"id": "G", "x": 6, "y": 6, "tag": "gate"},
+        {"id": "END", "x": 6, "y": 7, "tag": "finish"}
+      ],
+      "routes": {
+        "outer": ["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","J","G","END"],
+        "diagA": ["5","a1","C","a2","16","17","18","19","20","21","J","G","END"],
+        "diagB": ["11","b1","C","b2","J","G","END"],
+        "center": ["C","b2","J","G","END"]
+      },
+      "drawPaths": {
+        "outer": ["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","J"],
+        "diagA": ["5","a1","C","a2","16"],
+        "diagB": ["11","b1","C","b2","J"],
+        "finish": ["J","G","END"]
+      },
+      "branchOnStop": {"5": "diagA", "11": "diagB", "C": "center"}
+    }
+  },
   "board": {
     "comment": "본판은 0~5 정사각형. 0과 귀환 상태 J는 같은 물리 칸이다. J 아래 G(관문)와 END(완주)를 세로 연결해 본판을 찌그러뜨리지 않는다.",
     "nodes": [
@@ -2742,11 +2856,11 @@
     "scoreFeedback": "이동 연출 시작부터 윷가락·일반 칸·특수칸 등 출처별 보유점수 +/-와 합계를 보인다. 연출 중에는 적용 예정, 확정 뒤에는 이번 턴 변화로 표시한다. 회복처럼 weight 변화가 없으면 +0과 HP 효과를 구분한다.",
     "scoreAnimation": "보유·완주·남은 목표 점수가 실제 바뀔 때 방향/종류/변화 강도 3단계로 숫자 보간·이동·확대. 윷은 위로 튕김, 일반 칸은 작은 이동, 특수칸은 기울임, 업기는 확대, 전투는 좌우 반동, 완주는 큰 확대와 빛. 단순 재렌더에는 재시작하지 않는다. 동작 줄이기에서는 모션·보간 생략.",
     "motion": {
-      "stepMs": 200,
-      "tossMs": 430,
-      "scoreMs": 480,
-      "strikeMs": 320,
-      "resultMs": 620,
+      "stepMs": 460,
+      "tossMs": 520,
+      "scoreMs": 1150,
+      "strikeMs": 920,
+      "resultMs": 1350,
       "drawMs": 340,
       "drawStaggerMs": 45,
       "drawArcPx": 24,
@@ -3380,8 +3494,8 @@
       "lowScoreRatio": 0.25,
       "lateTosses": 4,
       "luckyFactor": 1.8,
-      "telegraphMs": 1250,
-      "scoreRevealMs": 1600,
+      "telegraphMs": 1300,
+      "scoreRevealMs": 1850,
       "masterMs": 2200
     }
   },
@@ -4048,8 +4162,8 @@
       {
         "id": "four",
         "name": "포카드",
-        "n": 80,
-        "m": 0,
+        "n": 90,
+        "m": 3,
         "x": 1.8,
         "label": "같은 숫자 4개"
       },
@@ -4063,9 +4177,9 @@
       {
         "id": "three",
         "name": "트리플",
-        "n": 60,
+        "n": 55,
         "m": 2,
-        "x": 1,
+        "x": 1.25,
         "label": "같은 숫자 3개"
       },
       {
@@ -4078,8 +4192,8 @@
       {
         "id": "pair",
         "name": "원페어",
-        "n": 20,
-        "m": 0,
+        "n": 25,
+        "m": 1,
         "x": 1,
         "label": "같은 숫자 2개"
       }
@@ -4091,5 +4205,114 @@
       "monsterVictory": 1.25
     },
     "matchCountOnly": true
+  },
+  "uiSpec": {
+    "version": 1,
+    "flameThresholds": {
+      "blueBonusChips": 20,
+      "blueLiveMin": 65,
+      "redXMin": 1.1,
+      "redRatioMin": 1.35,
+      "redAddMin": 1.0,
+      "blueSurgeDelta": 20,
+      "redSurgeDelta": 1.0,
+      "flameFps": 7.5
+    },
+    "flameTiers": {
+      "blueBonus": [20, 50, 85],
+      "blueLive": [65, 100, 140],
+      "redAdd": [1.0, 2.5, 5.0],
+      "redX": [1.1, 1.25, 1.6],
+      "fpsByTier": [0, 6.0, 8.0, 10.5]
+    },
+    "strings": {
+      "title": "윷토체스",
+      "subtitle": "윷패를 조합하고 말을 업어 전장을 돌파하세요.",
+      "startCta": "게임 시작",
+      "deckTitle": "출전 덱 선택",
+      "roundTitle": "라운드 선택",
+      "riskTitle": "리스크 선택",
+      "slotTitle": "투척 슬롯",
+      "chipsLabel": "기본점수",
+      "multLabel": "배율",
+      "expectedGain": "예상 획득",
+      "finalGain": "확정 획득",
+      "flowSteps": [
+        "1. 투척",
+        "2. 점수",
+        "3. 이동",
+        "4. 효과·전투"
+      ],
+      "shopRoot": {
+        "deckEdit": "덱 편집",
+        "reroll": "상품 다시 뽑기",
+        "nextRound": "다음 라운드 시작"
+      }
+    },
+    "boardVisuals": {
+      "landmarks": {
+        "0": "출발",
+        "C": "중앙",
+        "G": "관문",
+        "END": "완주"
+      },
+      "hpBar": {
+        "w": 34,
+        "h": 6
+      },
+      "specialLabels": {
+        "fortune": "축복",
+        "well": "샘",
+        "tax": "통행세",
+        "haste": "질주",
+        "thorns": "가시"
+      }
+    },
+    "uiAssets": [
+      "title-crest.png",
+      "lock-seal.png",
+      "slot-header.png",
+      "flame-box-blue.png",
+      "flame-box-red.png",
+      "flame-box-blue-1.png",
+      "flame-box-blue-2.png",
+      "flame-box-blue-3.png",
+      "flame-box-red-1.png",
+      "flame-box-red-2.png",
+      "flame-box-red-3.png",
+      "ui-bg-main.png",
+      "ui-bg-title.png",
+      "ui-bg-round.png",
+      "ui-bg-shop.png",
+      "ui-panel-frame.png",
+      "ui-card-surface.png",
+      "ui-yut-card.png",
+      "ui-btn-primary.png",
+      "ui-btn-secondary.png",
+      "ui-hud-bar.png",
+      "ui-hud-plaque.png",
+      "ui-hud-score-plaque.png",
+      "ui-hud-goal-plaque.png",
+      "ui-banner-gain.png",
+      "ui-banner-risk.png",
+      "ui-banner-goal.png",
+      "ui-tab-hand.png",
+      "ui-tab-hand-active.png",
+      "ui-total-bar.png",
+      "ui-chip-pill.png",
+      "ui-board-frame.png",
+      "ui-slot-cabinet.png",
+      "ui-hand-tray.png",
+      "ui-score-blue.png",
+      "ui-score-red.png",
+      "ui-reel-slot.png",
+      "ui-modal-battle.png",
+      "fx-aura-ally.png",
+      "fx-aura-enemy.png",
+      "fx-aura-special.png",
+      "fx-dest-ring.png",
+      "ui-ribbon-bar.png",
+      "fx-card-glow.png"
+    ]
   }
 }

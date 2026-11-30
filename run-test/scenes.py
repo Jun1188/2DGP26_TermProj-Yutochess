@@ -35,7 +35,12 @@ def load_scene(game: Game, key='stack', seed=None):
     parts = key.split(':'); category = parts[0]; value = parts[1] if len(parts) > 1 else ''
     index = int(value) if category == 'round' else 1 if category == 'boss' else 3 if category == 'field' else 0
     game.start(seed=seed, round_index=index, risk=value if category == 'risk' else 'standard',
-               starter=value if category == 'starter' else 'woodcutter', practice=key != 'play')
+               starter=value if category == 'starter' else 'woodcutter', practice=key != 'play', prepare=(key == 'stack'))
+    if key == 'stack':
+        while len(game.state['templates']) < 2:
+            game.state['templates'].append(game.make_template(len(game.state['templates'])))
+        game.set_risk('standard')
+        game.start_round()
     s = game.state; g = s['groups'][0]
     s['scene'] = key
     s['practice_fixed'] = key == 'stack'

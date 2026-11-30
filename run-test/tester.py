@@ -16,7 +16,7 @@ class TesterApp(App):
         super().__init__(seed=seed, font=font, data=data)
         self.testing = True
         self.splash = None
-        self.motion_edit = False
+        self.editor_tab = 'unit'
         self.diagnostics = diagnostics
         self.rows = catalog(self.game.data)
         self.page = next((i // 8 for i, row in enumerate(self.rows) if row[0] == scene), 0)
@@ -40,15 +40,20 @@ class TesterApp(App):
         bar.pack(fill='x')
         area = tk.Text(body, wrap='none', undo=True, font=('Consolas', 11))
         area.pack(fill='both', expand=True, pady=8)
-        keys = ['board', 'bigBoard', 'gridBoard', 'motion'] + [row['id'] for act in draft['run']['acts'] for row in act['rounds']]
-        switch = ttk.Combobox(bar, values=keys, state='readonly', width=16)
+        variant_keys = [f"variant:{k}" for k in draft.get('boardVariants', {})]
+        keys = ['difficulty', 'board', 'bigBoard'] + variant_keys + (['gridBoard'] if 'gridBoard' in draft else []) + ['motion'] + [row['id'] for act in draft['run']['acts'] for row in act['rounds']]
+        switch = ttk.Combobox(bar, values=keys, state='readonly', width=20)
         switch.pack(side='left')
-        selected = keys[self.game.state['round'] + 4]
+        selected = self.game.row['id']
         switch.set(selected)
 
         def target(key):
-            if key in ('board', 'bigBoard', 'gridBoard'):
+            if key in ('difficulty', 'board', 'bigBoard', 'gridBoard'):
+                if key == 'difficulty':
+                    draft.setdefault('difficulty', dict(enemyHpScale=1.0, enemyAttackScale=1.0, targetScale=1.0, rewardScale=1.0))
                 return draft, key
+            if key.startswith('variant:'):
+                return draft['boardVariants'], key.split(':', 1)[1]
             if key == 'motion':
                 return draft['presentation'], 'motion'
             for act in draft['run']['acts']:
@@ -148,7 +153,7 @@ class TesterApp(App):
         self.button(15, 756, 95, 30, '이전 목록', lambda: setattr(self, 'page', max(0, self.page - 1)))
         self.button(120, 756, 110, 30, '다음 목록', lambda: setattr(self, 'page', min((len(self.rows) - 1) // 8, self.page + 1)))
         for i, (key, label) in enumerate(self.rows[self.page * 8:self.page * 8 + 8]):
-            self.button(15, 720 - i * 30, 215, 27, label[:18], lambda key=key: self.scene(key))
+            self.button(15, 720 - i * 30, 215, 27, label, lambda key=key: self.scene(key))
         self.text(15, 465, '레이어 표시 · 진단', GOLD)
         for i, name in enumerate(LAYER_NAMES):
             self.button(15, 431 - i * 25, 215, 23, ('[ON] ' if self.layers[name] else '[OFF] ') + name, lambda name=name: self.toggle_layer(name))
@@ -202,10 +207,29 @@ class TesterApp(App):
         self.message = f'드로우 미리보기 · 속도 {int(draw_ms)}ms / 각도 {int(self.draw_motion()[3])}°'
 
     def editor_panel(self):
-        self.button(900, 748, 170, 30, '유닛 편집' if self.motion_edit else '드로우 연출', lambda: setattr(self, 'motion_edit', not self.motion_edit))
-        if self.motion_edit:
-            self.button(1080, 748, 170, 30, '드로우 미리보기', self.replay_draw_motion)
-            self.lines(900, 718, '드로우 속도·간격·포물선·각도를 실시간 조정합니다.', 26)
+        tabs = [('unit', '유닛'), ('difficulty', '난이도'), ('motion', '드로우')]
+        for i, (key, lbl) in enumerate(tabs):
+            self.button(900 + i * 118, 748, 112, 30, lbl, lambda k=key: setattr(self, 'editor_tab', k), primary=(self.editor_tab == key))
+        if self.editor_tab == 'difficulty':
+            diff = self.game.difficulty()
+            self.lines(900, 718, '전역 난이도 배율을 실시간으로 조정합니다 (0.5×~3.0×).', 26)
+            rows = [
+                ('enemyHpScale', f"적 HP 배율 {diff['enemyHpScale']:.1f}×"),
+                ('enemyAttackScale', f"적 공격 배율 {diff['enemyAttackScale']:.1f}×"),
+                ('targetScale', f"목표 점수 배율 {diff['targetScale']:.1f}×"),
+                ('rewardScale', f"보상 배율 {diff['rewardScale']:.1f}×"),
+            ]
+            for row, (key, label) in enumerate(rows):
+                y = 635 - row * 68
+                self.text(900, y + 28, label)
+                self.button(900, y - 6, 70, 28, '-0.1', lambda k=key: self.adjust_difficulty(k, -0.1))
+                self.button(980, y - 6, 70, 28, '+0.1', lambda k=key: self.adjust_difficulty(k, 0.1))
+            self.button(900, 330, 200, 32, '1.0× 기본값 초기화', lambda: self.adjust_difficulty(None))
+            self.lines(900, 292, 'JSON 편집기(difficulty)에서 내보내면 HTML 판과 공유됩니다.', 28)
+            return
+        if self.editor_tab == 'motion':
+            self.button(900, 710, 170, 28, '드로우 미리보기', self.replay_draw_motion)
+            self.lines(900, 686, '드로우 속도·간격·포물선·각도를 실시간 조정합니다.', 26)
             draw_ms, stagger_ms, arc_px, angle_deg = self.draw_motion()
             rows = [
                 ('drawMs', 20, 60, 1500, f'드로우 속도 {int(draw_ms)} ms'),
@@ -214,15 +238,15 @@ class TesterApp(App):
                 ('drawAngleDeg', 3, -90, 90, f'출발 각도 {int(angle_deg)}°'),
             ]
             for row, (key, step, low, high, label) in enumerate(rows):
-                y = 635 - row * 68
-                self.text(900, y + 28, label)
+                y = 615 - row * 64
+                self.text(900, y + 26, label)
                 self.button(900, y - 6, 70, 28, f'-{step}', lambda k=key, d=-step, lo=low, hi=high: self.adjust_motion(k, d, lo, hi))
                 self.button(980, y - 6, 70, 28, f'+{step}', lambda k=key, d=step, lo=low, hi=high: self.adjust_motion(k, d, lo, hi))
-            self.lines(900, 340, 'JSON 편집기(motion)에서 내보내면 HTML 판과 공유됩니다.', 28)
+            self.lines(900, 328, 'JSON 편집기(motion)에서 내보내면 HTML 판과 공유됩니다.', 28)
             return
         unit = self.edit_unit()
-        self.button(1080, 748, 170, 30, '대상 ' + str(unit['id']) + ' (다음)', lambda: setattr(self, 'edit_index', self.edit_index + 1))
-        self.lines(900, 722, '보드 칸을 클릭하면 선택한 말/보스를 이동합니다.', 26)
+        self.button(900, 710, 220, 28, '대상 ' + str(unit['id']) + ' (다음)', lambda: setattr(self, 'edit_index', self.edit_index + 1))
+        self.lines(900, 686, '보드 칸을 클릭하면 선택한 말/보스를 이동합니다.', 26)
         for row, (key, delta, title) in enumerate([('weight', 100, '보유 W'), ('healthScale', .1, '추가 HP 배율'), ('attackScale', .1, '추가 공격 배율')] + ([('visionRange', 1, '시야')] if unit.get('role') == 'monster' else [])):
             y = 640 - row * 52
             self.text(900, y + 25, title + ' ' + str(unit.get(key)))

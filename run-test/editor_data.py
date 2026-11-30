@@ -99,9 +99,18 @@ def validate_data(data):
                     or any(type(count) is not int or count < 0 for count in deck["sticks"].values())
                     or sum(deck["sticks"].values()) != data["rules"]["deckSize"]):
                 raise ValueError("시작 덱 코인 유형 또는 개수 오류")
-        board_names = ("board", "bigBoard") + (("gridBoard",) if "gridBoard" in data else ())
-        for board_name in board_names:
-            board = data[board_name]
+        if "difficulty" in data:
+            diff = data["difficulty"]
+            if (not isinstance(diff, dict)
+                    or not all(finite_number(diff.get(k, 1)) and 0.5 <= diff.get(k, 1) <= 3.0
+                               for k in ("enemyHpScale", "enemyAttackScale", "targetScale", "rewardScale"))):
+                raise ValueError("전역 난이도 배율 값 오류(0.5~3.0)")
+        board_entries = [(name, data[name]) for name in ("board", "bigBoard") + (("gridBoard",) if "gridBoard" in data else ())]
+        if "boardVariants" in data:
+            if not isinstance(data["boardVariants"], dict):
+                raise ValueError("boardVariants 구조 오류")
+            board_entries.extend((f"boardVariants.{k}", v) for k, v in data["boardVariants"].items())
+        for board_name, board in board_entries:
             ids = {n["id"] for n in board["nodes"]}
             if len(ids) != len(board["nodes"]) or not ANCHORS <= ids:
                 raise ValueError(f"{board_name}: 중복 노드 또는 출발·귀환·관문·완주 미등록")
@@ -134,11 +143,12 @@ def validate_data(data):
         validate_presentation(data, REQUIRED_SPRITES | tiles | set(units))
         for act in data["run"]["acts"]:
             for row in act["rounds"]:
-                is_grid = "gridBoard" in data and "obstacles" in row
-                board = data["gridBoard"] if is_grid else data["bigBoard" if row["type"] == "boss" else "board"]
+                is_grid = "gridBoard" in data and row.get("boardType") == "grid"
+                variant = data.get("boardVariants", {}).get(row.get("boardVariant"))
+                board = data["gridBoard"] if is_grid else (variant or data["bigBoard" if row["type"] == "boss" else "board"])
                 ids = {n["id"] for n in board["nodes"]}
                 physical = {node["id"]: node.get("aliasOf", node["id"]) for node in board["nodes"]}
-                walls = row["obstacles"] if is_grid else []
+                walls = row.get("obstacles", [])
                 if not isinstance(walls, list) or len(set(walls)) != len(walls) or any(
                     pos not in physical or physical[pos] != pos or pos in ANCHORS for pos in walls
                 ):

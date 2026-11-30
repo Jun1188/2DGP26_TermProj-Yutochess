@@ -35,9 +35,18 @@
       requireValue(entries.every(([id,count])=>coins.has(id)&&Number.isInteger(count)&&count>=0)&&
         entries.reduce((sum,[,count])=>sum+count,0)===data.rules.deckSize,'시작 덱 코인 유형 또는 개수 오류');
     }
-    const boardNames=['board','bigBoard',...(data.gridBoard?['gridBoard']:[])];
-    for(const name of boardNames){
-      const board=data[name],ids=new Set(board.nodes.map(node=>node.id));
+    if(data.difficulty!==undefined){
+      const diff=data.difficulty;
+      requireValue(diff&&typeof diff==='object'&&['enemyHpScale','enemyAttackScale','targetScale','rewardScale'].every(k=>
+        !Object.hasOwn(diff,k)||(Number.isFinite(diff[k])&&diff[k]>=0.5&&diff[k]<=3.0)),'전역 난이도 배율 값 오류(0.5~3.0)');
+    }
+    const boardEntries=[['board',data.board],['bigBoard',data.bigBoard],...(data.gridBoard?[['gridBoard',data.gridBoard]]:[])];
+    if(data.boardVariants!==undefined){
+      requireValue(data.boardVariants&&typeof data.boardVariants==='object'&&!Array.isArray(data.boardVariants),'boardVariants 구조 오류');
+      for(const [k,v] of Object.entries(data.boardVariants))boardEntries.push(['boardVariants.'+k,v]);
+    }
+    for(const [name,board] of boardEntries){
+      const ids=new Set(board.nodes.map(node=>node.id));
       requireValue(board.nodes.length===ids.size&&anchors.every(id=>ids.has(id)),name+': 중복 노드 또는 이동 기준점 오류');
       for(const n of board.nodes)requireValue(Number.isFinite(n.x)&&n.x>=0&&Number.isFinite(n.y)&&n.y>=0&&
         (!Object.hasOwn(n,'aliasOf')||ids.has(n.aliasOf)),name+': 좌표 또는 별칭 오류');
@@ -57,10 +66,11 @@
     const fields=new Set(data.roundTraits.map(trait=>trait.id));
     const bossKinds=new Set(data.guardians.filter(unit=>unit.kind==='boss').map(unit=>unit.id));
     for(const row of data.run.acts.flatMap(act=>act.rounds)){
-      const grid=Boolean(data.gridBoard&&Object.hasOwn(row,'obstacles'));
-      const board=grid?data.gridBoard:data[row.type==='boss'?'bigBoard':'board'];
+      const grid=Boolean(data.gridBoard&&row.boardType==='grid');
+      const variant=row.boardVariant&&data.boardVariants?.[row.boardVariant];
+      const board=grid?data.gridBoard:(variant||data[row.type==='boss'?'bigBoard':'board']);
       const physical=new Map(board.nodes.map(node=>[node.id,node.aliasOf||node.id]));
-      const walls=grid?row.obstacles:[];
+      const walls=Object.hasOwn(row,'obstacles')?row.obstacles:[];
       requireValue(Array.isArray(walls)&&new Set(walls).size===walls.length&&walls.every(pos=>physical.has(pos)&&physical.get(pos)===pos&&!anchors.includes(pos)),row.id+': 장애물 위치 오류');
       const wallSet=new Set(walls);
       if(Object.hasOwn(row,'lossNodes')){
