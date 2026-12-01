@@ -10,7 +10,7 @@ ANCHORS = {"0", "J", "G", "END"}
 FINISH_EDGES = ({"J", "G"}, {"G", "END"})
 MOTION_KEYS = ("stepMs", "tossMs", "scoreMs", "strikeMs", "resultMs")
 REQUIRED_SPRITES = {"coin", "joker", "pawn", "deck", "node", "felt", "impact", "score", "tile"}
-SPRITE_PATH = re.compile(r"assets/sprites/[A-Za-z][A-Za-z0-9]*\.png")
+SPRITE_PATH = re.compile(r"assets/(?:pixel/)?sprites/[A-Za-z][A-Za-z0-9]*\.png")
 
 
 def finite_number(value):

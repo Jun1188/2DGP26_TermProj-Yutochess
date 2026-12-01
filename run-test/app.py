@@ -304,19 +304,16 @@ class App:
 
     def draw_splash(self):
         if self.splash == 'title':
-            self.panel_box(360, 206, 560, 508, (17, 34, 34), GOLD, (68, 102, 94))
-            self.sprite_frame('coin1', 'front', 506, 600, 62)
-            self.sprite_frame('joker', 'front', 774, 600, 62)
-            crest = self.load_ui_asset('title-crest.png')
-            if crest is not None and hasattr(crest, 'draw'):
-                crest.draw(640, 600, 134, 134)
-            else:
-                self.sprite_frame('pawn', 'idle', 640, 600, 112)
-            self.text_center(640, 488, '윷토체스', INK, hero=True)
-            self.text_center(640, 444, '윷패를 조합하고 말을 업어 전장을 돌파하세요.', INK, max_w=500)
-            self.button(486, 352, 308, 54, '게임 시작  [Enter]', lambda: setattr(self, 'splash', 'deck'), primary=True)
+            if not self.draw_ui_img('title-board.png', 568, 132, 700, 616):
+                self.draw_ui_img('title-crest.png', 746, 300, 300, 300)
+            self._draw_text_raw(self.wordmark, 104, 592, '윷토체스', INK)
+            self.box(106, 530, 66, 4, GREEN)
+            self.box(178, 530, 18, 4, BLUE)
+            self.text(106, 482, '윷패를 조합해 말을 키우고', INK, big=True, max_w=440)
+            self.text(106, 437, '완주로 점수를 확정하세요.', INK, big=True, max_w=440)
+            self.button(106, 310, 300, 62, '게임 시작 [Enter]', lambda: setattr(self, 'splash', 'deck'), primary=True)
             motion = '켜짐' if self.reduced else '꺼짐'
-            self.button(524, 286, 232, 42, '동작 줄이기 · ' + motion, self.toggle_motion)
+            self.button(106, 242, 210, 40, '동작 줄이기 · ' + motion, self.toggle_motion)
             return
         if self.splash == 'deck' and self.compact:
             decks = self.game.data['starterDecks']
@@ -645,8 +642,9 @@ class App:
 
     def panel_box(self, x, y, w, h, fill=PANEL, border=EDGE, inner=EDGE):
         self.box(x + 2, y - 2, w, h, (13, 22, 39))
-        self.box(x, y, w, h, PANEL)
-        self.box(x, y, w, h, EDGE, False)
+        if not self.draw_ui_img('ui-panel-frame.png', x, y, w, h):
+            self.box(x, y, w, h, PANEL)
+        self.box(x, y, w, h, border if border in (RED, GREEN, BLUE) else EDGE, False)
 
     def button(self, x, y, w, h, title, callback, enabled=True, primary=False):
         hot = enabled and x <= self.mouse[0] <= x + w and y <= self.mouse[1] <= y + h
@@ -1229,7 +1227,7 @@ class App:
         if pos == 'END':
             return 'tile-finish-v2.png', (252, 224, 138), 1.24
         if pos in special_nodes:
-            return 'tile-special-v2.png', GOLD, 1.08
+            return 'tile-event-v2.png', GOLD, 1.08
         if pos in loss_nodes:
             return 'tile-hazard-v2.png', (224, 96, 86), 1.02
         if node.get('tag') == 'shortcut':
@@ -1822,7 +1820,7 @@ class App:
                 self.box(254, 838, 210, 56, (66, 104, 96), False)
             self.text_center(359, 882, '보유 (미정산)', MUTED, small=True, max_w=192)
             self.text_center(359 + (shake if live_event else 0), 856 + (lift if live_event else 0),
-                             f"{shown:,}점", color if live_event else (146, 250, 200), big=True, max_w=194)
+                             f"{shown:,}점", color if live_event else BLUE, hero=True, max_w=194)
             # Group 3: Settled vs Target score + goal bar (x=472..794)
             if not self.draw_ui_img('ui-hud-goal-plaque.png', 472, 838, 322, 56):
                 self.box(472, 838, 322, 56, (12, 24, 26))
@@ -1832,7 +1830,7 @@ class App:
             self.text(488, 882, '완주 정산 / 목표', MUTED, small=True)
             self.text_right(778, 882, f"{round(ratio * 100)}%", GREEN if ratio >= 1.0 else GOLD, small=True)
             self.text_center(633 + (shake if settled_event else 0), 860 + (lift if settled_event else 0),
-                             f"{settled:,} / {s['target']:,}점", color if settled_event else (255, 248, 228), big=True, max_w=296)
+                             f"{settled:,} / {s['target']:,}점", color if settled_event else INK, hero=True, max_w=296)
             self.box(488, 843, 290, 5, (20, 32, 34))
             if ratio > 0:
                 self.box(488, 843, max(3, round(290 * ratio)), 5, GREEN if ratio >= 1.0 else GOLD)
@@ -2150,7 +2148,7 @@ class App:
                 bw_t = 40
                 self.box(x + width - bw_t - 6, cy_card + height - 28, bw_t, 22, (38, 76, 80) if is_joker else (194, 69, 52) if is_marked else (226, 211, 176))
                 self.text_in_box(x + width - bw_t - 6, cy_card + height - 28, bw_t, 22, badge, (255, 229, 163) if is_joker else (255, 244, 238) if is_marked else (31, 25, 19), small=True, pad=2)
-            art_size = 62 if height >= 118 else 46
+            art_size = 48 if height >= 96 else 24
             self.sprite_frame(self.coin_art(coin), 'front', x + width // 2, cy_card + height // 2 + 2, art_size)
             if selected and age < .28 and not self.reduced:
                 self.sprite_frame('select', 'burst', x + width // 2, cy_card + height // 2 + 2, art_size + 10, age / .28)
@@ -2198,8 +2196,9 @@ class App:
         self.panel_box(258, 227, 764, 446)
         level = f"강화 {item['level']}단계"
         rank = '조커' if coin['rank'] is None else f"숫자 {coin['rank']}"
-        self.text(290, 622, coin['name'], INK, big=True)
-        grade = {'common': '일반', 'uncommon': '고급', 'rare': '희귀', 'legendary': '전설'}.get(coin.get('rarity'), coin.get('rarity', '기본'))
+        self.text(290, 622, coin['name'], INK, big=True, max_w=680)
+        grades = {'basic': '기본', 'common': '일반', 'rare': '희귀', 'legendary': '전설'}
+        grade = grades.get(coin.get('rarity'), '기본')
         self.text(290, 582, f"{rank} · {level} · {grade}", MUTED, max_w=695)
         progress = 1 if self.reduced else min(1, (time.monotonic() - self.inspect_started) / .24)
         width = max(2, round(136 * abs(1 - progress * 2)))
@@ -2207,8 +2206,8 @@ class App:
         if not self.draw_ui_img('yut-card-back.png', back_x, 344, width, 204):
             self.box(back_x, 344, width, 204, NAVY)
             self.box(back_x, 344, width, 204, BLUE, False)
-        if progress >= .5:
-            self.sprite_frame(self.coin_art(coin), 'back', 361, 446, max(2, min(96, width)))
+        face = 'back' if progress >= .5 else 'front'
+        self.sprite_frame(self.coin_art(coin), face, 361, 446, max(2, min(96, width)))
         front = g.front_probability(item['uid'])
         self.text(462, 540, '앞면', BLUE, bold=True)
         self.text(730, 540, '뒷면', CORAL, bold=True)
@@ -2453,6 +2452,8 @@ class App:
                 cue = '조커가 든 첫 손패를 뽑아 길을 여세요.' if (s['round'] == 0 and s['turn'] == 0 and g.data['onboarding'].get('opening')) else '왼쪽 덱이나 아래 버튼으로 부족한 윷을 뽑으세요.'
                 self.text(204, 174, cue, INK, True)
                 self.text(204, 138, '윷 네 개를 채운 다음, 지도에서 도착할 칸을 고르세요.', MUTED)
+                if s['round'] == 0 and s['turn'] == 0 and self.opening_cue_until > now:
+                    self.text(204, 108, '첫 길목 · 1번 칸에 도깨비 길잡이', CORAL, max_w=492)
             self.quick_actions([
                 ('윷 뽑기 [Space]', self.primary, True),
                 ('족보 보기 [H]', lambda: self.open_hands_help(''), True),
@@ -2610,7 +2611,7 @@ class App:
             self.sprite_frame(sprites[card['type']], 'idle', x + 178, 600, 68)
             # Hero Target Score + inline Reward / Condition pills
             self.text_center(x + 178, 546, '완주 목표', MUTED if locked_card else INK)
-            self.text_center(x + 178, 516, f"{card['target']:,}점", MUTED if locked_card else BLUE, hero=True, max_w=320)
+            self.text_center(x + 178, 516, f"{card['target']:,}점", MUTED if locked_card else INK, hero=True, max_w=320)
             if not self.draw_ui_img('ui-banner-goal.png', x + 16, 456, 158, 36):
                 self.box(x + 16, 456, 158, 36, (24, 30, 34) if locked_card else (48, 38, 20))
                 self.box(x + 16, 456, 158, 36, (82, 94, 102) if locked_card else GOLD, False)
@@ -2684,7 +2685,7 @@ class App:
         bottom = 198 if self.deck_summary_open else 300
         self.panel_box(190, bottom, 900, 700 - bottom)
         self.text(224, 653, f"{g.row['id']} 라운드 시작", INK, big=True)
-        self.text(224, 603, f"완주 목표 {s['target']:,}점", BLUE, hero=True)
+        self.text(224, 603, f"완주 목표 {s['target']:,}점", INK, hero=True)
         deck = next((row for row in g.data['starterDecks'] if row['id'] == self.starter), None)
         self.text(224, 550, f"{deck['name'] if deck else '출전 덱'} · 윷 {len(s['deck'])}장", MUTED)
         self.text(224, 516, s['risk']['name'], MUTED, small=True)
@@ -2735,7 +2736,7 @@ class App:
             if not self.draw_ui_img('ui-banner-goal.png', x + 18, 548, 324, 38):
                 self.box(x + 18, 548, 324, 38, (44, 36, 20))
                 self.box(x + 18, 548, 324, 38, (156, 128, 68), False)
-            self.text_in_box(x + 18, 548, 324, 38, f"목표 {goal:,}점 · 보상 {reward:,}냥", INK, bold=True, pad=8)
+            self.text_in_box(x + 18, 548, 324, 38, f"목표 {goal:,}점 · 기본 +{reward:,}냥", INK, bold=True, pad=8)
             # Benefit & Risk strips with wrapped multi-line support (never clipped with '..')
             if not self.draw_ui_img('ui-banner-gain.png', x + 18, 468, 324, 70):
                 self.box(x + 18, 468, 324, 70, (12, 36, 28))
@@ -2748,8 +2749,8 @@ class App:
             self.text(x + 34, 440, '감수할 것', (255, 162, 142), small=True)
             self.lines(x + 34, 416, risk.get('downside', f"목표 ×{risk['targetX']:g}"), color=(255, 232, 224), max_w=292, line_h=21, bold=True)
             if self.play_pane == 'risk-detail':
-                self.box(x + 18, 354, 324, 28, (14, 22, 26))
-                self.text_in_box(x + 18, 354, 324, 28, risk['effect'], MUTED, small=True, pad=6)
+                self.box(x + 18, 350, 324, 38, NAVY)
+                self.lines(x + 24, 380, risk['effect'], color=MUTED, max_w=312, small=True, line_h=14)
             self.button(x + 18, 300, 324, 48, f"{idx + 1}  이 증강 선택", lambda k=key: self.choose_risk(k), primary=True)
         self.quick_actions([
             ('상세 닫기' if self.play_pane == 'risk-detail' else '효과 상세 보기',
@@ -2834,8 +2835,12 @@ class App:
     def shop_exit_action(self, label):
         g, s = self.game, self.game.state
         missing = max(0, g.rules['minDeckSize'] - len(s['deck']))
-        return (f'출전 윷 {missing}장 부족' if missing else label, g.advance_round,
-                g.ready_for_next_round())
+        over = max(0, len(s['deck']) - s['capacity'])
+        if missing:
+            label = f'출전 윷 {missing}장 부족'
+        elif over:
+            label = f'출전 상한 {over}장 초과'
+        return label, g.advance_round, g.ready_for_next_round()
 
     def compact_shop(self):
         g, s = self.game, self.game.state
@@ -2845,8 +2850,10 @@ class App:
         remove_cost = g.price(g.data['economy']['removeStickCost'])
         remove_reroll_cost = g.price(g.data['economy'].get('removeRerollCost', 2))
         self.panel_box(58, 286, 1164, 536, (22, 34, 34), GOLD, (78, 108, 98))
-        self.text(96, 788, f"상점 · 잔액 {s['coins']}냥 (다음 이자 +{g.interest()}냥)", GOLD, bold=True)
-        self.text_right(1186, 788, f"출전 {len(s['deck'])}/{s['capacity']}(최소{min_deck}) · 말 {len(s['templates'])}/4 · 덱특성 {len(s['deck_traits'])}/{g.rules['deckTraitSlots']} · 부적 {len(s['charms'])}/{g.rules['charmSlots']}", INK, small=True, max_w=640)
+        self.text(96, 788, f"상점 · {g.row['id']} 완료", INK, big=True)
+        self.text(342, 788, f"잔액 {s['coins']}냥 · 예상 이자 +{g.interest()}냥", GOLD, bold=True, max_w=400)
+        self.text_right(1186, 802, f"출전 {len(s['deck'])}/{s['capacity']}장 · 최소 {min_deck}장 · 말 {len(s['templates'])}/4", INK, max_w=405)
+        self.text_right(1186, 778, f"덱 특성 {len(s['deck_traits'])}/{g.rules['deckTraitSlots']} · 부적 {len(s['charms'])}/{g.rules['charmSlots']}", MUTED, small=True, max_w=405)
         self.box(94, 764, 1092, 1, (76, 98, 86))
         back = self.quick_return
         if panel == 'shop-target':
@@ -3242,19 +3249,19 @@ class App:
             self.text(x + 80, 660, where, GOLD if enabled else MUTED, small=True, max_w=254)
             self.box(x + 16, 642, 318, 1, (64, 92, 84))
             # Effect copy (wrapped cleanly)
-            self.lines(x + 18, 624, product['effect'], color=INK if not offer['sold'] else MUTED, max_w=314, line_h=22, small=True)
+            self.lines(x + 18, 622, product['effect'], color=INK if not offer['sold'] else MUTED, max_w=314, line_h=24)
             # Pre-purchase Balance / Disabled Reason / Post-purchase Guidance strip
-            st_bg = (16, 36, 32) if enabled else ((22, 34, 34) if offer['sold'] else (42, 22, 24))
-            st_bd = (72, 118, 98) if enabled else ((66, 84, 82) if offer['sold'] else (152, 74, 68))
-            self.box(x + 16, 488, 318, 52, st_bg)
-            self.box(x + 16, 488, 318, 52, st_bd, False)
+            st_bg = (26, 53, 65) if enabled else (NAVY if offer['sold'] else (62, 39, 55))
+            st_bd = GREEN if enabled else (EDGE if offer['sold'] else CORAL)
+            self.box(x + 16, 477, 318, 65, st_bg)
+            self.box(x + 16, 477, 318, 65, st_bd, False)
             line1 = f"구매 후 잔액 {s['coins']} → {s['coins'] - cost}냥" if enabled else reason
             line1_col = GREEN if enabled else (MUTED if offer['sold'] else RED)
-            self.text(x + 26, 524, line1, line1_col, bold=True, small=True, max_w=298)
-            self.text(x + 26, 502, after_note, MUTED, small=True, max_w=298)
+            self.text(x + 26, 526, line1, line1_col, bold=True, max_w=298)
+            self.lines(x + 26, 505, after_note, color=MUTED, max_w=296, line_h=17, small=True)
             action = (lambda ix=i: target(ix)) if offer['kind'] == 'pieceTrait' else (lambda ix=i: self.compact_buy(ix))
             btn_lbl = '판매 완료' if offer['sold'] else (f"{i + 1}  말 선택 · {cost}냥" if offer['kind'] == 'pieceTrait' else f"{i + 1}  {cost}냥에 구매") if enabled else reason
-            self.button(x + 18, 424, 314, 46, btn_lbl, action, enabled, primary=enabled)
+            self.button(x + 18, 424, 314, 46, btn_lbl, action, enabled)
         e = g.data['economy']
         reroll_cost = e['rerollBase'] + s['rerolls'] * e['rerollStep']
         ui_str = self.vm.ui_spec(g).get('strings') or {}
@@ -3262,11 +3269,18 @@ class App:
         can_reroll = s['coins'] >= reroll_cost
         reroll_lbl = f"{shop_str.get('reroll', '상품 다시 뽑기')} · {reroll_cost}냥" if can_reroll else f"다시 뽑기 {reroll_cost}냥 (잔액 부족)"
         # Strictly 3 root options below the 3 shop offers: 덱 편집 / 상품 다시 뽑기 / 다음 라운드 시작
-        self.quick_actions([
-            (shop_str.get('deckEdit', '덱 편집') + ' (출전·강화·말)', lambda: self.pane('shop-tree'), True),
-            (reroll_lbl, self.reroll, can_reroll),
-            self.shop_exit_action(shop_str.get('nextRound', '다음 라운드 시작')),
-        ], y=332, width=292, gap=20)
+        self.button(182, 332, 292, 44, shop_str.get('deckEdit', '덱 편집') + ' · 출전·강화·말',
+                    lambda: self.pane('shop-tree'))
+        self.button(494, 332, 292, 44, reroll_lbl, self.reroll, can_reroll)
+        next_index = g.next_round_index()
+        if next_index is None:
+            next_label = '다음 라운드 선택'
+        else:
+            next_row = g.rounds[next_index]
+            next_label = (f"{next_row['act']}막 라운드 선택" if next_row['act'] != g.row['act']
+                          else f"{next_row['id']} 라운드 선택" if next_row['act'] == 1 else '다음 라운드 선택')
+        label, callback, enabled = self.shop_exit_action(next_label)
+        self.button(806, 332, 292, 44, label + (' [Space]' if enabled else ''), callback, enabled, primary=True)
 
     def draw_notice(self, message, left):
         lift = int(10 * max(0, (left - 2.39) / .21)) if not self.reduced else 0
@@ -3538,8 +3552,7 @@ class App:
         r_prog = (now_t - self.red_surge_at) / 0.44 if (r_hot and self.red_surge_at and not self.reduced) else 2.0
         b_surge = b_hot and 0.0 <= b_prog < 1.0
         r_surge = r_hot and 0.0 <= r_prog < 1.0
-        st_bg = (38, 16, 18) if fire_lvl >= 3 else (29, 20, 18) if fire_lvl == 2 else (11, 20, 22)
-        st_bd = (255, 74, 56) if fire_lvl >= 3 else (232, 107, 40) if fire_lvl == 2 else (47, 72, 68)
+        st_bg, st_bd = (17, 28, 48), EDGE
         self.box(34, 528, 274, 170, st_bg)
         self.box(34, 528, 274, 170, st_bd, False)
         cb = live_val['poker'] if live_val else pv['combo']
@@ -3551,8 +3564,8 @@ class App:
         b_pop = round(math.sin(b_prog * math.pi) * 3) if b_surge else 0
         r_pop = round(math.sin(r_prog * math.pi) * 4) if r_surge else 0
         # Draw both flame/base score boxes FIRST so rising flames never obscure labels, x symbol, or combo pill
-        bx, by, bw, bh = 44, 572, 104, 54
-        rx, ry, rw, rh = 194, 572, 104, 54
+        bx, by, bw, bh = 44, 588, 104, 66
+        rx, ry, rw, rh = 194, 588, 104, 66
         self._draw_flame_box('blue', blue_tier, bx, by, bw, bh, now_t, fps_list, flare=b_pop)
         self._draw_flame_box('red', red_tier, rx, ry, rw, rh, now_t, fps_list, 1.5, r_pop)
         # Header label + combo pill drawn above flame headroom
@@ -3564,19 +3577,20 @@ class App:
         c_ink = (255, 166, 170) if pv['tier'] >= 4 else (255, 214, 136) if pv['tier'] == 3 else GOLD if cb else MUTED
         self.text_in_box(184, 673, 118, 22, c_name, c_ink, small=True, pad=5)
         # Score box numbers & multiplication sign drawn LAST
-        self.text_center(bx + bw / 2, by + bh - 10, '기본점수', (226, 246, 255), small=True, max_w=bw - 8)
-        self.text_center(bx + bw / 2, by + bh / 2, f"{show_n:,}", (255, 255, 255), big=True, max_w=bw - 8)
-        self.text_center(bx + bw / 2, by + 10, '확정 합계' if live_val else n_parts, (214, 238, 255), small=True, max_w=bw - 8)
-        self.text_center(171, 599, '×', GOLD, big=True)
-        self.text_center(rx + rw / 2, ry + rh - 10, '배율', (255, 236, 226), small=True, max_w=rw - 8)
-        self.text_center(rx + rw / 2, ry + rh / 2, f"{show_eff:g}", (255, 255, 255), big=True, max_w=rw - 8)
-        self.text_center(rx + rw / 2, ry + 10, m_sub, (255, 226, 218), small=True, max_w=rw - 8)
+        self.text_center(bx + bw / 2, by + bh - 14, '기본점수', INK, small=True, max_w=bw - 8)
+        self.text_center(bx + bw / 2, by + 23, f"{show_n:,}", BLUE, hero=True, max_w=bw - 10)
+        self.text_center(171, 618, '×', MUTED, big=True)
+        self.text_center(rx + rw / 2, ry + rh - 14, '배율', INK, small=True, max_w=rw - 8)
+        self.text_center(rx + rw / 2, ry + 23, f"{show_eff:g}", CORAL, hero=True, max_w=rw - 10)
+        self.box(42, 566, 258, 17, NAVY)
+        self.text_center(bx + bw / 2, 575, '확정 합계' if live_val else n_parts, MUTED, small=True, max_w=bw + 8)
+        self.text_center(rx + rw / 2, 575, m_sub, MUTED, small=True, max_w=rw + 8)
         # Projected Score + Target Ratio Bar (y=532..568)
         pct = min(100, round(pv['target_ratio'] * 100))
         if not self.draw_ui_img('ui-total-bar.png', 42, 540, 258, 26):
             self.box(42, 540, 258, 26, (10, 18, 20))
             self.box(42, 540, 258, 26, (59, 88, 82), False)
-        self.text(52, 553, '확정' if live_val else '예상', MUTED, small=True)
+        self.text(52, 553, '보유 증가' if live_val else '예상 보유', MUTED, small=True)
         self.text_center(174, 553, f"+{show_gain:,}점", GOLD, bold=True, max_w=138)
         self.text_right(292, 553, f"{pct}%", GREEN, bold=True, small=True)
         self.box(44, 532, 254, 5, (12, 23, 24))
@@ -3815,8 +3829,6 @@ class App:
         elif not self.action and not self.throw_until:
             if self.notice_until > now:
                 self.draw_notice(self.notice_text, self.notice_until-now)
-            elif s['round'] == 0 and s['turn'] == 0 and self.opening_cue_until > now:
-                self._draw_board_pill(570, 794, '첫 길목 · 1번 칸에 도깨비 길잡이', INK, NAVY, EDGE)
 
     def render(self):
         if self.metric_round != self.game.state['round']: self.reset_score_feedback()
@@ -3964,6 +3976,13 @@ class App:
                     if index < len(available):
                         self.activate(lambda: self.choose_round(available[index]['index']))
                     return
+            if state['phase'] == 'SHOP' and not self.play_pane and confirm and self.key_focus is None:
+                label, callback, enabled = self.shop_exit_action('다음 라운드 선택')
+                if enabled:
+                    self.activate(callback)
+                else:
+                    self.announce(label)
+                return
             if state['phase'] == 'SHOP' and not self.play_pane and index is not None:
                 if index < min(3, len(state['shop'])):
                     offer = state['shop'][index]
@@ -4092,6 +4111,7 @@ class App:
             self.bold = p.load_font(bold_path, 18)
             self.large = p.load_font(bold_path, 28)
             self.hero = p.load_font(bold_path, 32)
+            self.wordmark = p.load_font(bold_path, 76)
             self._build_glyph_map(self.font)
             if self.testing:
                 self.begin_loading()

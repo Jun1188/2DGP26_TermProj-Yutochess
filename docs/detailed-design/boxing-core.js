@@ -910,9 +910,9 @@
     function skipShop() {if(s.phase!=='CHOICE'||!readyForNextRound())return;const bonus=interest();s.coins+=bonus;log('상점 건너뛰기 · 추가 이자 +'+bonus+'냥 1회 지급.');advanceRound();}
     function advanceRound() {
       const act=row().act;
-      if(s.selectRounds){
-        if(!allRounds.some((r,index)=>r.act===act&&!s.completedRounds.includes(index)))s.round=allRounds.findIndex((r,index)=>r.act!==act&&!s.completedRounds.includes(index));
-      }else s.round++;
+      const nextIndex=s.selectRounds?allRounds.findIndex((r,index)=>r.act>=act&&!s.completedRounds.includes(index)):s.round+1;
+      if(nextIndex<0||nextIndex>=allRounds.length)return;
+      s.round=nextIndex;
       s.practiceFixed=false;s.phase=s.selectRounds?'ROUND':'TRAIT';s.trait=null;s.score=0;s.target=row().target;
       s.groups=[];s.pieces=[];s.guards=[];s.master=null;s.hand=[];s.draw=[];s.lastDraw=[];s.lastRoll=null;s.lastTurn=null;s.activeGroupId=null;
       if(!s.selectRounds)offerRisks();touched();

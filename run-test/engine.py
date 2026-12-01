@@ -1300,19 +1300,25 @@ class Game:
     def ready_for_next_round(self):
         return self.rules['minDeckSize'] <= len(self.state['deck']) <= self.state['capacity']
 
+    def next_round_index(self):
+        s = self.state
+        if not s['select_rounds']:
+            next_index = s['round'] + 1
+            return next_index if next_index < len(self.rounds) else None
+        act = self.row['act']
+        return next((i for i, row in enumerate(self.rounds)
+                     if row['act'] >= act and i not in s['completed_rounds']), None)
+
     def advance_round(self, skip_shop=False):
         s = self.state
         if s['phase'] != ('CHOICE' if skip_shop else 'SHOP'): return
         if not self.ready_for_next_round():
             return
+        next_index = self.next_round_index()
+        if next_index is None:
+            return
         if skip_shop: s['coins'] += self.interest()
-        if s['select_rounds']:
-            act = self.row['act']
-            completed = s['completed_rounds']
-            if not any(row['act'] == act and i not in completed for i, row in enumerate(self.rounds)):
-                s['round'] = next(i for i, row in enumerate(self.rounds) if row['act'] != act and i not in completed)
-        else:
-            s['round'] += 1
+        s['round'] = next_index
         s.update(phase='ROUND' if s['select_rounds'] else 'TRAIT', risk=None, target=self.row['target'], score=0,
                  pieces=[], groups=[], guards=[], master=None, hand=[], draw=[], selected=[], pending=None,
                  feedback=[], enemies=[], events=[], last_roll=None, roll_detail=None)

@@ -5,7 +5,7 @@
   const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const num=v=>Math.floor(v||0).toLocaleString('ko-KR');
   const handOdds=(probabilities,id)=>probabilities[id]+(id==='do'?(probabilities.backdo??0):0);
-  const percent=p=>new Intl.NumberFormat('ko-KR',{style:'percent',maximumFractionDigits:1}).format(p);
+  const percent=new Intl.NumberFormat('ko-KR',{style:'percent',maximumFractionDigits:1}).format;
   const fix=v=>Number(v).toFixed(2).replace(/0+$/,'').replace(/\.$/,'');
   function labelPos(p){
     if(p==null)return '출발 대기';
