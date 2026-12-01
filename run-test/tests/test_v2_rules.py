@@ -216,12 +216,15 @@ class V2RulesTests(unittest.TestCase):
         # 도(1) × 한 번에(1.5) × 지름길(1.5) × 60 = 135
         self.assertEqual(p_sp['value']['gain'], 135)
 
-        # 3. Enemy cell won: scout (40)
+        # 3. Enemy cell won: scout (40) at [5, 3] (node '2') on 1-1.toml
         g_win = Game(seed=20261109)
         g_win.start(practice=True)
+        scout_pos = g_win.board['pos_to_id'][(5, 3)]
+        self.assertEqual(scout_pos, '2')
+        g_win.place(g_win.active(), '1')
         g_win.grow(g_win.state['pieces'][0], 5000)
         ready(g_win, 'do')
-        p_win = g_win.preview('1')
+        p_win = g_win.preview(scout_pos)
         self.assertEqual(p_win['value']['cell_kind'], 'enemy')
         self.assertEqual(p_win['value']['cell_value'], 40)
         self.assertEqual(p_win['value']['gain'], 60)  # 도(1) × 한 번에(1.5) × 40
@@ -229,11 +232,12 @@ class V2RulesTests(unittest.TestCase):
         # 4. Enemy cell lost: 0
         g_lose = Game(seed=20261109)
         g_lose.start(practice=True)
+        g_lose.place(g_lose.active(), '1')
         g_lose.state['pieces'][0]['hp'] = 1
         g_lose.state['pieces'][0]['baseAttack'] = 1
         g_lose.state['pieces'][0]['attackCoeff'] = 0
         ready(g_lose, 'do')
-        p_lose = g_lose.preview('1')
+        p_lose = g_lose.preview(scout_pos)
         self.assertEqual(p_lose['value']['cell_kind'], 'enemy')
         self.assertEqual(p_lose['value']['cell_value'], 0)
         self.assertEqual(p_lose['value']['gain'], 0)
