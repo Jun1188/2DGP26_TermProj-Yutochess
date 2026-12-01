@@ -799,30 +799,35 @@ class App:
             key = (id(board), self.compact, self.edit, self.map_overview, 0.0, 0.0)
         cached = self._board_geom_cache
         if cached and cached[0] == key:
+            self._board_min_px = cached[3]
+            self._board_grid_transform = cached[4]
             return cached[1], cached[2]
+        min_x = min(n['x'] for n in nodes)
+        max_x = max(n['x'] for n in nodes)
+        min_y = min(n['y'] for n in nodes)
+        max_y = max(n['y'] for n in nodes)
+        span_x = max(1.0, max_x - min_x)
+        span_y = max(1.0, max_y - min_y)
         if self.compact and not self.edit:
             if self.map_overview:
-                min_x = min(n['x'] for n in nodes)
-                max_x = max(n['x'] for n in nodes)
-                min_y = min(n['y'] for n in nodes)
-                max_y = max(n['y'] for n in nodes)
-                span_x = max(1.0, max_x - min_x)
-                span_y = max(1.0, max_y - min_y)
                 x0, y0, x1, y1 = self._board_rect()
-                usable_w = (x1 - x0) - 124
-                usable_h = (y1 - y0) - 86
-                sx = sy = min(usable_w / span_x, usable_h / span_y)  # 윷판은 정사각형 비율 유지
+                usable_w = (x1 - x0) - 96
+                usable_h = (y1 - y0) - 100
+                sx = sy = min(usable_w / span_x, usable_h / span_y)  # 6x6 윷판 정사각형 비율 유지
                 cx = (x0 + x1) / 2
-                cy = (y0 + y1) / 2
+                cy = (y0 + y1) / 2 + 6
                 ox = cx - span_x * sx / 2
                 oy = cy + span_y * sy / 2
                 centers = {n['id']: (round(ox + (n['x'] - min_x) * sx), round(oy - (n['y'] - min_y) * sy)) for n in nodes}
+                transform = (ox, oy, min_x, min_y, sx, sy)
             else:
-                zoom = 112.0
+                zoom = 118.0
                 centers = {n['id']: (round(792 + (n['x'] - fx) * zoom), round(540 - (n['y'] - fy) * zoom)) for n in nodes}
+                transform = (792.0 - fx * zoom, 540.0 + fy * zoom, 0.0, 0.0, zoom, zoom)
         else:
-            scale = min(460 / max(n['x'] for n in nodes), 440 / max(n['y'] for n in nodes))
-            centers = {n['id']: (round(300 + n['x'] * scale), round(795 - n['y'] * scale)) for n in nodes}
+            scale = min(460.0 / span_x, 440.0 / span_y)
+            centers = {n['id']: (round(300 + (n['x'] - min_x) * scale), round(795 - (n['y'] - min_y) * scale)) for n in nodes}
+            transform = (300.0, 795.0, min_x, min_y, scale, scale)
         pts = [centers[n['id']] for n in nodes if n['id'] != 'J']
         min_px = 999.0
         for i in range(len(pts)):
@@ -831,10 +836,16 @@ class App:
                 d = math.hypot(ax - pts[j][0], ay - pts[j][1])
                 if 1.0 < d < min_px:
                     min_px = d
-        tile_scale = max(0.74, min(1.0, min_px / 54.0))
+        tile_scale = max(0.85, min(1.38, min_px / 48.0))
         self._board_min_px = min_px
-        self._board_geom_cache = (key, centers, tile_scale)
+        self._board_grid_transform = transform
+        self._board_geom_cache = (key, centers, tile_scale, min_px, transform)
         return centers, tile_scale
+
+    def _grid_xy(self, col, row):
+        self._board_geom()
+        ox, oy, min_x, min_y, sx, sy = self._board_grid_transform
+        return round(ox + (col - min_x) * sx), round(oy - (row - min_y) * sy)
 
     def xy(self, pos):
         pid = self.game.physical(pos or '0')
@@ -852,12 +863,14 @@ class App:
                 active = self.game.active()
                 if active and active['id'] == unit['id']:
                     return x0, y0
-                # Stage inactive waiting pieces in open right margin beside '0' so they never overlap G or 19
+                # Stage inactive waiting pieces beside END so they never overlap 0, G, or END
                 reserves = [g for g in self.game.living() if g['pos'] is None and (not active or g['id'] != active['id'])]
                 slot = next((idx for idx, g in enumerate(reserves) if g['id'] == unit['id']), 0)
+                ex, ey = self.xy('END')
                 rect = self._board_rect()
-                max_x = (rect[2] - 28) if rect else (x0 + 180)
-                return min(max_x, round(x0 + 76 + slot * 36)), y0
+                max_x = (rect[2] - 28) if rect else (ex + 80)
+                max_y = (rect[3] - 28) if rect else (ey + 180)
+                return min(max_x, round(ex + 56)), min(max_y, round(ey + slot * 48))
             return 300 + unit['ids'][0] * 70, 310
         return self.xy(unit['pos'])
 
@@ -1306,14 +1319,14 @@ class App:
         occupied_nodes = boss_nodes | piece_nodes
         board_labels = []
         hover_node = None
+        ts = self._board_tile_scale(layers['board']['nodes']) if 'board' in layers else 1.0
         if 'board' in layers and self._in_board_rect(*self.mouse):
             points = [node for node in layers['board']['nodes'] if not node.get('aliasOf')]
             closest = min(points, key=lambda node: math.dist(self.xy(node['id']), self.mouse), default=None)
-            if closest is not None and math.dist(self.xy(closest['id']), self.mouse) <= 22:
+            if closest is not None and math.dist(self.xy(closest['id']), self.mouse) <= max(24, round(28 * ts)):
                 hover_node = closest['id']
         detail = self.edit or self.diagnostics or not self.compact
         if 'board' in layers:
-            ts = self._board_tile_scale(layers['board']['nodes'])
             if rect is not None:
                 x0, y0, x1, y1 = rect
                 if not self.load_ui_asset('ui-board-frame.png'):
@@ -1325,73 +1338,117 @@ class App:
                     for x in range(290, 857, 48):
                         self.sprite_frame('felt', 'idle', x, y)
             obstacles = set(layers['board'].get('obstacles', []))
-            if layers['board'].get('grid'):
-                edges = self.game.map_edges(False)
-                seen_edges = set()
-                for a, nbrs in edges.items():
-                    for b in nbrs:
-                        pair = (a, b) if a < b else (b, a)
-                        if pair in seen_edges:
-                            continue
-                        seen_edges.add(pair)
-                        self._draw_board_line(*self.xy(a), *self.xy(b), (78, 102, 118))
-                self._draw_board_line(*self.xy('G'), *self.xy('END'), (122, 146, 136))
-            else:
-                thickness = {'outer': 6, 'finish': 6}
-                tones = {'outer': (176, 190, 172), 'finish': GOLD}
-                routes = layers['board']['paths']
-                for name in sorted(routes, key=lambda key: thickness.get(key, 4)):
-                    color = tones.get(name, (124, 132, 160))
-                    width = thickness.get(name, 4)
-                    for a, b in zip(routes[name], routes[name][1:]):
-                        ax, ay = self.xy(a)
-                        bx, by = self.xy(b)
-                        for w, col in ((width + 4, DARK_INK), (width, color)):
-                            for offset in range(-(w // 2), w - w // 2):
-                                self._draw_board_line(ax + offset, ay, bx + offset, by, col)
-                                self._draw_board_line(ax, ay + offset, bx, by + offset, col)
+            grid_size = layers['board'].get('size', 6)
+            path_coords = {tuple(n['gridPos']) for n in layers['board']['nodes'] if n.get('gridPos') is not None}
+            wall_coords = {tuple(w) for w in layers['board'].get('walls', [])}
+            self._board_geom()
+            _, _, _, _, g_sx, g_sy = self._board_grid_transform
+            # Draw subtle 6x6 grid board surface and cells so the 6x6 layout reads clearly at a glance
+            tl_x, tl_y = self._grid_xy(0, 0)
+            br_x, br_y = self._grid_xy(grid_size - 1, grid_size - 1)
+            pad_g = round(min(g_sx, g_sy) * 0.44)
+            gx0, gy0 = tl_x - pad_g, br_y - pad_g
+            gx1, gy1 = br_x + pad_g, tl_y + pad_g
+            if rect is not None:
+                gx0 = max(rect[0] + 10, gx0)
+                gy0 = max(rect[1] + 10, gy0)
+                gx1 = min(rect[2] - 10, gx1)
+                gy1 = min(rect[3] - 10, gy1)
+            if gx1 > gx0 + 20 and gy1 > gy0 + 20:
+                self.box(gx0, gy0, gx1 - gx0, gy1 - gy0, (15, 22, 31))
+                self.box(gx0, gy0, gx1 - gx0, gy1 - gy0, (66, 86, 98), False)
+            cell_px = max(24, round(min(g_sx, g_sy) * 0.78 / 2) * 2)
+            for row in range(grid_size):
+                for col in range(grid_size):
+                    cx_g, cy_g = self._grid_xy(col, row)
+                    if not self._in_board_rect(cx_g, cy_g, 16):
+                        continue
+                    on_path = (col, row) in path_coords
+                    is_wall = (col, row) in wall_coords
+                    bx_g, by_g = round(cx_g - cell_px / 2), round(cy_g - cell_px / 2)
+                    if is_wall and not on_path:
+                        self.box(bx_g, by_g, cell_px, cell_px, (42, 24, 28))
+                        self.box(bx_g, by_g, cell_px, cell_px, (168, 76, 70), False)
+                        self._draw_board_line(bx_g + 6, by_g + 6, bx_g + cell_px - 6, by_g + cell_px - 6, (168, 76, 70))
+                        self._draw_board_line(bx_g + 6, by_g + cell_px - 6, bx_g + cell_px - 6, by_g + 6, (168, 76, 70))
+                    elif on_path:
+                        self.box(bx_g, by_g, cell_px, cell_px, (24, 34, 46))
+                        self.box(bx_g, by_g, cell_px, cell_px, (54, 72, 92), False)
+                    else:
+                        self.box(bx_g, by_g, cell_px, cell_px, (18, 24, 34))
+                        self.box(bx_g, by_g, cell_px, cell_px, (38, 49, 66), False)
+            # Wider, high-contrast path lines; segments touching walls are visibly broken
+            thickness = {'outer': 10, 'finish': 10}
+            tones = {'outer': (188, 206, 186), 'finish': GOLD}
+            routes = layers['board']['paths']
+            for name in sorted(routes, key=lambda key: thickness.get(key, 7)):
+                color = tones.get(name, (148, 168, 212))
+                width = thickness.get(name, 7)
+                for a, b in zip(routes[name], routes[name][1:]):
+                    ax, ay = self.xy(a)
+                    bx, by = self.xy(b)
+                    if a in obstacles or b in obstacles:
+                        for offset in (-1, 0, 1):
+                            self._draw_board_line(ax + offset, ay, bx + offset, by, (86, 46, 52))
+                            self._draw_board_line(ax, ay + offset, bx, by + offset, (86, 46, 52))
+                        continue
+                    for w, col in ((width + 4, DARK_INK), (width, color)):
+                        for offset in range(-(w // 2), w - w // 2):
+                            self._draw_board_line(ax + offset, ay, bx + offset, by, col)
+                            self._draw_board_line(ax, ay + offset, bx, by + offset, col)
             landmarks = {'0': '출발', 'C': '중앙', 'G': '관문', 'END': '완주'}
             normal_tiles = self.game.data['normalTiles']
             loss_nodes = set(self.game.loss_nodes)
             special_nodes = {self.game.physical(t['pos']) for t in layers.get('specials', [])}
-            obs_r = round(15 * ts)
             for n in layers['board']['nodes']:
                 pos = n['id']
                 if pos == 'J':
                     continue
                 x, y = self.xy(pos)
-                if not self._in_board_rect(x, y, 20):
+                if not self._in_board_rect(x, y, 18):
                     continue
                 tile_file, ring_col, size_mul = self._board_tile_asset(n, obstacles, loss_nodes, special_nodes)
-                tile_sz = 32 if n.get('tag') or pos in special_nodes or pos in obstacles else 22
+                tile_sz = 44 if n.get('tag') or pos in special_nodes or pos in obstacles else 36
                 if pos in ('0', 'G', 'END', 'C'):
-                    tile_sz = 38
-                tile_sz = max(16, round(tile_sz * ts / 2) * 2)
+                    tile_sz = 48
+                tile_sz = max(20, round(tile_sz * ts / 2) * 2)
                 if pos in obstacles:
-                    if not self.draw_ui_img(tile_file, x - tile_sz / 2, y - tile_sz / 2, tile_sz, tile_sz):
-                        self.box(x - obs_r, y - obs_r, obs_r * 2, obs_r * 2, (26, 34, 38))
-                        self.box(x - obs_r, y - obs_r, obs_r * 2, obs_r * 2, ring_col, False)
-                        self.p.draw_line(round(x - obs_r + 5), round(y - obs_r + 5), round(x + obs_r - 5), round(y + obs_r - 5), *ring_col)
-                        self.p.draw_line(round(x - obs_r + 5), round(y + obs_r - 5), round(x + obs_r - 5), round(y - obs_r + 5), *ring_col)
+                    half = tile_sz // 2
+                    if not self.draw_ui_img(tile_file, x - half, y - half, tile_sz, tile_sz):
+                        self.box(x - half, y - half, tile_sz, tile_sz, (44, 24, 28))
+                    # Bold blocked frame + X crossbars so walls read immediately as impassable
+                    self.box(x - half, y - half, tile_sz, tile_sz, (196, 82, 74), False)
+                    self.box(x - half + 1, y - half + 1, tile_sz - 2, tile_sz - 2, (196, 82, 74), False)
+                    inset = max(6, half // 3)
+                    for off in (-1, 0, 1):
+                        self._draw_board_line(x - half + inset + off, y - half + inset, x + half - inset + off, y + half - inset, (224, 108, 98))
+                        self._draw_board_line(x - half + inset + off, y + half - inset, x + half - inset + off, y - half + inset, (224, 108, 98))
+                    board_labels.append((x, y, '벽', (255, 224, 218), (64, 22, 26), (196, 82, 74), 'center'))
                     continue
                 if not self.draw_ui_img(tile_file, x - tile_sz / 2, y - tile_sz / 2, tile_sz, tile_sz):
-                    self.sprite_frame('node', 'idle', x, y, round((30 if n.get('tag') else 24) * ts))
-                    if pos in ('0', 'C', 'G', 'END') or pos in loss_nodes or pos.startswith(('a', 'b', 'h', 'v')) or n.get('tag') == 'corner':
-                        hr = round(tile_sz * 0.48)
-                        self.box(x - hr, y - hr, hr * 2, hr * 2, ring_col, False)
+                    self.sprite_frame('node', 'idle', x, y, round((42 if n.get('tag') else 34) * ts))
+                if pos in ('0', 'C', 'G', 'END') or pos in loss_nodes or pos.startswith(('a', 'b')) or n.get('tag') == 'corner':
+                    hr = round(tile_sz * 0.5)
+                    self.box(x - hr, y - hr, hr * 2, hr * 2, ring_col, False)
+                    if pos in ('0', 'G', 'END'):
+                        self.box(x - hr - 1, y - hr - 1, hr * 2 + 2, hr * 2 + 2, ring_col, False)
                 if pos == '0' and self.game.state['phase'] == 'DRAW' and self.game.state['turn'] == 0:
-                    halo = tile_sz + 20
+                    halo = tile_sz + 22
                     self.draw_ui_img('fx-dest-ring.png', x - halo / 2, y - halo / 2, halo, halo)
                 if pos in loss_nodes and (detail or pos == hover_node or pos == 'e1'):
-                    board_labels.append((x + round(16 * ts), y + round(13 * ts), f"{normal_tiles['loss']:+d}", CORAL, NAVY, RED, 'left'))
+                    board_labels.append((x + round(18 * ts), y + round(15 * ts), f"{normal_tiles['loss']:+d}", CORAL, NAVY, RED, 'left'))
                 label = pos if self.edit or self.diagnostics else landmarks.get(pos) if pos != 'C' or hover_node == pos else None
                 if label:
                     if pos in ('0', 'G', 'END') and not (self.edit or self.diagnostics):
-                        # Anchor start/gate/finish labels to the open right margin so vertical 0-G-END never collides
                         lbl_col = GREEN if pos == '0' else (RED if pos == 'G' else GOLD)
-                        board_labels.append((x + round(22 * ts), y, label, lbl_col, (12, 24, 26), lbl_col, 'left'))
+                        ly = y - round(33 * ts)
+                        if rect is not None:
+                            ly = max(rect[1] + 12, min(rect[3] - 12, ly))
+                        board_labels.append((x, ly, label, lbl_col, (12, 24, 26), lbl_col, 'center'))
                     else:
-                        ly = y - round((30 if pos in occupied_nodes else 24) * ts)
+                        ly = y - round((34 if pos in occupied_nodes else 28) * ts)
+                        if rect is not None:
+                            ly = max(rect[1] + 16, min(rect[3] - 16, ly))
                         board_labels.append((x, ly, label, GOLD if pos == 'C' else INK, (12, 24, 26), (92, 120, 112), 'center'))
         else:
             ts = 1.0
@@ -1425,9 +1482,9 @@ class App:
         dest_badges = []
         if self.game.state['phase'] == 'MOVE' and not self.edit and not self.action and not self.throw_until:
             min_px = getattr(self, '_board_min_px', 54.0)
-            hit_r = min(max(18, round(22 * ts)), max(14, int(min_px * 0.44)))
-            ring_r = round(18 * ts)
-            dest_sz = round(48 * ts * (1.0 if self.reduced else (1.0 + 0.08 * math.sin(now_t * 4.4))))
+            hit_r = min(max(24, round(28 * ts)), max(18, int(min_px * 0.46)))
+            ring_r = round(22 * ts)
+            dest_sz = round(56 * ts * (1.0 if self.reduced else (1.0 + 0.08 * math.sin(now_t * 4.4))))
             for dest in self.vm.route_options(self.game):
                 proj = self.preview_route(dest)
                 target_pos = proj['arrival'] if dest == 'back' else dest
@@ -1458,25 +1515,40 @@ class App:
             for idx, b in enumerate(layers['bosses']):
                 x, y = self.xy(b['pos'])
                 x, y, clip = motion_position(b['id'], True, x, y)
-                if not self._in_board_rect(x, y, 24):
+                if not self._in_board_rect(x, y, 20):
                     continue
                 if action.get('type') == 'strike' and action.get('pos') == b['pos']:
                     clip = 'hit' if action['side'] == 'player' else 'attack'
+                is_boss = b.get('role') == 'extra'
+                is_keeper = b.get('role') in ('gate', 'shortcut', 'gatekeeper')
                 bob = 0.0 if (self.reduced or clip != 'idle') else math.sin(now_t * 3.2 + idx * 1.1) * 1.8
-                en_aura = round(54 * ts * pulse)
-                if detail or hover_node == b['pos'] or clip != 'idle':
+                en_aura = round((60 if is_boss or is_keeper else 52) * ts * pulse)
+                if detail or is_boss or is_keeper or hover_node == b['pos'] or clip != 'idle':
                     self.draw_ui_img('fx-aura-enemy.png', x - en_aura / 2, y - en_aura / 2 - 2, en_aura, en_aura)
-                self.sprite_frame(b['kind'], clip, x, y + bob, round(46 * ts), progress if clip != 'idle' else 0 if self.reduced else now_t % 1)
+                sprite_sz = round((50 if is_boss or is_keeper else 44) * ts)
+                self.sprite_frame(b['kind'], clip, x, y + bob, sprite_sz, progress if clip != 'idle' else 0 if self.reduced else now_t % 1)
                 hp = b['hp']
                 if action.get('type') == 'strike' and action['side'] == 'player' and action['id'] == b['id'] and not self.reduced:
                     hp = round(action['before'] + (action['after'] - action['before']) * progress)
                 b_max = max(1, self.game.stats(b)['maxHp'])
                 b_ratio = max(0., min(1., hp / b_max))
-                px, py = round(x - 17), round(y + round(22 * ts))
-                self.box(px, py, 34, 6, (34, 17, 20))
+                bar_w = 40
+                px = round(x - bar_w / 2)
+                py = round(y + round(24 * ts))
+                if rect is not None:
+                    py = min(rect[3] - 12, py)
+                bar_border = GOLD if is_boss else CORAL if is_keeper else (148, 62, 54)
+                self.box(px, py, bar_w, 6, (34, 17, 20))
                 if b_ratio > 0:
-                    self.box(px + 1, py + 1, max(1, round(32 * b_ratio)), 4, (232, 94, 80))
-                self.box(px, py, 34, 6, (148, 62, 54), False)
+                    self.box(px + 1, py + 1, max(1, round((bar_w - 2) * b_ratio)), 4, (232, 94, 80))
+                self.box(px, py, bar_w, 6, bar_border, False)
+                if is_boss or is_keeper or hover_node == b['pos']:
+                    role_lbl = '보스' if is_boss else ('수문장' if is_keeper else '정예' if b.get('kind') == 'trailScout' else '적')
+                    ly_r = y - round(26 * ts)
+                    if rect is not None:
+                        ly_r = max(rect[1] + 14, ly_r)
+                    if b['pos'] not in ('0', 'G', 'END'):
+                        board_labels.append((x, ly_r, role_lbl, GOLD if is_boss else (255, 214, 186), (48, 18, 22), bar_border, 'center'))
         piece_badges = []
         if 'pieces' in layers:
             for idx, unit in enumerate(layers['pieces']):
@@ -1498,7 +1570,7 @@ class App:
                     self.draw_ui_img('fx-aura-ally.png', x - al_aura / 2, y - al_aura / 2 - 1, al_aura, al_aura)
                 self.sprite_frame('pawn', clip, x, y + bob, round(40 * ts), progress if clip != 'idle' else 0)
                 label = ''.join('ABCD'[i] for i in unit['ids'])
-                piece_badges.append((x, y - round(22 * ts), label, GOLD if is_act else INK, (12, 24, 26), GOLD if is_act else (96, 132, 120)))
+                piece_badges.append((x, y - round(16 * ts), label, GOLD if is_act else INK, (12, 24, 26), GOLD if is_act else (96, 132, 120)))
                 p_hp = sum(self.game.state['pieces'][i]['hp'] for i in unit['ids'])
                 if action.get('type') == 'strike' and action['side'] == 'enemy' and action['id'] == unit['id'] and not self.reduced:
                     p_hp = round(action['before'] + (action['after'] - action['before']) * progress)
@@ -1511,7 +1583,7 @@ class App:
                 self.box(px, py, 34, 6, GOLD if is_act else (62, 92, 86), False)
         # Layer 10: All text labels & pills drawn ABOVE auras and sprites so effects never obscure text
         for lx, ly, lbl, fg, bg, bd, align in board_labels:
-            if detail:
+            if detail or lbl in ('벽', '출발', '관문', '완주', '보스', '수문장'):
                 self._draw_board_pill(lx, ly, lbl, fg=fg, bg=bg, border=bd, align=align)
             elif align == 'left':
                 self.text(lx, ly, lbl, fg, bold=True, small=True)
@@ -3990,7 +4062,8 @@ class App:
                                     self.toggle_map()
                             elif self.edit and not self.splash:
                                 nearest = min(self.game.board['nodes'], key=lambda n: math.dist(self.xy(n['id']), self.mouse))
-                                if math.dist(self.xy(nearest['id']), self.mouse) <= 24:
+                                hit_edit = max(24, round(28 * self._board_tile_scale(self.game.board['nodes'])))
+                                if math.dist(self.xy(nearest['id']), self.mouse) <= hit_edit:
                                     input_used = True
                                     self.teleport(nearest['id'])
                         except (ValueError, KeyError) as error:

@@ -1,0 +1,54 @@
+# 2-3 둘째 막 보스전
+id = "2-3"
+name = "호랑이 요새"
+size = 6
+start = [5, 5]
+paths = "yut"
+
+[[cell]]
+pos = [4, 1]
+kind = "wall"
+
+[[cell]]
+pos = [2, 3]
+kind = "wall"
+
+[[cell]]
+pos = [5, 1]
+kind = "special"
+special = "fortune"
+
+[[cell]]
+pos = [2, 0]
+kind = "special"
+special = "well"
+
+[[cell]]
+pos = [0, 4]
+kind = "special"
+special = "haste"
+
+[[cell]]
+pos = [3, 5]
+kind = "special"
+special = "thorns"
+
+[[cell]]
+pos = [5, 2]
+kind = "enemy"
+enemy = "elite"
+
+[[cell]]
+pos = [0, 2]
+kind = "enemy"
+enemy = "scout"
+
+[[cell]]
+pos = "C"
+kind = "boss"
+enemy = "tiger"
+
+[[cell]]
+pos = "G"
+kind = "gatekeeper"
+enemy = "finishKeeper"

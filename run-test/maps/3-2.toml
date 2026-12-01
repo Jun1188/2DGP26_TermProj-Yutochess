@@ -1,0 +1,49 @@
+# 3-2 쌍갈림 전장
+id = "3-2"
+name = "쌍갈림 전장"
+size = 6
+start = [5, 5]
+paths = "yut"
+
+[[cell]]
+pos = [0, 3]
+kind = "wall"
+
+[[cell]]
+pos = [4, 4]
+kind = "wall"
+
+[[cell]]
+pos = [5, 1]
+kind = "special"
+special = "haste"
+
+[[cell]]
+pos = [3, 0]
+kind = "special"
+special = "fortune"
+
+[[cell]]
+pos = [2, 2]
+kind = "special"
+special = "well"
+
+[[cell]]
+pos = [2, 5]
+kind = "special"
+special = "thorns"
+
+[[cell]]
+pos = [5, 3]
+kind = "enemy"
+enemy = "elite"
+
+[[cell]]
+pos = [0, 1]
+kind = "enemy"
+enemy = "elite"
+
+[[cell]]
+pos = [5, 0]
+kind = "gatekeeper"
+enemy = "tiger"

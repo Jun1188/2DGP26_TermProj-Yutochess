@@ -30,6 +30,34 @@ def next_player_hand(game: Game):
     return s.get('forced')
 
 
+def _spawn_guard(game: Game, guardian_id: str, role: str, post: str):
+    s, c = game.state, game.config
+    b = next(row for row in game.data['guardians'] if row['id'] == guardian_id)
+    risk = game.row['baseRisk'] + s['risk']['risk']
+    calm = .9 if s['risk']['bossGimmick'] == 'calm' else 1
+    diff = game.difficulty()
+    base_hf = b['healthX'] * (1 + risk * c['riskHealthStep']) * calm
+    base_af = b['attackX'] * (1 + risk * c['riskAttackStep']) * calm
+    unit = dict(
+        id='boss-' + str(len(s['guards'])), kind=b['id'], role=role, name=b['name'], gimmick=b['gimmick'],
+        pickGimmick=s['risk']['bossGimmick'], pos=post, weight=math.floor(b['weight'] * game.row['bossScale'] + .5),
+        baseHealth=c['bossBaseHealth'], baseAttack=c['bossBaseAttack'],
+        healthCoeff=c['bossHealthWeightCoeff'], attackCoeff=c['bossAttackWeightCoeff'],
+        healthScale=1, attackScale=1, baseHealthFactor=base_hf, baseAttackFactor=base_af,
+        healthFactor=1, attackFactor=1, hp=1, traits=[],
+        visionRange=game.rules['guardianCombat']['visionRange'], targetPieceId=None, history=[], lastRoll=None,
+    )
+    if b['kind'] == 'monster':
+        m_scale = max(0.0, game.row.get('bossScale', 1) - 1)
+        unit.update(baseHealth=b['baseHealth'], baseAttack=b['baseAttack'], healthCoeff=0, attackCoeff=0,
+                    baseHealthFactor=1 + m_scale * 0.55, baseAttackFactor=1 + m_scale * 0.45, visionRange=b['visionRange'])
+    unit['healthFactor'] = unit['baseHealthFactor'] * diff['enemyHpScale']
+    unit['attackFactor'] = unit['baseAttackFactor'] * diff['enemyAttackScale']
+    unit['hp'] = game.stats(unit)['maxHp']
+    s['guards'].append(unit)
+    return unit
+
+
 def load_scene(game: Game, key='stack', seed=None):
     if key not in dict(catalog(game.data)): raise ValueError('알 수 없는 장면: ' + key)
     parts = key.split(':'); category = parts[0]; value = parts[1] if len(parts) > 1 else ''
@@ -53,13 +81,18 @@ def load_scene(game: Game, key='stack', seed=None):
             scout['pos'] = '2'
         game.place(g, '4'); game.place(s['groups'][1], '5'); game.grow(s['pieces'][1], 400)
     if key == 'combat':
+        if not game.boss_at('C'):
+            _spawn_guard(game, 'shortcutKeeper', 'shortcut', 'C')
         game.place(g, 'a2', 'diagA')
         game.grow(s['pieces'][0], 1800)
         for plan in s['master']['plans']:
             plan['tiles'] = [dict(pos='C', type='fortune')]
         s['forced'] = 'gae'
     if key == 'finish':
-        game.place(g, 'J'); gate = next(b for b in s['guards'] if b['role'] == 'gate')
+        game.place(g, 'J')
+        gate = next((b for b in s['guards'] if b['role'] == 'gate'), None)
+        if gate is None:
+            gate = _spawn_guard(game, 'finishKeeper', 'gate', 'G')
         game.grow(s['pieces'][0], max(s['target'] + game.config['overflowStep'], math.ceil(game.stats(gate)['maxHp'] / (game.config['pieceAttackWeightCoeff'] * game.config['gateDamageX'])) * 2))
     if key == 'failure':
         s['tosses'] = 1
@@ -80,11 +113,16 @@ def load_scene(game: Game, key='stack', seed=None):
         if marked is not None: s['draw'].remove(marked); s['draw'].append(marked)
     if category == 'boss':
         definition = next((b for b in game.data['guardians'] if b['id'] == value and b['kind'] == 'boss'), None)
-        boss = next(b for b in s['guards'] if b['role'] == ('extra' if definition else 'monster'))
-        if definition:
+        target_role = 'extra' if definition else 'monster'
+        boss = next((b for b in s['guards'] if b['role'] == target_role), None)
+        if boss is None:
+            boss = _spawn_guard(game, value if definition else 'scout', target_role, '4')
+        elif definition:
             old = next(b for b in game.data['guardians'] if b['id'] == boss['kind'])
             boss['healthFactor'] *= definition['healthX'] / old['healthX']; boss['attackFactor'] *= definition['attackX'] / old['attackX']
             boss.update(kind=value, name=definition['name'], gimmick=definition['gimmick'], weight=int(definition['weight'] * game.row['bossScale'] + .5)); boss['hp'] = game.stats(boss)['maxHp']
+        if not definition:
+            s['guards'] = [u for u in s['guards'] if u['role'] != 'monster' or u is boss]
         s['master']['plans'] = [dict(tiles=[], roundTraitId='calm') for _ in s['master']['plans']]
         game.place(g, '1' if value in ('outside', 'detect') else '2')
         boss.update(pos='10' if value == 'outside' else '4', history=[] if value in ('outside', 'detect') else ['3'], targetPieceId=None)

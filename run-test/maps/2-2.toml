@@ -1,0 +1,44 @@
+# 2-2 가시 봉인길
+id = "2-2"
+name = "가시 봉인길"
+size = 6
+start = [5, 5]
+paths = "yut"
+
+[[cell]]
+pos = [3, 2]
+kind = "wall"
+
+[[cell]]
+pos = [3, 5]
+kind = "wall"
+
+[[cell]]
+pos = [4, 0]
+kind = "special"
+special = "well"
+
+[[cell]]
+pos = [1, 1]
+kind = "special"
+special = "fortune"
+
+[[cell]]
+pos = [0, 3]
+kind = "special"
+special = "thorns"
+
+[[cell]]
+pos = [5, 3]
+kind = "enemy"
+enemy = "scout"
+
+[[cell]]
+pos = [0, 1]
+kind = "enemy"
+enemy = "elite"
+
+[[cell]]
+pos = [0, 0]
+kind = "gatekeeper"
+enemy = "tiger"

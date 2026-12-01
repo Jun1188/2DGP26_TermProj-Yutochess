@@ -3,39 +3,45 @@ from copy import deepcopy
 from tests.helpers import scene, ready
 
 class FeatureTests(unittest.TestCase):
+    @staticmethod
+    def _monster(game):
+        return next(b for b in game.state['guards'] if b['role'] == 'monster')
+
     def test_boss_waits_outside_vision_without_rng_consumption(self):
-        g = scene('boss:outside'); b = g.state['guards'][2]; old = (b['pos'], g.state['rng'])
+        g = scene('boss:outside'); b = self._monster(g); old = (b['pos'], g.state['rng'])
         g.enemy_phase()
         self.assertEqual((b['pos'], g.state['rng']), old); self.assertIsNone(b['targetPieceId'])
 
     def test_monster_detects_at_three_edges_and_moves_one_step(self):
         g = scene('boss:detect')
-        monster = g.state['guards'][2]
+        monster = self._monster(g)
         self.assertEqual(len(g.board_path(monster['pos'], '1')) - 1, 3)
         g.enemy_phase()
         self.assertEqual((monster['targetPieceId'], monster['pos']), (0, '3'))
 
     def test_monster_reselects_a_nearer_visible_piece(self):
         g = scene('boss:detect', pieces=2)
-        monster = g.state['guards'][2]
+        monster = self._monster(g)
         monster['targetPieceId'] = 0
         g.place(g.state['groups'][1], '3')
         g.enemy_phase()
         self.assertEqual((monster['targetPieceId'], monster['pos']), (1, '3'))
 
     def test_finished_target_is_replaced(self):
-        g = scene('boss:combat', pieces=2); b = g.state['guards'][2]; b['targetPieceId'] = 0
+        g = scene('boss:combat', pieces=2); b = self._monster(g); b['targetPieceId'] = 0
         g.state['groups'][0]['pos'] = 'END'; g.state['pieces'][0]['settled'] = True
         g.place(g.state['groups'][1], '3'); g.enemy_phase(); self.assertEqual(b['targetPieceId'], 1)
 
     def test_keepers_never_get_enemy_turns(self):
-        g = scene('boss:combat'); before = [(b['id'], b['pos']) for b in g.state['guards'][:2]]
+        g = scene('boss:combat')
+        keepers = [b for b in g.state['guards'] if b['role'] != 'monster']
+        before = [(b['id'], b['pos']) for b in keepers]
         reports = g.enemy_phase()
-        self.assertEqual([(b['id'], b['pos']) for b in g.state['guards'][:2]], before)
+        self.assertEqual([(b['id'], b['pos']) for b in keepers], before)
         self.assertEqual(len(reports), 1)
 
     def test_boss_strikes_first_and_survivor_counters(self):
-        g = scene('boss:combat'); result = g.fight(g.active(), g.state['guards'][2], True)
+        g = scene('boss:combat'); result = g.fight(g.active(), self._monster(g), True)
         self.assertEqual([e['side'] for e in result['events'][:2]], ['enemy', 'player'])
         self.assertGreater(result['player_after'], 0)
 
@@ -74,7 +80,7 @@ class FeatureTests(unittest.TestCase):
         with self.assertRaises(ValueError): g.edit_unit(p, healthScale=float('nan'))
 
     def test_vision_editor_rejects_invalid_values(self):
-        g = scene('boss:detect'); b = g.state['guards'][2]; g.edit_unit(b, visionRange=6)
+        g = scene('boss:detect'); b = self._monster(g); g.edit_unit(b, visionRange=6)
         self.assertEqual(b['visionRange'], 6)
         for value in [-1, 31, 1.5]:
             with self.assertRaises(ValueError): g.edit_unit(b, visionRange=value)
@@ -124,21 +130,24 @@ class FeatureTests(unittest.TestCase):
     def test_yut_board_routes_and_obstacles(self):
         g = scene('round:1')
         self.assertFalse(g.is_grid)
-        self.assertEqual(g.board, g.data['board'])
-        # 전통 윷판의 대각선 지름길을 따라 이동한다.
+        self.assertEqual(g.board['size'], 6)
+        self.assertEqual(g.board['id'], '1-2')
+        # 6x6 전통 윷판의 대각선 지름길을 따라 이동하고, 벽([2,0] = '8')은 통과할 수 없다.
         g.place(g.active(), '5')
         ready(g, 'mo')
         dests = g.destinations()
         self.assertEqual([step['pos'] for step in dests['C']], ['a1', 'a2', 'C'])
-        self.assertNotIn('p5x7', dests)
-        # 2-2(한 변 6칸)의 a2 봉인은 통과할 수 없어 대각선으로 중앙에 닿지 못한다.
+        self.assertNotIn('8', dests)
+        self.assertNotIn('9', dests)
+        # 2-2(6x6)의 a2([3,2]) 벽은 통과할 수 없어 대각선으로 중앙에 닿지 못한다.
         g2 = ready(scene('round:4'), 'mo')
-        self.assertEqual(g2.board, g2.data['boardVariants']['crossBridge'])
-        g2.place(g2.active(), '6')
+        self.assertEqual(g2.board['id'], '2-2')
+        g2.place(g2.active(), '5')
         blocked_dests = g2.destinations()
         self.assertNotIn('C', blocked_dests)
         self.assertIn('a1', blocked_dests)
-        obstacles = set(g2.row['obstacles'])
+        obstacles = set(g2.obstacles)
+        self.assertIn('a2', obstacles)
         self.assertFalse(set(blocked_dests) & obstacles)
         for path in blocked_dests.values():
             self.assertFalse({step['pos'] for step in path} & obstacles)

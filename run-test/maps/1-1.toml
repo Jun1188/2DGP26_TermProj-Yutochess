@@ -1,0 +1,11 @@
+# 1-1 기본판: 정석 윷판 + 정찰병 1체
+id = "1-1"
+name = "기본 윷판"
+size = 6
+start = [5, 5]
+paths = "yut"
+
+[[cell]]
+pos = [5, 3]
+kind = "enemy"
+enemy = "scout"

@@ -1,0 +1,40 @@
+# 1-3 첫째 막 보스전
+id = "1-3"
+name = "첫째 막 성문"
+size = 6
+start = [5, 5]
+paths = "yut"
+
+[[cell]]
+pos = [3, 2]
+kind = "wall"
+
+[[cell]]
+pos = [5, 1]
+kind = "special"
+special = "fortune"
+
+[[cell]]
+pos = [0, 2]
+kind = "special"
+special = "well"
+
+[[cell]]
+pos = [2, 5]
+kind = "special"
+special = "tax"
+
+[[cell]]
+pos = [5, 2]
+kind = "enemy"
+enemy = "scout"
+
+[[cell]]
+pos = "C"
+kind = "boss"
+enemy = "goblin"
+
+[[cell]]
+pos = "G"
+kind = "gatekeeper"
+enemy = "finishKeeper"
