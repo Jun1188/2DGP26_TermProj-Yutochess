@@ -646,10 +646,28 @@ class App:
         finally:
             canvas.SDL_SetRenderDrawBlendMode(canvas.renderer, canvas.SDL_BLENDMODE_NONE)
 
+    def draw_frame9(self, filename, x, y, w, h, corner=.24):
+        """장식 카드 틀을 9분할로 그린다: 모서리는 비율 유지, 변과 가운데만 늘린다."""
+        img = self.load_ui_asset(filename)
+        if img is None or not hasattr(img, 'clip_draw'):
+            return False
+        iw, ih = img.w, img.h
+        c = round(min(iw, ih) * corner)
+        t = max(8, min(round(min(w, h) * .3), round(c * min(w / iw, h / ih))))
+        xs = ((0, c, x, t), (c, iw - 2 * c, x + t, w - 2 * t), (iw - c, c, x + w - t, t))
+        ys = ((0, c, y, t), (c, ih - 2 * c, y + t, h - 2 * t), (ih - c, c, y + h - t, t))
+        for sx, sw, dx, dw in xs:
+            for sy, sh, dy, dh in ys:
+                if dw > 0 and dh > 0:
+                    img.clip_draw(sx, sy, sw, sh, dx + dw / 2, dy + dh / 2, dw, dh)
+        return True
+
     def panel_box(self, x, y, w, h, fill=PANEL, border=EDGE, inner=EDGE):
-        if not self.draw_ui_img('ui-panel-frame.png', x, y, w, h):
-            self.box(x, y, w, h, fill)
-            self.box(x, y, w, h, border, False)
+        # 그림자가 어긋나 들어 있던 패널 이미지 대신 단색 패널을 그린다.
+        self.box(x + 4, y - 4, w, h, (10, 13, 20))
+        self.box(x, y, w, h, (26, 32, 46))
+        self.box(x, y, w, h, EDGE, False)
+        self.box(x + 1, y + h - 2, w - 2, 1, (64, 76, 98))
         if border in (RED, GREEN, BLUE, GOLD):
             self.box(x + w * .12, y + h - 4, min(60, w * .18), 2, border)
 
@@ -1895,11 +1913,13 @@ class App:
             r = s['reward']
             self.text(lx, by + bh - 44, f"{g.row['id']} 완주 정산", GOLD, big=True)
             self.text(lx, by + bh - 92, f"{s['score']:,}점  /  목표 {s['target']:,}점", INK, big=True)
-            self.text(lx, by + bh - 128, f"목표 초과  +{r['overflow']:,}점", GREEN, bold=True)
+            if r['overflow']:
+                self.text(lx, by + bh - 128, f"목표 초과  +{r['overflow']:,}점", GREEN, bold=True)
             if s['roll_detail'] and s['roll_detail'].get('arrival') == 'END':
                 self.text_right(rx, by + bh - 128, f"말 {s['roll_detail']['group']} 완주", INK, bold=True)
             self.box(lx, by + bh - 148, bw - 68, 1, (68, 96, 88))
-            for i, (name, key) in enumerate([('기본 보상', 'base'), ('남은 투척', 'remaining'), ('이자', 'interest'), ('초과 점수 보너스', 'bonus')]):
+            rows = [(n, k) for n, k in [('기본 보상', 'base'), ('남은 투척', 'remaining'), ('이자', 'interest'), ('초과 점수 보너스', 'bonus')] if r[k]]
+            for i, (name, key) in enumerate(rows):
                 y = by + bh - 180 - i * 38
                 self.text(lx, y, name, INK)
                 self.text_right(rx, y, f"+{r[key]}냥", GOLD, bold=True)
@@ -2549,11 +2569,11 @@ class App:
         self.text_right(1194, 793, f"조건 변경 {s['round_rerolls']}회", MUTED)
         self.box(90, 760, 1100, 2, EDGE)
         for slot, card in enumerate(cards):
-            x = 96 + slot * 374
+            x = 74 + slot * 396
             available = card['available']
             accent = GREEN if available else GOLD if card['done'] else MUTED
-            self.draw_ui_img('ui-round-ready.png' if available else 'ui-round-quiet.png', x, 294, 348, 422)
-            self.text(x + 31, 674, f"{card['id']}  {types[card['type']]}", accent, bold=True)
+            self.draw_frame9('ui-round-ready.png' if available else 'ui-round-quiet.png', x - 18, 276, 384, 470)
+            self.text_center(x + 174, 668, f"{card['id']}  {types[card['type']]}", accent, bold=True)
             if not available:
                 status = '완료' if card['done'] else card['unlock']
                 self.draw_ui_img('tile-finish-v2.png' if card['done'] else 'lock-seal.png', x + 149, 518, 50, 50)
@@ -2650,9 +2670,9 @@ class App:
             risk = next(row for row in g.data['riskChoices'] if row['id'] == key)
             tier = min(2, risk['risk'])
             title, color = tiers[tier]
-            x = 90 + idx * 376
+            x = 60 + idx * 416
             hot = x <= self.mouse[0] <= x + 352 and 252 <= self.mouse[1] <= 725
-            self.draw_ui_img('ui-risk-card.png', x, 254, 352, 471)
+            self.draw_frame9('ui-risk-card.png', x - 30, 226, 412, 532)
             self.text(x + 28, 689, title, color, bold=True)
             self.sprite_frame(('well', 'tax', 'thorns')[tier], 'idle', x + 296, 668, 48)
             self.text(x + 28, 639, risk['name'], INK, big=True, max_w=260)
@@ -3146,11 +3166,11 @@ class App:
         kinds = {'stick': '윷', 'deckTrait': '덱 특성', 'pieceTrait': '말 특성', 'charm': '부적'}
         sprite_keys = {'deckTrait': 'deck', 'pieceTrait': 'pawn', 'charm': 'fortune'}
         for slot, offer in enumerate(s['shop'][:3]):
-            x = 96 + slot * 370
+            x = 76 + slot * 392
             product = g.product(offer)
             enabled, reason, where, note, cost = self._shop_offer_status(offer)
             hot = x <= self.mouse[0] <= x + 342 and 396 <= self.mouse[1] <= 741
-            self.draw_ui_img('ui-shelf-card.png', x, 396, 342, 345)
+            self.draw_frame9('ui-shelf-card.png', x - 20, 380, 382, 384)
             kind = offer['kind']
             icon = self.coin_art(product) if kind == 'stick' else sprite_keys[kind]
             self.sprite_frame(icon, 'front' if kind == 'stick' else 'idle', x + 171, 651, 96)
@@ -3605,6 +3625,13 @@ class App:
                     else 'ui-bg-main.png')
         if not self.draw_ui_img(bg_asset, 0, 0, W, H):
             self.box(0, 0, W, H, NAVY)
+        else:  # 장식이 많은 배경은 어둡게 눌러 UI보다 뒤로 물린다
+            from pico2d import pico2d as canvas
+            canvas.SDL_SetRenderDrawBlendMode(canvas.renderer, canvas.SDL_BLENDMODE_BLEND)
+            try:
+                self.p.draw_rectangle(0, 0, W, H, 12, 15, 24, 150, filled=True)
+            finally:
+                canvas.SDL_SetRenderDrawBlendMode(canvas.renderer, canvas.SDL_BLENDMODE_NONE)
         now = time.monotonic()
         context = (self.splash, self.game.state['round'], self.game.state['phase'])
         if context != self.play_context:
