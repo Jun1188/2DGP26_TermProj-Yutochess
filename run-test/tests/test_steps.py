@@ -132,8 +132,8 @@ class StepTests(unittest.TestCase):
         g.set_risk('safe')
         g.start_round()
         g.draw_hand()
-        # 현재 1-2 기본 목표 1300 × 안전 운행 0.9.
-        self.assertEqual((g.row['id'], g.state['target']), ('1-2', 1170))
+        # 현재 1-2 기본 목표 1000 × 안전 운행 0.9.
+        self.assertEqual((g.row['id'], g.state['target']), ('1-2', 900))
         self.assertIn(uid, g.state['hand'] + g.state['draw'])
 
     def test_skip_shop_grants_one_extra_interest(self):

@@ -202,3 +202,93 @@ class FeatureTests(unittest.TestCase):
         self.assertEqual(g.route_options(), ['back'])
         proj = g.preview('back')
         self.assertIsNone(proj['arrival'])
+
+    def test_caught_piece_returns_to_start_with_full_hp_and_round_continues(self):
+        g = scene('round:0')
+        g.state['tosses'] = 5
+        g.place(g.active(), '1')
+        g.state['pieces'][0]['hp'] = 1
+        ready(g, 'do')
+        proj = g.preview('2')
+        self.assertEqual(proj['value']['cell_value'], 0)
+        self.assertEqual(proj['value']['gain'], 0)
+        self.assertTrue(g.commit(proj))
+        grp = g.active()
+        self.assertIsNotNone(grp)
+        self.assertIsNone(grp['pos'])
+        self.assertEqual(grp['history'], [])
+        self.assertFalse(g.state['pieces'][0]['dead'])
+        self.assertEqual(g.state['pieces'][0]['hp'], g.stats(g.state['pieces'][0])['maxHp'])
+        self.assertEqual(g.state['phase'], 'DRAW')
+        self.assertTrue(g.state['events'][-1]['caught'])
+        self.assertFalse(g.state['events'][-1]['win'])
+
+    def test_only_scouts_move_and_avoid_walls_start_join_and_gate(self):
+        g = scene('round:3')  # 2-1: wall at '12', elite at '2', scout at '7'
+        elite = next(b for b in g.state['guards'] if b['kind'] == 'trailScout')
+        scout = next(b for b in g.state['guards'] if b['kind'] == 'scout')
+        elite['pos'] = '4'
+        g.place(g.active(), '5')
+        self.assertEqual(scout['next'], '6')
+        self.assertIsNone(elite['next'])
+        g.enemy_phase()
+        self.assertEqual(elite['pos'], '4')
+        self.assertEqual(scout['pos'], '6')
+        self.assertEqual(scout['next'], '5')
+        # Scout never enters 'J' or 'G'
+        scout['pos'] = '19'
+        for forbidden in ('J', 'G'):
+            g.place(g.active(), forbidden)
+            self.assertIsNone(scout['next'])
+            g.enemy_phase()
+            self.assertEqual(scout['pos'], '19')
+        # Scout never crosses '0'
+        scout['pos'] = '1'
+        g.place(g.active(), '19')
+        self.assertIsNone(scout['next'])
+        g.enemy_phase()
+        self.assertEqual(scout['pos'], '1')
+        # Scout detours around wall '12' rather than entering it
+        scout['pos'] = '11'
+        scout['visionRange'] = 12
+        g.place(g.active(), '13')
+        self.assertEqual(scout['next'], '10')
+        g.enemy_phase()
+        self.assertEqual(scout['pos'], '10')
+
+    def test_master_announces_one_turn_ahead_and_changes_one_tile_every_three_turns(self):
+        g = scene('round:1')  # 1-2 has 2 special tiles
+        before_tiles = deepcopy(g.plan_now()['tiles'])
+        self.assertIsNone(g.state['master_next'])
+        g.state['turn'] = 1
+        self.assertIsNone(g.master_phase())
+        self.assertIsNone(g.state['master_next'])
+        self.assertEqual(g.plan_now()['tiles'], before_tiles)
+        g.state['turn'] = 2
+        res2 = g.master_phase()
+        self.assertEqual(res2['kind'], 'announce')
+        announced = deepcopy(g.state['master_next'])
+        self.assertIsNotNone(announced)
+        self.assertEqual(announced['turn'], 3)
+        self.assertEqual(g.plan_now()['tiles'], before_tiles)
+        g.state['turn'] = 3
+        res3 = g.master_phase()
+        self.assertEqual(res3['kind'], 'apply')
+        self.assertIsNone(g.state['master_next'])
+        after_tiles = g.plan_now()['tiles']
+        changed = [(b, a) for b, a in zip(before_tiles, after_tiles) if b != a]
+        self.assertEqual(len(changed), 1)
+        self.assertEqual((changed[0][1]['pos'], changed[0][1]['type']), (announced['pos'], announced['type']))
+        self.assertNotEqual(changed[0][0]['type'], changed[0][1]['type'])
+        g.state['turn'] = 4
+        self.assertIsNone(g.master_phase())
+        self.assertIsNone(g.state['master_next'])
+        g.state['turn'] = 5
+        g.master_phase()
+        self.assertEqual(g.state['master_next']['turn'], 6)
+        snap5 = deepcopy(g.plan_now()['tiles'])
+        g.state['turn'] = 6
+        g.master_phase()
+        self.assertIsNone(g.state['master_next'])
+        diff6 = [(b, a) for b, a in zip(snap5, g.plan_now()['tiles']) if b != a]
+        self.assertEqual(len(diff6), 1)

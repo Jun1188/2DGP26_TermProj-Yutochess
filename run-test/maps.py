@@ -150,8 +150,8 @@ def _build_yut_skeleton(size: int, start: tuple[int, int]) -> dict:
 def _resolve_pos(pos, size: int, pos_to_id: dict[tuple[int, int], str]) -> tuple[str | None, tuple[int, int] | None]:
     if pos == 'C' or (isinstance(pos, list) and len(pos) == 2 and pos[0] == 2.5 and pos[1] == 2.5):
         return 'C', None
-    if pos == 'G':
-        return 'G', None
+    if pos in ('G', 'J'):
+        return pos, None
     if isinstance(pos, list) and len(pos) == 2 and all(isinstance(v, int) and not isinstance(v, bool) for v in pos):
         col, row = pos[0], pos[1]
         if not (0 <= col < size and 0 <= row < size):
@@ -160,8 +160,8 @@ def _resolve_pos(pos, size: int, pos_to_id: dict[tuple[int, int], str]) -> tuple
     raise ValueError(f'잘못된 칸 좌표 형식: {pos!r}')
 
 
-def is_finish_reachable(board: dict) -> bool:
-    """Return True if a player piece can travel from '0' to 'G' without entering wall nodes."""
+def player_edges(board: dict) -> dict[str, list[str]]:
+    """Build the movement graph matching Game.map_edges(player=True)."""
     walls = set(board.get('obstacles', []))
     edges: dict[str, list[str]] = {n['id']: [] for n in board['nodes']}
     for route in board['routes'].values():
@@ -175,18 +175,30 @@ def is_finish_reachable(board: dict) -> bool:
         if '0' in edges[pos]:
             edges[pos].remove('0')
     edges['J'] = ['G'] if 'J' not in walls and 'G' not in walls else []
+    return edges
 
+
+def unreachable_nodes(board: dict) -> list[str]:
+    """Return non-wall path node IDs (excluding END) unreachable from '0'."""
+    walls = set(board.get('obstacles', []))
+    edges = player_edges(board)
     seen = {'0'}
     queue = deque(['0'])
     while queue:
         cur = queue.popleft()
-        if cur == 'G':
-            return True
         for nxt in edges.get(cur, []):
             if nxt not in seen:
                 seen.add(nxt)
                 queue.append(nxt)
-    return False
+    return [
+        n['id'] for n in board['nodes']
+        if 'aliasOf' not in n and n['id'] != 'END' and n['id'] not in walls and n['id'] not in seen
+    ]
+
+
+def is_finish_reachable(board: dict) -> bool:
+    """Return True if a player piece can travel from '0' to 'G' without entering wall nodes."""
+    return 'G' not in unreachable_nodes(board)
 
 
 def build_board_from_toml(raw: dict, source: str = '') -> dict:
@@ -260,12 +272,14 @@ def build_board_from_toml(raw: dict, source: str = '') -> dict:
             continue
 
         if kind == 'enemy':
+            if node_id in {'0', 'J', 'G', 'END'}:
+                raise ValueError(f'출발(0)·귀환(J)·관문(G) 칸에는 적을 둘 수 없습니다: {cell["pos"]}')
             raw_enemy = str(cell.get('enemy') or 'scout')
             guardian_id = ENEMY_ALIASES.get(raw_enemy, raw_enemy)
             if guardian_id not in VALID_GUARDIANS:
                 raise ValueError(f'지원하지 않는 적 종류: {raw_enemy}')
             entry['enemy'] = raw_enemy
-            if node_id is not None and node_id not in {'0', 'J', 'END'}:
+            if node_id is not None:
                 units.append({'role': 'monster', 'id': guardian_id, 'post': node_id, 'kind': 'enemy', 'enemy': raw_enemy})
                 by_id[node_id]['kind'] = 'enemy'
                 by_id[node_id]['enemy'] = raw_enemy
@@ -273,12 +287,14 @@ def build_board_from_toml(raw: dict, source: str = '') -> dict:
             continue
 
         if kind == 'boss':
+            if node_id in {'0', 'J', 'G', 'END'}:
+                raise ValueError(f'출발(0)·귀환(J)·관문(G) 칸에는 보스를 둘 수 없습니다: {cell["pos"]}')
             raw_enemy = str(cell.get('enemy') or 'reaper')
             guardian_id = ENEMY_ALIASES.get(raw_enemy, raw_enemy)
             if guardian_id not in VALID_GUARDIANS:
                 raise ValueError(f'지원하지 않는 보스 종류: {raw_enemy}')
             entry['enemy'] = raw_enemy
-            if node_id is not None and node_id not in {'0', 'J', 'END'}:
+            if node_id is not None:
                 units.append({'role': 'extra', 'id': guardian_id, 'post': node_id, 'kind': 'boss', 'enemy': raw_enemy})
                 by_id[node_id]['kind'] = 'boss'
                 by_id[node_id]['enemy'] = raw_enemy
@@ -286,14 +302,15 @@ def build_board_from_toml(raw: dict, source: str = '') -> dict:
             continue
 
         if kind == 'gatekeeper':
-            default_gk = 'finishKeeper' if node_id == 'G' else 'shortcutKeeper'
-            raw_enemy = str(cell.get('enemy') or default_gk)
+            if node_id in {'0', 'J', 'G', 'END'}:
+                raise ValueError(f'출발(0)·귀환(J)·관문(G) 칸에는 수문장을 둘 수 없습니다: {cell["pos"]}')
+            raw_enemy = str(cell.get('enemy') or 'shortcutKeeper')
             guardian_id = ENEMY_ALIASES.get(raw_enemy, raw_enemy)
             if guardian_id not in VALID_GUARDIANS:
                 raise ValueError(f'지원하지 않는 수문장 종류: {raw_enemy}')
-            role = 'gate' if node_id == 'G' else ('shortcut' if node_id == 'C' else 'gatekeeper')
+            role = 'shortcut' if node_id == 'C' else 'gatekeeper'
             entry['enemy'] = raw_enemy
-            if node_id is not None and node_id not in {'0', 'J', 'END'}:
+            if node_id is not None:
                 units.append({'role': role, 'id': guardian_id, 'post': node_id, 'kind': 'gatekeeper', 'enemy': raw_enemy})
                 by_id[node_id]['kind'] = 'gatekeeper'
                 by_id[node_id]['enemy'] = raw_enemy
@@ -312,8 +329,11 @@ def build_board_from_toml(raw: dict, source: str = '') -> dict:
         cells=cells_meta,
         source=source,
     )
-    if not is_finish_reachable(board):
+    unreachable = unreachable_nodes(board)
+    if 'G' in unreachable:
         raise ValueError(f'{map_id}: 벽으로 인해 출발에서 완주까지 도달할 수 없습니다.')
+    if unreachable:
+        raise ValueError(f'{map_id}: 벽으로 인해 출발에서 도달할 수 없는 고립 칸이 있습니다: {", ".join(unreachable)}')
     return board
 
 

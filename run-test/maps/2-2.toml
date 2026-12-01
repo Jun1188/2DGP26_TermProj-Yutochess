@@ -10,10 +10,6 @@ pos = [3, 2]
 kind = "wall"
 
 [[cell]]
-pos = [3, 5]
-kind = "wall"
-
-[[cell]]
 pos = [4, 0]
 kind = "special"
 special = "well"

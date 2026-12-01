@@ -1076,7 +1076,7 @@ class App:
             if fx['win']:
                 bv['log'].append(('win', f"{bv['enemy_name']} 격파 · 칸 결과 +{fx['delta']}"))
             else:
-                bv['log'].append(('lose', f"{bv['group_name']} 쓰러짐"))
+                bv['log'].append(('lose', '잡힘! 출발로'))
 
     def advance_animation(self, wager=None):
         if self.action is None:
@@ -1117,6 +1117,8 @@ class App:
             elif fx['type'] == 'tile' and not fx.get('value'):
                 milliseconds = min(520, milliseconds)
         fx['duration'] = milliseconds / 1000
+        if fx['type'] == 'battleEnd' and not fx.get('win'):
+            self.announce('잡힘! 출발로')
         if fx['type'] in ('score', 'tile', 'battleEnd', 'strike'):
             g, s = self.game, self.game.state
             self.metric_before, self.metric_after = self.metric_after, sum(g.weight(group) for group in g.living())
@@ -1218,7 +1220,7 @@ class App:
                 self.box(890, 650, round(320 * value / max(1, fx['before'])), 8, RED)
             self.sprite_frame('impact', 'burst', 1052, 571, 96, progress)
         elif kind == 'battleEnd':
-            self.text(890, 676, '격파' if fx['win'] else '말 쓰러짐', GOLD if fx['win'] else RED, True)
+            self.text(890, 676, '격파' if fx['win'] else '잡힘! 출발로', GOLD if fx['win'] else RED, True)
             if fx['win']:
                 self.text(890, 624, f"칸 결과 +{fx['delta']}", GREEN)
         else:
@@ -1493,6 +1495,13 @@ class App:
                         board_labels.append((x - round(22 * ts), y, sp_lbl, GOLD, (22, 34, 24), GOLD, 'right'))
                     else:
                         board_labels.append((x, y - round(24 * ts), sp_lbl, GOLD, (22, 34, 24), (176, 146, 78), 'center'))
+        mn = self.game.state.get('master_next')
+        if mn and mn.get('pos'):
+            mx, my = self.xy(mn['pos'])
+            if self._in_board_rect(mx, my, 18):
+                mr = round(23 * ts)
+                self.box(mx - mr, my - mr, mr * 2, mr * 2, GOLD, False)
+                self.box(mx - mr + 2, my - mr + 2, mr * 2 - 4, mr * 2 - 4, GOLD, False)
         # Layer 6: Hover/selected route preview path
         if layers.get('path'):
             self.draw_hover_path(layers['path'])
@@ -1531,6 +1540,28 @@ class App:
                 self.buttons.append((dx - hit_r, dy - hit_r, hit_r * 2, hit_r * 2, lambda d=dest: self.pick_destination(d)))
         # Layer 8 + 9: Enemies & Pieces (ground aura under sprite, compact HP bar above)
         if 'bosses' in layers:
+            for b in layers['bosses']:
+                nxt = b.get('next')
+                if b.get('kind') != 'scout' or not nxt:
+                    continue
+                sx, sy = self.xy(b['pos'])
+                nx, ny = self.xy(nxt)
+                if self._in_board_rect(nx, ny, 18):
+                    nr = round(20 * ts)
+                    self.box(nx - nr, ny - nr, nr * 2, nr * 2, CORAL, False)
+                    self.box(nx - nr + 1, ny - nr + 1, nr * 2 - 2, nr * 2 - 2, CORAL, False)
+                    dx, dy = nx - sx, ny - sy
+                    dist = math.hypot(dx, dy)
+                    if dist > 4:
+                        ux, uy = dx / dist, dy / dist
+                        p0, p1 = min(dist * 0.35, 18 * ts), min(dist * 0.35, 20 * ts)
+                        ax, ay = sx + ux * p0, sy + uy * p0
+                        bx, by = nx - ux * p1, ny - uy * p1
+                        self._draw_board_line(ax, ay, bx, by, CORAL)
+                        for side in (-1, 1):
+                            self._draw_board_line(bx, by,
+                                                  bx - 7 * ux - side * 4 * uy,
+                                                  by - 7 * uy + side * 4 * ux, CORAL)
             for idx, b in enumerate(layers['bosses']):
                 x, y = self.xy(b['pos'])
                 x, y, clip = motion_position(b['id'], True, x, y)
@@ -1615,7 +1646,8 @@ class App:
         for dx_b, dy_b, lbl, fg, bg, bd in dest_badges:
             self._draw_board_pill(dx_b, dy_b, lbl, fg=fg, bg=bg, border=bd, align='center')
         # Layer 11: Floating board FX popups (-damage / +score) and combat/finish bursts
-        if action.get('pos') and action.get('type') in ('strike', 'tile', 'score'):
+        if action.get('pos') and (action.get('type') in ('strike', 'tile', 'score')
+                                  or (action.get('type') == 'battleEnd' and not action.get('win'))):
             fx_x, fx_y = self.xy(action['pos'])
             if self._in_board_rect(fx_x, fx_y, 18):
                 drift = 0 if self.reduced else round(progress * 26)
@@ -1624,6 +1656,8 @@ class App:
                     self.draw_ui_img('fx-combat-clash.png', fx_x - bsz / 2, fx_y - bsz / 2, bsz, bsz)
                     if action.get('damage'):
                         self.text_center(fx_x, fx_y + 34 + drift, f"-{action['damage']}", GREEN if action['side'] == 'player' else RED, big=True)
+                elif action['type'] == 'battleEnd':
+                    self.text_center(fx_x, fx_y + 34 + drift, '잡힘! 출발로', RED, big=True)
                 elif action.get('pos') == 'END' and action.get('delta'):
                     bsz = round(68 * ts)
                     self.draw_ui_img('fx-finish-settle.png', fx_x - bsz / 2, fx_y - bsz / 2, bsz, bsz)
@@ -1652,9 +1686,14 @@ class App:
                     event = next(entry for entry in self.game.data['specialTiles'] if entry['id'] == tile['type'])
                     name += ' · ' + event['name']
                 self.text_center((x0 + x1) / 2, y1 - 25, name, INK, small=True, max_w=484)
+            if mn and mn.get('pos'):
+                self.text_center((x0 + x1) / 2, y1 + 18,
+                                 f"{mn['turn']}턴 예고 · {self.label_pos(mn['pos'])} → {mn['name']}",
+                                 GOLD, bold=True, small=True, max_w=x1 - x0 - 40)
         if self.compact:
             return
-        self.text(280, 825, f"보드 {len(self.game.board['nodes'])}칸  ·  특수칸 {len(self.game.plan_now()['tiles'])}개", GOLD)
+        master_note = f"  ·  {mn['turn']}턴 예고 {mn['pos']}→{mn['name']}" if (mn and mn.get('pos')) else ''
+        self.text(280, 825, f"보드 {len(self.game.board['nodes'])}칸  ·  특수칸 {len(self.game.plan_now()['tiles'])}개{master_note}", GOLD)
         living_ids = {i for group in self.game.living() for i in group['ids']}
         for i in range(len(self.game.state['pieces'])):
             selected = active and i in active['ids']
@@ -1792,7 +1831,7 @@ class App:
         y = 565 if s['phase'] != 'MOVE' else 445
         if s['events']:
             e = s['events'][-1]
-            outcome = '격파' if e['boss_after'] == 0 else ('아군 전멸' if e['player_after'] == 0 else '생존')
+            outcome = '격파' if e['boss_after'] == 0 else ('잡힘! 출발로' if e.get('caught') or e['player_after'] == 0 else '생존')
             self.sprite_frame('pawn', 'idle', 1120, y - 42, 67)
             self.sprite_frame('scout', 'idle', 1207, y - 42, 67)
             self.text(900, y, f"{e['boss']} · {outcome}", GREEN if e['boss_after'] == 0 else RED, True)
@@ -1804,7 +1843,8 @@ class App:
         for boss in s['guards']:
             if boss['role'] != 'monster' or boss['hp'] <= 0:
                 continue
-            self.text(900, y, boss['name'] + ' @' + boss['pos'] + ' HP ' + str(boss['hp']), RED)
+            nxt_tag = f" → {boss['next']}" if boss.get('next') else ''
+            self.text(900, y, boss['name'] + ' @' + boss['pos'] + nxt_tag + ' HP ' + str(boss['hp']), RED)
             target = '대기' if boss['targetPieceId'] is None else '말 ' + 'ABCD'[boss['targetPieceId']] + ' 접근'
             self.text(900, y - 20, f"시야 {boss['visionRange']}칸 / {target}", MUTED)
             y -= 45
@@ -3315,7 +3355,8 @@ class App:
         height = max(48, 24 + 24 * len(wrapped))
         nx = (W - 560) // 2
         ny = 620 - lift - height
-        self.panel_box(nx, ny, 560, height, (22, 44, 40), GREEN, (64, 118, 96))
+        border = CORAL if '잡힘' in message else GREEN
+        self.panel_box(nx, ny, 560, height, (22, 44, 40), border, (64, 118, 96))
         cy = ny + height - 22
         for row in wrapped:
             self.text_center(W / 2, cy, row, INK, bold=True, max_w=524)
@@ -3343,7 +3384,7 @@ class App:
         elif kind == 'strike':
             header = f"{bv['exchange']}합 · " + (f"{bv['group_name']} 공격!" if p_strike else f"{bv['enemy_name']} 공격!")
         else:
-            header = f"전투 승리 · {bv['enemy_name']} 격파!" if fx['win'] else f"전투 패배 · {bv['group_name']} 쓰러짐"
+            header = f"전투 승리 · {bv['enemy_name']} 격파!" if fx['win'] else '잡힘! 출발로'
         prefix = 'LUCKY · ' if lucky else ('WARNING · ' if warn else '')
         self.box(420, 666, 440, 30, (143, 99, 24) if lucky else (154, 48, 38))
         self.box(420, 666, 440, 30, GOLD if lucky else (255, 176, 156), False)
@@ -3391,7 +3432,7 @@ class App:
             else:
                 self.sprite_frame('score' if fx['win'] else 'impact', 'burst', 640, 604, 80, progress)
             delta = fx.get('delta', 0)
-            self.text_center(640, 548, f"칸 결과 +{delta}" if fx['win'] else '패배', GOLD if fx['win'] else RED, big=True)
+            self.text_center(640, 548, f"칸 결과 +{delta}" if fx['win'] else '잡힘! 출발로', GOLD if fx['win'] else RED, big=True)
         # Turn-by-turn combat exchange log
         self.box(268, 396, 744, 100, (14, 18, 22))
         self.box(268, 396, 744, 100, (92, 74, 68), False)
