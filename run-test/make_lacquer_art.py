@@ -390,6 +390,606 @@ def main():
         fire(pal, 2, f'flame-box-{name}.png')
 
 
+# The original generator stays available above; v2 only writes the commissioned roles.
+def disc(out, cx, cy, radius, color):
+    for y in range(cy-radius, cy+radius+1):
+        span = math.isqrt(max(0, radius*radius - (y-cy)*(y-cy)))
+        out.rect(cx-span, y, span*2+1, 1, color)
+
+
+HORSE = (
+    '.....#.....', '.....##....', '...#####...', '..#######..',
+    '.###.####..', '##########.', '###..#####.', '.##...####.',
+    '......####.', '.....#####.', '....######.', '...#######.',
+)
+
+
+def horse(out, x, y, colors):
+    for j, row in enumerate(HORSE):
+        for i, ch in enumerate(row):
+            if ch == '#':
+                out.rect(x+i+1, y+j, 1, 1, colors[0])
+    for j, row in enumerate(HORSE):
+        for i, ch in enumerate(row):
+            if ch == '#':
+                out.rect(x+i, y+j, 1, 1, colors[2])
+    out.rect(x+4, y+4, 1, 1, INK)
+    out.rect(x+5, y+1, 1, 2, colors[3])
+    out.rect(x+1, y+5, 2, 1, colors[3])
+    out.line((x+8, y+3), (x+9, y+8), colors[1])
+
+
+def piece_outline(kind, size=24):
+    out = Pixels(size, size)
+    color = SKY[2] if kind == 'hover' else GOLD[2]
+    c, r = size//2, size//2-1
+    disc(out, c, c, r, color)
+    disc(out, c, c, r-1, (0, 0, 0, 0))
+    if kind == 'selected':
+        for x, y in ((c, 0), (0, c), (size-2, c), (c, size-2)):
+            out.rect(x, y, 2, 2, GOLD[3])
+    return out
+
+
+def pawn_disc(colors, state='idle', count=1, phase=0):
+    out = Pixels(24, 24)
+    if state in ('hover', 'selected'):
+        out.paste(piece_outline(state), 0, 0)
+    count = min(4, max(1, count))
+    top_y = 12-(count-1)
+    if phase:
+        top_y -= 1
+    for layer in range(count-1, -1, -1):
+        y = top_y+layer*2
+        disc(out, 12, y+1, 9, INK)
+        disc(out, 12, y, 9, colors[0])
+        disc(out, 12, y-1, 8, colors[1])
+        out.line((6, y+5), (18, y+5), colors[2])
+    disc(out, 12, top_y-1, 8, colors[2])
+    disc(out, 12, top_y-1, 7, INK)
+    out.line((7, top_y-7), (16, top_y-7), colors[3])
+    horse(out, 6, top_y-7, colors)
+    if count > 1:
+        out.rect(8, 20, 9, 3, INK)
+        for i in range(count):
+            out.rect(9+i*2, 21, 1, 1, colors[3])
+    return out
+
+
+def enemy_board(kind, phase=0):
+    out = Pixels(24, 24)
+    bob = phase % 2
+    out.rect(5, 22, 15, 1, INK)
+    if kind == 'goblin':
+        out.poly([(6,20),(7,13),(10,11),(18,11),(22,15),(21,21)], INK)
+        out.rect(9, 14, 10, 6, PANEL)
+        out.rect(9, 16, 10, 1, GOLD[1])
+        out.rect(12, 17, 4, 4, MINT[0])
+        out.rect(8, 21, 4, 1, MINT[1])
+        out.rect(17, 21, 4, 1, MINT[1])
+        # Spikes and long handle keep the club visible beside the head.
+        out.line((4, 19), (2+bob, 5), INK, 3)
+        out.line((5, 19), (3+bob, 5), GOLD[1])
+        out.poly([(1,4+bob),(4,2+bob),(6,5+bob),(6,12),(2,13),(1,10)], INK)
+        out.rect(2, 5+bob, 3, 7, MINT[1])
+        out.rect(2, 5+bob, 1, 6, MINT[2])
+        for yy in (6, 9):
+            out.rect(0, yy+bob, 2, 1, GOLD[2])
+            out.rect(5, yy+bob, 2, 1, GOLD[2])
+        cartouche(out, 8, 5-bob, 13, 10, MINT[0], INK, 3, 0)
+        out.poly([(8,8-bob),(7,3-bob),(10,5-bob),(11,8-bob)], GOLD[2])
+        out.poly([(17,8-bob),(20,2-bob),(20,7-bob),(19,9-bob)], GOLD[2])
+        out.poly([(10,5-bob),(12,2-bob),(14,4-bob),(16,2-bob),(18,5-bob)], INK)
+        out.rect(11, 6-bob, 7, 2, GOLD[1])
+        out.rect(10, 9-bob, 3, 1, MINT[3])
+        out.rect(17, 9-bob, 3, 1, MINT[3])
+        out.rect(13, 11-bob, 4, 2, INK)
+        out.rect(13, 12-bob, 1, 2, GOLD[2])
+        out.rect(16, 12-bob, 1, 2, GOLD[2])
+        out.rect(9, 14, 2, 2, MINT[2])
+    elif kind == 'tiger':
+        out.poly([(3,18),(5,12),(19,12),(22,18),(21,22),(3,22)], INK)
+        out.rect(5, 16, 15, 5, SKY[1])
+        out.line((6, 17), (18, 17), SKY[2])
+        out.line((8, 20), (16, 20), GOLD[2])
+        out.poly([(4,9-bob),(4,3-bob),(8,4-bob),(11,2-bob),(16,3-bob),
+                  (20,2-bob),(21,9-bob),(20,14-bob),(16,17-bob),(8,16-bob),(3,12-bob)], INK)
+        out.poly([(5,5-bob),(8,6-bob),(11,4-bob),(16,5-bob),(19,4-bob),
+                  (20,10-bob),(18,14-bob),(12,16-bob),(6,13-bob)], RED[2])
+        out.rect(5, 4-bob, 2, 3, GOLD[2])
+        out.rect(18, 3-bob, 2, 3, GOLD[2])
+        out.rect(11, 4-bob, 2, 5, INK)
+        out.rect(9, 5-bob, 6, 1, INK)
+        out.line((5, 8-bob), (8, 9-bob), INK)
+        out.line((19, 7-bob), (16, 9-bob), INK)
+        out.rect(7, 9-bob, 3, 1, MINT[2])
+        out.rect(15, 9-bob, 3, 1, MINT[2])
+        out.rect(8, 11-bob, 10, 3, GOLD[2])
+        out.rect(11, 10-bob, 3, 2, RED[1])
+        out.rect(10, 13-bob, 6, 2, INK)
+        out.rect(10, 13-bob, 1, 1, GOLD[2])
+        out.rect(15, 13-bob, 1, 1, GOLD[2])
+        out.rect(5, 11-bob, 2, 1, INK)
+        out.rect(19, 11-bob, 2, 1, INK)
+    else:
+        out.poly([(7,13),(17,13),(20,19+bob),(21,22),(3,22),(4,19+bob)], INK)
+        out.poly([(8,14),(16,14),(19,21),(5,21)], PANEL)
+        out.line((9, 15), (12, 21), GOLD[1])
+        out.line((15, 15), (12, 21), GOLD[1])
+        out.line((5, 20), (8, 18), DUSK)
+        out.line((17, 18), (19, 20), DUSK)
+        out.rect(9, 9+bob, 7, 7, INK)
+        out.poly([(10,9+bob),(15,9+bob),(15,13+bob),(12,16+bob),(10,13+bob)], MINT[1])
+        out.rect(10, 10+bob, 2, 1, MINT[2])
+        out.rect(14, 10+bob, 1, 1, MINT[2])
+        out.rect(12, 13+bob, 2, 1, MINT[0])
+        out.line((8, 9+bob), (8, 17), GOLD[1])
+        out.line((17, 9+bob), (17, 17), GOLD[1])
+        out.poly([(2,7+bob),(7,5+bob),(8,2+bob),(16,2+bob),(17,5+bob),(22,7+bob),(21,9+bob),(3,9+bob)], INK)
+        out.rect(9, 3+bob, 6, 2, NIGHT)
+        out.rect(3, 7+bob, 18, 1, DUSK)
+        out.rect(4, 8+bob, 16, 1, GOLD[1])
+        out.rect(11, 19, 3, 2, GOLD[2])
+    return out
+
+
+def enemy_portrait(kind):
+    out = Pixels(48, 48)
+    if kind == 'goblin':
+        out.poly([(2,46),(3,35),(11,29),(18,28),(34,27),(44,33),(47,46)], INK)
+        out.poly([(6,43),(7,35),(17,31),(32,31),(43,36),(44,46),(6,46)], PANEL)
+        for x in (11, 19, 27, 35):
+            cartouche(out, x, 35, 6, 6, MINT[0], GOLD[1], 1, 0)
+            out.rect(x+2, 37, 2, 1, GOLD[2])
+        out.line((11, 33), (39, 33), GOLD[1], 2)
+        out.poly([(11,17),(14,11),(13,7),(19,9),(23,3),(27,7),(33,4),(34,9),
+                  (41,7),(40,13),(45,16),(42,21),(43,28),(38,34),(21,35),(14,30)], INK)
+        out.poly([(17,15),(22,11),(33,11),(39,16),(40,26),(35,31),(23,32),(17,27)], MINT[0])
+        out.poly([(17,15),(12,13),(11,6),(15,10),(19,11),(22,16)], GOLD[1])
+        out.poly([(18,14),(14,12),(13,8),(17,12),(21,14)], GOLD[2])
+        out.poly([(34,14),(38,10),(41,4),(42,13),(39,18)], GOLD[2])
+        out.rect(23, 10, 10, 4, GOLD[1])
+        out.rect(26, 10, 4, 3, GOLD[2])
+        out.line((18, 18), (24, 20), INK, 2)
+        out.line((38, 18), (32, 20), INK, 2)
+        out.rect(19, 21, 6, 2, MINT[2])
+        out.rect(32, 21, 6, 2, MINT[2])
+        out.rect(20, 21, 3, 1, MINT[3])
+        out.rect(33, 21, 3, 1, MINT[3])
+        out.poly([(27,21),(25,26),(31,26),(30,23)], MINT[1])
+        out.rect(23, 28, 12, 3, INK)
+        out.poly([(24,30),(24,26),(26,29)], GOLD[2])
+        out.poly([(32,30),(34,26),(34,30)], GOLD[2])
+        out.line((7, 41), (5, 7), GOLD[1], 2)
+        cartouche(out, 1, 4, 9, 22, MINT[1], INK, 2, 0)
+        out.rect(3, 6, 2, 17, MINT[2])
+        for y in (8, 14, 20):
+            out.rect(7, y, 2, 2, GOLD[2])
+            out.rect(0, y-1, 2, 2, GOLD[2])
+        out.rect(4, 33, 5, 4, MINT[1])
+    elif kind == 'tiger':
+        out.poly([(1,46),(2,31),(10,27),(38,27),(46,32),(47,47)], INK)
+        out.poly([(3,44),(4,33),(12,29),(36,29),(44,34),(45,46)], SKY[1])
+        for x in (5, 34):
+            cartouche(out, x, 33, 9, 10, SKY[1], GOLD[2], 3, 0)
+            out.line((x+2, 35), (x+6, 35), SKY[2])
+            out.line((x+6, 35), (x+6, 39), SKY[2])
+            out.rect(x+3, 38, 2, 2, GOLD[2])
+        out.poly([(6,13),(5,4),(13,6),(18,3),(24,1),(30,4),(34,6),(42,3),
+                  (43,13),(46,20),(41,31),(33,35),(15,35),(7,30),(3,23)], INK)
+        out.poly([(8,13),(7,6),(13,9),(19,6),(25,4),(31,7),(35,9),(41,6),
+                  (40,14),(43,21),(39,29),(32,32),(16,32),(9,28),(6,22)], GOLD[1])
+        out.poly([(10,15),(15,10),(24,7),(33,11),(38,15),(39,24),(34,29),(16,29),(9,23)], RED[2])
+        out.rect(8, 7, 3, 5, GOLD[2])
+        out.rect(37, 7, 3, 5, GOLD[2])
+        for yy, span in ((9,5),(12,4),(15,2)):
+            out.rect(24-span, yy, span*2+1, 1, INK)
+        out.rect(23, 8, 2, 10, INK)
+        for x, direction in ((9,1),(38,-1)):
+            out.line((x, 15), (x+direction*5, 18), INK, 2)
+            out.line((x-1, 21), (x+direction*4, 22), INK)
+            out.line((x, 25), (x+direction*3, 25), INK)
+        out.rect(13, 19, 7, 2, INK)
+        out.rect(29, 19, 7, 2, INK)
+        out.rect(15, 19, 4, 1, MINT[2])
+        out.rect(30, 19, 4, 1, MINT[2])
+        out.poly([(15,23),(21,22),(24,25),(27,22),(34,23),(34,27),(29,29),(19,29),(14,26)], GOLD[2])
+        out.poly([(21,22),(27,22),(25,25),(23,25)], RED[1])
+        out.rect(20, 27, 10, 4, INK)
+        out.rect(20, 27, 2, 2, GOLD[2])
+        out.rect(28, 27, 2, 2, GOLD[2])
+        out.rect(23, 30, 4, 1, RED[1])
+        out.poly([(16,33),(24,37),(33,33),(30,39),(24,41),(18,38)], GOLD[2])
+        out.rect(22, 39, 4, 5, INK)
+        out.rect(23, 40, 2, 3, GOLD[2])
+    else:
+        out.poly([(1,47),(4,34),(14,29),(34,29),(44,35),(47,47)], INK)
+        out.poly([(4,46),(7,36),(15,32),(23,43),(33,32),(41,36),(44,46)], PANEL)
+        out.poly([(15,30),(24,39),(33,30),(31,37),(24,45),(18,38)], GOLD[1])
+        out.poly([(17,31),(24,38),(31,31),(29,37),(24,42),(20,37)], NIGHT)
+        out.poly([(14,15),(34,15),(33,28),(28,34),(21,34),(15,29)], INK)
+        out.poly([(17,16),(31,16),(31,26),(27,31),(22,31),(18,27)], MINT[1])
+        out.poly([(19,17),(23,17),(22,25),(20,27),(18,24)], MINT[2])
+        out.rect(18, 20, 5, 2, INK)
+        out.rect(27, 20, 4, 2, INK)
+        out.rect(19, 20, 3, 1, MINT[2])
+        out.rect(28, 20, 2, 1, MINT[2])
+        out.line((25, 21), (24, 26), MINT[0])
+        out.rect(22, 28, 7, 1, MINT[0])
+        out.rect(23, 30, 5, 1, MINT[0])
+        out.line((14, 17), (15, 34), GOLD[1])
+        out.line((35, 17), (34, 34), GOLD[1])
+        out.poly([(1,14),(12,9),(14,3),(18,1),(31,1),(34,4),(35,9),(47,14),(45,18),(4,18)], INK)
+        out.poly([(15,4),(18,2),(30,2),(33,5),(33,10),(15,10)], NIGHT)
+        out.rect(17, 3, 13, 1, DUSK)
+        out.line((4, 14), (44, 14), DUSK)
+        out.line((5, 17), (43, 17), GOLD[1])
+        for x, y in ((8,38),(34,38),(12,43),(36,44)):
+            out.line((x,y), (x+5,y), DUSK)
+            out.rect(x+2, y-1, 2, 1, RIM)
+        out.rect(22, 42, 5, 5, GOLD[1])
+        out.rect(23, 43, 3, 3, GOLD[2])
+        out.rect(24, 44, 1, 1, INK)
+    return out
+
+
+NODE_ICONS = {
+    'start': ('#.....#','#######','.#...#.','.#...#.','.#...#.','.#...#.','##...##'),
+    'gate': ('..###..','.#####.','#######','.#...#.','.#.#.#.','.#.#.#.','##...##'),
+    'finish': ('..#.#..','.#####.','..###..','...#...','...#...','..###..','.#####.'),
+    'special': ('...#...','.#.#.#.','..###..','#######','..###..','.#.#.#.','...#...'),
+    'normal': ('.......','.......','..###..','..###..','..###..','.......','.......'),
+    'extra': ('.......','...#...','...#...','.#####.','...#...','...#...','.......'),
+    'branch': ('#.....#','##...##','#.#.#.#','...#...','...#...','...#...','...#...'),
+    'blocked': ('#.....#','.#...#.','..#.#..','...#...','..#.#..','.#...#.','#.....#'),
+    'bridge': ('.......','..###..','.#...#.','#.....#','#.#.#.#','#.#.#.#','.......'),
+    'shortcut': ('...#...','..###..','.#####.','...#...','..###..','...#...','.......'),
+    'hazard': ('...#...','..###..','..#.#..','.#...#.','.#.#.#.','#######','.......'),
+    'favored': ('#.....#','##...##','.##.##.','..###..','...#...','...#...','.......'),
+}
+
+
+def node_disc(kind, colors):
+    out = Pixels(16, 16)
+    disc(out, 8, 9, 7, INK)
+    disc(out, 8, 8, 7, GOLD[1])
+    disc(out, 8, 7, 7, GOLD[2])
+    disc(out, 8, 7, 6, GOLD[0])
+    disc(out, 8, 7, 5, colors[0])
+    out.line((5, 2), (11, 2), colors[1])
+    for j, row in enumerate(NODE_ICONS[kind]):
+        for i, ch in enumerate(row):
+            if ch == '#':
+                out.rect(5+i, 4+j, 1, 1, colors[2])
+    out.rect(5, 13, 7, 1, GOLD[1])
+    return out
+
+
+def candidate_ring(phase=0, size=24):
+    out = Pixels(size, size)
+    c, r = size//2, size//2-2
+    disc(out, c, c, r, MINT[1])
+    disc(out, c, c, r-1, MINT[2 if phase == 0 else 3])
+    disc(out, c, c, r-2, (0, 0, 0, 0))
+    for x, y in ((c,1),(1,c),(size-3,c),(c,size-3)):
+        out.rect(x, y, 2, 2, MINT[3 if phase == 0 else 1])
+    return out
+
+
+def route_strip(kind):
+    out = Pixels(96, 24)
+    width, color = {'outer': (2, SKY[1]), 'fast': (3, MINT[2]), 'detour': (1, GOLD[1])}[kind]
+    for frame, (a, b) in enumerate((((0,12),(23,12)),((12,0),(12,23)),((0,0),(23,23)),((0,23),(23,0)))):
+        cell = Pixels(24, 24)
+        # Center every stroke; dashed detours remain readable without a colour cue.
+        for i in range(24):
+            if kind == 'detour' and i % 7 >= 4:
+                continue
+            x = round(a[0]+(b[0]-a[0])*i/23)
+            y = round(a[1]+(b[1]-a[1])*i/23)
+            cell.rect(x-width//2, y-width//2, width, width, color)
+        if kind == 'fast':
+            cell.line(a, b, MINT[3])
+        out.paste(cell, frame*24, 0)
+    return out
+
+
+def lacquer_card(w, h, slot=False):
+    out = Pixels(w, h)
+    cartouche(out, 1, 1, w-3, h-4, INK, INK, 5, 2)
+    cartouche(out, 2, 2, w-5, h-7, NIGHT, RIM, 4, 0)
+    cartouche(out, 4, 4, w-9, h-11, PANEL if slot else INK, DUSK, 3, 0)
+    for x, y, dx, dy in ((4,4,1,1),(w-6,4,-1,1),(4,h-10,1,-1),(w-6,h-10,-1,-1)):
+        out.poly([(x,y),(x+dx*10,y),(x+dx*10,y+dy*2),(x+dx*3,y+dy*2),
+                  (x+dx*3,y+dy*8),(x,y+dy*8)], GOLD[1])
+        out.line((x,y), (x+dx*8,y), GOLD[2])
+        out.line((x,y), (x,y+dy*6), GOLD[2])
+        out.rect(x+dx*3, y+dy*3, 2, 2, GOLD[2])
+    for y in range(17, h-15, 12):
+        out.rect(5, y, 1, 1, MINT[2])
+        out.rect(w-7, y, 1, 1, SKY[2])
+    return out
+
+
+def shop_counter():
+    out = Pixels(320, 100)
+    # A cropped stall keeps the open counter useful as a UI background strip.
+    out.rect(6, 7, 308, 70, INK)
+    out.rect(12, 10, 296, 64, NIGHT)
+    for x in (13, 302):
+        out.rect(x, 3, 5, 84, GOLD[0])
+        out.rect(x, 3, 1, 84, GOLD[1])
+    out.rect(3, 3, 314, 6, GOLD[0])
+    out.rect(3, 3, 314, 1, GOLD[1])
+    for x in range(23, 300, 44):
+        pal = (MINT, RED, SKY, GOLD)[(x//44) % 4]
+        out.rect(x+3, 9, 1, 7, GOLD[1])
+        cartouche(out, x-1, 17, 11, 14, pal[1], INK, 3, 0)
+        out.rect(x+1, 19, 7, 10, pal[2])
+        out.rect(x+2, 21, 5, 5, pal[3])
+        out.rect(x+1, 32, 6, 1, GOLD[1])
+        out.rect(x+3, 33, 1, 4, pal[1])
+    out.rect(8, 50, 304, 7, PANEL)
+    out.rect(9, 50, 302, 1, GOLD[1])
+    out.rect(10, 57, 300, 32, INK)
+    out.rect(13, 60, 294, 23, GOLD[1])
+    out.rect(14, 61, 292, 21, NIGHT)
+    for x in (31, 126, 221):
+        cartouche(out, x, 44, 69, 12, INK, GOLD[1], 3, 0)
+        out.rect(x+3, 46, 63, 7, NIGHT)
+    for x in (15, 299):
+        out.rect(x, 58, 5, 5, GOLD[2])
+        out.rect(x, 81, 5, 7, GOLD[2])
+    stamp(out, 'diamond', 155, 68, GOLD[1])
+    out.rect(6, 90, 308, 6, GOLD[0])
+    out.rect(6, 90, 308, 1, GOLD[1])
+    return out
+
+
+def score_base(colors):
+    out = Pixels(52, 33)
+    cartouche(out, 1, 1, 50, 30, INK, GOLD[1], 4, 1)
+    cartouche(out, 3, 3, 46, 26, INK, colors[1], 3, 0)
+    out.rect(8, 7, 36, 19, INK)
+    for x, y in ((4,4),(46,4),(4,27),(46,27)):
+        out.rect(x, y, 2, 2, GOLD[2])
+    return out
+
+
+def score_flames(colors, tier=2, overlay=False):
+    out = Pixels(72*4, 49)
+    for frame in range(4):
+        cell = Pixels(72, 49)
+        if not overlay:
+            cell.paste(score_base(colors), 10, 8)
+        for edge in range(4):
+            length = 52 if edge < 2 else 29
+
+            def flame_poly(points, color):
+                transformed = []
+                for u, depth in points:
+                    transformed.append((10+u, 9-depth) if edge == 0 else
+                                       (10+u, 38+depth) if edge == 1 else
+                                       (11-depth, 10+u) if edge == 2 else (60+depth, 10+u))
+                cell.poly(transformed, color)
+
+            flame_poly([(0,0),(length,0),(length,2),(0,2)], colors[1])
+            for i, u in enumerate(range(3, length-2, 7)):
+                beat = (i*3+frame*2+edge) % 5
+                height = min(7, 2+tier+(beat*(tier+1))//3)
+                curl = (-2,-1,2,1)[(i+frame+edge) % 4]
+                flame_poly([(u-3,0),(u+3,0),(u+2,height//2),
+                            (u+curl+1,height-1),(u+curl,height),
+                            (u+curl-1,height-2),(u-1,height//2)], colors[1])
+                flame_poly([(u-2,0),(u+2,0),(u+1,height//2),
+                            (u+curl,height-1),(u-1,2)], colors[2])
+                flame_poly([(u-1,0),(u+1,0),(u,height//2+1)], colors[3])
+                if beat == 4 and tier > 1:
+                    flame_poly([(u+curl, height+1),(u+curl+1,height+1),
+                                (u+curl+1,height+2),(u+curl,height+2)], colors[2])
+        # The glyph rectangle is untouched in both base and overlay variants.
+        out.paste(cell, frame*72, 0)
+    return out
+
+
+SHEET_FONT = {
+    'A':'010/101/111/101/101','B':'110/101/110/101/110','C':'011/100/100/100/011',
+    'D':'110/101/101/101/110','E':'111/100/110/100/111','F':'111/100/110/100/100',
+    'G':'011/100/101/101/011','H':'101/101/111/101/101','I':'111/010/010/010/111',
+    'J':'001/001/001/101/010','K':'101/101/110/101/101','L':'100/100/100/100/111',
+    'M':'101/111/111/101/101','N':'101/111/111/111/101','O':'010/101/101/101/010',
+    'P':'110/101/110/100/100','Q':'010/101/101/111/011','R':'110/101/110/101/101',
+    'S':'011/100/010/001/110','T':'111/010/010/010/010','U':'101/101/101/101/111',
+    'V':'101/101/101/101/010','W':'101/101/111/111/101','X':'101/101/010/101/101',
+    'Y':'101/101/010/010/010','Z':'111/001/010/100/111','0':'111/101/101/101/111',
+    '1':'010/110/010/010/111','2':'110/001/010/100/111','3':'110/001/010/001/110',
+    '4':'101/101/111/001/001','5':'111/100/110/001/110','6':'011/100/111/101/111',
+    '7':'111/001/010/010/010','8':'111/101/111/101/111','9':'111/101/111/001/110',
+    '-':'000/000/111/000/000','.':'000/000/000/000/010','/':'001/001/010/100/100',
+    '+':'000/010/111/010/000',':':'000/010/000/010/000',
+}
+
+
+def sheet_label(out, text, x, y, scale=1, color=SKY[2]):
+    for ch in text.upper():
+        for j, row in enumerate(SHEET_FONT.get(ch, '000/000/000/000/000').split('/')):
+            for i, bit in enumerate(row):
+                if bit == '1':
+                    out.rect(x+i*scale, y+j*scale, scale, scale, color)
+        x += 4*scale
+
+
+def v2_main():
+    review = DESIGN.parent / 'art-review'
+    review.mkdir(parents=True, exist_ok=True)
+    written, gallery = [], []
+
+    def emit(name, image, role, old=None, show=True):
+        image.save(name, scale=2)
+        display = Pixels(image.w*2, image.h*2)
+        display.paste(image, 0, 0, 2)
+        colors = {tuple(image.data[i:i+3]) for i in range(0, len(image.data), 4) if image.data[i+3]}
+        written.append((name, display.w, display.h, role, len(colors), old))
+        if show:
+            gallery.append((name, display))
+        return display
+
+    ramps = (('gold', GOLD), ('mint', MINT), ('sky', SKY), ('red', RED))
+    pieces = Pixels(24*6, 24*4)
+    for row, (name, pal) in enumerate(ramps):
+        for col, (state, count) in enumerate((('idle',1),('hover',1),('selected',1),('idle',2),('idle',3),('idle',4))):
+            pieces.paste(pawn_disc(pal, state, count), col*24, row*24)
+    emit('pieces-disc-v2.png', pieces, '말 4색 / 열: 기본·호버·선택·2개·3개·4개 / 48×48 셀')
+    emit('fx-piece-hover.png', piece_outline('hover'), '말 호버 외곽선 / 내부 투명')
+    emit('fx-piece-selected.png', piece_outline('selected'), '말 선택 외곽선 / 내부 투명')
+
+    for key in ('goblin', 'tiger', 'reaper'):
+        idle = Pixels(48, 24)
+        for frame in range(2):
+            idle.paste(enemy_board(key, frame), frame*24, 0)
+        emit(f'enemy-{key}-idle.png', idle, '적 보드 대기 2프레임 / 각 48×48')
+        emit(f'enemy-{key}-portrait.png', enemy_portrait(key), '적 흉상 초상화 / 96×96')
+
+    data = json.loads((DESIGN / 'game-data.json').read_text(encoding='utf-8-sig'))
+    # Keep the existing five rows and eight frames for current readers.
+    for key, pal in (('pawn',MINT),('scout',SKY),('trailScout',GOLD),
+                     ('goblin',None),('tiger',None),('reaper',None)):
+        entry = data['presentation']['sprites']['objects'][key]
+        rows = entry['clips']
+        image = Pixels(max(v['frames'] for v in rows.values())*24, (max(v['row'] for v in rows.values())+1)*24)
+        for clip, values in rows.items():
+            for frame in range(values['frames']):
+                phase = (frame*2//values['frames']) % 2
+                pose = pawn_disc(pal, phase=phase if clip == 'move' else 0) if pal else enemy_board(key, phase)
+                cell = Pixels(24, 24)
+                dx = (0,1,2,1,0,-1,0,0)[frame % 8] if clip == 'attack' else -1 if clip == 'hit' and phase == 0 else 0
+                dy = phase if clip == 'move' else 0
+                if clip == 'defeat':
+                    # Fade in whole grid cells, without adding blended palette colours.
+                    for yy in range(pose.h):
+                        if yy % 4 < min(4, frame//2):
+                            pose.rect(0, yy, pose.w, 1, (0,0,0,0))
+                cell.paste(pose, dx, dy)
+                image.paste(cell, frame*24, values['row']*24)
+        name = 'sprites/'+Path(entry['file']).name
+        emit(name, image, f'기존 {key} 동작 시트 / 행·프레임 메타데이터 유지', name)
+
+    node_files = {
+        'tile-normal-v2.png': ('normal',STONE), 'tile-corner-v2.png': ('special',SKY),
+        'tile-blocked-v2.png': ('blocked',RED), 'tile-bridge-v2.png': ('bridge',SKY),
+        'tile-shortcut-v2.png': ('shortcut',MINT), 'tile-special-v2.png': ('special',MINT),
+        'tile-event-v2.png': ('special',GOLD), 'tile-center-v2.png': ('special',SKY),
+        'tile-gate-v2.png': ('gate',SKY), 'tile-finish-v2.png': ('finish',RED),
+        'tile-hazard-v2.png': ('hazard',RED), 'tile-favored-v2.png': ('favored',MINT),
+        'tile-start-v2.png': ('start',MINT), 'tile-extra-v2.png': ('extra',SKY),
+        'tile-branch-v2.png': ('branch',MINT),
+    }
+    new_nodes = {'tile-start-v2.png','tile-extra-v2.png','tile-branch-v2.png'}
+    for name, (kind, pal) in node_files.items():
+        emit(name, node_disc(kind, pal), '보드 노드 픽토그램: '+kind, None if name in new_nodes else name)
+    reach = Pixels(48, 24)
+    for frame in range(2):
+        reach.paste(candidate_ring(frame), frame*24, 0)
+    emit('tile-candidate-ring-v2.png', reach, '도달 후보 투명 링 2프레임 / 각 48×48')
+    emit('fx-dest-ring.png', candidate_ring(size=18), '기존 도착 후보 링 / 투명 중심', 'fx-dest-ring.png')
+    for kind, role in (('outer','외곽길 / 4px 청색 실선'),('fast','빠른길 / 6px 민트 실선+밝은 중심'),('detour','우회길 / 2px 황동 점선')):
+        emit(f'route-{kind}-segments.png', route_strip(kind), role+' / 열: 가로·세로·하향대각·상향대각')
+
+    for name, pal in (('blue',SKY), ('red',RED)):
+        base = f'ui-score-{name}.png'
+        emit(base, score_base(pal), '점수판 정적 바탕 / 숫자 영역 INK 단색', base)
+        full = f'flame-box-{name}.png'
+        emit(full, score_flames(pal), '점수판+네 변 불꽃 / 4프레임 / 각 144×98', full)
+        for tier in (1,2,3):
+            emit(f'flame-box-{name}-{tier}.png', score_flames(pal, tier), f'점수판+네 변 불꽃 강도 {tier} / 4프레임')
+            overlay = f'flame-overlay-{name}-{tier}.png'
+            emit(overlay, score_flames(pal, tier, True), f'네 변 불꽃 투명 오버레이 강도 {tier} / 4프레임', overlay)
+
+    emit('ui-shop-counter.png', shop_counter(), '등롱 상점 카운터 배경 스트립 / 3개 진열 구획')
+    emit('ui-shop-slot.png', lacquer_card(64,48,True), '상점 아이템 슬롯 판 / 흑칠·황동')
+    emit('ui-shelf-card.png', lacquer_card(79,78,True), '기존 상점 진열 카드 / 슬롯 판과 동일 재료', 'ui-shelf-card.png')
+    emit('ui-card-surface.png', lacquer_card(80,96), '카드 프레임 / 흑칠·황동 모서리 / 중앙 INK 단색', 'ui-card-surface.png')
+
+    # Shelf packing keeps every emitted PNG visible at exactly 2x native size.
+    width, x, y, row_h = 1024, 24, 104, 0
+    placements = []
+    for name, image in gallery:
+        block_w = max(image.w+20, len(name)*4+12)
+        if x+block_w > width-24:
+            x, y, row_h = 24, y+row_h+24, 0
+        placements.append((name,image,x,y))
+        row_h = max(row_h, image.h+20)
+        x += block_w
+    contact = Pixels(width, y+row_h+28)
+    contact.rect(0,0,contact.w,contact.h,NIGHT)
+    sheet_label(contact, 'YUTOCHESS / LACQUER V2', 24, 16, 3, GOLD[2])
+    sheet_label(contact, 'CODE PIXELS / NATIVE ASSETS X2 / NIGHT BACKGROUND', 24, 42)
+    for n, (name, pal) in enumerate(ramps):
+        xx = 24+n*160
+        sheet_label(contact, name, xx, 62)
+        for i, color in enumerate(pal):
+            contact.rect(xx+i*24, 73, 22, 10, color)
+    for name, image, xx, yy in placements:
+        sheet_label(contact, name, xx, yy)
+        contact.paste(image, xx, yy+12)
+    contact.save(review / 'lacquer-v2-sheet.png', scale=2)
+
+    lines = [
+        '# 윷토체스 흑칠 픽셀 아트 v2', '',
+        '사용자 승인 범위의 코드 드로잉이다. 외부 이미지·폰트·라이브러리를 사용하지 않는다. 기존 Pixels 클래스와 팔레트 상수를 그대로 사용한다.', '',
+        '재생성: `python run-test/make_lacquer_art.py`. 이번 실행은 PNG와 이 문서만 생성한다. 기존 main 함수는 보존하며 진입점은 v2_main이다.', '',
+        '## 참조와 적용', '',
+        '| Meshy 참조 | 적용한 형태·모티프 |', '|---|---|',
+        '| pieces/image_0.png | 원형 말, 말머리 문장, 금·민트·청·적 4색 |',
+        '| enemies/image_0.png | 방망이·뿔 도깨비, 줄무늬 호랑이 수호자, 검은 갓 저승사자 |',
+        '| tiles/image_0.png | 황동 테두리 원반, 문·분기 등 픽토그램. 글자는 그리지 않음 |',
+        '| shop/image_0.png | 등롱·흑칠 카운터·3개 진열 구획 |',
+        '| cardframe/image_0.png | 어두운 칠 표면과 황동 모서리, 민트·청색 작은 상감 |',
+        '| scorebox/image_0.png | 청·적 점수 상자와 가장자리 불꽃. 숫자 공간은 평면으로 재구성 |', '',
+        '참조 이미지의 회색 배경·검은 결손·노이즈는 복사하지 않았다. 베이지·한지 배경은 사용하지 않는다. LIGHT 상수는 v2에서 사용하지 않는다. GOLD는 금속 장식과 금색 말·호랑이 강조에 사용한다.', '',
+        '## 격자·시트 계약', '',
+        '- 모든 v2 에셋은 논리 픽셀 1개를 2×2 불투명 픽셀로 저장한다. 안티앨리어싱·반투명·보간은 없다.',
+        '- 말 시트: 288×192. 행은 GOLD, MINT, SKY, RED. 열은 기본, 호버, 선택, 2개 겹침, 3개 겹침, 4개 겹침. 각 셀 48×48. 겹침 개수는 아래쪽 점으로도 구분한다.',
+        '- 적 대기 시트: 96×48, 왼쪽부터 대기 0·1. 초상화: 96×96. 기존 Play 시트는 384×240과 5행·8프레임을 유지한다. 행은 game-data.json의 clips.row를 따른다.',
+        '- 기존 말 연결: pawn=MINT, scout=SKY, trailScout=GOLD. RED 말은 통합 시트에 제공하며 연결 코드는 수정하지 않는다.',
+        '- 노드 32×32. 분기는 Y 모양, 추가 칸은 + 픽토그램, 완주는 트로피, 출발·관문은 서로 다른 문 형태다.',
+        '- 경로 시트: 192×48, 각 셀 48×48. 가로·세로·하향대각·상향대각 순. 외곽길 4px 청색 실선, 빠른길 6px 민트 실선과 밝은 중심, 우회길 2px 황동 점선.',
+        '- 점수 바탕 104×66, 불꽃 스트립 576×98 = 144×98 셀 4개. 기존 종횡비와 프레임 수를 유지하고 해상도만 2배로 맞췄다.',
+        '- 불꽃 상·하·좌·우 모두 프레임마다 패턴이 바뀐다. 강도 1~3은 불꽃 길이만 바꾼다. 셀 내부 x=36..107, y=30..67은 INK 단색이며 오버레이에서는 투명하다.',
+        '- 카드 중앙은 INK 단색 불투명 바탕이다. 투명 창이 필요한 렌더러는 별도 마스크가 필요하다.',
+        f'- 종합 시트: {contact.w*2}×{contact.h*2}. 모든 생성 에셋을 원본 PNG의 정확히 2배로 NIGHT 위에 합성했다. 영문 파일 라벨은 검토 시트에만 표시한다.', '',
+        '## 팔레트', '',
+        '색 수는 투명색을 제외한 실제 RGB 수다. 적은 보드 2프레임·초상화 각각 10색 이하로 그린다. 위상 변화는 기존 색만 사용한다.', '',
+        '| 상수 | RGB 또는 RGB 램프 |', '|---|---|',
+    ]
+    for name in ('INK','NIGHT','PANEL','RIM','DUSK','GOLD','MINT','SKY','RED','STONE'):
+        lines.append(f'| {name} | `{globals()[name]}` |')
+    lines += ['', '## 기록한 파일', '',
+              '루트 경로는 `docs/detailed-design/assets/lacquer/`다. 아래 표는 이번 실행에서 기록한 전체 PNG 목록이다.', '',
+              '| 파일 | 크기 px | 색 수 | 역할 |', '|---|---:|---:|---|']
+    for name, w, h, role, count, old in written:
+        lines.append(f'| `{name}` | {w}×{h} | {count} | {role} |')
+    lines += ['', '추가 산출물: `run-test/make_lacquer_art.py`, `docs/art-review/lacquer-v2-sheet.png`, `docs/art-review/lacquer-v2.md`.', '',
+              '## 기존 이름 → 새 결과', '', '| 기존 경로 | 기록 경로 |', '|---|---|']
+    for name, w, h, role, count, old in written:
+        if old:
+            lines.append(f'| `{old}` | `{name}` (같은 이름으로 교체) |')
+    lines += ['', '나머지 표 항목은 새 파일이다. 기존 파일을 삭제하지 않는다. 요청 밖의 배경·버튼·기타 효과·윷·수문장 시트는 다시 생성하지 않는다.', '',
+              '## 수행 범위와 사용자 확인', '',
+              '- 수행: 코드 드로잉, PNG 재생성, 픽셀 산출물의 종합 시트 작성.',
+              '- 미수행: 게임 연결 코드·메타데이터 수정, 게임 실행, 빌드, 테스트, 커밋.',
+              '- 보호 범위: app.py, boxing-game.js, engine.py, boxing-core.js, game-data.json은 수정하지 않았다. 다른 에이전트의 보드 작업은 보존한다.',
+              '- 새 파일은 제공 상태다. 현재 코드에 이름이 없는 적 초상화·말 통합 시트·경로·상점 스트립은 보드 담당 에이전트가 연결해야 한다.',
+              '- 현재 app.py에는 선택적 v2 파일 우선 탐색이 있다. 해당 선택 파일이 나중에 추가되면 같은 역할의 기존 이름 PNG보다 우선할 수 있다. 이 작업에서는 별칭이나 연결 코드를 만들지 않는다.',
+              '- 사용자가 확인할 항목: 48px에서 말머리·방망이·줄무늬·갓 구분, 선택 외곽선과 후보 링 겹침, 4프레임 불꽃의 네 변 움직임, 숫자·카드 본문 가독성, 기존 시트 클립 방향.',
+              '- 삭제 후보 임시 파일: 없음. 참조 이미지와 기존 리소스는 보존한다.', '']
+    (review / 'lacquer-v2.md').write_text('\n'.join(lines), encoding='utf-8-sig')
+    print(f'Wrote {len(written)} asset PNGs; contact sheet {contact.w*2}x{contact.h*2}; Korean notes.')
+    for name, w, h, role, count, old in written:
+        if name.startswith('enemy-'):
+            print(f'{name}: {w}x{h}, {count} colours')
+
+
 if __name__ == '__main__':
-    main()
+    v2_main()
 
