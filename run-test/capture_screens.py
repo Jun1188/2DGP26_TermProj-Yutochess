@@ -60,6 +60,8 @@ def boot():
     app = App()
     app.p = p
     p.open_canvas(W, H, sync=False)
+    import sdl2
+    sdl2.SDL_SetHint(b'SDL_RENDER_SCALE_QUALITY', b'0')
     if not pp.renderer:  # dummy 드라이버: 가속 렌더러가 NULL이면 소프트웨어 렌더러로 교체
         from sdl2 import SDL_CreateRenderer, SDL_RENDERER_SOFTWARE
         pp.renderer = SDL_CreateRenderer(pp.window, -1, SDL_RENDERER_SOFTWARE)

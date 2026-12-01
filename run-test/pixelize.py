@@ -1,0 +1,83 @@
+"""Meshy 픽셀풍 그림을 실제 픽셀 격자와 공통 팔레트로 정리한다(잔선·중간색 제거).
+
+사용: python run-test/pixelize.py <원본 PNG> <결과 PNG> <격자 가로 칸 수> [--keep-alpha]
+- 덱 뒷면(run-test/assets/yut-card-back.png)에서 대표색 팔레트를 뽑는다.
+- 원본을 격자 칸으로 나눠 칸마다 가장 많은 팔레트 색 하나만 남긴다(최빈값).
+- 결과는 작은 실제 픽셀 이미지다. 게임은 이를 보간 없이(nearest) 확대해 그린다.
+"""
+import sys
+from collections import Counter
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from process_flame_sheet import read_png, write_png  # noqa: E402
+
+REF = Path(__file__).resolve().parent / 'assets' / 'yut-card-back.png'
+EXTRA = [(14, 16, 26), (24, 30, 46), (246, 238, 220), (255, 255, 255), (150, 40, 40), (232, 92, 52), (120, 128, 150)]
+_PALETTE = None
+
+
+def palette(k=12):
+    global _PALETTE
+    if _PALETTE is not None:
+        return _PALETTE
+    w, h, px = read_png(REF)
+    pts = [p[:3] for row in px for p in row if p[3] > 200]
+    # 간단한 k-평균: 밝기 순으로 초기값을 고르게 잡는다.
+    pts_sorted = sorted(set(pts), key=lambda c: sum(c))
+    centers = [pts_sorted[i * (len(pts_sorted) - 1) // (k - 1)] for i in range(k)]
+    counts = Counter(pts)
+    for _ in range(12):
+        groups = [[0, 0, 0, 0] for _ in centers]
+        for c, n in counts.items():
+            i = min(range(len(centers)), key=lambda j: sum((c[t] - centers[j][t]) ** 2 for t in range(3)))
+            g = groups[i]
+            g[0] += c[0] * n; g[1] += c[1] * n; g[2] += c[2] * n; g[3] += n
+        centers = [tuple(round(g[t] / g[3]) for t in range(3)) if g[3] else centers[i] for i, g in enumerate(groups)]
+    _PALETTE = sorted(set(centers + EXTRA))
+    return _PALETTE
+
+
+def nearest(c, pal):
+    return min(pal, key=lambda p: (p[0] - c[0]) ** 2 * 3 + (p[1] - c[1]) ** 2 * 4 + (p[2] - c[2]) ** 2 * 2)
+
+
+def pixelize(src, dest, grid_w):
+    pal = palette()
+    w, h, px = read_png(src)
+    cell = w / grid_w
+    grid_h = max(1, round(h / cell))
+    cache = {}
+    out = []
+    for gy in range(grid_h):
+        row = []
+        y0, y1 = int(gy * cell), max(int(gy * cell) + 1, int((gy + 1) * cell))
+        for gx in range(grid_w):
+            x0, x1 = int(gx * cell), max(int(gx * cell) + 1, int((gx + 1) * cell))
+            votes = Counter()
+            alpha = 0
+            step = max(1, int(cell // 4))
+            n = 0
+            for y in range(y0, min(y1, h), step):
+                for x in range(x0, min(x1, w), step):
+                    p = px[y][x]
+                    n += 1
+                    if p[3] < 128:
+                        continue
+                    alpha += 1
+                    key = p[:3]
+                    if key not in cache:
+                        cache[key] = nearest(key, pal)
+                    votes[cache[key]] += 1
+            if not votes or alpha < n / 2:
+                row.append((0, 0, 0, 0))
+            else:
+                row.append((*votes.most_common(1)[0][0], 255))
+        out.append(row)
+    write_png(dest, grid_w, grid_h, out)
+    return grid_w, grid_h
+
+
+if __name__ == '__main__':
+    a, b, g = sys.argv[1], sys.argv[2], int(sys.argv[3])
+    print(pixelize(a, b, g))

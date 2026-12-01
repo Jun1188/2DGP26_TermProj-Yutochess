@@ -3916,6 +3916,8 @@ class App:
     def run(self):
         import pico2d as p
         self.p = p; p.open_canvas(W, H, sync=False)
+        import sdl2
+        sdl2.SDL_SetHint(b'SDL_RENDER_SCALE_QUALITY', b'0')  # 픽셀 아트는 보간 없이 확대해 또렷하게
         try:
             reg_path, bold_path = self.find_font()
             self.small = p.load_font(bold_path, 18)
