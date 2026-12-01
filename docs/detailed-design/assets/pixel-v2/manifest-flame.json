@@ -1,0 +1,3599 @@
+﻿{
+  "schema": 2,
+  "generator": "built-in image_gen; deterministic native postprocess",
+  "generation_prompt": "Use case: precise-object-edit. Asset type: revised source sprite for a Korean yut-game score plate with flame, to reduce to a native 48x48 composite. Reference image 1 is the OLD sheet to correct, reference image 2 is palette/style only (yut card). Generate ONE centered isolated flat teal rounded rectangular SCORE PLATE fused with mint flame. Front view, transparent background, NO text, NO decorative card symbols. Plate has width twice its height, flat empty front, only softly rounded corners, NO rim, NO lip, NO ledge, NO handles, NO pot/cauldron, NO projecting sideways top bar, NO perspective top surface. All rows stay inside the same outer plate side bounds. Plate body dark teal #02464A, top edge muted teal #215950. Flame occupies same width as plate, flame height equals plate height. Three LARGE broad smooth irregular flame tongues, separated by wide readable valleys, growing directly from full plate top, seamless base muted teal #215950, main flame mint #82BB9D, compact inner core pale mint #ABE2B9. Left tongue leans left, tallest center tongue rises and bends right, right tongue leans left; create thick rounded hooked lobes that can visibly sway. Each lobe at its very tip is a blunt broad 3-native-pixel cap, not a needle; lobes 8-14 native px wide at roots. No thin lines, no single-pixel tips, no outlines, no noise, no highlights/gradients, no particles/smoke/glow. EXACTLY flat 2-3 tones in flame, empty plate. Flame roots wrap into rounded top corners inside plate's own total width. Bright upper silhouettes and broad airy valleys readable when reduced. Full object occupies central 75% canvas width and 75% height; generous transparent margins. Output ONE large clean isolated sprite source, no sheet or presentation. Keep clean broad blob look of old flame, but correct plate shape and thicker readable tongues. No animation here; controlled lobe sway and rise/fall will be applied in native-pixel postprocess.",
+  "transparent_background": true,
+  "source_path": "C:\\Users\\변준영\\.codex\\generated_images\\01a2314e-52f4-7470-9704-f3f029cfe750\\exec-16670a24-e4bf-41b0-845e-adf5d1d5d9a9.png",
+  "source_sha256": "6999adaa8cd857b0f65fecf986c379d8bc1a2d35135ec87ca77e6ad2bc3e8d1a",
+  "source_size": [
+    1448,
+    1086
+  ],
+  "source_crop_xyxy": [
+    154,
+    208,
+    1290,
+    608
+  ],
+  "native_seed_size": [
+    48,
+    24
+  ],
+  "native_seed_indices": [
+    [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      -1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      1,
+      1,
+      1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      -1,
+      -1
+    ],
+    [
+      -1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      -1,
+      -1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1
+    ],
+    [
+      -1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      -1
+    ],
+    [
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "seed_palette": [
+    "#215950",
+    "#82BB9D",
+    "#ABE2B9"
+  ],
+  "transparent_index": -1,
+  "pixelize_sha256": "a619772644507c2bce28be467cdac49afa7f8337f2bea9811cd06758045f93b7",
+  "postprocess_script_sha256": "6c2e54e9951aab72ee870ee7e27335f47cdc15255699ac86cf3d982842ab4d99",
+  "revision": "2.1",
+  "pixelize_parameters": {
+    "grid_w": 48,
+    "grid_h": 24,
+    "palette_file": "palette.json"
+  },
+  "frame_size": [
+    64,
+    40
+  ],
+  "sheet_size": [
+    512,
+    40
+  ],
+  "columns": 8,
+  "rows": 1,
+  "fps": 8,
+  "loop": true,
+  "filter": "nearest",
+  "display_scale": 3,
+  "pivot_top_left_px": [
+    32,
+    32
+  ],
+  "box_top_left_in_frame_px": [
+    8,
+    32
+  ],
+  "attachment_y": 32,
+  "opaque_bottom_y": 34,
+  "opaque_width_px": 48,
+  "tier_heights_px": [
+    10,
+    17,
+    24
+  ],
+  "flame_palettes": {
+    "yut": [
+      "#215950",
+      "#82BB9D",
+      "#ABE2B9"
+    ],
+    "cell": [
+      "#E85C34",
+      "#CFA24C",
+      "#FDC749"
+    ]
+  },
+  "tip_dx": [
+    0,
+    3,
+    4,
+    3,
+    0,
+    -3,
+    -4,
+    -3
+  ],
+  "tip_dy": [
+    -2,
+    -2,
+    0,
+    2,
+    2,
+    2,
+    0,
+    -2
+  ],
+  "tip_phases": [
+    2,
+    0,
+    5
+  ],
+  "tip_centers_x": [
+    18,
+    32,
+    46
+  ],
+  "tip_height_offsets": [
+    2,
+    0,
+    3
+  ],
+  "tip_measurement_x_windows": [
+    [
+      8,
+      25
+    ],
+    [
+      25,
+      40
+    ],
+    [
+      40,
+      56
+    ]
+  ],
+  "minimum_tongue_width_px": 3,
+  "box_size": [
+    48,
+    24
+  ],
+  "nine_slice_corners_px": 4,
+  "loop_check": "static frame 7->0 pair in review PNG plus all adjacent pixel deltas; user playback pending",
+  "game_launched": false,
+  "acceptance": {
+    "score-yut.png": {
+      "off_palette_count": 0,
+      "semi_transparent_count": 0,
+      "transparent_nonzero_rgb_count": 0
+    },
+    "flame-yut-t1.png": {
+      "off_palette_count": 0,
+      "semi_transparent_count": 0,
+      "transparent_nonzero_rgb_count": 0,
+      "frames": [
+        {
+          "frame": 0,
+          "bbox_inclusive": [
+            8,
+            20,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              22.0,
+              24
+            ],
+            [
+              32.0,
+              20
+            ],
+            [
+              43.0,
+              27
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 1,
+          "bbox_inclusive": [
+            8,
+            20,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              21.0,
+              26
+            ],
+            [
+              35.0,
+              20
+            ],
+            [
+              42.0,
+              25
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 2,
+          "bbox_inclusive": [
+            8,
+            22,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              18.0,
+              26
+            ],
+            [
+              36.0,
+              22
+            ],
+            [
+              43.0,
+              23
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 3,
+          "bbox_inclusive": [
+            8,
+            23,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              15.0,
+              26
+            ],
+            [
+              35.0,
+              24
+            ],
+            [
+              46.0,
+              23
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 4,
+          "bbox_inclusive": [
+            8,
+            23,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              14.0,
+              24
+            ],
+            [
+              32.0,
+              24
+            ],
+            [
+              49.0,
+              23
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 5,
+          "bbox_inclusive": [
+            8,
+            22,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              15.0,
+              22
+            ],
+            [
+              29.0,
+              24
+            ],
+            [
+              50.0,
+              25
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 6,
+          "bbox_inclusive": [
+            8,
+            22,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              18.0,
+              22
+            ],
+            [
+              28.0,
+              22
+            ],
+            [
+              49.0,
+              27
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 7,
+          "bbox_inclusive": [
+            8,
+            20,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              21.0,
+              22
+            ],
+            [
+              29.0,
+              20
+            ],
+            [
+              46.0,
+              27
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        }
+      ],
+      "unique_frames": 8,
+      "adjacent_rgba_changed_pixels": [
+        75,
+        80,
+        61,
+        71,
+        84,
+        83,
+        82,
+        72
+      ],
+      "last_to_first_changed_pixels": 72,
+      "loop_delta_within_other_adjacent_max": true,
+      "tip_displacement_metric": "Euclidean native px; independently measured from final PNG in three x windows",
+      "tip_displacements_px": [
+        [
+          2.2361,
+          3.0,
+          3.0,
+          2.2361,
+          2.2361,
+          3.0,
+          3.0,
+          2.2361
+        ],
+        [
+          3.0,
+          2.2361,
+          2.2361,
+          3.0,
+          3.0,
+          2.2361,
+          2.2361,
+          3.0
+        ],
+        [
+          2.2361,
+          2.2361,
+          3.0,
+          3.0,
+          2.2361,
+          2.2361,
+          3.0,
+          3.0
+        ]
+      ],
+      "loop_method": "8 integer ellipse poses per lobe; staggered phases; 7->0 is one normal step"
+    },
+    "flame-yut-t2.png": {
+      "off_palette_count": 0,
+      "semi_transparent_count": 0,
+      "transparent_nonzero_rgb_count": 0,
+      "frames": [
+        {
+          "frame": 0,
+          "bbox_inclusive": [
+            8,
+            13,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              22.0,
+              17
+            ],
+            [
+              32.0,
+              13
+            ],
+            [
+              43.0,
+              20
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 1,
+          "bbox_inclusive": [
+            8,
+            13,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              21.0,
+              19
+            ],
+            [
+              35.0,
+              13
+            ],
+            [
+              42.0,
+              18
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 2,
+          "bbox_inclusive": [
+            8,
+            15,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              18.0,
+              19
+            ],
+            [
+              36.0,
+              15
+            ],
+            [
+              43.0,
+              16
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 3,
+          "bbox_inclusive": [
+            8,
+            16,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              15.0,
+              19
+            ],
+            [
+              35.0,
+              17
+            ],
+            [
+              46.0,
+              16
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 4,
+          "bbox_inclusive": [
+            8,
+            16,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              14.0,
+              17
+            ],
+            [
+              32.0,
+              17
+            ],
+            [
+              49.0,
+              16
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 5,
+          "bbox_inclusive": [
+            8,
+            15,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              15.0,
+              15
+            ],
+            [
+              29.0,
+              17
+            ],
+            [
+              50.0,
+              18
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 6,
+          "bbox_inclusive": [
+            8,
+            15,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              18.0,
+              15
+            ],
+            [
+              28.0,
+              15
+            ],
+            [
+              49.0,
+              20
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 7,
+          "bbox_inclusive": [
+            8,
+            13,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              21.0,
+              15
+            ],
+            [
+              29.0,
+              13
+            ],
+            [
+              46.0,
+              20
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        }
+      ],
+      "unique_frames": 8,
+      "adjacent_rgba_changed_pixels": [
+        108,
+        120,
+        106,
+        110,
+        108,
+        128,
+        133,
+        119
+      ],
+      "last_to_first_changed_pixels": 119,
+      "loop_delta_within_other_adjacent_max": true,
+      "tip_displacement_metric": "Euclidean native px; independently measured from final PNG in three x windows",
+      "tip_displacements_px": [
+        [
+          2.2361,
+          3.0,
+          3.0,
+          2.2361,
+          2.2361,
+          3.0,
+          3.0,
+          2.2361
+        ],
+        [
+          3.0,
+          2.2361,
+          2.2361,
+          3.0,
+          3.0,
+          2.2361,
+          2.2361,
+          3.0
+        ],
+        [
+          2.2361,
+          2.2361,
+          3.0,
+          3.0,
+          2.2361,
+          2.2361,
+          3.0,
+          3.0
+        ]
+      ],
+      "loop_method": "8 integer ellipse poses per lobe; staggered phases; 7->0 is one normal step"
+    },
+    "flame-yut-t3.png": {
+      "off_palette_count": 0,
+      "semi_transparent_count": 0,
+      "transparent_nonzero_rgb_count": 0,
+      "frames": [
+        {
+          "frame": 0,
+          "bbox_inclusive": [
+            8,
+            6,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              22.0,
+              10
+            ],
+            [
+              32.0,
+              6
+            ],
+            [
+              43.0,
+              13
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 1,
+          "bbox_inclusive": [
+            8,
+            6,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              21.0,
+              12
+            ],
+            [
+              35.0,
+              6
+            ],
+            [
+              42.0,
+              11
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 2,
+          "bbox_inclusive": [
+            8,
+            8,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              18.0,
+              12
+            ],
+            [
+              36.0,
+              8
+            ],
+            [
+              43.0,
+              9
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 3,
+          "bbox_inclusive": [
+            8,
+            9,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              15.0,
+              12
+            ],
+            [
+              35.0,
+              10
+            ],
+            [
+              46.0,
+              9
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 4,
+          "bbox_inclusive": [
+            8,
+            9,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              14.0,
+              10
+            ],
+            [
+              32.0,
+              10
+            ],
+            [
+              49.0,
+              9
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 5,
+          "bbox_inclusive": [
+            8,
+            8,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              15.0,
+              8
+            ],
+            [
+              29.0,
+              10
+            ],
+            [
+              50.0,
+              11
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 6,
+          "bbox_inclusive": [
+            8,
+            8,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              18.0,
+              8
+            ],
+            [
+              28.0,
+              8
+            ],
+            [
+              49.0,
+              13
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 7,
+          "bbox_inclusive": [
+            8,
+            6,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              21.0,
+              8
+            ],
+            [
+              29.0,
+              6
+            ],
+            [
+              46.0,
+              13
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        }
+      ],
+      "unique_frames": 8,
+      "adjacent_rgba_changed_pixels": [
+        120,
+        160,
+        158,
+        159,
+        153,
+        155,
+        201,
+        160
+      ],
+      "last_to_first_changed_pixels": 160,
+      "loop_delta_within_other_adjacent_max": true,
+      "tip_displacement_metric": "Euclidean native px; independently measured from final PNG in three x windows",
+      "tip_displacements_px": [
+        [
+          2.2361,
+          3.0,
+          3.0,
+          2.2361,
+          2.2361,
+          3.0,
+          3.0,
+          2.2361
+        ],
+        [
+          3.0,
+          2.2361,
+          2.2361,
+          3.0,
+          3.0,
+          2.2361,
+          2.2361,
+          3.0
+        ],
+        [
+          2.2361,
+          2.2361,
+          3.0,
+          3.0,
+          2.2361,
+          2.2361,
+          3.0,
+          3.0
+        ]
+      ],
+      "loop_method": "8 integer ellipse poses per lobe; staggered phases; 7->0 is one normal step"
+    },
+    "score-cell.png": {
+      "off_palette_count": 0,
+      "semi_transparent_count": 0,
+      "transparent_nonzero_rgb_count": 0
+    },
+    "flame-cell-t1.png": {
+      "off_palette_count": 0,
+      "semi_transparent_count": 0,
+      "transparent_nonzero_rgb_count": 0,
+      "frames": [
+        {
+          "frame": 0,
+          "bbox_inclusive": [
+            8,
+            20,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              22.0,
+              24
+            ],
+            [
+              32.0,
+              20
+            ],
+            [
+              43.0,
+              27
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 1,
+          "bbox_inclusive": [
+            8,
+            20,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              21.0,
+              26
+            ],
+            [
+              35.0,
+              20
+            ],
+            [
+              42.0,
+              25
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 2,
+          "bbox_inclusive": [
+            8,
+            22,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              18.0,
+              26
+            ],
+            [
+              36.0,
+              22
+            ],
+            [
+              43.0,
+              23
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 3,
+          "bbox_inclusive": [
+            8,
+            23,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              15.0,
+              26
+            ],
+            [
+              35.0,
+              24
+            ],
+            [
+              46.0,
+              23
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 4,
+          "bbox_inclusive": [
+            8,
+            23,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              14.0,
+              24
+            ],
+            [
+              32.0,
+              24
+            ],
+            [
+              49.0,
+              23
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 5,
+          "bbox_inclusive": [
+            8,
+            22,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              15.0,
+              22
+            ],
+            [
+              29.0,
+              24
+            ],
+            [
+              50.0,
+              25
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 6,
+          "bbox_inclusive": [
+            8,
+            22,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              18.0,
+              22
+            ],
+            [
+              28.0,
+              22
+            ],
+            [
+              49.0,
+              27
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 7,
+          "bbox_inclusive": [
+            8,
+            20,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              21.0,
+              22
+            ],
+            [
+              29.0,
+              20
+            ],
+            [
+              46.0,
+              27
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        }
+      ],
+      "unique_frames": 8,
+      "adjacent_rgba_changed_pixels": [
+        75,
+        80,
+        61,
+        71,
+        84,
+        83,
+        82,
+        72
+      ],
+      "last_to_first_changed_pixels": 72,
+      "loop_delta_within_other_adjacent_max": true,
+      "tip_displacement_metric": "Euclidean native px; independently measured from final PNG in three x windows",
+      "tip_displacements_px": [
+        [
+          2.2361,
+          3.0,
+          3.0,
+          2.2361,
+          2.2361,
+          3.0,
+          3.0,
+          2.2361
+        ],
+        [
+          3.0,
+          2.2361,
+          2.2361,
+          3.0,
+          3.0,
+          2.2361,
+          2.2361,
+          3.0
+        ],
+        [
+          2.2361,
+          2.2361,
+          3.0,
+          3.0,
+          2.2361,
+          2.2361,
+          3.0,
+          3.0
+        ]
+      ],
+      "loop_method": "8 integer ellipse poses per lobe; staggered phases; 7->0 is one normal step"
+    },
+    "flame-cell-t2.png": {
+      "off_palette_count": 0,
+      "semi_transparent_count": 0,
+      "transparent_nonzero_rgb_count": 0,
+      "frames": [
+        {
+          "frame": 0,
+          "bbox_inclusive": [
+            8,
+            13,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              22.0,
+              17
+            ],
+            [
+              32.0,
+              13
+            ],
+            [
+              43.0,
+              20
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 1,
+          "bbox_inclusive": [
+            8,
+            13,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              21.0,
+              19
+            ],
+            [
+              35.0,
+              13
+            ],
+            [
+              42.0,
+              18
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 2,
+          "bbox_inclusive": [
+            8,
+            15,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              18.0,
+              19
+            ],
+            [
+              36.0,
+              15
+            ],
+            [
+              43.0,
+              16
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 3,
+          "bbox_inclusive": [
+            8,
+            16,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              15.0,
+              19
+            ],
+            [
+              35.0,
+              17
+            ],
+            [
+              46.0,
+              16
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 4,
+          "bbox_inclusive": [
+            8,
+            16,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              14.0,
+              17
+            ],
+            [
+              32.0,
+              17
+            ],
+            [
+              49.0,
+              16
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 5,
+          "bbox_inclusive": [
+            8,
+            15,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              15.0,
+              15
+            ],
+            [
+              29.0,
+              17
+            ],
+            [
+              50.0,
+              18
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 6,
+          "bbox_inclusive": [
+            8,
+            15,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              18.0,
+              15
+            ],
+            [
+              28.0,
+              15
+            ],
+            [
+              49.0,
+              20
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 7,
+          "bbox_inclusive": [
+            8,
+            13,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              21.0,
+              15
+            ],
+            [
+              29.0,
+              13
+            ],
+            [
+              46.0,
+              20
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        }
+      ],
+      "unique_frames": 8,
+      "adjacent_rgba_changed_pixels": [
+        108,
+        120,
+        106,
+        110,
+        108,
+        128,
+        133,
+        119
+      ],
+      "last_to_first_changed_pixels": 119,
+      "loop_delta_within_other_adjacent_max": true,
+      "tip_displacement_metric": "Euclidean native px; independently measured from final PNG in three x windows",
+      "tip_displacements_px": [
+        [
+          2.2361,
+          3.0,
+          3.0,
+          2.2361,
+          2.2361,
+          3.0,
+          3.0,
+          2.2361
+        ],
+        [
+          3.0,
+          2.2361,
+          2.2361,
+          3.0,
+          3.0,
+          2.2361,
+          2.2361,
+          3.0
+        ],
+        [
+          2.2361,
+          2.2361,
+          3.0,
+          3.0,
+          2.2361,
+          2.2361,
+          3.0,
+          3.0
+        ]
+      ],
+      "loop_method": "8 integer ellipse poses per lobe; staggered phases; 7->0 is one normal step"
+    },
+    "flame-cell-t3.png": {
+      "off_palette_count": 0,
+      "semi_transparent_count": 0,
+      "transparent_nonzero_rgb_count": 0,
+      "frames": [
+        {
+          "frame": 0,
+          "bbox_inclusive": [
+            8,
+            6,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              22.0,
+              10
+            ],
+            [
+              32.0,
+              6
+            ],
+            [
+              43.0,
+              13
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 1,
+          "bbox_inclusive": [
+            8,
+            6,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              21.0,
+              12
+            ],
+            [
+              35.0,
+              6
+            ],
+            [
+              42.0,
+              11
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 2,
+          "bbox_inclusive": [
+            8,
+            8,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              18.0,
+              12
+            ],
+            [
+              36.0,
+              8
+            ],
+            [
+              43.0,
+              9
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 3,
+          "bbox_inclusive": [
+            8,
+            9,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              15.0,
+              12
+            ],
+            [
+              35.0,
+              10
+            ],
+            [
+              46.0,
+              9
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 4,
+          "bbox_inclusive": [
+            8,
+            9,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              14.0,
+              10
+            ],
+            [
+              32.0,
+              10
+            ],
+            [
+              49.0,
+              9
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 5,
+          "bbox_inclusive": [
+            8,
+            8,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              15.0,
+              8
+            ],
+            [
+              29.0,
+              10
+            ],
+            [
+              50.0,
+              11
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 6,
+          "bbox_inclusive": [
+            8,
+            8,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              18.0,
+              8
+            ],
+            [
+              28.0,
+              8
+            ],
+            [
+              49.0,
+              13
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        },
+        {
+          "frame": 7,
+          "bbox_inclusive": [
+            8,
+            6,
+            55,
+            34
+          ],
+          "opaque_bottom_y": 34,
+          "baseline_drift_px": 0,
+          "attachment_y": 32,
+          "width_px": 48,
+          "edge_touch_count": 0,
+          "box_front_overlap_px": 0,
+          "seam_gap_px": 0,
+          "base_merge_color_mismatch_px": 0,
+          "flame_components": 1,
+          "box_flame_components": 1,
+          "tip_centers_px": [
+            [
+              21.0,
+              8
+            ],
+            [
+              29.0,
+              6
+            ],
+            [
+              46.0,
+              13
+            ]
+          ],
+          "tip_cap_widths_px": [
+            3,
+            3,
+            3
+          ],
+          "min_upper_silhouette_run_px": 3
+        }
+      ],
+      "unique_frames": 8,
+      "adjacent_rgba_changed_pixels": [
+        120,
+        160,
+        158,
+        159,
+        153,
+        155,
+        201,
+        160
+      ],
+      "last_to_first_changed_pixels": 160,
+      "loop_delta_within_other_adjacent_max": true,
+      "tip_displacement_metric": "Euclidean native px; independently measured from final PNG in three x windows",
+      "tip_displacements_px": [
+        [
+          2.2361,
+          3.0,
+          3.0,
+          2.2361,
+          2.2361,
+          3.0,
+          3.0,
+          2.2361
+        ],
+        [
+          3.0,
+          2.2361,
+          2.2361,
+          3.0,
+          3.0,
+          2.2361,
+          2.2361,
+          3.0
+        ],
+        [
+          2.2361,
+          2.2361,
+          3.0,
+          3.0,
+          2.2361,
+          2.2361,
+          3.0,
+          3.0
+        ]
+      ],
+      "loop_method": "8 integer ellipse poses per lobe; staggered phases; 7->0 is one normal step"
+    },
+    "flame-v2-sheet.png": {
+      "off_palette_count": 0,
+      "semi_transparent_count": 0,
+      "transparent_nonzero_rgb_count": 0
+    }
+  },
+  "artifact_sha256": {
+    "docs/detailed-design/assets/pixel-v2/flame-cell-t1.png": "ce2c688bb47cbfb21234be33acc34d4abe9b9cb821cb363aee1c1bf7853c6330",
+    "docs/detailed-design/assets/pixel-v2/flame-cell-t2.png": "4fb5d633b700aba6d85ae4c15299e36e672ae80d44ba66e4e418f9f30ce293bf",
+    "docs/detailed-design/assets/pixel-v2/flame-cell-t3.png": "bea1ad75dcc3f4ee1f68624f8dabcec10799d713fa6055615d56843000af119b",
+    "docs/detailed-design/assets/pixel-v2/flame-yut-t1.png": "26e97e362207444bd0d8840614d86e9c2718ab2090385f1c86f0b7239a5abc02",
+    "docs/detailed-design/assets/pixel-v2/flame-yut-t2.png": "b6736e3af9ce53d0667d2d0b313ac606f01edb9c1999659a0016660d32438ae7",
+    "docs/detailed-design/assets/pixel-v2/flame-yut-t3.png": "c1169ce178a009f18d7cae9cb7319971273a1e3d8839ce5a0261aa81d4410d7e",
+    "docs/detailed-design/assets/pixel-v2/score-yut.png": "fe4056c218d504a43cc4c13a45f119aeb3095efd79090eddc738fba6f52d376b",
+    "docs/detailed-design/assets/pixel-v2/score-cell.png": "b6a92f00a511292721e25af47d7b67f84363a610d7477bec070f2eae1a8843c5",
+    "docs/art-review/flame-v2-sheet.png": "f265a88b0e456afa55b44bf3efb5024dad5ddebfc826f43ca994ab4540baa28d"
+  },
+  "reference_images": [
+    "docs/art-review/flame-v2-sheet.png (previous v2)",
+    "run-test/assets/yut-card-back.png (palette/style)"
+  ],
+  "generation_seed": null,
+  "postprocess_randomness": false,
+  "tier_actual_max_heights_px_per_frame": {
+    "t1": [
+      12,
+      12,
+      10,
+      9,
+      9,
+      10,
+      10,
+      12
+    ],
+    "t2": [
+      19,
+      19,
+      17,
+      16,
+      16,
+      17,
+      17,
+      19
+    ],
+    "t3": [
+      26,
+      26,
+      24,
+      23,
+      23,
+      24,
+      24,
+      26
+    ]
+  }
+}

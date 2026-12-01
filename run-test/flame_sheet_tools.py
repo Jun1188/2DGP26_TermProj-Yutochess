@@ -1,0 +1,488 @@
+﻿"""생성 원화를 6종 불꽃 시트와 접합 검수 시트로 정리한다. 게임은 실행하지 않는다.
+
+최초 제작: python run-test/flame_sheet_tools.py --source <imagegen PNG>
+재제작: python run-test/flame_sheet_tools.py
+아트 수치만 확인: python run-test/flame_sheet_tools.py --audit-only
+원화의 축소 픽셀은 manifest-flame.json에 저장하므로 재제작에 원본은 필요 없다.
+"""
+import argparse
+import hashlib
+import json
+import math
+import sys
+from collections import deque
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+from process_flame_sheet import read_png, write_png
+import pixelize
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / 'docs/detailed-design/assets/pixel-v2'
+REVIEW = ROOT / 'docs/art-review'
+MANIFEST = ASSETS / 'manifest-flame.json'
+CLEAR = (0, 0, 0, 0)
+DARK = (14, 16, 26, 255)
+RAMPS = {
+    'yut': ('#215950', '#82BB9D', '#ABE2B9'),
+    'cell': ('#E85C34', '#CFA24C', '#FDC749'),
+}
+HEIGHTS = (10, 17, 24)
+GENERATION_PROMPT_V21 = "Use case: precise-object-edit. Asset type: revised source sprite for a Korean yut-game score plate with flame, to reduce to a native 48x48 composite. Reference image 1 is the OLD sheet to correct, reference image 2 is palette/style only (yut card). Generate ONE centered isolated flat teal rounded rectangular SCORE PLATE fused with mint flame. Front view, transparent background, NO text, NO decorative card symbols. Plate has width twice its height, flat empty front, only softly rounded corners, NO rim, NO lip, NO ledge, NO handles, NO pot/cauldron, NO projecting sideways top bar, NO perspective top surface. All rows stay inside the same outer plate side bounds. Plate body dark teal #02464A, top edge muted teal #215950. Flame occupies same width as plate, flame height equals plate height. Three LARGE broad smooth irregular flame tongues, separated by wide readable valleys, growing directly from full plate top, seamless base muted teal #215950, main flame mint #82BB9D, compact inner core pale mint #ABE2B9. Left tongue leans left, tallest center tongue rises and bends right, right tongue leans left; create thick rounded hooked lobes that can visibly sway. Each lobe at its very tip is a blunt broad 3-native-pixel cap, not a needle; lobes 8-14 native px wide at roots. No thin lines, no single-pixel tips, no outlines, no noise, no highlights/gradients, no particles/smoke/glow. EXACTLY flat 2-3 tones in flame, empty plate. Flame roots wrap into rounded top corners inside plate's own total width. Bright upper silhouettes and broad airy valleys readable when reduced. Full object occupies central 75% canvas width and 75% height; generous transparent margins. Output ONE large clean isolated sprite source, no sheet or presentation. Keep clean broad blob look of old flame, but correct plate shape and thicker readable tongues. No animation here; controlled lobe sway and rise/fall will be applied in native-pixel postprocess."
+# 인접 끝점 거리는 3 또는 sqrt(5)px. 7→0도 같은 타원 위의 한 단계다.
+TIP_DX = (0, 3, 4, 3, 0, -3, -4, -3)
+TIP_DY = (-2, -2, 0, 2, 2, 2, 0, -2)
+LOBE_SLICES = ((0, 16), (16, 33), (33, 48))
+TIP_CENTERS = (18, 32, 46)
+TIP_PHASES = (2, 0, 5)
+TIP_HEIGHT_OFFSETS = (2, 0, 3)
+TIP_WINDOWS = ((8, 25), (25, 40), (40, 56))
+GENERATION_PROMPT = "Use case: stylized-concept. Asset type: source sprite for a Pico2D score-box flame, later reduced to a 64x64 composite with a 48x24 box. Create ONE front-facing, centered flat graphic on actual transparent background. Treat the score box and its fire as ONE UNBROKEN OBJECT: a wide low teal rectangular box occupies x=12.5%..87.5%, y=50%..87.5% of square canvas; its top edge at exactly y=50% grows directly upwards into broad mint flame tongues, to y=12.5%. Flame roots the SAME color as the box top, teal #215950; the lower roots cover and wrap ONLY the top outside corners, and the box front is totally empty for game-rendered numbers. Flame and top edge must fuse without a visible boundary or detached layer behind. Box body #02464A with top surface #215950, corner radius equivalent 3 native pixels. Flame only THREE flat colors #215950, #82BB9D, #ABE2B9; use broad mint masses with small pale mint inner lobes, no cream. Three or four chunky rounded asymmetric tongues, gently leaning sideways, smooth generous shapes like Balatro's score-box fire. A broad wave-shaped continuous root across the entire box width, NO horizontal stripe separating fire from box. Style reference is a Korean yut card's muted teal and mint pixel-game palette, but this object has NO decorative card pattern. Sharp flat blob shapes, no strokes, no outlines, no hairline shapes, no holes, no noise, no gradients, no glow, no sparks, no smoke, no text, no numbers, no shadows outside, no checkerboard drawn as pixels. Keep 8 native pixels clear on each side and above; box corners softly stepped and suitable for four-pixel 9-slice. Full object visible, square image. This is a flat clean sprite source, not a presentation or scene."
+
+
+def rgba(color):
+    return tuple(int(color[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
+
+
+def blank(width, height, color=CLEAR):
+    return [[color for _ in range(width)] for _ in range(height)]
+
+
+def save(path, pixels):
+    write_png(path, len(pixels[0]), len(pixels), pixels)
+
+
+def nearest(color, ramp):
+    return min(range(len(ramp)), key=lambda i: sum(
+        (color[c] - ramp[i][c]) ** 2 * (3, 4, 2)[c] for c in range(3)))
+
+
+def seed_from_image(source):
+    """이 원화의 투명 여백과 상자 정면을 잘라내고 생성된 불꽃 윤곽을 남긴다."""
+    width, height, pixels = read_png(source)
+    if (width, height) != (1448, 1086):
+        raise ValueError('v2.1에 사용한 1448x1086 생성 원화를 지정하십시오.')
+    crop_box = [154, 208, 1290, 608]
+    x0, y0, x1, y1 = crop_box
+    crop = [row[x0:x1] for row in pixels[y0:y1]]
+    # 별도 임시 파일 대신 이번 작업 소유의 최종 경로를 변환 작업 공간으로 쓴다.
+    scratch = ASSETS / 'flame-yut-t3.png'
+    save(scratch, crop)
+    pixelize.pixelize(scratch, scratch, 48, grid_h=24,
+                      palette_file=ASSETS / 'palette.json')
+    _, _, native = read_png(scratch)
+    ramp = [rgba(c) for c in RAMPS['yut']]
+    seed = [[nearest(p, ramp) if p[3] else -1 for p in row] for row in native]
+    # 투명 배경의 독립 잡티만 제외한다. 실제 불꽃의 가장 큰 덩어리를 보존한다.
+    remaining = {(x, y) for y in range(24) for x in range(48) if seed[y][x] >= 0}
+    groups = []
+    while remaining:
+        first = min(remaining)
+        remaining.remove(first)
+        group, todo = {first}, deque([first])
+        while todo:
+            x, y = todo.popleft()
+            for point in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                if point in remaining:
+                    remaining.remove(point)
+                    group.add(point)
+                    todo.append(point)
+        groups.append(group)
+    keep = max(groups, key=len)
+    for y in range(24):
+        for x in range(48):
+            if (x, y) not in keep:
+                seed[y][x] = -1
+    # 접합부는 두 행의 상자 윗변 색. 중앙 숫자 영역은 별도 상자에 남긴다.
+    seed[22:] = [[0] * 48, [0] * 48]
+    return seed, [width, height], crop_box
+
+
+def score_box(kind):
+    ramp = [rgba(c) for c in RAMPS[kind]]
+    body = rgba('#02464A' if kind == 'yut' else '#E85C34')
+    box = blank(48, 24)
+    # 윗변도 몸통과 같은 둥근 직사각형 안에 둔다. 가로로 돌출된 턱은 없다.
+    for y in range(24):
+        inset = (4, 2, 1, 0)[min(y, 23 - y, 3)]
+        for x in range(inset, 48 - inset):
+            box[y][x] = ramp[0] if y == 0 else body
+    if kind == 'cell':
+        for y in (23,):
+            box[y] = [rgba('#962828') if p[3] else p for p in box[y]]
+    return box
+
+
+def frames(seed, kind, height):
+    ramp = [rgba(c) for c in RAMPS[kind]]
+    profiles = []
+    for x0, x1 in LOBE_SLICES:
+        rows = []
+        for y in range(22):
+            xs = [x for x in range(x0, x1) if seed[y][x] >= 1]
+            if xs:
+                rows.append((y, min(xs), max(xs)))
+        if not rows:
+            raise ValueError('원화에서 세 혀의 실루엣을 모두 찾을 수 있어야 합니다.')
+        profiles.append(rows)
+    result = []
+    for frame in range(8):
+        image = blank(64, 40)
+        for lobe, profile in enumerate(profiles):
+            phase = (frame + TIP_PHASES[lobe]) % 8
+            top = 32 - height + TIP_HEIGHT_OFFSETS[lobe] + TIP_DY[phase]
+            tip = TIP_CENTERS[lobe] + TIP_DX[phase]
+            source_tip = (profile[0][1] + profile[0][2]) / 2
+            previous = None
+            for y in range(top, 30):
+                depth = (y - top) / max(1, 29 - top)
+                sy, left, right = profile[round(depth * (len(profile) - 1))]
+                # 원화의 굵은 갈고리 곡선과 심지를 재표본화한다. 뿌리 변위는 0이다.
+                center = round(8 + (left + right) / 2
+                               + (tip - 8 - source_tip) * (1 - depth))
+                width = max(3, right - left + 1)
+                if y == top:
+                    center, width = tip, 3
+                x0, x1 = TIP_WINDOWS[lobe]
+                center = min(x1 - 2, max(x0 + 1, center))
+                left_out = max(x0, center - width // 2)
+                right_out = min(x1 - 1, center + (width - 1) // 2)
+                if previous is not None:
+                    left_out = min(left_out, previous[1] - 2)
+                    right_out = max(right_out, previous[0] + 2)
+                previous = left_out, right_out
+                for x in range(left_out, right_out + 1):
+                    sx = min(right, max(left, round((left + right) / 2 + x - center)))
+                    image[y][x] = ramp[max(1, seed[sy][sx])]
+                core = [x for x in range(left_out, right_out + 1) if image[y][x] == ramp[2]]
+                if 0 < len(core) < 3:
+                    for x in core:
+                        image[y][x] = ramp[1]
+        # 고정 뿌리는 판 폭 안에서 둥근 윗모서리로 좁아지며 이어진다.
+        for y, x0, x1 in ((29, 11, 53), (30, 10, 54), (31, 9, 55)):
+            for x in range(x0, x1):
+                image[y][x] = ramp[0]
+        for y, left_end, right_start in ((32, 11, 52), (33, 9, 54), (34, 8, 55)):
+            for x in list(range(8, left_end + 1)) + list(range(right_start, 56)):
+                image[y][x] = ramp[0]
+        result.append(image)
+    return result
+
+
+def paste(target, source, x0, y0):
+    for y, row in enumerate(source):
+        for x, color in enumerate(row):
+            if color[3]:
+                target[y0 + y][x0 + x] = color
+
+
+def composite(flame, box):
+    image = blank(64, 64, DARK)
+    paste(image, box, 8, 32)
+    paste(image, flame, 0, 0)
+    return image
+
+
+def metrics(image, palette):
+    return {
+        'off_palette_count': sum(p[3] != 0 and p[:3] not in palette for row in image for p in row),
+        'semi_transparent_count': sum(p[3] not in (0, 255) for row in image for p in row),
+        'transparent_nonzero_rgb_count': sum(p[3] == 0 and p[:3] != (0, 0, 0) for row in image for p in row),
+    }
+
+
+def component_count(image):
+    points = {(x, y) for y, row in enumerate(image) for x, p in enumerate(row) if p[3]}
+    count = 0
+    while points:
+        todo = [points.pop()]
+        count += 1
+        while todo:
+            x, y = todo.pop()
+            for point in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                if point in points:
+                    points.remove(point)
+                    todo.append(point)
+    return count
+
+
+def audit():
+    colors = json.loads((ASSETS / 'palette.json').read_text(encoding='utf-8-sig'))['colors']
+    palette = {rgba(color)[:3] for color in colors}
+    result = {}
+    for kind in RAMPS:
+        bw, bh, box = read_png(ASSETS / f'score-{kind}.png')
+        if (bw, bh) != (48, 24):
+            raise ValueError(f'score-{kind}: 48x24 상자가 필요합니다.')
+        result[f'score-{kind}.png'] = metrics(box, palette)
+        for tier in range(1, 4):
+            name = f'flame-{kind}-t{tier}.png'
+            width, height, sheet = read_png(ASSETS / name)
+            if (width, height) != (512, 40):
+                raise ValueError(f'{name}: 512x40 시트가 필요합니다.')
+            animation = [[row[i * 64:(i + 1) * 64] for row in sheet] for i in range(8)]
+            details = []
+            for i, image in enumerate(animation):
+                points = [(x, y) for y, row in enumerate(image) for x, p in enumerate(row) if p[3]]
+                xs, ys = zip(*points)
+                overlap = sum(image[y + 32][x + 8][3] != 0 and box[y][x][3] != 0
+                              for y in range(8) for x in range(48))
+                seam_gaps = sum(image[31][x][3] == 0 for x in range(11, 53))
+                merge_mismatches = sum(image[31][x + 8] != box[0][x]
+                                       for x in range(48) if box[0][x][3])
+                composite_pixels = blank(64, 64)
+                paste(composite_pixels, box, 8, 32)
+                paste(composite_pixels, image, 0, 0)
+                details.append({
+                    'frame': i, 'bbox_inclusive': [min(xs), min(ys), max(xs), max(ys)],
+                    'opaque_bottom_y': max(ys), 'baseline_drift_px': max(ys) - 34,
+                    'attachment_y': 32, 'width_px': max(xs) - min(xs) + 1,
+                    'edge_touch_count': sum(image[y][x][3] != 0 for y in range(40) for x in (0, 63))
+                                        + sum(image[y][x][3] != 0 for y in (0, 39) for x in range(64)),
+                    'box_front_overlap_px': overlap, 'seam_gap_px': seam_gaps,
+                    'base_merge_color_mismatch_px': merge_mismatches,
+                    'flame_components': component_count(image),
+                    'box_flame_components': component_count(composite_pixels),
+                })
+                tips = []
+                caps = []
+                for x0, x1 in TIP_WINDOWS:
+                    tip_y = min(y for y in range(29) for x in range(x0, x1) if image[y][x][3])
+                    cap = [x for x in range(x0, x1) if image[tip_y][x][3]]
+                    tips.append([(min(cap) + max(cap)) / 2, tip_y])
+                    caps.append(len(cap))
+                details[-1]['tip_centers_px'] = tips
+                details[-1]['tip_cap_widths_px'] = caps
+                runs = []
+                for row in image[:29]:
+                    run = 0
+                    for pixel in row + [CLEAR]:
+                        if pixel[3]:
+                            run += 1
+                        elif run:
+                            runs.append(run)
+                            run = 0
+                details[-1]['min_upper_silhouette_run_px'] = min(runs)
+            deltas = [sum(p != q for a, b in zip(animation[i], animation[(i + 1) % 8])
+                          for p, q in zip(a, b)) for i in range(8)]
+            result[name] = {
+                **metrics(sheet, palette), 'frames': details,
+                'unique_frames': len({bytes(v for row in f for p in row for v in p) for f in animation}),
+                'adjacent_rgba_changed_pixels': deltas,
+                'last_to_first_changed_pixels': deltas[-1],
+                'loop_delta_within_other_adjacent_max': deltas[-1] <= max(deltas[:-1]),
+                'tip_displacement_metric': 'Euclidean native px; independently measured from final PNG in three x windows',
+                'tip_displacements_px': [
+                    [round(math.dist(details[i]['tip_centers_px'][lobe],
+                                     details[(i + 1) % 8]['tip_centers_px'][lobe]), 4)
+                     for i in range(8)] for lobe in range(3)],
+                'loop_method': '8 integer ellipse poses per lobe; staggered phases; 7->0 is one normal step',
+            }
+    _, _, review = read_png(REVIEW / 'flame-v2-sheet.png')
+    result['flame-v2-sheet.png'] = metrics(review, palette)
+    return result
+
+
+def review_sheet(animations, boxes):
+    # 8프레임 옆에 마지막→첫 프레임을 한 번 더 붙여 접합을 직접 비교한다.
+    sheet = blank(64 * 10 + 9 * 4 + 8, 6 * 72 + 8, DARK)
+    for row, (kind, tier, animation) in enumerate(animations):
+        for column, frame in enumerate(animation + [animation[7], animation[0]]):
+            paste(sheet, composite(frame, boxes[kind]), 4 + column * 68, 4 + row * 72)
+        # 숫자는 게임 리소스에 넣지 않고 문서의 행 순서로 대응한다.
+    scaled = [[pixel for pixel in row for _ in range(3)] for row in sheet for _ in range(3)]
+    save(REVIEW / 'flame-v2-sheet.png', scaled)
+
+
+def write_notes(data):
+    """v2 최초 제작 기록용. v2.1 main은 write_revision_notes만 호출한다."""
+    rows = []
+    for kind in RAMPS:
+        for tier, height in enumerate(HEIGHTS, 1):
+            name = f'flame-{kind}-t{tier}.png'
+            item = data['acceptance'][name]
+            drift = ','.join(str(f['baseline_drift_px']) for f in item['frames'])
+            rows.append(f"| {name} | {height} | {item['off_palette_count']} | "
+                        f"{item['semi_transparent_count']} | {drift} | "
+                        f"{item['last_to_first_changed_pixels']} / {max(item['adjacent_rgba_changed_pixels'][:-1])} |")
+    text = '''# 점수 상자 불꽃 v2 제작 기록
+
+48×24 상자 윗변에서 불꽃이 직접 이어지도록 제작했다. 불꽃은 64×40 셀 8개를 가로로 연결한 512×40 PNG이며, 민트/금빛 각각 t1·t2·t3, 총 6시트·48프레임이다.
+
+## 상자와 불꽃의 접합
+
+- 셀 왼쪽 위를 (0,0)으로 볼 때 상자는 (8,32)에 둔다. 상자 파일은 48×24, 9-slice 모서리는 4px이다. 상자 밑면은 셀 아래로 16px 연장된다. 64×40 셀 안에 상자 전체를 넣지 않는다.
+- 불꽃 접합선은 y=32이다. y=30·31의 고정 뿌리는 x=6..57이다. 어깨는 y=32..35에서 좌우 윗모서리의 바깥과 투명한 모서리만 감싼다. 불투명한 상자 정면과 겹치는 픽셀은 0이다.
+- 윷 상자 윗변과 뿌리는 #215950, 몸통은 #02464A이다. 불꽃의 나머지 2톤은 #82BB9D·#ABE2B9이다.
+- 칸 상자 윗변과 뿌리는 #E85C34이다. 불꽃의 나머지 2톤은 #CFA24C·#FDC749이다. 상자 밑면의 2px는 #962828이다. 테두리는 없다.
+- 상자를 먼저 그리고 불꽃을 나중에 그린다. 불꽃을 상자 뒤에 두지 않는다. 숫자는 상자 정면에 그린다. 숫자용 안전 영역은 상자 로컬 (4,4)..(43,19)이다.
+
+## 생성·변환
+
+내장 imagegen으로 투명 배경의 상자+민트 불꽃 원화를 생성했다. 정적인 생성 원화의 윤곽을 사용했으며, 애니메이션은 후처리 코드의 주기적 가로 변형이다. 별도 동작 생성 모델이나 pixelfx를 실행한 결과로 표시하지 않는다. pixelfx·sprite-gen의 프로젝트 구성은 찾지 못해 지정한 pixelize.py와 새 flame_sheet_tools.py를 사용했다. 의존성 추가는 없다.
+
+원화의 불꽃 영역을 잘라 pixelize.pixelize의 고정 팔레트·48×24 최빈값 축소를 적용했다. 실제 원화 크기와 자른 좌표는 manifest의 source_size·source_crop_xyxy에 기록한다. 그 결과를 불꽃 3톤으로 정리하고, 가장 큰 연결 성분을 보존했다. 가로 변형 후 윤곽을 수평 1px 보강해 끝부분이 대각선 한 점만으로 붙거나 분리되지 않게 했다. 원화의 중간색과 음영은 최종 PNG에 남기지 않았다. 상자는 생성 원화의 빈 정면·접합 색·둥근 모서리를 48×24의 단색 면과 4px 모서리 규칙으로 정리했다.
+
+t1·t2·t3 높이는 상자 윗변 위 8·16·24px이다. 프레임 위쪽의 여백은 각각 24·16·8px이다. 8개 위상은 2π·frame/8이며, 위쪽만 최대 2px 흔들리고 밑부분 변위는 0이다. 생성 시드는 없으며 후처리 난수도 없다. 원문 프롬프트·원화 해시·축소 원화 픽셀·pixelize.py 해시는 manifest-flame.json에 기록한다. 원본 경로를 잃어도 manifest의 축소 픽셀로 재제작할 수 있다.
+
+## 아트 수치 확인
+
+아래 수치는 PNG를 읽어 계산했다. 게임 실행·빌드·게임 테스트 결과가 아니다. 마지막 열은 마지막→첫 프레임의 바뀐 픽셀 수 / 나머지 인접 전환의 최대값이다.
+
+| 파일 | 높이 px | 팔레트 밖 | 반투명 | 프레임 0..7 바닥선 변화 px | 루프 전환 / 다른 전환 최대 |
+|---|---:|---:|---:|---|---:|
+'''
+    text += '\n'.join(rows)
+    text += '''
+
+모든 프레임의 불투명 최하단은 y=35, 접합선은 y=32, 폭은 52px(x=6..57)이다. 셀 경계에 닿는 픽셀·상자 정면 침범·접합 틈은 각각 0이어야 한다. 불꽃 자체와 상자를 합친 결과는 각각 하나의 연결 성분이어야 한다. 각 시트는 중복 없는 8프레임이다. 상세 좌표와 전환량은 manifest의 acceptance에 보존한다.
+
+검수 시트는 원본 1px=3px의 nearest 확대이며 배경은 #0E101A이다. 행은 위에서 윷 t1,t2,t3 → 칸 t1,t2,t3 순서다. 각 행 왼쪽 8칸은 프레임 0..7이고, 오른쪽 2칸은 프레임 7→0의 재배치다. PNG는 정적 비교 자료이며 실제 속도에서의 지각적 루프 검수는 사용자에게 맡긴다.
+
+## Pico2D 전달 및 사용자 확인
+
+- 열 8 / 행 1 / 셀 64×40 / 8fps 권장 / 반복 재생 / nearest / 알파 0 또는 255.
+- Pico2D의 아래쪽 기준 clip 좌표는 (frame*64,0,64,40)이다. 셀 중심은 (32,20), 접합선 피벗은 셀 왼쪽 위 기준 (32,32), 아래쪽 기준 (32,8)이다.
+- 상자 왼쪽 위를 기준으로 불꽃 셀 왼쪽 위는 (-8,-32)이다. 3배 표시에서는 (-24,-96)이다. 상자 확대 시 불꽃 전체를 단순 9-slice 하지 말고 접합 위치와 폭을 함께 맞춰야 한다. 현재 자산은 48px 폭 상자 기준이다.
+- `python run-test/flame_sheet_tools.py --audit-only`로 아트 수치를 다시 확인할 수 있다. `python run-test/flame_sheet_tools.py`는 manifest의 축소 원화로 본 작업 소유 자산을 재생성한다. 기존 상자 파일은 덮어쓰지 않는다.
+- 사용자 실행 확인: 두 상자 위에 각 단계의 8프레임을 8fps로 반복한다. 7→0에서 바닥선이나 폭이 튀지 않는지, 숫자와 모서리가 가려지지 않는지 확인한다. 이 작업에서는 게임을 실행하지 않았다.
+
+추가한 중간 임시 파일은 없다. 생성 서비스의 원본은 서비스 기본 저장 위치에 보존했다. 다른 작업자의 파일·pixelize.py·공용 manifest.json은 수정하거나 커밋하지 않는다.
+'''
+    (REVIEW / 'flame-v2.md').write_text(text, encoding='utf-8-sig')
+
+
+def write_revision_notes(data):
+    """v2 기록은 보존하고 v2.1 절만 추가하거나 갱신한다."""
+    path = REVIEW / 'flame-v2.md'
+    previous = path.read_text(encoding='utf-8-sig').split('\n## v2.1 수정')[0]
+    text = '''
+
+## v2.1 수정
+
+앞의 v2 설명과 수치는 이전 제작 기록이다. 아래 내용이 현재 자산에 적용된다.
+
+### 판과 불꽃
+
+- score-yut·score-cell은 48×24의 평평한 둥근 판이다. 윗면 투시, 손잡이, 좌우 돌출 턱은 없다. 판의 4px 모서리와 숫자 안전 영역 (4,4)..(43,19)은 유지한다.
+- 불꽃은 64×40 셀, 8프레임 가로 시트다. 판은 여전히 셀 좌표 (8,32)에 둔다. 접합선 y=32, 고정 최하단 y=34, 전체 폭 48px(x=8..55)이다. 뿌리가 판 폭 밖으로 튀어나오지 않는다.
+- 고정 뿌리는 y=29의 x=11..52, y=30의 x=10..53, y=31의 x=9..54이다. 윗모서리 감싸기는 y=32에서 x=8..11와 52..55, y=33에서 x=8..9와 54..55, y=34에서 x=8와 55만 차지한다. 판의 불투명 정면과 숫자 영역을 덮지 않는다.
+- 윷 불꽃 3톤은 #215950·#82BB9D·#ABE2B9, 칸 불꽃 3톤은 #E85C34·#CFA24C·#FDC749이다. 판의 접합 색은 불꽃의 첫 번째 톤과 같다. 모든 혀 끝은 최소 3px 폭의 뭉툭한 덩어리다. 외곽선·잔선·입자·연기는 없다.
+- 실제 최고 높이는 t1 9~12px, t2 16~19px, t3 23~26px로 상승·하강한다. 정확한 프레임별 최고 높이는 아래 표와 manifest에 기록한다. t3는 판 높이 24px에 가깝다.
+
+### 생성·축소·움직임
+
+내장 imagegen으로 이전 시트와 윷 카드 뒷면을 참조해 판과 굵은 세 혀의 새 원화를 생성했다. 생성 원화의 경로·SHA256·크기·원문 프롬프트는 manifest에 있다. CLI/API나 별도 동작 모델은 사용하지 않았다.
+
+1448×1086 원화에서 (154,208)..(1290,608)을 잘라 pixelize.py의 고정 팔레트 최빈값 축소로 48×24를 만들었다. 이 축소 원화에서 왼쪽·중앙·오른쪽 혀를 나누고, 각 행의 곡선 폭과 내부 심지를 다시 표본화했다. 최소 끝 폭과 행 사이 연결 폭을 3px로 보강했다. 새 그림을 수학 도형으로 대체하지 않았으며, 동작만 결정적인 후처리로 만들었다.
+
+각 혀 끝은 정수 좌표 타원 8점을 돈다. dx=[0,3,4,3,0,-3,-4,-3], dy=[-2,-2,0,2,2,2,0,-2]이며 세 혀의 위상은 [2,0,5]다. 뿌리는 고정하고 위쪽 윤곽과 높이·심지까지 함께 변형한다. 끝점 변위는 진폭이 아니라 인접 프레임의 실제 끝 중심 간 유클리드 거리다. 아래 배열은 모두 0→1,1→2,2→3,3→4,4→5,5→6,6→7,7→0 순서다.
+
+### 최종 PNG 수치
+
+요청한 정적 자산 수치 확인을 수행했다. 게임 테스트·실시간 재생 결과는 아니다. 같은 티어의 민트·금빛 시트는 색만 다르고 좌표는 같다.
+
+| 티어 | 최고 높이 0..7 (px) | 왼쪽 끝 변위 (px) | 중앙 끝 변위 (px) | 오른쪽 끝 변위 (px) |
+|---|---|---|---|---|
+'''
+    for tier in range(1, 4):
+        item = data['acceptance'][f'flame-yut-t{tier}.png']
+        heights = ', '.join(str(32 - f['bbox_inclusive'][1]) for f in item['frames'])
+        moves = [' / '.join(f'{v:g}' for v in values) for values in item['tip_displacements_px']]
+        text += f"| t{tier} | {heights} | {' | '.join(moves)} |\n"
+    text += '\n| PNG | 팔레트 밖 | 반투명 | 바닥선 변화 0..7 (px) | 폭 0..7 (px) | 7→0 바뀐 픽셀 / 다른 인접 최대 |\n|---|---:|---:|---|---|---|\n'
+    for name, item in data['acceptance'].items():
+        frames_data = item.get('frames')
+        drift = ','.join(str(f['baseline_drift_px']) for f in frames_data) if frames_data else '해당 없음'
+        widths = ','.join(str(f['width_px']) for f in frames_data) if frames_data else '해당 없음'
+        loop = f"{item['last_to_first_changed_pixels']} / {max(item['adjacent_rgba_changed_pixels'][:-1])}" if frames_data else '해당 없음'
+        text += f"| {name} | {item['off_palette_count']} | {item['semi_transparent_count']} | {drift} | {widths} | {loop} |\n"
+    text += '''
+프레임별 끝 좌표·끝 폭·위쪽 실루엣 최소 폭·연결 성분·상자 정면 침범·접합 틈·셀 경계 접촉·중복 프레임·모든 인접 전환량은 manifest의 acceptance에 기록했다. 7→0도 타원의 한 단계이며, 비교용 시트의 마지막 두 열에 7·0을 다시 배치했다. 정적 수치는 지각적인 재생 판정을 대신하지 않는다.
+
+검수 시트는 위에서 윷 t1,t2,t3 → 칸 t1,t2,t3의 6행이다. 모든 프레임은 자기 판 위에 합성했다. 원본 1px=3px nearest 확대다. 첫 8열은 0..7, 마지막 2열은 7→0이다. 리소스에는 글자·숫자를 넣지 않았다.
+
+### 사용자에게 맡기는 재생 확인
+
+게임 실행·빌드·재생 테스트는 하지 않았다. 사용자는 각 티어를 8fps·nearest·3배로 재생하고 7→0에서 튀지 않는지, 세 혀의 좌우 흔들림과 상승·하강이 보이는지, 판이 솥처럼 보이지 않는지 확인한다. 숫자를 올려 정면 안전 영역도 확인한다. `python run-test/flame_sheet_tools.py --audit-only`는 PNG 수치 재확인용이며, 기본 명령은 현재 manifest의 원화로 판까지 재생성한다.
+
+추가 임시 파일은 없다. 생성 서비스 원본은 기본 저장 위치에 보존한다. 다른 작업자의 자산·공용 manifest·pixelize.py는 수정하지 않는다. 텍스트와 스크립트는 UTF-8 BOM으로 저장한다.
+'''
+    path.write_text(previous.rstrip() + text, encoding='utf-8-sig')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source', type=Path)
+    parser.add_argument('--audit-only', action='store_true')
+    args = parser.parse_args()
+    if args.audit_only:
+        print(json.dumps(audit(), ensure_ascii=False, indent=2))
+        return
+    ASSETS.mkdir(parents=True, exist_ok=True)
+    REVIEW.mkdir(parents=True, exist_ok=True)
+    if args.source:
+        seed, source_size, source_crop = seed_from_image(args.source)
+        data = {
+            'schema': 1, 'generator': 'built-in image_gen; deterministic native postprocess',
+            'generation_prompt': GENERATION_PROMPT_V21, 'transparent_background': True,
+            'source_path': str(args.source),
+            'source_sha256': hashlib.sha256(args.source.read_bytes()).hexdigest(),
+            'source_size': source_size, 'source_crop_xyxy': source_crop,
+            'native_seed_size': [48, 24], 'native_seed_indices': seed,
+            'seed_palette': list(RAMPS['yut']), 'transparent_index': -1,
+        }
+    else:
+        data = json.loads(MANIFEST.read_text(encoding='utf-8-sig'))
+        seed = data['native_seed_indices']
+    animations, boxes = [], {}
+    for kind in RAMPS:
+        box_path = ASSETS / f'score-{kind}.png'
+        save(box_path, score_box(kind))
+        _, _, boxes[kind] = read_png(box_path)
+        for tier, height in enumerate(HEIGHTS, 1):
+            animation = frames(seed, kind, height)
+            save(ASSETS / f'flame-{kind}-t{tier}.png', [sum(rows, []) for rows in zip(*animation)])
+            animations.append((kind, tier, animation))
+    review_sheet(animations, boxes)
+    data.update({
+        'pixelize_sha256': hashlib.sha256((ROOT / 'run-test/pixelize.py').read_bytes()).hexdigest(),
+        'postprocess_script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        'schema': 2, 'revision': '2.1',
+        'generation_prompt': GENERATION_PROMPT_V21, 'transparent_background': True,
+        'pixelize_parameters': {'grid_w': 48, 'grid_h': 24, 'palette_file': 'palette.json'},
+        'frame_size': [64, 40], 'sheet_size': [512, 40], 'columns': 8, 'rows': 1,
+        'fps': 8, 'loop': True, 'filter': 'nearest', 'display_scale': 3,
+        'pivot_top_left_px': [32, 32], 'box_top_left_in_frame_px': [8, 32],
+        'attachment_y': 32, 'opaque_bottom_y': 34, 'opaque_width_px': 48,
+        'tier_heights_px': list(HEIGHTS), 'flame_palettes': RAMPS,
+        'tip_dx': TIP_DX, 'tip_dy': TIP_DY, 'tip_phases': TIP_PHASES,
+        'tip_centers_x': TIP_CENTERS, 'tip_height_offsets': TIP_HEIGHT_OFFSETS,
+        'tip_measurement_x_windows': TIP_WINDOWS, 'minimum_tongue_width_px': 3,
+        'reference_images': ['docs/art-review/flame-v2-sheet.png (previous v2)',
+                             'run-test/assets/yut-card-back.png (palette/style)'],
+        'generation_seed': None, 'postprocess_randomness': False,
+        'box_size': [48, 24], 'nine_slice_corners_px': 4,
+        'loop_check': 'static frame 7->0 pair in review PNG plus all adjacent pixel deltas; user playback pending',
+        'game_launched': False, 'acceptance': audit(),
+    })
+    data['tier_actual_max_heights_px_per_frame'] = {
+        f't{tier}': [32 - frame['bbox_inclusive'][1]
+                    for frame in data['acceptance'][f'flame-yut-t{tier}.png']['frames']]
+        for tier in (1, 2, 3)
+    }
+    data['artifact_sha256'] = {
+        str(path.relative_to(ROOT)).replace('\\', '/'): hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in sorted(ASSETS.glob('flame-*.png'))
+        if path.name in {f'flame-{kind}-t{tier}.png' for kind in RAMPS for tier in (1, 2, 3)}
+    }
+    for path in [ASSETS / 'score-yut.png', ASSETS / 'score-cell.png', REVIEW / 'flame-v2-sheet.png']:
+        data['artifact_sha256'][str(path.relative_to(ROOT)).replace('\\', '/')] = hashlib.sha256(path.read_bytes()).hexdigest()
+    MANIFEST.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8-sig')
+    write_revision_notes(data)
+    print(json.dumps({name: {k: v for k, v in item.items() if k != 'frames'}
+                      for name, item in data['acceptance'].items()}, ensure_ascii=False, indent=2))
+
+
+if __name__ == '__main__':
+    main()
