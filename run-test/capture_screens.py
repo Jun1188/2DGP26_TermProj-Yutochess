@@ -136,6 +136,13 @@ def main():
         g.state['score'] = g.state['target']; g.finish_turn(False)
         app.primary()
     shot(app, '11-demo-end')
+    app.continue_infinite()
+    app.shop_exit_action('다음')[1]()
+    card = next(c for c in g.round_cards() if c.get('available', True))
+    app.choose_round(card['index'])
+    shot(app, '12-infinite-round')
+    app.choose_risk('standard'); app.continue_round()
+    shot(app, '13-infinite-play')
     p.close_canvas()
 
 

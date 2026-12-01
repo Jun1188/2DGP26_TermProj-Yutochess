@@ -2134,7 +2134,7 @@ class App:
             actions.insert(0, ('계속하기 (무한 모드)', self.continue_infinite, True))
         self.quick_actions(actions, y=330, width=300)
 
-    show_infinite_option = False
+    show_infinite_option = True
 
     def back_to_title(self):
         self.splash = 'title'
@@ -3570,6 +3570,9 @@ class App:
         self.box(14, 820, 304, 70, (30, 37, 52))
         self.box(14, 820, 6, 70, accent)
         self.text(30, 868, g.row['id'], accent, big=True)
+        cycle = s.get('demo_cycle', 0)
+        if cycle:
+            self.text_right(306, 836, f"무한 {cycle}회차", CORAL, bold=True, small=True, max_w=110)
         self.text(92, 868, g.row.get('mapName', '윷판'), INK, bold=True, max_w=150)
         reward = g.row.get('baseReward')
         self.text(30, 836, f"목표 {s['target']:,}점", GOLD, bold=True, max_w=170)
