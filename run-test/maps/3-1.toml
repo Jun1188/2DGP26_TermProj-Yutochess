@@ -1,0 +1,49 @@
+# 3-1 봉인된 회랑
+id = "3-1"
+name = "봉인된 회랑"
+size = 6
+start = [5, 5]
+paths = "yut"
+
+[[cell]]
+pos = [1, 1]
+kind = "wall"
+
+[[cell]]
+pos = [2, 0]
+kind = "wall"
+
+[[cell]]
+pos = [4, 1]
+kind = "special"
+special = "fortune"
+
+[[cell]]
+pos = [2, 3]
+kind = "special"
+special = "well"
+
+[[cell]]
+pos = [1, 5]
+kind = "special"
+special = "haste"
+
+[[cell]]
+pos = [3, 5]
+kind = "special"
+special = "tax"
+
+[[cell]]
+pos = [5, 3]
+kind = "enemy"
+enemy = "elite"
+
+[[cell]]
+pos = [3, 3]
+kind = "enemy"
+enemy = "scout"
+
+[[cell]]
+pos = [0, 5]
+kind = "gatekeeper"
+enemy = "goblin"

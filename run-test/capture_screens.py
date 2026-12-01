@@ -140,8 +140,7 @@ def capture_boards():
         app.choose_round(index)
         app.choose_risk('standard')
         app.continue_round()
-        variant = g.row.get('boardVariant') or ('bigBoard' if g.row['type'] == 'boss' else 'board')
-        shot(app, f"board-{g.row['id']}-{variant}")
+        shot(app, f"board-{g.row['id']}")
         g.state['score'] = g.state['target']
         g.finish_turn(False)
         app.primary()

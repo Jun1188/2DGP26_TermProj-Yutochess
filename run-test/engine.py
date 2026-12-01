@@ -6,6 +6,7 @@ from pathlib import Path
 import json
 import math
 from itertools import combinations, product
+from maps import load_map
 from master_search import choose as search_master
 
 ROOT = Path(__file__).resolve().parent
@@ -19,8 +20,10 @@ def load_data(path=None):
     return data
 
 class Game:
-    def __init__(self, data=None, seed=20261109):
+    def __init__(self, data=None, seed=20261109, maps_dir=None):
         self.data = data if data is not None else load_data()
+        self._maps_dir = maps_dir
+        self._maps = {}
         self.rules, self.config = self.data['rules'], self.data['boxing']
         self.round_selection = self.data['run'].get('roundSelection')
         self.move_range = self.config.get('moveRange', dict(default=5, max=8))
@@ -84,20 +87,28 @@ class Game:
         if self.round_selection:
             return self.round_selection['conditions'][self.state['round_conditions'].get(index, 0)]
 
+    def map_for(self, round_id=None):
+        rid = round_id if round_id is not None else self.rounds[self.state['round']]['id']
+        if rid not in self._maps:
+            self._maps[rid] = load_map(rid, self._maps_dir)
+        return self._maps[rid]
+
     @property
     def board(self):
-        if self.is_grid:
-            return self.data['gridBoard']
-        variant = self.row.get('boardVariant')
-        if variant and variant in self.data.get('boardVariants', {}):
-            return self.data['boardVariants'][variant]
-        return self.data['bigBoard' if self.row['type'] == 'boss' else 'board']
+        return self.map_for()
 
     @property
-    def is_grid(self): return 'gridBoard' in self.data and self.row.get('boardType') == 'grid'
+    def is_grid(self): return False
 
     @property
-    def loss_nodes(self): return self.row.get('lossNodes', self.data['normalTiles']['lossNodes'])
+    def obstacles(self):
+        return list(self.board.get('obstacles', []))
+
+    @property
+    def loss_nodes(self):
+        valid = {n['id'] for n in self.board['nodes'] if 'aliasOf' not in n} - set(self.obstacles)
+        raw = self.row.get('lossNodes', self.data['normalTiles']['lossNodes'])
+        return [pos for pos in raw if pos in valid]
 
     def move_limit(self, piece): return piece.get('moveLimit', self.move_range['default'])
 
@@ -210,22 +221,24 @@ class Game:
                 unlock = '1-1 완료 후 열림'
             elif row['type'] == 'boss' and not open_boss:
                 unlock = '일반·정예 완료 후 열림'
-            obstacles = list(row.get('obstacles', []))
+            round_map = self.map_for(row['id'])
+            obstacles = list(round_map.get('obstacles', []))
             pulse = row.get('pulseDamage', 0)
-            monsters = len(row.get('monsters', []))
-            extra_bosses = row.get('extraBosses', 0)
+            units = round_map.get('units', [])
+            monsters = sum(1 for u in units if u['role'] == 'monster')
+            extra_bosses = sum(1 for u in units if u['role'] != 'monster')
             threat_parts = []
             if obstacles:
-                threat_parts.append(f"지름길({','.join(obstacles)}) 봉인")
+                threat_parts.append(f"벽 {len(obstacles)}칸")
             if extra_bosses:
-                threat_parts.append(f"추가 보스 {extra_bosses}")
+                threat_parts.append(f"보스·수문장 {extra_bosses}")
             if monsters:
-                threat_parts.append(f"몬스터 {monsters}")
+                threat_parts.append(f"적 {monsters}")
             if pulse:
                 threat_parts.append(f"갱신 충격 -{pulse}HP")
             cards.append(dict(index=i, id=row['id'], type=row['type'], condition=condition['name'],
-                              map_name=row.get('mapName', '기본 윷판'), obstacles=obstacles,
-                              pulse_damage=pulse, threat=' · '.join(threat_parts) or '기본 수문장 교전',
+                              map_name=round_map.get('name') or row.get('mapName', '기본 윷판'), obstacles=obstacles,
+                              pulse_damage=pulse, threat=' · '.join(threat_parts) or '기본 윷판 교전',
                               target=max(100, math.floor(row['target'] * condition['targetX'] * diff['targetScale'] + .5)),
                               reward=max(1, math.floor(row['baseReward'] * condition['rewardX'] * diff['rewardScale'] + .5)),
                               done=done, unlock=unlock, available=not done and not unlock))
@@ -340,12 +353,23 @@ class Game:
             p = dict(deepcopy(t), weight=t['baseWeight'] + self.sum_trait('initialWeight'), healthFactor=1, attackFactor=1, hp=1, dead=False, settled=False, moveBonus=0)
             p['hp'] = self.stats(p)['maxHp']; s['pieces'].append(p)
         s['groups'] = [dict(id=i, ids=[i], pos=None, route='outer', history=[]) for i in range(len(s['pieces']))]
-        placements = list(self.row['bosses']) + [dict(m, role='monster') for m in self.row.get('monsters', [])]
-        count = 0 if s['round'] == 0 else min(len(self.row['extraBossPosts']), self.row['extraBosses'] + s['risk']['extraBosses'])
-        for i in range(count):
-            pos = self.row['extraBossPosts'][i]
+        board = self.board
+        walls = set(self.obstacles)
+        valid_nodes = {n['id'] for n in board['nodes'] if 'aliasOf' not in n} - walls
+        placements = [dict(u) for u in board.get('units', [])]
+        extra_count = 0 if s['round'] == 0 else s['risk']['extraBosses']
+        extra_posts = [p for p in self.row.get('extraBossPosts', []) if p in valid_nodes and p not in {'0', 'J', 'END'}]
+        for fallback_post in ('5', '10', '15', 'C'):
+            if fallback_post in valid_nodes and fallback_post not in extra_posts:
+                extra_posts.append(fallback_post)
+        added = 0
+        for pos in extra_posts:
+            if added >= extra_count:
+                break
             if not any(u['post'] == pos for u in placements):
-                placements.append(dict(role='extra', id=self.row['extraBossKinds'][i % len(self.row['extraBossKinds'])], post=pos))
+                kind = self.row['extraBossKinds'][added % len(self.row['extraBossKinds'])]
+                placements.append(dict(role='extra', id=kind, post=pos))
+                added += 1
         s['guards'] = []; risk = self.row['baseRisk'] + s['risk']['risk']; calm = .9 if s['risk']['bossGimmick'] == 'calm' else 1
         diff = self.difficulty()
         for i, placement in enumerate(placements):
@@ -360,17 +384,10 @@ class Game:
             unit['healthFactor'] = unit['baseHealthFactor'] * diff['enemyHpScale']
             unit['attackFactor'] = unit['baseAttackFactor'] * diff['enemyAttackScale']
             unit['hp'] = self.stats(unit)['maxHp']; s['guards'].append(unit)
-        walls = set(self.row.get('obstacles', []))
-        candidates = [n['id'] for n in self.board['nodes'] if 'aliasOf' not in n and n['id'] not in walls and n['id'] not in {'0', 'J', 'C', 'G', 'END', 'e1'}]
+        base_specials = [dict(pos=t['pos'], type=t['type']) for t in board.get('specials', []) if t['pos'] not in walls]
         plans = []
         for index in range(self.data['gameMaster']['planCount']):
-            pinned = deepcopy(self.row.get('tilePlacements', []))
-            free = [pos for pos in candidates if not any(t['pos'] == pos for t in pinned)]
-            positions = self.shuffle(free)[:self.row['tileCount'] - len(pinned)] if len(pinned) < self.row['tileCount'] else []
-            tiles = pinned
-            for pos in positions:
-                kind = self.row['tileKinds'][int(self.random() * len(self.row['tileKinds']))]
-                tiles.append(dict(pos=pos, type=kind))
+            tiles = deepcopy(base_specials)
             fields = [t for t in self.data['roundTraits'] if t['id'] in self.row['fieldTraits']]
             field = 'calm' if s['round'] == 0 else fields[int(self.random() * len(fields))]['id']
             plans.append(dict(tiles=tiles, roundTraitId=field))
@@ -798,26 +815,15 @@ class Game:
                 edges[a].append(b)
                 edges[b].append(a)
 
-        if self.is_grid:
-            walls = set(self.row['obstacles'])
-            cells = {(n['x'], n['y']): n['id'] for n in nodes if n['id'] not in walls | {'G', 'END'}}
-            for (x, y), pos in cells.items():
-                for dx, dy in ((1, 0), (0, 1), (1, 1), (-1, 1)):
-                    next_pos = cells.get((x + dx, y + dy))
-                    if next_pos and (not dx or not dy or ((x + dx, y) in cells and (x, y + dy) in cells)):
-                        join(pos, next_pos)
-            join('J', 'G')
-        else:
-            walls = set(self.row.get('obstacles', []))
-            for route in self.board['routes'].values():
-                for a, b in zip(route, route[1:]):
-                    if 'END' not in (a, b) and a != b and a not in walls and b not in walls:
-                        join(a, b)
+        walls = set(self.obstacles)
+        for route in self.board['routes'].values():
+            for a, b in zip(route, route[1:]):
+                if 'END' not in (a, b) and a != b and a not in walls and b not in walls:
+                    join(a, b)
         if player:
-            for pos in edges['0']:
+            for pos in list(edges['0']):
                 edges[pos].remove('0')
-            if not self.is_grid:
-                edges['J'] = ['G']
+            edges['J'] = ['G'] if 'J' not in walls and 'G' not in walls else []
         return edges
 
     def map_paths(self, start, blocked=(), limit=math.inf, player=False, target=None):
@@ -1023,7 +1029,7 @@ class Game:
                                     bias=.14 if tone == 'tempo' else .11 if harsh else .09))
         if max_spend >= 1 and tone != 'support':
             nodes = self.board['nodes']
-            blocked = set(self.row.get('obstacles', []))
+            blocked = set(self.obstacles)
             edges = self.map_edges(False)
             occupied = {g['pos'] for g in deployed} | {g['pos'] for g in s['guards'] if g['hp'] > 0}
             focus = next((g for g in deployed if g['id'] == s['active']), deployed[0])
@@ -1098,7 +1104,9 @@ class Game:
 
     def preview(self, route=None):
         if self.state['phase'] != 'MOVE': return None
-        clone = Game(self.data, self.state['seed']); clone.state = deepcopy(self.state)
+        clone = Game(self.data, self.state['seed'], maps_dir=self._maps_dir)
+        clone._maps = self._maps
+        clone.state = deepcopy(self.state)
         result = clone._move(route)
         return dict(revision=self.state['revision'], state=clone.state, **result)
 
@@ -1408,18 +1416,13 @@ class Game:
         return True
 
     def place(self, group, pos, route='outer'):
-        if self.is_grid:
-            valid = {n['id'] for n in self.board['nodes']} - set(self.row['obstacles'])
-            if pos is not None and pos not in valid: raise ValueError('경로에 없는 칸입니다.')
-            group.update(pos=pos, route=route, history=[])
-            if pos is not None:
-                steps = (self.board_path('0', pos) or [])[:-1]
-                group['history'] = [dict(pos=None if p == '0' else p, route=route) for p in steps]
-            self.touch()
-            return
-        if pos is not None and pos not in self.board['routes'][route]: raise ValueError('경로에 없는 칸입니다.')
+        if pos is not None and pos in set(self.obstacles):
+            raise ValueError('벽 칸에는 배치할 수 없습니다.')
+        if pos is not None and pos not in self.board['routes'][route]:
+            raise ValueError('경로에 없는 칸입니다.')
         group.update(pos=pos, route=route, history=[])
-        if pos is not None: group['history'] = [dict(pos=None if p == '0' else p, route=route) for p in self.board['routes'][route][:self.board['routes'][route].index(pos)]]
+        if pos is not None:
+            group['history'] = [dict(pos=None if p == '0' else p, route=route) for p in self.board['routes'][route][:self.board['routes'][route].index(pos)]]
         self.touch()
 
     def outcomes(self, items):

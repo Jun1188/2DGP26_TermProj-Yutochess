@@ -1,0 +1,35 @@
+# 2-1 갈림길 고개
+id = "2-1"
+name = "갈림길 고개"
+size = 6
+start = [5, 5]
+paths = "yut"
+
+[[cell]]
+pos = [0, 2]
+kind = "wall"
+
+[[cell]]
+pos = [4, 0]
+kind = "special"
+special = "haste"
+
+[[cell]]
+pos = [1, 4]
+kind = "special"
+special = "well"
+
+[[cell]]
+pos = [2, 5]
+kind = "special"
+special = "fortune"
+
+[[cell]]
+pos = [5, 3]
+kind = "enemy"
+enemy = "elite"
+
+[[cell]]
+pos = [3, 0]
+kind = "enemy"
+enemy = "scout"

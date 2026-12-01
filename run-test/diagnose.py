@@ -33,7 +33,7 @@ class SelectedRound(unittest.TestCase):
         g = load_scene(Game(), 'round:' + str(self.index)); nodes = {n['id'] for n in g.board['nodes']}
         for path in g.board['routes'].values(): self.assertTrue(set(path) <= nodes)
         self.assertEqual(g.board['routes']['outer'][-3:], ['J', 'G', 'END'])
-        self.assertEqual(len(g.plan_now()['tiles']), [2, 3, 5, 3, 4, 6, 4, 5, 7][self.index])
+        self.assertEqual(len(g.plan_now()['tiles']), len(g.board.get('specials', [])))
         self.assertTrue(all(b['hp'] > 0 for b in g.state['guards']))
         g.draw_hand(); g.reveal_hand()
         for uid in g.state['hand'][:4]: g.select(uid)

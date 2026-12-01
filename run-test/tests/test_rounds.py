@@ -1,34 +1,41 @@
 ﻿import unittest
 from tests.helpers import scene
 from engine import Game
+from maps import is_finish_reachable
 
 class RoundTests(unittest.TestCase):
     def test_all_nine_rounds_have_correct_board_and_tile_counts(self):
-        expected = [2, 3, 5, 3, 4, 6, 4, 5, 7]
-        data = Game().data
-        boards = dict(data['boardVariants'], board=data['board'], bigBoard=data['bigBoard'])
-        board_names = ['board', 'board', 'bigBoard', 'crossBridge', 'crossBridge', 'bigBoard', 'diamond', 'twinWing', 'bigBoard']
         obstacle_layouts = set()
-        for index, count in enumerate(expected):
+        for index in range(9):
             with self.subTest(round=index):
                 g = scene('round:' + str(index))
                 self.assertFalse(g.is_grid)
-                self.assertEqual(g.board, boards[board_names[index]])
-                obstacles = tuple(g.row.get('obstacles', []))
+                self.assertEqual(g.board['size'], 6)
+                self.assertEqual(g.board['paths'], 'yut')
+                self.assertEqual(g.board['id'], g.row['id'])
+                self.assertTrue(is_finish_reachable(g.board))
+                # 29 traditional yut stations (20 outer + 8 diagonals + C) + G + END = 31 non-alias nodes
+                physical_nodes = [n for n in g.board['nodes'] if 'aliasOf' not in n]
+                self.assertEqual(len(physical_nodes), 31)
+                obstacles = tuple(g.obstacles)
                 if obstacles:
                     obstacle_layouts.add(obstacles)
+                expected_specials = len(g.board['specials'])
                 for plan in g.state['master']['plans']:
                     self.assertFalse({t['pos'] for t in plan['tiles']} & set(obstacles))
-                    self.assertEqual(len(plan['tiles']), count)
+                    self.assertEqual(len(plan['tiles']), expected_specials)
                 self.assertEqual(g.board['routes']['outer'][-3:], ['J', 'G', 'END'])
-        self.assertEqual(len(obstacle_layouts), 5)
+                if g.row['type'] == 'boss':
+                    self.assertTrue(any(u['role'] == 'extra' for u in g.state['guards']))
+        self.assertGreaterEqual(len(obstacle_layouts), 5)
 
-    def test_first_round_has_two_monsters_and_two_fixed_bosses(self):
+    def test_first_round_has_one_scout_and_no_walls(self):
         for risk in Game().data['riskChoices']:
             with self.subTest(risk=risk['id']):
                 g = Game(); g.start(risk=risk['id'])
-                self.assertEqual([unit['role'] for unit in g.state['guards']], ['shortcut', 'gate', 'monster', 'monster'])
-                self.assertEqual([unit['pos'] for unit in g.state['guards'][2:]], ['1', '7'])
+                self.assertEqual(g.obstacles, [])
+                self.assertEqual([unit['role'] for unit in g.state['guards']], ['monster'])
+                self.assertEqual(g.state['guards'][0]['kind'], 'scout')
 
     def test_opening_decks_hold_one_joker_and_defer_marked_yut(self):
         for starter in Game().data['starterDecks']:
@@ -59,7 +66,13 @@ class RoundTests(unittest.TestCase):
                 self.assertEqual(a['hp'], before_a - damage); self.assertEqual(b['hp'], before_b)
 
     def test_target_and_boss_growth_increase(self):
-        targets, weights = [], []
+        targets, boss_weights = [], []
         for i in range(9):
-            g = scene('round:' + str(i)); targets.append(g.state['target']); weights.append(g.state['guards'][1]['weight'])
-        self.assertEqual(targets, sorted(targets)); self.assertEqual(weights, sorted(weights))
+            g = scene('round:' + str(i))
+            targets.append(g.state['target'])
+            if g.row['type'] == 'boss':
+                boss = next(u for u in g.state['guards'] if u['role'] == 'extra')
+                boss_weights.append(boss['weight'])
+        self.assertEqual(targets, sorted(targets))
+        self.assertEqual(boss_weights, sorted(boss_weights))
+        self.assertEqual(len(boss_weights), 3)

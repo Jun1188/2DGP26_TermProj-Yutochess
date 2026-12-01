@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>윷토체스 6×6 맵 에디터</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>윷토체스 6×6 맵 에디터</h1>
+      <span class="subtitle">규칙 v2 · 정석 윷판 TOML 편집기</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="btn-preset-default" class="btn secondary">기본판(29칸)</button>
+      <button type="button" id="btn-preset-sample" class="btn secondary">1-2 예시</button>
+      <label class="btn secondary file-label">
+        TOML 불러오기
+        <input type="file" id="file-import" accept=".toml,.txt,text/plain" hidden>
+      </label>
+      <button type="button" id="btn-download" class="btn primary">TOML 저장 (.toml)</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- 왼쪽: 메타 정보 + 팔레트 -->
+    <aside class="panel left-panel">
+      <section class="section">
+        <h2>맵 정보</h2>
+        <div class="field-row">
+          <label for="map-id">라운드 ID</label>
+          <input type="text" id="map-id" value="1-2" placeholder="예: 1-2, 2-3, default">
+        </div>
+        <div class="field-row">
+          <label for="map-name">맵 이름</label>
+          <input type="text" id="map-name" value="정예 길목" placeholder="예: 정예 길목">
+        </div>
+        <div class="meta-pills">
+          <span class="pill">격자 6×6</span>
+          <span class="pill">경로 yut</span>
+          <span class="pill" id="pill-start">출발 [5, 5]</span>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>칸 팔레트</h2>
+        <p class="hint">좌클릭/드래그로 칠하고, 우클릭으로 기본 길로 되돌립니다.</p>
+        <div class="palette" id="palette">
+          <button type="button" class="tool active" data-kind="wall">
+            <span class="swatch swatch-wall">벽</span>
+            <span class="tool-label"><strong>벽</strong><small>이동 불가 (경로 제외)</small></span>
+          </button>
+          <button type="button" class="tool" data-kind="path">
+            <span class="swatch swatch-path">길</span>
+            <span class="tool-label"><strong>길 (지우기)</strong><small>기본 윷판 칸</small></span>
+          </button>
+          <button type="button" class="tool" data-kind="special">
+            <span class="swatch swatch-special">★</span>
+            <span class="tool-label"><strong>특수칸</strong><small>보물·샘·통행세 등</small></span>
+          </button>
+          <button type="button" class="tool" data-kind="enemy">
+            <span class="swatch swatch-enemy">적</span>
+            <span class="tool-label"><strong>적</strong><small>정찰 / 정예 (이동)</small></span>
+          </button>
+          <button type="button" class="tool" data-kind="boss">
+            <span class="swatch swatch-boss">보</span>
+            <span class="tool-label"><strong>보스</strong><small>고정 강적 (x-3 등)</small></span>
+          </button>
+          <button type="button" class="tool" data-kind="gatekeeper">
+            <span class="swatch swatch-gatekeeper">수</span>
+            <span class="tool-label"><strong>수문장</strong><small>관문·길목 수호</small></span>
+          </button>
+          <button type="button" class="tool" data-kind="start">
+            <span class="swatch swatch-start">출</span>
+            <span class="tool-label"><strong>출발 / 완주</strong><small>바깥 모서리 지정</small></span>
+          </button>
+        </div>
+
+        <div class="suboptions" id="suboptions">
+          <div class="suboption hidden" data-for="special">
+            <label for="opt-special">특수칸 종류</label>
+            <select id="opt-special">
+              <option value="treasure">treasure (보물 · 축복)</option>
+              <option value="fortune">fortune (축복 +W)</option>
+              <option value="well">well (샘 · HP 회복)</option>
+              <option value="tax">tax (통행세 · 감점)</option>
+              <option value="trap">trap (함정 · 통행세)</option>
+              <option value="haste">haste (질주 · 이동+1)</option>
+              <option value="thorns">thorns (가시 보물)</option>
+            </select>
+          </div>
+          <div class="suboption hidden" data-for="enemy">
+            <label for="opt-enemy">적 등급</label>
+            <select id="opt-enemy">
+              <option value="scout">scout (정찰병)</option>
+              <option value="elite">elite (정예)</option>
+            </select>
+          </div>
+          <div class="suboption hidden" data-for="boss">
+            <label for="opt-boss">보스 종류</label>
+            <select id="opt-boss">
+              <option value="goblin">goblin (도깨비)</option>
+              <option value="tiger">tiger (호랑이)</option>
+              <option value="reaper">reaper (저승사자)</option>
+            </select>
+          </div>
+          <div class="suboption hidden" data-for="gatekeeper">
+            <label for="opt-gatekeeper">수문장 종류</label>
+            <select id="opt-gatekeeper">
+              <option value="tiger">tiger (호랑이)</option>
+              <option value="goblin">goblin (도깨비)</option>
+              <option value="reaper">reaper (저승사자)</option>
+              <option value="shortcutKeeper">shortcutKeeper (지름길 수문장)</option>
+              <option value="finishKeeper">finishKeeper (완주 수문장)</option>
+            </select>
+          </div>
+          <div class="suboption hidden" data-for="start">
+            <button type="button" id="btn-clear-start" class="btn secondary full-width">출발 칸 해제 (검증 테스트)</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>표시 옵션</h2>
+        <label class="check-row"><input type="checkbox" id="chk-paths" checked> 정석 윷판 경로 오버레이</label>
+        <label class="check-row"><input type="checkbox" id="chk-coords" checked> 좌표 [열, 행] 및 칸 번호</label>
+      </section>
+    </aside>
+
+    <!-- 가운데: 6×6 격자 + 경로 오버레이 + 가상 중앙 C + 관문 G -->
+    <section class="board-stage">
+      <div class="board-header">
+        <div class="stats" id="board-stats"></div>
+        <div class="legend">
+          <span><i class="dot dot-outer"></i>바깥길 (20칸)</span>
+          <span><i class="dot dot-diag"></i>대각선 (8칸+C)</span>
+          <span><i class="dot dot-blocked"></i>막힌 구간</span>
+        </div>
+      </div>
+
+      <div class="board-shell">
+        <div class="grid-wrap" id="grid-wrap">
+          <svg class="path-overlay" id="path-overlay" viewBox="0 0 600 600" aria-hidden="true"></svg>
+          <div class="grid-6x6" id="grid-6x6" role="grid" aria-label="6x6 윷판 격자"></div>
+          <button type="button" class="virtual-node center-node" id="node-C" title="가상 중앙 칸 C (2.5, 2.5)">
+            <span class="v-id">C</span>
+            <span class="v-tag">중앙</span>
+          </button>
+        </div>
+
+        <div class="finish-rail" id="finish-rail">
+          <div class="rail-line"></div>
+          <button type="button" class="virtual-node gate-node" id="node-G" title="완주 관문 칸 G">
+            <span class="v-id">G</span>
+            <span class="v-tag">관문</span>
+          </button>
+          <div class="rail-line"></div>
+          <div class="virtual-node finish-node" title="완주 지점 END">
+            <span class="v-id">END</span>
+            <span class="v-tag">완주</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="stage-note">
+        중앙 <strong>C</strong>는 가운데 2×2 칸 사이의 가상 칸이며, <strong>G</strong>는 출발 모서리 바깥의 완주 관문입니다. 두 칸 모두 클릭해 특수칸·적·보스·수문장을 배치할 수 있습니다.
+      </p>
+    </section>
+
+    <!-- 오른쪽: 검증 결과 + TOML 미리보기 -->
+    <aside class="panel right-panel">
+      <section class="section">
+        <h2>맵 검증</h2>
+        <ul class="validation-list" id="validation-list"></ul>
+      </section>
+
+      <section class="section toml-section">
+        <div class="toml-head">
+          <h2>TOML 출력</h2>
+          <div class="toml-btns">
+            <button type="button" id="btn-copy" class="btn small secondary">복사</button>
+            <button type="button" id="btn-apply-toml" class="btn small secondary">텍스트 반영</button>
+          </div>
+        </div>
+        <textarea id="toml-output" spellcheck="false" aria-label="TOML 맵 텍스트"></textarea>
+        <p class="hint" id="toml-status">저장 위치: <code>run-test/maps/&lt;라운드 id&gt;.toml</code></p>
+      </section>
+    </aside>
+  </main>
+
+  <script src="editor.js"></script>
+</body>
+</html>

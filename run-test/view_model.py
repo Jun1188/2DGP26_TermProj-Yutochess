@@ -10,7 +10,11 @@ def snapshot_layers(game, projection=None, fast=False):
         board=dict(
             nodes=[n for n in game.board['nodes'] if not n.get('aliasOf')],
             paths=game.board['drawPaths'],
-            obstacles=list(game.row.get('obstacles', [])),
+            obstacles=list(game.obstacles),
+            walls=list(game.board.get('walls', [])),
+            size=game.board.get('size', 6),
+            start=list(game.board.get('start', [5, 5])),
+            name=game.board.get('name', ''),
             grid=game.is_grid,
         ),
         pieces=[dict(id=g['id'], ids=g['ids'], pos=g['pos'], name=game.name(g), weight=game.weight(g)) for g in game.living()],

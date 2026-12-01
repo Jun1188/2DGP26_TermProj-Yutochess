@@ -265,7 +265,7 @@ class TesterApp(App):
         self.game.touch()
 
     def teleport(self, pos):
-        if pos in set(self.game.row.get('obstacles', [])):
+        if pos in set(self.game.obstacles):
             return
         unit = self.edit_unit()
         if unit.get('role'):

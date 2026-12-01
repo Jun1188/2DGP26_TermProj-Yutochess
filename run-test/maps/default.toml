@@ -1,0 +1,6 @@
+# 기본 정석 윷판 (벽 없음, 바깥 20 + 대각선 8 + 중앙 C = 29칸)
+id = "default"
+name = "정석 윷판"
+size = 6
+start = [5, 5]
+paths = "yut"

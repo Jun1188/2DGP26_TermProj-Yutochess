@@ -1,0 +1,59 @@
+# 3-3 최종 막 보스전
+id = "3-3"
+name = "저승 성채"
+size = 6
+start = [5, 5]
+paths = "yut"
+
+[[cell]]
+pos = [2, 3]
+kind = "wall"
+
+[[cell]]
+pos = [2, 2]
+kind = "wall"
+
+[[cell]]
+pos = [5, 1]
+kind = "special"
+special = "fortune"
+
+[[cell]]
+pos = [3, 0]
+kind = "special"
+special = "well"
+
+[[cell]]
+pos = [0, 2]
+kind = "special"
+special = "haste"
+
+[[cell]]
+pos = [0, 4]
+kind = "special"
+special = "tax"
+
+[[cell]]
+pos = [3, 5]
+kind = "special"
+special = "thorns"
+
+[[cell]]
+pos = [5, 2]
+kind = "enemy"
+enemy = "elite"
+
+[[cell]]
+pos = [1, 0]
+kind = "enemy"
+enemy = "elite"
+
+[[cell]]
+pos = "C"
+kind = "boss"
+enemy = "reaper"
+
+[[cell]]
+pos = "G"
+kind = "gatekeeper"
+enemy = "finishKeeper"
