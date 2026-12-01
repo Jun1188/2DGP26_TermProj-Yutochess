@@ -6,6 +6,12 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "8765", "--directory", "docs/detailed-design"],
       "port": 8765
+    },
+    {
+      "name": "map-editor",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8766", "--directory", "docs/map-editor"],
+      "port": 8766
     }
   ]
 }
