@@ -37,6 +37,8 @@
   const developerKey='developer';
   const locked=()=>edit||drawing||!!throwing||!!turnStream||!!loading;
   let developerOpen=false,playPane='',playIndex=0,playContext='',selectedEffect=null,wagerIndex=0,notice=null,noticeTimer,mapOverview=true,deckReveal=false,freshDrawUids=new Set(),freshDrawTimer=null,battleView=null;
+  const seenActs=new Set([1]);
+  let shopReceipts=new WeakMap();
   const compact=()=>!edit&&!s().practice&&!developerOpen;
   const alerts=()=>D.presentation.alerts||{};
   function pane(next=''){
@@ -858,6 +860,46 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       (canSwapPiece?button(pb&&!isReserveActive?'+ 말 '+esc(core.name(pb.reserve))+' 출발':'말 바꾸기 ('+esc(g?core.name(g):'-')+')','play-pane','piece'):'')+
       button('메뉴','play-pane','menu',false,'yuto-cta-sub')+'</div></div></div></div>';
   }
+  function nextRoundRow(){
+    const st=s(),act=core.row().act;
+    return st.selectRounds?core.rounds.find((row,index)=>row.act>=act&&!st.completedRounds.includes(index)&&index!==st.round):core.rounds[st.round+1];
+  }
+  function actCompletion(){
+    const next=nextRoundRow();
+    return core.row().type==='boss'&&next&&next.act>core.row().act
+      ?'<p class="yuto-act-complete">'+core.row().act+'막 완료 · 다음: '+next.act+'막</p>':'';
+  }
+  function servicePreview(cost,target,timing='다음 라운드부터 적용'){
+    const coins=s().coins;
+    return '<p class="yuto-purchase-preview'+(coins<cost?' is-poor':'')+'"><span>대상: '+esc(target)+'</span><span>비용 '+cost+'냥 · '+
+      (coins<cost?'구매 불가 · '+(cost-coins)+'냥 부족':'구매 후 잔액 '+coins+'→'+(coins-cost)+'냥')+'</span><span>'+esc(timing)+'</span></p>';
+  }
+  function shopOfferStatus(o){
+    const st=s(),product=core.product(o),price=shopReceipts.get(o)?.price??core.price(product.price),kind=o.kind;
+    const targets={stick:'새 윷 · 보유함 보관',deckTrait:'덱 전체',pieceTrait:'선택할 말 1마리',charm:'런 전체'};
+    const inDeck=kind==='stick'&&st.deck.includes(shopReceipts.get(o)?.uid);
+    const timing=kind==='stick'?(inDeck?'다음 라운드부터 적용 · 출전 편입 완료':'다음 라운드: 출전 편입 후 적용 · 덱 편집에서 별도 '+core.price(D.economy.equipDeckCost??1)+'냥'):product.discountPerLevel||product.interestCapPerLevel?'할인·이자 지금 적용 · 다음 라운드도 유지':'다음 라운드부터 적용';
+    let reason=o.sold?'판매 완료':st.coins<price?'잔액 부족 · '+(price-st.coins)+'냥 더 필요':'';
+    if(!reason&&kind==='stick'&&st.collection.length>=D.boxing.collectionMax)reason='보유함 가득';
+    if(!reason&&kind==='deckTrait')reason=st.deckTraits.some(t=>t.id===o.ref)?'이미 보유한 덱 특성':st.deckTraits.length>=D.rules.deckTraitSlots?'덱 특성 슬롯 가득':'';
+    if(!reason&&kind==='pieceTrait'&&!st.templates.some(t=>!t.traits.includes(o.ref)&&t.traits.length<D.rules.pieceTraitSlots))reason='적용 가능한 말 없음';
+    if(!reason&&kind==='charm')reason=st.charms.includes(o.ref)?'이미 보유한 부적':st.charms.length>=D.rules.charmSlots?'부적 슬롯 가득':'';
+    return {price,reason,target:shopReceipts.get(o)?.target||targets[kind],timing};
+  }
+  function shopOfferCard(o){
+    const product=core.product(o),status=shopOfferStatus(o);
+    const kindLabel={stick:'윷',deckTrait:'덱 특성',pieceTrait:'말 특성',charm:'부적'}[o.kind];
+    return '<article class="yuto-option-card yuto-shop-offer kind-'+o.kind+(status.reason?' is-unavailable':'')+'">'+
+      '<header><span>'+kindLabel+'</span><b>'+status.price+'냥</b></header><strong>'+esc(product.name)+'</strong><p class="yuto-offer-effect">'+esc(product.effect)+'</p>'+
+      shopPurchasePreview(o)+
+      '<p class="yuto-offer-reason" role="status">'+esc(status.reason)+'</p>'+
+      button(o.sold?'구매 완료':(o.kind==='pieceTrait'?'말 선택':'구매')+' ['+(o.index+1)+']',o.kind==='pieceTrait'?'play-target':'buy',o.index,locked()||!!status.reason,'box-primary')+'</article>';
+  }
+  function shopPurchasePreview(o){
+    const status=shopOfferStatus(o);
+    return o.sold?'<p class="yuto-purchase-preview"><span>대상: '+esc(status.target)+'</span><span>'+
+      (shopReceipts.has(o)?'구매 직후 잔액 '+shopReceipts.get(o).balance:'구매 완료 · 현재 잔액 '+s().coins)+'냥</span><span>'+esc(status.timing)+'</span></p>':servicePreview(status.price,status.target,status.timing);
+  }
   function shopExitButton(label){
     const missing=Math.max(0,D.rules.minDeckSize-s().deck.length);
     return button(missing?'출전 윷 '+missing+'장 부족':label,'next','',locked()||!core.readyForNextRound(),'box-primary');
@@ -869,11 +911,13 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     if(playPane==='target'){
       const o=st.shop.find(row=>row.index===shopTarget);
       if(!o)return '';
-      return '<div class="yuto-pick yuto-wide"><p class="yuto-crumb">상점 › 말 특성 적용</p><h4>특성을 붙일 말 · '+esc(core.product(o).name)+'</h4><div class="yuto-grid yuto-grid-4">'+
+      const product=core.product(o),price=core.price(product.price);
+      return '<div class="yuto-pick yuto-wide"><p class="yuto-crumb">상점 › 말 특성 적용</p><h4>특성을 붙일 말 · '+esc(product.name)+'</h4><p>'+esc(product.effect)+'</p><div class="yuto-grid yuto-grid-4">'+
         st.templates.map(t=>{
-          const off=t.traits.includes(o.ref)||t.traits.length>=D.rules.pieceTraitSlots;
+          const reason=o.sold?'판매 완료':st.coins<price?'잔액 부족':t.traits.includes(o.ref)?'이미 보유한 특성':t.traits.length>=D.rules.pieceTraitSlots?'특성 슬롯 가득':'';
           return '<article class="yuto-option-card"><strong>말 '+('ABCD'[t.id])+'</strong><p>특성 '+t.traits.length+'/'+D.rules.pieceTraitSlots+'</p>'+
-            button('이 말에 적용','buy',o.index+':'+t.id,off,'box-primary')+'</article>';
+            servicePreview(price,'말 '+'ABCD'[t.id])+'<p class="yuto-offer-reason">'+esc(reason)+'</p>'+
+            button('이 말에 적용 · '+price+'냥','buy',o.index+':'+t.id,locked()||!!reason,'box-primary')+'</article>';
         }).join('')+'</div><div class="yuto-actions">'+backTo()+'</div></div>';
     }
     if(playPane==='deck-tree'){
@@ -882,8 +926,8 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       const pieceCost=core.nextPieceCost();
       const fuseStickCost=core.price(D.boxing.fuseStickCost??2),fusePieceCost=core.price(D.boxing.fusePieceCost??3);
       return '<div class="yuto-pick yuto-wide yuto-shop-tree"><p class="yuto-crumb">상점 › 덱 편집</p>'+
-        '<h4>덱 편집 · 잔액 '+st.coins+'냥 · 출전 '+st.deck.length+'/'+st.capacity+'장 (최소 '+minDeck+'장) · 말 '+st.templates.length+'마리</h4>'+
-        '<div class="yuto-grid yuto-grid-4">'+
+        '<h4>덱 편집 · 출전 '+st.deck.length+'/'+st.capacity+'장 (최소 '+minDeck+'장) · 말 '+st.templates.length+'마리</h4>'+
+        '<div class="yuto-grid yuto-service-list">'+
         '<article class="yuto-option-card"><strong>윷 추가 · 출전 편성</strong><p>출전 추가 '+equipCost+'냥 · 강화 · 상한 '+st.capacity+'장</p>'+
           button('보유함 열기','play-pane','inventory',false,'box-primary')+'</article>'+
         '<article class="yuto-option-card"><strong>윷 삭제 (랜덤 4장)</strong><p>'+
@@ -896,7 +940,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
         '</div><div class="yuto-actions">'+
         button('덱 특성 ('+st.deckTraits.length+'/'+D.rules.deckTraitSlots+')','play-pane','traits')+
         button(capFull?'출전 상한 최대':'출전 상한 +1 · '+capPrice+'냥','capacity','',capFull||st.coins<capPrice)+
-        roundRefillButton()+backTo('')+'</div></div>';
+        roundRefillButton()+backTo('')+'</div><p class="yuto-note">편성·전투 효과는 다음 라운드부터 적용됩니다. 할인·이자 효과는 지금 반영됩니다.</p></div>';
     }
     if(playPane==='fuse-hub'){
       const fsCost=core.price(D.boxing.fuseStickCost??2),fpCost=core.price(D.boxing.fusePieceCost??3);
@@ -932,7 +976,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
             (sameBonus?'<em class="is-bonus">같은 숫자·조커 +20%!</em>':'<em class="is-tip">같은 숫자 재료 시 +20%</em>')+
             '<small>실패 시 대상 윷 유지</small></div>'+
           '<div class="yuto-fuse-slot"><label>재료 윷 (소모)<select data-fuse-select="stick-mat">'+opts(fuseStickMat)+'</select></label>'+(mItem?coinSummary(mItem.uid):'')+'</div>'+
-        '</div><div class="yuto-actions">'+
+        '</div>'+servicePreview(fsCost,'윷 #'+fuseStickTarget+' 강화 · 재료 #'+fuseStickMat+' 소모')+'<div class="yuto-actions">'+
         button('윷 합성 시도 · '+fsCost+'냥 ('+Math.round(chance*100)+'%)','do-fuse-stick','',!canFuse,'box-primary')+
         backTo('fuse-hub')+'</div></div>';
     }
@@ -954,7 +998,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
             '<em class="is-tip">재료 Lv당 +15%</em><small>실패 시 +12W/+6HP 보전</small></div>'+
           '<div class="yuto-fuse-slot"><label>재료 말 (소모)<select data-fuse-select="piece-mat">'+pOpts(fusePieceMat)+'</select></label>'+
             '<article class="yuto-option-card"><strong>말 '+('ABCD'[mP.id])+' · Lv.'+mP.level+'</strong><p>W '+mP.baseWeight+' / HP '+mP.baseHealth+' / 공 '+mP.baseAttack+'</p><small>합성 후 소모됩니다</small></article></div>'+
-        '</div><div class="yuto-actions">'+
+        '</div>'+servicePreview(fpCost,'말 '+'ABCD'[tP.id]+' 강화 · 말 '+'ABCD'[mP.id]+' 소모')+'<div class="yuto-actions">'+
         button('말 합성 시도 · '+fpCost+'냥 ('+Math.round(chance*100)+'%)','do-fuse-piece','',!canFuse,'box-primary')+
         backTo('fuse-hub')+'</div></div>';
     }
@@ -968,7 +1012,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
           ?'<div class="yuto-hand-grid">'+offers.map(item=>{
             const equipped=st.deck.includes(item.uid);
             return '<div class="yuto-hand-slot"><small class="yuto-badge '+(equipped?'is-in':'is-bag')+'">'+(equipped?'출전 중':'보관 중')+' · Lv.'+item.level+'</small>'+
-              coinSummary(item.uid)+button(canRemove?'삭제 · '+removeCost+'냥':'최소 '+minDeck+'장 유지','delete-stick',item.uid,!canRemove||st.coins<removeCost,'box-primary')+'</div>';
+              coinSummary(item.uid)+servicePreview(removeCost,'윷 #'+item.uid+' 삭제','지금 보유함에서 삭제 · 다음 라운드 덱에 반영')+button(canRemove?'삭제 · '+removeCost+'냥':'최소 '+minDeck+'장 유지','delete-stick',item.uid,!canRemove||st.coins<removeCost,'box-primary')+'</div>';
           }).join('')+'</div>'
           :'<p class="yuto-note">이번 4장 후보를 모두 삭제했습니다. 다시 뽑기로 새 후보를 확인할 수 있습니다.</p>')+
         '<div class="yuto-actions">'+
@@ -999,6 +1043,8 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       const canSell=st.collection.length>minDeck;
       return '<div class="yuto-pick yuto-wide"><p class="yuto-crumb">상점 › 덱 편집 › 윷 관리</p>'+
         '<h4>윷 관리 · '+(equipped?'출전 중':'보관 중')+' · Lv.'+item.level+' · 잔액 '+st.coins+'냥</h4>'+coinSummary(item.uid)+
+        (!equipped?servicePreview(equipCost,'윷 #'+item.uid+' 출전 편입'):'')+
+        (upgrade?'<p>강화 성공 '+percent(upgrade.success)+' · 실패 시 '+(upgrade.onFail==='keep'?'현재 단계 유지':'1단계 하락')+'</p>'+servicePreview(core.price(upgrade.cost),'윷 #'+item.uid+' Lv.'+item.level+'→'+upgrade.level):'')+
         '<div class="yuto-actions">'+
         button(equipped?(canUnequip?'출전에서 빼기':'최소 '+minDeck+'장 유지'):'출전에 넣기 · '+equipCost+'냥','loadout',item.uid,equipped?!canUnequip:!canEquip,'box-primary')+
         button(upgrade?'강화 · '+core.price(upgrade.cost)+'냥 ('+Math.round(upgrade.success*100)+'%)':'최대 강화','upgrade-stick',item.uid,!upgrade||st.coins<core.price(upgrade.cost))+
@@ -1010,7 +1056,8 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       return '<div class="yuto-pick yuto-wide"><p class="yuto-crumb">상점 › 덱 편집 › 덱 특성</p><h4>덱 특성 · 잔액 '+st.coins+'냥</h4>'+(st.deckTraits.length
         ?'<div class="yuto-grid yuto-grid-3">'+st.deckTraits.map((t,index)=>{
           const cost=core.price(D.boxing.traitUpgradeCost*t.level),maxed=t.level>=3;
-          return '<article class="yuto-option-card"><strong>'+esc(core.traitById[t.id].name)+' Lv.'+t.level+'</strong><p>'+esc(core.traitById[t.id].effect)+'</p><div class="yuto-actions">'+
+          const info=core.traitById[t.id],timing=info.discountPerLevel||info.interestCapPerLevel?'할인·이자 지금 적용 · 다음 라운드도 유지':'다음 라운드부터 적용';
+          return '<article class="yuto-option-card"><strong>'+esc(info.name)+' Lv.'+t.level+'</strong><p>'+esc(info.effect)+'</p>'+(!maxed?servicePreview(cost,'덱 전체 · Lv.'+t.level+'→'+(t.level+1),timing):'<p>최대 단계</p>')+'<div class="yuto-actions">'+
             button(maxed?'최대 단계':'특성 강화 · '+cost+'냥','upgrade-trait',index,maxed||st.coins<cost,'box-primary')+
             button('삭제','remove-trait',index)+'</div></article>';
         }).join('')+'</div>'
@@ -1023,6 +1070,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
         st.templates.map(t=>{
           const cost=core.price(D.boxing.pieceUpgradeCost*(t.level+1)),maxed=t.level>=6,lim=core.moveLimit(t);
           return '<article class="yuto-option-card"><strong>말 '+('ABCD'[t.id])+' · Lv.'+t.level+'</strong><p>W '+t.baseWeight+' / HP '+t.baseHealth+' / 공격 '+t.baseAttack+'</p>'+
+            (!maxed?'<p>강화: +'+D.boxing.pieceUpgradeWeight+'W / +'+D.boxing.pieceUpgradeHealth+'HP / +'+D.boxing.pieceUpgradeAttack+'공격</p>'+servicePreview(cost,'말 '+'ABCD'[t.id]):'<p>최대 단계</p>')+
             '<div class="yuto-limit-row"><span>이동 상한 '+lim+'칸</span>'+
             button('−','move-limit',t.id+':-1',lim<=1)+button('+','move-limit',t.id+':1',lim>=core.moveRange.max)+'</div>'+
             button(maxed?'최대 단계':'말 강화 · '+cost+'냥','upgrade-piece',t.id,maxed||st.coins<cost,'box-primary')+
@@ -1030,29 +1078,31 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
             '</article>';
         }).join('')+
         (pieceCost!=null?'<article class="yuto-option-card is-recruit"><strong>+ 새 말 영입 (말 '+nextName+')</strong><p>말을 추가해 대기 말 출발 → 앞선 말에 업기(+50%) 전략을 해금하세요.</p>'+
+          servicePreview(pieceCost,'새 말 '+nextName)+
           button('말 '+nextName+' 영입 · '+pieceCost+'냥','buy-piece','',st.coins<pieceCost,'box-primary')+'</article>':'')+
         '</div><div class="yuto-actions">'+
         (st.templates.length>=2?button('말 확률 합성','play-pane','fuse-piece'):'')+
         backTo('deck-tree')+'</div></div>';
     }
     const reload=D.economy.rerollBase+st.rerolls*D.economy.rerollStep;
-    return '<div class="yuto-pick yuto-wide yuto-shop-root"><h4>상점 · 잔액 '+st.coins+'냥 · 출전 '+st.deck.length+'/'+st.capacity+'장</h4><div class="yuto-grid yuto-grid-3">'+
-      st.shop.map(o=>{
-        const product=core.product(o),price=core.price(product.price);
-        const kindLabel={stick:'윷',deckTrait:'덱 특성',pieceTrait:'말 특성',charm:'부적'}[o.kind];
-        return '<article class="yuto-option-card"><small class="yuto-badge">'+kindLabel+'</small><strong>'+esc(product.name)+'</strong><p>'+esc(product.effect)+'</p>'+
-          button(o.sold?'구매 완료':price+'냥에 구매',o.kind==='pieceTrait'?'play-target':'buy',o.index,o.sold||st.coins<price,'box-primary')+'</article>';
-      }).join('')+'</div><div class="yuto-actions yuto-shop-root-actions">'+
+    const next=nextRoundRow(),exitLabel=next?(next.act!==core.row().act?next.act+'막 라운드 선택':next.id+' 라운드 선택'):'다음 라운드 선택';
+    return '<div class="yuto-pick yuto-wide yuto-shop-root"><h4>상점 · '+esc(core.row().id)+' 완료</h4><p>예상 이자 +'+core.interest()+'냥</p>'+actCompletion()+'<div class="yuto-grid yuto-grid-3">'+
+      st.shop.map(shopOfferCard).join('')+'</div><p class="yuto-shop-ready">덱 '+st.deck.length+'/'+st.capacity+'장 · 최소 '+minDeck+'장 · 잔액 '+st.coins+'냥</p><div class="yuto-actions yuto-shop-root-actions">'+
       button('덱 편집','play-pane','deck-tree')+
       button('상품 다시 뽑기 · '+reload+'냥','reroll','',st.coins<reload)+
-      shopExitButton('다음 라운드 시작')+'</div></div>';
+      shopExitButton(exitLabel)+'</div><p class="yuto-note">출구를 클릭하거나 Tab 선택 후 Enter로 이동합니다.</p></div>';
   }
   let shopTarget=0,managedItem=0;
   function roundPicker(){
     const st=s(),cards=core.roundCards(),available=cards.filter(card=>card.available);
+    const act=core.row().act;
+    if(!seenActs.has(act)){
+      seenActs.add(act);
+      announce(act+'막 시작 · 출전 목표 '+num(Math.min(...(available.length?available:cards).map(card=>card.target)))+'점부터 · 판과 위험을 확인하세요');
+    }
     const types={normal:'일반',elite:'정예',boss:'보스'};
     const sprites={normal:'goblin',elite:'tiger',boss:'reaper'};
-    const lockSrc=esc(new URL('assets/lock-seal.png',assetBase).href);
+    const lockSrc=esc(new URL('assets/lacquer/lock-seal.png',assetBase).href);
     const lockOverlay='<span class="yuto-round-lock-overlay" aria-hidden="true"><img src="'+lockSrc+'" alt="" onerror="this.style.display=\'none\'"></span>';
     const lockedInfo=available.length?'':'<p class="yuto-round-empty" role="status">지금 시작할 수 있는 라운드가 없습니다. 선택 초기화로 완료 기록에 맞춰 다시 확인할 수 있습니다.</p>';
     const actTitle=core.row()?core.row().act+'막':'전장';
@@ -1062,20 +1112,25 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     }).join('')+'</ol>':'';
     return '<section class="yuto-pick yuto-wide yuto-round-picker">'+
       '<header class="yuto-stage-head"><div><h4>'+actTitle+' 라운드 선택</h4></div>'+
-      '<div class="yuto-reroll-pill" aria-label="남은 라운드 조건 초기화권"><span>초기화권</span><b>'+st.roundRerolls+'</b></div></header>'+
+      '<div class="yuto-reroll-pill" aria-label="남은 라운드 조건 초기화권"><span>초기화권</span><b>'+st.roundRerolls+'</b>'+(st.roundRerolls?'':'<small>상점 덱 편집에서 충전</small>')+'</div></header>'+
       progress+lockedInfo+'<div class="yuto-grid yuto-grid-3 yuto-blind-grid">'+cards.map(card=>{
       const stateClass=card.done?' is-done':card.available?' is-open':' is-locked';
       const tierClass=' tier-'+card.type;
       const lockedCard=!card.done&&!card.available;
+      const row=core.rounds[card.index],condition=D.run.roundSelection?.conditions[st.roundConditions?.[card.index]??0];
+      const threat=[row.obstacles?.length?'지름길('+row.obstacles.join(',')+') 봉인':'',row.extraBosses?'추가 보스 '+row.extraBosses:'',row.monsters?.length?'몬스터 '+row.monsters.length:'',row.pulseDamage?'갱신 충격 -'+row.pulseDamage+'HP':''].filter(Boolean).join(' · ')||'기본 수문장 교전';
       return '<article class="yuto-blind-card'+tierClass+stateClass+'">'+
         '<div class="yuto-blind-ribbon"><span>'+esc(card.id)+'</span><b>'+esc(types[card.type])+'</b></div>'+
+        '<p class="yuto-round-map">'+esc(row.mapName||'기본 윷판')+'</p>'+
+        '<div class="yuto-blind-hero"><small>완주 목표</small><strong>'+num(card.target)+'<span>점</span></strong></div>'+
+        '<div class="yuto-blind-meta"><span class="yuto-meta-reward">보상 +'+card.reward+'냥</span><b class="yuto-meta-cond">'+esc(card.condition)+'</b></div>'+
+        '<p class="yuto-round-condition">목표 ×'+fix(condition?.targetX??1)+' / 보상 ×'+fix(condition?.rewardX??1)+'</p>'+
         '<div class="yuto-blind-crest">'+graphic(sprites[card.type]||'goblin','idle',68)+(lockedCard?lockOverlay:'')+
         (card.done?'<span class="yuto-round-done-stamp">✓ 완료</span>':'')+'</div>'+
-        '<div class="yuto-blind-hero"><small>완주 목표</small><strong>'+num(card.target)+'<span>점</span></strong></div>'+
-        '<div class="yuto-blind-meta"><span class="yuto-meta-reward">보상 +'+card.reward+'냥</span><span class="yuto-meta-cond">'+esc(card.condition)+'</span></div>'+
+        '<p class="yuto-round-threat">위험 · '+esc(threat)+'</p>'+
         (card.done?'<div class="yuto-blind-state is-done">✓ 클리어 완료</div>':
           lockedCard?'<div class="yuto-blind-state is-locked">'+esc(card.unlock)+'</div>':
-          '<div class="yuto-blind-cta">'+button(card.id+' 출전하기','choose-round',card.index,locked(),'box-primary yuto-cta-main')+
+          '<div class="yuto-blind-cta">'+button(card.id+' 출전 ['+(available.indexOf(card)+1)+']','choose-round',card.index,locked(),'box-primary yuto-cta-main')+
           button('↻ 조건 바꾸기','reroll-round',card.index,locked()||st.roundRerolls<=0,'yuto-cta-sub')+'</div>')+'</article>';
     }).join('')+'</div>'+(!available.length?'<div class="yuto-actions">'+
       button('라운드 선택 초기화','reset-round-selection','',locked(),'box-primary')+
@@ -1093,23 +1148,26 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     const start='<div class="box-battle-scrim yuto-dialog-scrim"><section class="yuto-risk-popup'+(choosing?' yuto-augment-modal':'')+'" role="dialog" aria-modal="true" aria-labelledby="yutoDialogTitle" tabindex="-1">';
     const end='</section></div>';
     if(choosing){
-      const tiers=[{cls:'tier-silver',label:'안정'},{cls:'tier-gold',label:'도전'},{cls:'tier-prism',label:'고위험'}];
+      const tiers=[{cls:'tier-silver',label:'안전'},{cls:'tier-gold',label:'도전'},{cls:'tier-prism',label:'고위험'}];
       return start+'<header class="yuto-augment-head"><h4 id="yutoDialogTitle">'+esc(core.row().id)+' 리스크 선택</h4></header>'+
         '<div class="yuto-grid yuto-grid-3 yuto-augment-grid">'+
         st.riskOffers.map(id=>{
-          const risk=D.riskChoices.find(row=>row.id===id),tier=tiers[Math.min(2,risk.risk)];
+          const risk=D.riskChoices.find(row=>row.id===id),tier=id==='standard'?{cls:'tier-standard',label:'기본'}:tiers[Math.min(2,risk.risk)];
           const goal=Math.round(core.row().target*risk.targetX);
+          const reward=Math.max(1,Math.round(core.row().baseReward*risk.rewardX));
+          const delta=(value,base)=>(value>=base?'+':'')+Math.round((value/base-1)*100)+'%';
           return '<article class="yuto-augment-card '+tier.cls+'">'+
             '<span class="yuto-augment-tier">'+tier.label+'</span>'+
             '<div class="yuto-augment-emblem">'+graphic(['well','tax','thorns'][Math.min(2,risk.risk)],'idle',62)+'</div>'+
             '<strong class="yuto-augment-name">'+esc(risk.name)+'</strong>'+
-            '<div class="yuto-augment-goal">완주 목표 <b>'+num(goal)+'점</b></div>'+
             '<div class="yuto-augment-effects">'+
               '<div class="yuto-aug-row is-gain"><i>▲</i><div><small>얻는 것</small><span>'+esc(risk.upside||'보상 ×'+fix(risk.rewardX))+'</span></div></div>'+
               '<div class="yuto-aug-row is-cost"><i>▼</i><div><small>감수할 것</small><span>'+esc(risk.downside||'목표 ×'+fix(risk.targetX))+'</span></div></div>'+
             '</div>'+
+            '<div class="yuto-augment-goal">완주 목표 <b>'+num(goal)+'점</b><small>기본 '+num(core.row().target)+'점 대비 '+signedScore(goal-core.row().target)+'점 ('+delta(goal,core.row().target)+')</small>'+
+            '보상 <b>+'+reward+'냥</b><small>기본 +'+core.row().baseReward+'냥 대비 '+signedScore(reward-core.row().baseReward)+'냥 ('+delta(reward,core.row().baseReward)+')</small></div>'+
             (playPane==='risk-detail'?'<p class="yuto-augment-detail">'+esc(risk.effect)+'</p>':'')+
-            button('이 증강 선택','risk',id,false,'box-primary yuto-cta-main')+'</article>';
+            button(tier.label+' 선택 ['+(st.riskOffers.indexOf(id)+1)+']','risk',id,false,'box-primary yuto-cta-main')+'</article>';
         }).join('')+'</div><div class="yuto-actions">'+button(playPane==='risk-detail'?'상세 닫기':'효과 상세 보기','play-detail','risk-detail',false,'yuto-cta-sub')+'</div>'+end;
     }
     const deck=D.starterDecks.find(row=>row.id===st.starter);
@@ -1121,7 +1179,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     }
     return start+'<p>'+esc(st.trait.name)+' · 완주 목표 '+num(st.target)+'점</p>'+
       '<h4 id="yutoDialogTitle" class="yuto-deck-name">'+esc(deck?.name||'출전 덱')+'</h4>'+
-      '<p class="yuto-deck-count">출전 윷 <strong>'+st.deck.length+'장</strong></p>'+
+      '<p class="yuto-deck-count">출전 윷 <strong>'+st.deck.length+'장</strong></p><p class="yuto-round-threat">감수할 것 · '+esc(st.trait?.downside||st.trait?.effect||'기본 조건')+'</p>'+
       '<div class="yuto-deck-contents"><div><ul aria-label="숫자별 출전 윷 목록">'+[...contents.values()].map(({coin,level,count})=>
         '<li><b>'+esc(coin.rank??'J')+'</b><span>'+esc(coin.name)+(level?' +'+level:'')+'</span><strong>'+count+'장</strong></li>'
       ).join('')+'</ul></div></div><div class="yuto-actions">'+button('계속','continue-round','',false,'box-primary')+'</div>'+end;
@@ -1165,11 +1223,11 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
           '<p>'+esc(deck.modifier)+'</p><p>'+esc(Object.entries(deck.sticks).filter(([,count])=>count).map(([id,count])=>core.stickById[id].name+' '+count).join(' · '))+'</p></details></article>').join('')+
           '</div>'+button('뒤로','title')+'</section>';
       }
-      const crestSrc=esc(new URL('assets/title-crest.png',assetBase).href);
+      const crestSrc=esc(new URL('assets/lacquer/title-crest.png',assetBase).href);
       return '<section class="yuto-title yuto-hero-stage"><div class="yuto-title-card">'+
         '<div class="yuto-hero-emblem">'+graphic('coin1','front',52)+'<div class="yuto-crest-ring"><img src="'+crestSrc+'" alt="윷토체스 문장"></div>'+graphic('joker','front',52)+'</div>'+
         '<h4>윷토체스</h4><p>윷패를 조합하고 말을 업어 전장을 돌파하세요.</p>'+
-        '<div class="yuto-hero-actions">'+button('게임 시작','choose-starter','',false,'box-primary yuto-cta-hero')+'</div></div></section>';
+        '<div class="yuto-hero-actions">'+button('게임 시작 [Enter]','choose-starter','',false,'box-primary yuto-cta-hero')+'</div><p>Enter 또는 Space</p></div></section>';
     }
     if(phase==='ROUND')return roundPicker();
     if(phase==='TRAIT'&&st.selectRounds)return '';
@@ -1185,10 +1243,11 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       const finalRound=st.selectRounds?st.completedRounds.length+1===core.rounds.length:st.round===core.rounds.length-1;
       const primary=finalRound?'보상 받고 런 결과 보기':st.selectRounds?'보상 받고 상점으로':'보상 +'+r.sum+'냥 받기';
       const actions=button(primary,'reward',st.selectRounds?'shop':'',locked(),'box-primary')+
-        (st.selectRounds&&!finalRound?button('상점 건너뛰기 · +'+core.interest({...st,coins:st.coins+r.sum})+'냥','reward','skip',locked()||!core.readyForNextRound()):'');
-      return '<section class="box-round-result"><small>ROUND CLEAR · '+esc(core.row().id)+'</small><h4>라운드 결과</h4><div class="box-memory-grid"><div>완주 정산<b>'+num(st.score)+' / '+num(st.target)+'</b></div><div>초과 점수<b>+'+num(r.overflow)+'</b></div></div><dl class="box-rewards">'+[['기본',r.base],['남은 투척',r.remaining],['이번 이자',r.interest],['초과 보너스',r.bonus],['받을 합계',r.sum]].map(([n,v])=>'<dt>'+n+'</dt><dd>'+v+'냥</dd>').join('')+'</dl>'+actions+'</section>';
+        (st.selectRounds&&!finalRound?button('상점 없이 이자 +'+core.interest({...st,coins:st.coins+r.sum})+'냥','reward','skip',locked()||!core.readyForNextRound(),'yuto-cta-sub yuto-skip-shop'):'');
+      const basis=['라운드 '+core.row().baseReward+' × 리스크 '+fix(st.trait.rewardX),'투척 '+st.tosses+' × '+D.economy.perRemainingToss+'냥',D.economy.interestPer+'냥당 1냥 · 최대 '+core.interest({...st,coins:Number.MAX_SAFE_INTEGER})+'냥','초과 '+D.boxing.overflowStep+'점당 '+D.boxing.overflowCoins+'냥',''];
+      return '<section class="box-round-result yuto-between-center"><small>ROUND CLEAR · '+esc(core.row().id)+'</small><h4>라운드 결과</h4>'+actCompletion()+'<div class="box-memory-grid"><div>완주 정산<b>'+num(st.score)+' / '+num(st.target)+'</b></div><div>초과 점수<b>+'+num(r.overflow)+'</b></div></div><dl class="box-rewards">'+[['기본',r.base],['남은 투척',r.remaining],['이번 이자',r.interest],['초과 보너스',r.bonus],['받을 합계',r.sum]].map(([n,v],i)=>'<dt>'+n+' <small>'+basis[i]+'</small></dt><dd>'+v+'냥</dd>').join('')+'</dl><p>잔액 '+st.coins+'→'+(st.coins+r.sum)+'냥</p><div class="yuto-actions">'+actions+'</div>'+(!finalRound&&st.selectRounds?'<p class="yuto-note">상점을 포기하면 보상 수령 후 잔액 기준 이자를 한 번 더 받습니다.</p>':'')+'</section>';
     }
-    if(phase==='CHOICE')return '<h4>보상 +'+st.reward.sum+'냥 수령 · 잔액 '+st.coins+'냥</h4><div class="box-offers box-between-rounds"><article class="box-shop-card"><b>'+icons({icons:['coin']},'상점')+'상점 입장</b><p>윷·특성 구매와 말 강화를 진행합니다.</p>'+button('상점으로','enter-shop','',locked(),'box-primary')+'</article><article class="box-shop-card"><b>'+icons({icons:['coin','plus']},'추가 이자')+'추가 이자 +'+core.interest()+'냥</b><p>상점을 건너뛰고 다음 라운드로 갑니다. 현재 잔액 기준 이자를 한 번 더 받습니다.</p>'+button('상점 건너뛰기 · +'+core.interest()+'냥','skip-shop','',locked()||!core.readyForNextRound())+'</article></div>';
+    if(phase==='CHOICE')return '<section class="yuto-between-center"><h4>보상 +'+st.reward.sum+'냥 수령 · 잔액 '+st.coins+'냥</h4><p>상점에서 윷·특성 구매와 말 강화를 준비하세요.</p><div class="yuto-actions">'+button('상점으로','enter-shop','',locked(),'box-primary')+button('상점 없이 이자 +'+core.interest()+'냥','skip-shop','',locked()||!core.readyForNextRound(),'yuto-cta-sub yuto-skip-shop')+'</div><p class="yuto-note">상점을 포기하면 현재 잔액 기준 이자를 한 번 더 받습니다.</p></section>';
     if(phase==='SHOP')return shopPanel();
     if(phase==='WIN'||phase==='LOSE'){
       const r=st.record;return '<div class="box-run-memory"><small>YUTOCHESS / REMEMBER THIS BUILD</small><h4>'+(phase==='WIN'?'윷토체스 · 3막 돌파':'윷토체스 · 다음에는 더 크게')+'</h4><p>완주 정산 '+num(st.total)+' · 이번 라운드 '+num(st.score)+'/'+num(st.target)+' · 보스 '+r.bosses+'체</p><div class="box-memory-grid"><div>최고 증가량<b>'+num(r.maxGain)+' W</b></div><div>N × M × X<b>'+num(r.maxN)+' × '+num(r.maxM)+' × '+fix(r.maxX)+'</b><small>각 항목의 개별 최대치</small></div><div>최대 전투 피해<b>'+num(r.maxHit)+'</b></div><div>최대 HP / 공격<b>'+num(r.maxHp)+' / '+num(r.maxAttack)+'</b></div></div><div class="box-traits">'+traitCards()+'</div><p>시드 '+st.seed+' · 가장 크게 터진 조합을 다음 런에서 다시 만들어 보세요.</p>'+button('같은 시드로 새 런','reset','','','box-primary')+' '+button('빌드·사건 기록 저장','save')+'</div>';
@@ -1198,7 +1257,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
   function shopPanel() {
     const st=s(),minDeck=D.rules.minDeckSize,equipCost=core.price(D.economy.equipDeckCost??1),removeCost=core.price(D.economy.removeStickCost),removeRerollCost=core.price(D.economy.removeRerollCost??2);
     const offer=o=>{const d=core.product(o),canBuy=!locked()&&!o.sold&&st.coins>=core.price(d.price);
-      return '<article class="box-shop-card"><small>'+esc({stick:'윷가락',deckTrait:'덱 특성',pieceTrait:'말 특성',charm:'부적'}[o.kind])+'</small><b>'+icons(d)+esc(d.name)+'</b><p>'+esc(d.effect)+'</p>'+(o.kind==='pieceTrait'?'<span>'+core.price(d.price)+'냥 · 붙일 말 선택</span><div class="box-target-pieces">'+st.templates.map(t=>button(pieceIcon(t.id)+' '+('ABCD'[t.id]),'buy',o.index+':'+t.id,!canBuy||t.traits.length>=D.rules.pieceTraitSlots||t.traits.includes(o.ref))).join('')+'</div>':button(o.sold?(o.kind==='stick'?'구매 완료 · 보유함에 추가':'구매 완료'):core.price(d.price)+'냥 구매','buy',o.index,!canBuy))+(o.sold&&o.kind==='pieceTrait'?'<small>구매 완료</small>':'')+'</article>';};
+      return '<article class="box-shop-card"><small>'+esc({stick:'윷가락',deckTrait:'덱 특성',pieceTrait:'말 특성',charm:'부적'}[o.kind])+'</small><b>'+icons(d)+esc(d.name)+'</b><p>'+esc(d.effect)+'</p>'+shopPurchasePreview(o)+'<p class="yuto-offer-reason">'+esc(shopOfferStatus(o).reason)+'</p>'+(o.kind==='pieceTrait'?'<span>'+core.price(d.price)+'냥 · 붙일 말 선택</span><div class="box-target-pieces">'+st.templates.map(t=>button(pieceIcon(t.id)+' '+('ABCD'[t.id]),'buy',o.index+':'+t.id,!canBuy||t.traits.length>=D.rules.pieceTraitSlots||t.traits.includes(o.ref))).join('')+'</div>':button(o.sold?(o.kind==='stick'?'구매 완료 · 보유함에 추가':'구매 완료'):core.price(d.price)+'냥 구매','buy',o.index,!canBuy))+(o.sold&&o.kind==='pieceTrait'?'<small>구매 완료</small>':'')+'</article>';};
     const owned=loadoutButtons();
     const removeOffers=(st.removeOffers||[]).map(uid=>core.item(uid)).filter(Boolean);
     const removeDraftHtml='<div class="box-shop-services"><h4>윷 삭제 (랜덤 4장 · 최소 '+minDeck+'장)</h4>'+
@@ -1364,6 +1423,8 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
   }
   async function pickStarter(id){
     if(loading||s().phase!=='MENU')return;
+    seenActs.clear();seenActs.add(1);
+    shopReceipts=new WeakMap();
     const owner=core,entries=Object.values(D.presentation.sprites.objects),start=performance.now();
     const current={count:0},minTime=reduced()?0:800;loading=current;render();
     let scan;
@@ -1404,6 +1465,8 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
   }
   function quickRun(){
     clearTimeout(freshDrawTimer);freshDrawUids.clear();battleView=null;
+    seenActs.clear();seenActs.add(1);
+    shopReceipts=new WeakMap();
     core.reset(s().seed);mapOverview=true;deckReveal=false;splash='title';forced='';hover=null;scoreSnapshot=null;feedbackKey='';
   }
   function advanceSpriteFrames(t){
@@ -1777,6 +1840,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     const openDetails=new Set([...root.querySelectorAll('details[data-box-detail][open]')].map(el=>el.dataset.boxDetail));
     const focused=document.activeElement?.closest('[data-action]'),focusAction=focused?.dataset.action,focusValue=focused?.dataset.value;
     const st=s(),focus=root.contains(document.activeElement),play=['DRAW','REVEAL','SELECT','MOVE','RESOLVE'].includes(st.phase),showBoard=play||edit;
+    root.dataset.phase=st.phase;
     const showResult=showBoard||st.phase==='LOSE';
     const context=[st.phase,st.round,splash].join(':');
     if(context!==playContext){pane();playContext=context;}
@@ -1789,9 +1853,13 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       const hp=active?active.ids.reduce((sum,id)=>sum+st.pieces[id].hp,0):0;
       const maxHp=active?active.ids.reduce((sum,id)=>sum+core.stats(st.pieces[id]).maxHp,0):0;
       const mapTag=core.row().mapName?' · '+core.row().mapName:'';
-      const stats=play?'<div class="yuto-main-metrics"><small>'+esc(core.row().id+mapTag)+' · 남은 투척 '+st.tosses+'</small><span>보유점수 <b data-score-metric="live">'+num(live)+'</b></span><span>완주 확정 <b data-score-metric="settled">'+num(st.score)+'</b> / '+num(st.target)+'</span>'+
-        (active?'<small>말 '+esc(core.name(active))+' · HP <span data-active-hp>'+hp+'</span> / '+maxHp+'</small>':'')+
-        button(mapOverview?'전체 지도 · + 확대 [M]':'말 주변 · − 축소 [M]','toggle-map','',false,'yuto-map-btn')+'</div>':'';
+      const stats=st.phase!=='MENU'?'<div class="yuto-main-metrics" aria-label="라운드 현황"><div class="yuto-hud-context"><strong>'+esc(core.row().id+mapTag)+'</strong>'+
+        (play&&active?'<small>말 '+esc(core.name(active))+' · HP <span data-active-hp>'+hp+'</span> / '+maxHp+'</small>':'<small>출전 '+st.deck.length+'/'+st.capacity+'장</small>')+
+        (play?button(mapOverview?'전체 지도 [M]':'말 주변 [M]','toggle-map','',false,'yuto-map-btn'):'<small>'+esc(phaseNames[st.phase])+'</small>')+'</div>'+
+        '<div class="yuto-hud-goal"><small>완주 점수 / 목표</small><strong><b data-score-metric="settled">'+num(st.score)+'</b> / '+num(st.target)+'</strong><progress max="'+Math.max(1,st.target)+'" value="'+st.score+'" aria-label="완주 목표 진행"></progress></div>'+
+        '<div class="yuto-hud-live"><small>보유점수</small><b data-score-metric="live">'+num(live)+'</b></div>'+
+        '<div class="yuto-hud-toss'+(st.tosses<=2?' is-low':'')+'"><small>남은 투척 / 교체</small><b>'+st.tosses+' / '+st.swaps+'</b></div>'+
+        '<div class="yuto-hud-coins"><small>소지금</small><b>'+st.coins+'냥</b></div></div>':'';
       const interactiveMap=st.phase==='MOVE'&&!turnStream;
       const arena=play?'<div class="yuto-arena-grid">'+slotMachinePanel()+'<div class="box-board yuto-main-board">'+animationPanel('dock')+
         '<div class="box-map-viewport"><div'+(interactiveMap?'':' inert')+'>'+board()+'</div>'+animationPanel('board')+'</div></div></div><div class="box-play-controls">'+compactHand()+'</div>':'';
@@ -1938,7 +2006,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     previewChoice=null;inspectedPos=null;nextPreviewIndex=0;
     const shopRevision=s().phase==='SHOP'?s().revision:null;
     switch(action){
-      case 'reset':scoreSnapshot=null;feedbackKey='';mapOverview=true;deckReveal=false;core.reset(Number(root.querySelector('#boxSeed').value)||0);splash='title';edit=false;forced='';hover=null;break;
+      case 'reset':seenActs.clear();seenActs.add(1);scoreSnapshot=null;feedbackKey='';mapOverview=true;deckReveal=false;core.reset(Number(root.querySelector('#boxSeed').value)||0);splash='title';edit=false;forced='';hover=null;break;
       case 'start-real':quickRun();break;
       case 'enter-shop':core.enterShop();break;
       case 'skip-shop':core.skipShop();hover=null;break;
@@ -1973,8 +2041,14 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       case 'next':core.nextRound();hover=null;break;
       case 'buy':{
         const [index,target=0]=value.split(':').map(Number),offer=s().shop[index],alreadySold=offer?.sold;
+        const price=offer?core.price(core.product(offer).price):0;
         core.buy(index,target,Number(root.querySelector('#boxReplace')?.value)||0);
-        if(compact()&&!alreadySold&&offer?.sold){announce(core.product(offer).name+' 구매 · 남은 '+s().coins+'냥');if(playPane==='target')pane();}
+        if(!alreadySold&&offer?.sold){
+          const uid=offer.kind==='stick'?s().collection.at(-1).uid:null;
+          const applied=offer.kind==='stick'?'윷 #'+uid+' · '+core.product(offer).name:offer.kind==='pieceTrait'?'말 '+'ABCD'[target]:offer.kind==='deckTrait'?'덱 전체':'런 전체';
+          shopReceipts.set(offer,{target:applied,balance:s().coins,price,uid});
+        }
+        if(compact()&&!alreadySold&&offer?.sold){announce(core.product(offer).name+' 구매 · '+(offer.kind==='stick'?'보유함 보관 · 덱 편집에서 출전 편입':offer.kind==='pieceTrait'?'말 '+'ABCD'[target]+' · 다음 라운드 적용':shopOfferStatus(offer).timing)+' · 잔액 '+s().coins+'냥');if(playPane==='target')pane();}
         break;
       }
       case 'reroll':core.reroll();break;
@@ -2079,6 +2153,9 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
   });
   root.addEventListener('keydown',event=>{
     if(event.target.closest('.yuto-hand-dialog'))return;
+    if(event.repeat&&['Enter',' '].includes(event.key)&&['MENU','ROUND','TRAIT','REWARD','CHOICE','SHOP'].includes(s().phase)){
+      event.preventDefault();return;
+    }
     if(activeFx?.type==='wager'){
       const buttons=[...root.querySelectorAll('.box-battle-panel button:not(:disabled)')];
       if(event.key==='Tab'&&buttons.length){
@@ -2101,10 +2178,29 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
         const buttons=[...transition.querySelectorAll('button:not(:disabled)')];
         if(buttons.length){event.preventDefault();const index=buttons.indexOf(document.activeElement);
           buttons[(index+(event.shiftKey?-1:1)+buttons.length)%buttons.length].focus();}
+      }else if(!event.repeat&&/^[1-3]$/.test(event.key)&&s().phase==='TRAIT'){
+        event.preventDefault();transition.querySelectorAll('[data-action="risk"]')[Number(event.key)-1]?.click();
+      }else if(event.key==='Escape'&&playPane==='risk-detail'){
+        event.preventDefault();pane();render();
       }
       return;
     }
     if(event.target.matches('input,select,textarea,summary')||locked())return;
+    if(!event.repeat&&!event.ctrlKey&&!event.metaKey&&!event.altKey){
+      if(s().phase==='MENU'&&splash==='title'&&['Enter',' '].includes(event.key)&&!event.target.closest('button')){
+        event.preventDefault();root.querySelector('[data-action="choose-starter"]')?.click();return;
+      }
+      if(/^[1-3]$/.test(event.key)){
+        const index=Number(event.key)-1;
+        const choices=s().phase==='ROUND'?root.querySelectorAll('[data-action="choose-round"]:not(:disabled)'):
+          s().phase==='SHOP'&&!playPane?root.querySelectorAll('.yuto-shop-offer button'):
+          s().phase==='MENU'&&splash==='deck'?root.querySelectorAll('[data-action="deck"]'):null;
+        if(choices){event.preventDefault();if(!choices[index]?.disabled)choices[index]?.click();return;}
+      }
+    }
+    if(s().phase==='SHOP'&&['Enter',' '].includes(event.key)&&!event.target.closest('button')){
+      event.preventDefault();return;
+    }
     if(!event.repeat&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&['DRAW','REVEAL','SELECT','MOVE'].includes(s().phase)){
       if(event.key.toLowerCase()==='j'){event.preventDefault();pane(playPane==='hands'?'':'hands');render();return;}
       if(['h','g'].includes(event.key.toLowerCase())){event.preventDefault();toggleHints();return;}
@@ -2114,7 +2210,10 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     }
     if(event.key==='Escape'){
       event.preventDefault();previewChoice=null;inspectedPos=null;
-      if(compact()&&playPane){pane();render();}
+      if(compact()&&playPane){
+        const parent={item:'inventory',inventory:'deck-tree','remove-draft':'deck-tree',traits:'deck-tree','shop-pieces':'deck-tree','fuse-hub':'deck-tree','fuse-stick':'fuse-hub','fuse-piece':'fuse-hub'};
+        pane(s().phase==='SHOP'?(parent[playPane]||''):'');render();
+      }
       else if(compact()&&s().phase==='MENU'&&splash==='deck'){splash='title';render();}
       else if(compact())render();
       else refreshPathPreview();
