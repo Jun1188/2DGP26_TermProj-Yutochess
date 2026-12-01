@@ -13,6 +13,9 @@ DEAL_FLIGHT, DEAL_STAGGER = .38, .065
 INK, MUTED, GOLD, RED, GREEN = (245, 233, 206), (187, 196, 212), (247, 196, 109), (251, 154, 135), (135, 224, 179)
 NAVY, PANEL, EDGE = (25, 30, 43), (35, 43, 58), (74, 89, 114)
 BLUE, CORAL, DARK_INK = (142, 198, 245), RED, (18, 21, 33)
+# 불꽃 4단 색: 외곽선 -> 바깥 -> 중간 -> 심지
+FLAME_RED = ((92, 18, 34), (226, 70, 58), (250, 176, 82), (255, 238, 196))
+FLAME_BLUE = ((16, 34, 92), (52, 118, 226), (128, 196, 255), (228, 246, 255))
 PIXEL_ASSETS = SHARED / 'assets' / 'pixel'
 LACQUER_ASSETS = SHARED / 'assets' / 'lacquer'
 
@@ -704,7 +707,7 @@ class App:
         return y
 
     def _board_rect(self):
-        return (332, 282, 1252, 822) if (self.compact and not self.edit) else None
+        return (336, 318, 1256, 858) if (self.compact and not self.edit) else None
 
     def _in_board_rect(self, x, y, pad=18):
         rect = self._board_rect()
@@ -2529,7 +2532,7 @@ class App:
                     hint_col = MUTED
                 self.text_right(1240, 254, hint_txt, hint_col, max_w=820)
             self.hand_cards(now, selecting=True)
-            self.text(46, 70, '클릭 선택 · 더블 클릭 상세', MUTED, small=True, max_w=270)
+            self.text(40, 36, '클릭 선택 · 더블 클릭 상세', MUTED, small=True, max_w=200)
             actions = [
                 (f'{selected}개 던지기 [Space]', self.toss, bool(selected and active and s['tosses'] > 0)),
                 (f"교체 · {s['swaps']}회 [R]", self.compact_swap, bool(selected and s['swaps'] and not filled)),
@@ -3410,241 +3413,166 @@ class App:
         )
         b_hot, r_hot = blue_tier > 0, red_tier > 0
         fire_lvl = max(blue_tier, red_tier)
-        self.draw_ui_img('ui-slot-cabinet.png', 22, 282, 296, 530)
-        if s['phase'] in ('DRAW', 'REVEAL') and not live_val:
-            return
-        self.text(40, 777, '투척', INK, big=True)
-        self.text_right(300, 777, f"{syn['total']} / {capacity}", MUTED, bold=True)
-        rolled, roll_faces = s.get('rolled', []), s.get('roll_faces', [])
-        for i in range(capacity):
-            x = 42 + i * 66
-            uid = rolled[i] if i < filled else s['selected'][i - filled] if i < filled + count else None
-            if uid is None:
-                self.box(x + 18, 720, 22, 2, EDGE)
-                continue
-            item = g.item(uid)
-            coin = g.sticks[item['type']]
-            face = 'back' if i < filled and roll_faces[i] == 'back' else 'front'
-            self.sprite_frame(self.coin_art(coin), face, x + 24, 729, 48)
-            self.text_center(x + 24, 704, str(coin['rank'] or 'J'), INK if i < filled else BLUE, small=True)
-        # Balatro Blue × Red Score Stage (y=528..698) — full-box 4-side flame headroom & surge on uiSpec deltas
         now_t = time.monotonic()
-        b_delta_min = float(ft.get('blueSurgeDelta', 20))
-        r_delta_min = float(ft.get('redSurgeDelta', 1.0))
-        if not has_sel:
-            self.blue_surge_at = self.red_surge_at = 0.0
-        else:
-            if b_hot and self.slot_prev_n is not None and show_n >= self.slot_prev_n + b_delta_min:
-                self.blue_surge_at = now_t
-            elif not b_hot or (self.slot_prev_n is not None and show_n < self.slot_prev_n):
-                self.blue_surge_at = 0.0
-            if r_hot and self.slot_prev_eff is not None and show_eff >= self.slot_prev_eff + r_delta_min:
-                self.red_surge_at = now_t
-            elif not r_hot or (self.slot_prev_eff is not None and show_eff < self.slot_prev_eff):
-                self.red_surge_at = 0.0
-        self.slot_prev_n, self.slot_prev_eff = show_n, show_eff
-        b_prog = (now_t - self.blue_surge_at) / 0.44 if (b_hot and self.blue_surge_at and not self.reduced) else 2.0
-        r_prog = (now_t - self.red_surge_at) / 0.44 if (r_hot and self.red_surge_at and not self.reduced) else 2.0
-        b_surge = b_hot and 0.0 <= b_prog < 1.0
-        r_surge = r_hot and 0.0 <= r_prog < 1.0
-        st_bg, st_bd = (17, 28, 48), EDGE
-        self.box(34, 528, 274, 170, st_bg)
-        self.box(34, 528, 274, 170, st_bd, False)
+        # 왼쪽 사이드바: 라운드 -> 완주 점수 -> 말 HP -> 족보 -> 기본점수 x 배율(불꽃) -> 투척 -> 자원 -> 확률
+        self.box(14, 282, 304, 608, (20, 25, 37))
+        self.box(14, 282, 304, 608, EDGE, False)
+        kind = g.row.get('type', 'normal')
+        accent = RED if kind == 'boss' else GOLD if kind == 'elite' else GREEN
+        self.box(14, 820, 304, 70, (30, 37, 52))
+        self.box(14, 820, 6, 70, accent)
+        self.text(30, 868, g.row['id'], accent, big=True)
+        self.text(92, 868, g.row.get('mapName', '윷판'), INK, bold=True, max_w=214)
+        reward = g.row.get('baseReward')
+        self.text(30, 836, f"목표 {s['target']:,}점", GOLD, bold=True, max_w=170)
+        if reward is not None:
+            self.text_right(306, 836, f"보상 +{reward}냥", MUTED, small=True, max_w=110)
+        heights = (0, 34, 56, 80)
+        if blue_tier:
+            self.draw_rising_flames(18, 612 + 74 - 4, 140, heights[blue_tier], FLAME_BLUE, now_t, 0.0)
+        if red_tier:
+            self.draw_rising_flames(174, 612 + 74 - 4, 140, heights[red_tier], FLAME_RED, now_t, 3.7)
+        settled = s.get('score', 0)
+        target = max(1, s.get('target', 1))
+        self.text(26, 802, '완주 점수', MUTED, small=True)
+        self.text_right(306, 794, f"{settled:,}", INK, hero=True, max_w=190)
+        self.box(26, 770, 280, 5, (12, 18, 26))
+        if settled:
+            self.box(26, 770, max(2, round(280 * min(1, settled / target))), 5, GREEN)
+        group = g.active()
+        if group:
+            health = sum(s['pieces'][i]['hp'] for i in group['ids'])
+            full = sum(g.stats(s['pieces'][i])['maxHp'] for i in group['ids'])
+            efx = self.action_fx or {}
+            if not self.reduced and efx.get('type') == 'strike' and efx.get('side') == 'enemy' and efx['id'] == group['id']:
+                health = round(efx['before'] + (efx['after'] - efx['before']) * self.effect_progress())
+            ratio = max(0.0, min(1.0, health / max(1, full)))
+            hp_col = RED if ratio <= .3 else GREEN
+            self.text(26, 752, f"말 {g.name(group)}", GOLD, bold=True, small=True, max_w=110)
+            self.text_right(306, 752, f"HP {health}/{full}", hp_col, bold=True, small=True)
+            self.box(26, 738, 280, 4, (12, 18, 26))
+            if ratio > 0:
+                self.box(26, 738, max(2, round(280 * ratio)), 4, hp_col)
         cb = live_val['poker'] if live_val else pv['combo']
-        c_name = cb.get('label', cb['name']) if cb else ('단일' if pv['tier'] == 1 else '없음')
+        c_name = cb.get('label', cb['name']) if cb else ('단일' if pv['tier'] == 1 else '족보 없음')
         n_parts = ' '.join(p for p in (str(pv['base_chips']), f"+{pv['combo_chips']}" if pv['combo_chips'] else '', f"+{pv['up_chips']}" if pv['up_chips'] else '') if p)
         m_parts = ' '.join(p for p in (str(pv['base_mult']), f"+{pv['combo_mult']}" if pv['combo_mult'] else '', f"+{pv['extra_mult']}" if pv['extra_mult'] else '') if p)
         m_sub = (f"{show_m:g} ×{show_x:g}" if show_x != 1 else '확정 배율') if live_val else (m_parts + (f" ×{pv['total_x']:g}" if pv['total_x'] != 1 else ''))
-        fps_list = tiers.get('fpsByTier', [0, 6.0, 8.0, 10.5])
-        b_pop = round(math.sin(b_prog * math.pi) * 3) if b_surge else 0
-        r_pop = round(math.sin(r_prog * math.pi) * 4) if r_surge else 0
-        # Draw both flame/base score boxes FIRST so rising flames never obscure labels, x symbol, or combo pill
-        bx, by, bw, bh = 44, 588, 104, 66
-        rx, ry, rw, rh = 194, 588, 104, 66
-        self._draw_flame_box('blue', blue_tier, bx, by, bw, bh, now_t, fps_list, flare=b_pop)
-        self._draw_flame_box('red', red_tier, rx, ry, rw, rh, now_t, fps_list, 1.5, r_pop)
-        # Header label + combo pill drawn above flame headroom
-        self.text(44, 684, f"{pv['hand']['name']} 기준", INK, bold=True, small=True)
-        if not self.draw_ui_img('ui-chip-pill.png', 184, 673, 118, 22):
-            c_bg = (156, 26, 50) if pv['tier'] >= 4 else (143, 59, 16) if pv['tier'] == 3 else (107, 75, 14) if pv['tier'] == 2 else (32, 52, 51)
-            self.box(184, 673, 118, 22, c_bg)
-            self.box(184, 673, 118, 22, GOLD if cb else (72, 105, 99), False)
+        bx, by, bw, bh = 24, 612, 128, 74
+        rx, ry, rw, rh = 180, 612, 128, 74
+        for x0, y0, fill, rim in ((bx, by, (34, 86, 168), (122, 186, 250)), (rx, ry, (170, 46, 52), (255, 150, 132))):
+            self.box(x0 - 2, y0 - 2, bw + 4, bh + 4, DARK_INK)
+            self.box(x0, y0, bw, bh, fill)
+            self.box(x0, y0 + bh - 6, bw, 6, rim)
+            self.box(x0, y0, bw, 4, tuple(max(0, c - 40) for c in fill))
+        self.text_center(bx + bw / 2, by + bh - 16, '기본점수', (220, 236, 255), small=True)
+        self.text_center(bx + bw / 2, by + 34, f"{show_n:,}", (255, 255, 255), hero=True, max_w=bw - 10)
+        self.text_center(166, by + bh / 2, '×', INK, big=True)
+        self.text_center(rx + rw / 2, ry + rh - 16, '배율', (255, 226, 220), small=True)
+        self.text_center(rx + rw / 2, ry + 34, f"{show_eff:g}", (255, 255, 255), hero=True, max_w=rw - 10)
         c_ink = (255, 166, 170) if pv['tier'] >= 4 else (255, 214, 136) if pv['tier'] == 3 else GOLD if cb else MUTED
-        self.text_in_box(184, 673, 118, 22, c_name, c_ink, small=True, pad=5)
-        # Score box numbers & multiplication sign drawn LAST
-        self.text_center(bx + bw / 2, by + bh - 14, '기본점수', INK, small=True, max_w=bw - 8)
-        self.text_center(bx + bw / 2, by + 23, f"{show_n:,}", BLUE, hero=True, max_w=bw - 10)
-        self.text_center(171, 618, '×', MUTED, big=True)
-        self.text_center(rx + rw / 2, ry + rh - 14, '배율', INK, small=True, max_w=rw - 8)
-        self.text_center(rx + rw / 2, ry + 23, f"{show_eff:g}", CORAL, hero=True, max_w=rw - 10)
-        self.box(42, 566, 258, 17, NAVY)
-        self.text_center(bx + bw / 2, 575, '확정 합계' if live_val else n_parts, MUTED, small=True, max_w=bw + 8)
-        self.text_center(rx + rw / 2, 575, m_sub, MUTED, small=True, max_w=rw + 8)
-        # Projected Score + Target Ratio Bar (y=532..568)
+        self.text_center(bx + bw / 2, by + 10, '확정 합계' if live_val else n_parts, (190, 214, 245), small=True, max_w=bw - 8)
+        self.text_center(rx + rw / 2, ry + 10, m_sub, (255, 206, 198), small=True, max_w=rw - 8)
+        self.text_center(166, 590, f"{pv['hand']['name']} · {c_name}", c_ink, big=True, max_w=290)
         pct = min(100, round(pv['target_ratio'] * 100))
-        if not self.draw_ui_img('ui-total-bar.png', 42, 540, 258, 26):
-            self.box(42, 540, 258, 26, (10, 18, 20))
-            self.box(42, 540, 258, 26, (59, 88, 82), False)
-        self.text(52, 553, '보유 증가' if live_val else '예상 보유', MUTED, small=True)
-        self.text_center(174, 553, f"+{show_gain:,}점", GOLD, bold=True, max_w=138)
-        self.text_right(292, 553, f"{pct}%", GREEN, bold=True, small=True)
-        self.box(44, 532, 254, 5, (12, 23, 24))
+        self.box(24, 548, 284, 26, (12, 18, 26))
+        self.text(34, 561, '보유 증가' if live_val else '예상 보유', MUTED, small=True)
+        self.text_center(170, 561, f"+{show_gain:,}점", GOLD, bold=True, max_w=130)
+        self.text_right(300, 561, f"{pct}%", GREEN, bold=True, small=True)
         if pct > 0:
             bar_col = (255, 84, 61) if fire_lvl >= 3 else GOLD if fire_lvl == 2 else (61, 164, 240)
-            self.box(44, 532, max(2, round(254 * pct / 100)), 5, bar_col)
-        # Move phase: confirmed hand banner cleanly above docked rolled sticks (y=424..516)
+            self.box(24, 548, max(2, round(284 * pct / 100)), 3, bar_col)
+        self.text(26, 526, '투척', INK, bold=True)
+        self.text_right(306, 526, f"{syn['total']} / {capacity}", MUTED, small=True)
+        rolled, roll_faces = s.get('rolled', []), s.get('roll_faces', [])
+        for i in range(capacity):
+            x = 60 + i * 64
+            uid = rolled[i] if i < filled else s['selected'][i - filled] if i < filled + count else None
+            if uid is None:
+                self.box(x - 12, 488, 24, 2, EDGE)
+                continue
+            coin = g.sticks[g.item(uid)['type']]
+            face = 'back' if i < filled and roll_faces[i] == 'back' else 'front'
+            self.sprite_frame(self.coin_art(coin), face, x, 500, 36)
+            self.text_center(x + 20, 490, str(coin['rank'] or 'J'), INK if i < filled else BLUE, small=True)
+        tosses, swaps = s.get('tosses'), s.get('swaps')
+        for x0, label, value, low in ((24, '남은 투척', tosses, isinstance(tosses, int) and tosses <= 2),
+                                      (124, '교체', swaps, False)):
+            self.box(x0, 420, 92, 52, (30, 37, 52))
+            self.text_center(x0 + 46, 458, label, MUTED, small=True)
+            self.text_center(x0 + 46, 434, '-' if value is None else str(value), CORAL if low else INK, big=True)
+        self.box(224, 420, 84, 52, (40, 34, 22))
+        self.text_center(266, 458, '소지금', MUTED, small=True)
+        self.text_center(266, 434, f"{s.get('coins', 0)}냥", GOLD, big=True, max_w=80)
         if s['phase'] == 'MOVE' and s.get('pending') and not live_val:
             hand = s['pending']['hand']
             mv = '뒤로 1칸' if hand['move'] < 0 else f"{hand['move']}칸"
-            if not self.draw_ui_img('ui-banner-goal.png', 34, 428, 274, 84):
-                self.box(34, 428, 274, 84, (38, 32, 17))
-                self.box(34, 428, 4, 84, GOLD)
-            self.text_center(171, 486, f"{hand['name']} · {mv} 확정", (255, 238, 176), big=True, max_w=250)
-            self.text_center(171, 452, '보드에서 빛나는 칸을 선택하세요.', INK, small=True, max_w=250)
+            self.box(24, 300, 284, 104, (38, 32, 17))
+            self.box(24, 300, 4, 104, GOLD)
+            self.text_center(166, 370, f"{hand['name']} · {mv} 확정", (255, 238, 176), big=True, max_w=270)
+            self.text_center(166, 332, '윷판에서 빛나는 칸을 선택하세요.', INK, small=True, max_w=270)
             return
         if not is_select:
             return
-        self.draw_ui_img('icon-odds.png', 40, 484, 28, 28)
-        self.text(76, 498, '이번 투척 확률', INK, bold=True)
-        self.text(42, 471, prob_info['condition'], MUTED, small=True, max_w=258)
+        self.text(26, 392, '이번 투척 확률', INK, bold=True, small=True)
         hands = [h for h in g.data['hands'] if not h.get('markedOnly')]
         for idx, h in enumerate(hands):
-            x = 42 + idx * 52
+            x = 26 + idx * 56
             chance = self.visible_hand_probability(prob_info, h['id'])
             active = h['id'] == self.slot_hand_id
-            self.text_center(x + 22, 429, h['name'], BLUE if active else INK, bold=True)
-            self.text_center(x + 22, 405, self._fmt_prob(chance), BLUE if active else MUTED, small=True, max_w=48)
-            self.box(x + 3, 390, 38, 2, EDGE)
+            self.text_center(x + 26, 360, h['name'], BLUE if active else INK, bold=True)
+            self.text_center(x + 26, 334, self._fmt_prob(chance), BLUE if active else MUTED, small=True, max_w=52)
+            self.box(x + 6, 316, 40, 3, EDGE)
             if chance:
-                self.box(x + 3, 390, max(2, chance * 38), 2, BLUE if active else MUTED)
-            self.buttons.append((x, 385, 46, 62, lambda hid=h['id']: setattr(self, 'slot_hand_id', hid)))
-        self.text(42, 368, '도에 빽도 포함', MUTED, small=True)
-        self.text(42, 337, '확률을 눌러 점수 보기', MUTED, small=True)
+                self.box(x + 6, 316, max(2, chance * 40), 3, BLUE if active else MUTED)
+            self.buttons.append((x, 310, 52, 66, lambda hid=h['id']: setattr(self, 'slot_hand_id', hid)))
+        self.text(26, 296, '도에 빽도 포함 · 이름을 누르면 점수', MUTED, small=True, max_w=284)
 
-    def draw_compact_effect(self, fx, progress):
-        g = self.game
-        kind = fx['type']
-        alerts = g.data['presentation'].get('alerts', {})
-        if kind == 'step':
-            rx, ry, rw, rh = 468, 736, 648, 78
-            if not self.draw_ui_img('ui-ribbon-bar.png', rx, ry, rw, rh):
-                self.box(rx, ry, rw, rh, (18, 33, 32))
-                self.box(rx, ry, rw, rh, GOLD, False)
-            self.draw_flow_steps(rx + 14, ry + 52, 3)
-            who = '적 이동' if fx.get('enemy') else '말 이동'
-            detail = fx.get('title') or f"{who} · {self.label_pos(fx.get('origin'))} → {self.label_pos(fx.get('pos'))}"
-            self.text(rx + 16, ry + 18, detail, (247, 236, 210), True)
+    def draw_rising_flames(self, x, base_y, width, max_h, ramp, t, seed):
+        """상자 윗변에서 솟는 픽셀 불꽃. 혀 모양 불꽃 여러 개가 높이와 위치를 따로 흔든다."""
+        if max_h <= 0:
             return
-        if kind == 'master':
-            rx, ry, rw, rh = 468, 726, 648, 88
-            self.box(rx, ry, rw, rh, (18, 33, 32))
-            self.box(rx, ry, rw, rh, GOLD, False)
-            self.draw_flow_steps(rx + 14, ry + 62, 4)
-            self.text(rx + 16, ry + 36, f"{fx['title']} · 남은 개입 {fx['budget']}", GOLD, bold=True, max_w=616)
-            self.text(rx + 16, ry + 14, fx['detail'], INK, small=True, max_w=616)
-            return
-        if self.battle_view and ((kind == 'telegraph' and fx.get('pos')) or kind in ('strike', 'battleEnd')):
-            self.draw_battle_arena(fx, progress)
-            return
-        limit = fx.get('maxHp', 0) * alerts.get('lowHpRatio', .25)
-        warning = kind in ('telegraph', 'alert') or (kind == 'strike' and fx['side'] == 'enemy' and fx['before'] > limit >= fx['after'] > 0)
-        if fx.get('hpAfter') is not None:
-            warning = warning or fx['hpBefore'] > limit >= fx['hpAfter'] > 0
-        value = fx.get('value')
-        factor = (value['x'] if value else fx.get('multiplier')) or 1
-        lucky = factor >= alerts.get('luckyFactor', 1.8) or (kind == 'tile' and fx.get('positive', False))
-        color = RED if warning else GOLD if lucky else GREEN
-        fill = (52, 22, 24) if warning else (52, 38, 20) if lucky else (18, 34, 32)
-        if value or kind == 'tile':
-            rx, ry, rw, rh = 458, 706, 668, 108
-            self.box(rx, ry, rw, rh, fill)
-            self.box(rx, ry, rw, rh, color, False)
-            self.draw_flow_steps(rx + 14, ry + 82, 2 if value else 4)
-            if value:
-                head = fx['title'] + ' 점수'
-                if value['poker']:
-                    poker = value['poker']
-                    head += ' · ' + poker.get('label', poker['name'])
-                    if poker.get('jokerRanks'):
-                        head += ' (조커 ' + ','.join(map(str, poker['jokerRanks'])) + ')'
-                self.text(rx + 16, ry + 56, head, GOLD, bold=True, max_w=636)
-                rows = [('기본', f"{value['n']:,}"), ('배율', f"×{value['m']:g}"),
-                        ('추가배율', f"×{value['x']:.2f}"), ('획득', f"{fx['delta']:+,}")]
-                for i, (label, amount) in enumerate(rows):
-                    if self.reduced or progress >= i * .19:
-                        self.text(rx + 16 + i * 160, ry + 32, label, MUTED)
-                        self.text(rx + 16 + i * 160, ry + 10, amount, GOLD if i < 3 else GREEN, True)
-            else:
-                delta = fx.get('delta', 0)
-                amount = round(delta * (1 if self.reduced else progress))
-                self.text(rx + 16, ry + 52, fx.get('title', '칸 효과'), INK, True)
-                self.text(rx + 16, ry + 22, f"{amount:+,}점" if delta else fx.get('detail', ''), GREEN if delta >= 0 else RED, True)
-                if fx.get('hpAfter') is not None and fx['hpBefore'] != fx['hpAfter']:
-                    hp = round(fx['hpBefore'] + (fx['hpAfter'] - fx['hpBefore']) * (1 if self.reduced else progress))
-                    self.text(rx + 280, ry + 22, f"HP {hp} / {fx['maxHp']}", RED if warning else GREEN)
-            return
-        x, y = 540, 470
-        self.box(x, y, 498, 167, fill)
-        self.box(x, y, 498, 167, color, False)
-        if warning or lucky:
-            self.text(x + 17, y + 132, 'WARNING' if warning else 'LUCKY', color, True)
-        if kind in ('telegraph', 'alert'):
-            self.sprite_frame('warning', 'burst', x + 412, y + 89, 90, progress)
-            self.text(x + 17, y + 92, fx['title'], INK, True)
-            self.lines(x + 17, y + 54, fx.get('detail', ''), 34)
-        elif kind == 'wagerResult':
-            flipping = not self.reduced and progress < .65
-            coin = g.sticks[g.item(fx['item'])['type']]
-            self.sprite_frame(self.coin_art(coin), 'toss' if flipping else 'front' if fx['face'] == 'flat' else 'back',
-                              x + 390, y + 85, 102, progress / .65)
-            self.text(x + 17, y + 83, '코인 내기' if flipping else fx['title'] + f" · 첫 타격 ×{fx['factor']:g}", GOLD, True)
-        elif kind == 'strike':
-            hp = round(fx['before'] + (fx['after'] - fx['before']) * (1 if self.reduced else progress))
-            title = '아군 HP 위험' if warning else '아군 타격' if fx['side'] == 'player' else '적 타격'
-            self.text(x + 17, y + 95, f"{title} · 피해 {fx['damage']}", RED, True)
-            self.text(x + 17, y + 67, f"남은 HP {hp} / {fx.get('maxHp', fx['before'])}")
-            self.box(x + 17, y + 38, 300, 8, (91, 56, 54))
-            if hp:
-                self.box(x + 17, y + 38, 300 * hp / max(1, fx.get('maxHp', fx['before'])), 8, RED)
-            self.sprite_frame('impact', 'burst', x + 425, y + 75, 88, progress)
-        else:
-            delta = fx.get('delta', 0)
-            label = fx.get('title', '변화')
-            if kind == 'battleEnd':
-                label += f" 격파 · ×{fx['multiplier']:g}" if fx['win'] else ' · 말 쓰러짐'
-            self.text(x + 17, y + 91, label, INK, True)
-            amount = round(delta * (1 if self.reduced else progress))
-            self.text(x + 17, y + 51, f"{amount:+,}점" if delta else fx.get('detail', ''), GREEN if delta >= 0 else RED, True)
-            self.sprite_frame('warning' if warning else 'score' if lucky else 'impact', 'burst', x + 419, y + 71, 88, progress)
+        if self.reduced:
+            t = 0.0
+        col = 4
+        n = max(1, int(width // col))
+        tongues = max(3, int(width // 30))
+        heights = [max_h * .30 * math.sin(math.pi * (i + .5) / n) ** .35 * (.9 + .1 * math.sin(t * 9 + i)) for i in range(n)]
+        for k in range(tongues):
+            ph = seed * 1.7 + k * 2.39
+            center = (k + .5) / tongues * n + math.sin(t * 2.6 + ph) * 1.6
+            half = n / tongues * (1.05 + .15 * math.sin(t * 3.3 + ph * 1.3))
+            edge = math.sin(math.pi * (k + .5) / tongues) ** .5
+            peak = max_h * edge * (.78 + .22 * math.sin(t * 6.1 + ph) + .10 * math.sin(t * 10.7 + ph * 2.1))
+            for i in range(n):
+                d = abs(i + .5 - center) / max(.1, half)
+                if d < 1:
+                    heights[i] = max(heights[i], peak * (1 - d) ** .8)
+        for i, hv in enumerate(heights):
+            h = int(hv) // 4 * 4
+            if h <= 0:
+                continue
+            cx = x + i * col
+            for lh, color in ((h + 4, ramp[0]), (h, ramp[1]), (int(h * .62) // 4 * 4, ramp[2]), (int(h * .32) // 4 * 4, ramp[3])):
+                if lh > 0:
+                    self.box(cx, base_y, col, lh, color)
+        if not self.reduced:
+            for k in range(3):
+                ph = seed * 5.1 + k * 3.7
+                life = (t * .9 + k / 3 + seed * .13) % 1.0
+                sx = x + (math.sin(ph) * .5 + .5) * width + math.sin(t * 4 + ph) * 6
+                sy = base_y + max_h * (.55 + life * .9)
+                self.box(round(sx / 4) * 4, round(sy / 4) * 4, 4, 4, ramp[2] if life < .6 else ramp[1])
 
     def render_compact(self, now):
         g, s = self.game, self.game.state
         phase = s['phase']
         if phase in ('DRAW', 'REVEAL', 'SELECT', 'MOVE', 'RESOLVE'):
-            self.metrics()
-            group = g.active()
-            if group:
-                health = sum(s['pieces'][i]['hp'] for i in group['ids'])
-                full = sum(g.stats(s['pieces'][i])['maxHp'] for i in group['ids'])
-                fx = self.action_fx or {}
-                if not self.reduced and fx.get('type') == 'strike' and fx.get('side') == 'enemy' and fx['id'] == group['id']:
-                    health = round(fx['before'] + (fx['after'] - fx['before']) * self.effect_progress())
-                hp_ratio = max(0.0, min(1.0, health / max(1, full)))
-                hp_col = RED if hp_ratio <= .3 else GREEN
-                self.text(28, 882, f"{g.row['id']}  {g.row.get('mapName', '윷판')}", INK, bold=True, max_w=224)
-                self.text(28, 860, f"말 {g.name(group)}", GOLD, bold=True, max_w=96)
-                self.text_right(234, 860, f"HP {health}/{full}", hp_col, bold=True, max_w=114)
-                self.box(28, 843, 206, 5, (20, 32, 34))
-                if hp_ratio > 0:
-                    self.box(28, 843, max(3, round(206 * hp_ratio)), 5, hp_col)
             if self.deck_reveal_started is None:
                 self.compact_hand(now)
             self.draw_slot_machine()
             layers = visible_layers(snapshot_layers(g, self.hover_path, fast=True), self.layers)
             self.draw_board(layers)
-            self.draw_ui_img('icon-map.png', 1068, 852, 30, 30)
-            self.button(1104, 844, 152, 44, '전체 지도 [M]' if self.map_overview else '말 주변 [M]',
-                        self.toggle_map, not self.action and not self.throw_until)
             self.draw_action()
         elif phase == 'ROUND':
             self.round_picker()
