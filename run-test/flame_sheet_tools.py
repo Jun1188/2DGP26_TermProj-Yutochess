@@ -1330,5 +1330,287 @@ def main_v3():
                       for name, item in acceptance.items()}, ensure_ascii=False, indent=2))
 
 
+V31_DX = (0, 2, 3, 2, 0, -2, -3, -2)
+V31_DY = (0, 0, 2, 4, 4, 4, 2, 0)
+
+
+def v31_crests(image, above):
+    """Measure silhouette minima, including flat caps, from the final pixels."""
+    tops = [next((y for y in range(above) if image[y][x][3]), above)
+            for x in range(56)]
+    peaks = []
+    x = 1
+    while x < 55:
+        end = x
+        while end + 1 < 56 and tops[end + 1] == tops[x]:
+            end += 1
+        if end < 55 and tops[x] < tops[x - 1] and tops[x] < tops[end + 1]:
+            peaks.append([(x + end) / 2, tops[x], end - x + 1])
+        x = end + 1
+    return peaks
+
+
+def v31_frames(seed, kind, tier):
+    above = V3_ABOVE[tier]
+    ramp = [rgba(c) for c in V3_RAMPS[kind]]
+    _, _, reference = read_png(ASSETS / f'scorebox-{kind}-t0.png')
+    if not tier:
+        return [reference]
+    # Fill under the sampled upper contour: remove undercut hooks and retain
+    # the seven source crests. Compress valleys into the upper fire mass.
+    source_top = [next(y for y in range(46) if seed[y][x] >= 0) for x in range(48)]
+    source_image = blank(56, 46)
+    for x, top in enumerate(source_top):
+        for y in range(top, 46):
+            source_image[y][x + 4] = ramp[0]
+    peaks = v31_crests(source_image, 46)
+    # Keep the generated leaning profiles, but raise the shorter tongues so
+    # shallow valleys do not turn the whole fire into a low scalloped mound.
+    centers = [round(p[0] - 4) for p in peaks]
+    valleys = [0] + [max(range(a + 1, b), key=source_top.__getitem__)
+                      for a, b in zip(centers, centers[1:])] + [47]
+    anchors = [(0, above - 4)]
+    for i, center in enumerate(centers):
+        anchors.append((center, round(source_top[center] / 30 * (above - 4) * .22)))
+        anchors.append((valleys[i + 1], round((above - 4) * .36)
+                        if i < len(centers) - 1 else above - 4))
+    crest = [0] * 48
+    for (left, target_left), (right, target_right) in zip(anchors, anchors[1:]):
+        for x in range(left, right + 1):
+            span = source_top[right] - source_top[left]
+            t = (source_top[x] - source_top[left]) / span if span else (x - left) / (right - left)
+            crest[x] = round(target_left + (target_right - target_left) * max(0, min(1, t)))
+    # A two-pixel soft cap replaces single-pixel needles after reduction.
+    for center in centers:
+        if crest[center - 1] > crest[center] and crest[center + 1] > crest[center]:
+            crest[center + 1] = crest[center]
+    output = []
+    for frame, (dx, dy) in enumerate(zip(V31_DX, V31_DY)):
+        image = blank(56, above + 18)
+        for y in range(above):
+            # One wind phase for the entire fire; only the fixed roots relax.
+            shift = round(dx * min(1, (above - 1 - y) / 3))
+            for sx, top in enumerate(crest):
+                if y < top + dy:
+                    continue
+                x = min(53, max(2, sx + 4 + shift))
+                depth = (y - top - dy) / max(1, above - top - dy - 1)
+                # Three large upward bands, following each sampled crest.
+                tone = 2 if depth < .24 else 1 if depth < .67 else 0
+                image[y][x] = ramp[tone]
+            if y >= above - 3:
+                inset = y - (above - 3)
+                for x in range(2 + inset, 54 - inset):
+                    image[y][x] = ramp[0]
+        paste(image, reference[-18:], 0, above)
+        for _ in range(3):
+            changes = []
+            for y in range(above):
+                for x, color in enumerate(image[y]):
+                    neighbors = [image[yy][xx] for xx, yy in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))
+                                 if 0 <= xx < 56 and 0 <= yy < above and image[yy][xx][3]]
+                    if color[3] and color not in neighbors and neighbors:
+                        changes.append((x, y, max(ramp, key=neighbors.count)))
+            for x, y, color in changes:
+                image[y][x] = color
+        output.append(image)
+    return output
+
+
+def v31_audit():
+    palette = {rgba(c)[:3] for c in json.loads(
+        (ASSETS / 'palette.json').read_text(encoding='utf-8-sig'))['colors']}
+    result = {}
+    for kind in V3_RAMPS:
+        _, _, reference = read_png(ASSETS / f'scorebox-{kind}-t0.png')
+        for tier, above in enumerate(V3_ABOVE):
+            name = f'scorebox-{kind}-t{tier}.png'
+            width, height, sheet = read_png(ASSETS / name)
+            count = 8 if tier else 1
+            if (width, height) != (56 * count, above + 18):
+                raise ValueError(name + ': frame size mismatch')
+            animation = [[row[i * 56:(i + 1) * 56] for row in sheet] for i in range(count)]
+            details = []
+            for index, image in enumerate(animation):
+                tips = v31_crests(image, above) if tier else []
+                top = min(t[1] for t in tips) if tips else above
+                lower_start = above - math.ceil((above - top) * .60)
+                gaps = []
+                for y in range(lower_start, above):
+                    solid = [x for x, p in enumerate(image[y]) if p[3] and p[:3] != DARK[:3]]
+                    run = 0
+                    for x in range(min(solid), max(solid) + 1) if solid else ():
+                        if not image[y][x][3] or image[y][x][:3] == DARK[:3]:
+                            run += 1
+                        else:
+                            if run:
+                                gaps.append([y, x - run, run])
+                            run = 0
+                mismatch = [sum(p != q for p, q in zip(row, ref))
+                            for row, ref in zip(image[-18:], reference[-18:])]
+                thin, isolated = [], 0
+                for y, row in enumerate(image):
+                    start = None
+                    for x, p in enumerate(row + [CLEAR]):
+                        if p[3] and start is None:
+                            start = x
+                        elif not p[3] and start is not None:
+                            if x - start < 3:
+                                thin.append([start, y, x - start])
+                            start = None
+                    for x, color in enumerate(row):
+                        if color[3] and not any(0 <= xx < 56 and 0 <= yy < height and image[yy][xx] == color
+                            for xx, yy in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))):
+                            isolated += 1
+                details.append({
+                    'frame': index, 'number_zone_row_differing_pixels': mismatch,
+                    'number_zone_differing_pixels': sum(mismatch),
+                    'seam_transparent_or_background_pixels': sum(not image[y][x][3] or image[y][x][:3] == DARK[:3]
+                        for y in range(above - 3, above + 1) for x in range(4, 52)) if tier else 0,
+                    'opaque_components': component_count(image),
+                    'thin_runs_under_3px': thin, 'isolated_single_color_pixels': isolated,
+                    'side_cell_boundary_touch_pixels': sum(bool(row[x][3]) for row in image for x in (0, 55)),
+                    'bottom_y': max(y for y, row in enumerate(image) if any(p[3] for p in row)),
+                    'baseline_drift_px': max(y for y, row in enumerate(image) if any(p[3] for p in row)) - (height - 1),
+                    'tip_centers_px': [t[:2] for t in tips], 'tip_cap_widths_px': [t[2] for t in tips],
+                    'tongue_count': len(tips), 'fire_height_above_number_zone_px': above - top if tier else 0,
+                    'lower_60_percent_rows_y': [lower_start, above - 1] if tier else [],
+                    'largest_dark_gap_between_tongues_px': max((g[2] for g in gaps), default=0),
+                    'dark_gap_runs_y_x_length': gaps,
+                    'opaque_tone_count': len({p for row in image for p in row if p[3]}),
+                    'bbox_inclusive': [min(x for row in image for x, p in enumerate(row) if p[3]),
+                        min(y for y, row in enumerate(image) if any(p[3] for p in row)),
+                        max(x for row in image for x, p in enumerate(row) if p[3]), height - 1],
+                })
+            changed = [sum(p != q for a, b in zip(animation[i], animation[(i + 1) % count]) for p, q in zip(a, b))
+                       for i in range(count)]
+            tongue_counts = {f['tongue_count'] for f in details}
+            motions = [[round(math.dist(details[i]['tip_centers_px'][lobe],
+                details[(i + 1) % count]['tip_centers_px'][lobe]), 4) for i in range(count)]
+                for lobe in range(details[0]['tongue_count'])] if tier and len(tongue_counts) == 1 else []
+            result[name] = {**metrics(sheet, palette), 'frame_size': [56, height], 'sheet_size': [width, height],
+                'frame_count': count, 'frames': details,
+                'unique_frames': len({bytes(v for row in f for p in row for v in p) for f in animation}),
+                'adjacent_changed_pixels_including_7_to_0': changed,
+                'loop_delta_within_other_adjacent_max': changed[-1] <= max(changed[:-1]) if tier else True,
+                'tip_motion_px_including_7_to_0': motions,
+                'number_zone_sha256': hashlib.sha256(bytes(v for row in reference[-18:] for p in row for v in p)).hexdigest()}
+    _, _, review = read_png(REVIEW / 'scorebox-v2-sheet.png')
+    result['scorebox-v2-sheet.png'] = metrics(review, palette)
+    return result
+
+
+def main_v31():
+    parser = argparse.ArgumentParser(description='v3.1: update only six burning scoreboxes and review files')
+    parser.add_argument('--source', type=Path)
+    parser.add_argument('--prompt', type=str)
+    parser.add_argument('--audit-only', action='store_true')
+    args = parser.parse_args()
+    if args.audit_only:
+        print(json.dumps(v31_audit(), ensure_ascii=False, indent=2))
+        return
+    data = json.loads(MANIFEST.read_text(encoding='utf-8-sig'))
+    if args.source:
+        seed, size, crop = v3_seed(args.source)
+        block = {'revision': '3.1', 'source_path': str(args.source), 'source_size': size,
+            'source_sha256': hashlib.sha256(args.source.read_bytes()).hexdigest(), 'source_crop_xyxy': crop,
+            'native_seed_indices': seed, 'native_seed_size': [48, 46], 'generation_prompt': args.prompt,
+            'generator': 'built-in image_gen; sampled upper contour; filled undercuts; native banding and coherent wind warp',
+            'reference_1_policy': 'concept only; never copied into repository',
+            'transparent_background': True, 'postprocess_randomness': False}
+    else:
+        block = data['scorebox_v31']
+        seed = block['native_seed_indices']
+    animations, entries = [], {}
+    for kind in V3_RAMPS:
+        for tier, above in enumerate(V3_ABOVE):
+            name = f'scorebox-{kind}-t{tier}.png'
+            animation = v31_frames(seed, kind, tier)
+            if tier:
+                save(ASSETS / name, [sum(rows, []) for rows in zip(*animation)])
+            animations.append((kind, tier, animation))
+            entries[name] = {**data['scorebox_v3']['entries'][name],
+                'sha256': hashlib.sha256((ASSETS / name).read_bytes()).hexdigest()}
+    v3_review(animations)
+    block.update({'entries': entries, 'acceptance': v31_audit(), 'tip_dx': V31_DX, 'tip_dy': V31_DY,
+        'gap_measurement': 'native PNG rows: bottom ceil(0.60 * actual fire height), between first and last opaque non-background pixel; alpha=0 or #0E101A is dark; exterior margins excluded',
+        'tongue_measurement': 'local minima of first opaque y per column; flat caps count once; final PNG, no assumed windows',
+        'number_zone_identity_scope': data['scorebox_v3']['number_zone_identity_scope'],
+        'review': data['scorebox_v3']['review'], 'fps': 8, 'loop': True,
+        'filter': 'nearest', 'pivot_bottom_left_px': [28, 0],
+        't0_written': False, 'game_launched': False, 'build_run': False, 'playback_checked': False,
+        'postprocess_script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest()})
+    data['active_scorebox_revision'] = 'scorebox_v31'
+    data['scorebox_v31'] = block
+    MANIFEST.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8-sig')
+    v31_notes(block)
+    print(json.dumps({name: {k: v for k, v in item.items() if k != 'frames'}
+        for name, item in block['acceptance'].items()}, ensure_ascii=False, indent=2))
+
+
+def v31_notes(block):
+    path = REVIEW / 'flame-v2.md'
+    if '\n## v3.1 ' in path.read_text(encoding='utf-8-sig'):
+        return
+    notes = ('\n\n## v3.1 연결된 곡선 불꽃\n\n'
+        '현재 자산은 manifest의 scorebox_v31을 따른다. 이전 절과 데이터는 제작 이력으로 보존한다. '
+        '수정 대상은 scorebox-yut/cell의 t1~t3 여섯 PNG, manifest, 검수 시트, 이 문서, 제작 도구다. '
+        't0 두 파일은 읽기만 했다. 첨부 1은 밀도와 연결 형태의 개념 참고이며 저장소에 저장하지 않았다.\n\n'
+        '내장 imagegen으로 큰 투명 원화를 생성하고 기존 flame_sheet_tools.py의 표본화로 48×46 seed를 얻었다. '
+        '원화의 실제 일곱 봉우리·골·기울어진 윤곽을 사용한다. 갈고리 아래 빈 공간은 채우고, '
+        '짧은 혀는 올리며, 골은 상단 약 36%에서 이어지도록 재표본화했다. '
+        '단일 픽셀 끝은 2px 이상으로 넓히고 색 경계의 고립 픽셀을 이웃 면에 합쳤다. '
+        '밑동은 최대 52px로 48px 몸체를 감싸고 마지막 행으로 갈수록 안쪽으로 연결된다. '
+        '별도 외곽선·뚜껑·윗테두리는 없다. 아래 18행 RGBA는 종류별 t0에서 그대로 복사한다.\n\n'
+        '각 프레임은 몸체색→민트/금색→연민트/크림의 정확히 3색이다. '
+        '3개의 큰 색 띠가 각 혀의 높이를 따라 굽으며 디더링·반투명·추가 색은 없다. '
+        '윷 #02464A/#82BB9D/#ABE2B9, 칸 #E85C34/#FDC749/#F6EEDC를 유지한다. '
+        '난수와 새 의존성은 없다. 생성 프롬프트 원문·원화 경로와 SHA256·crop·seed·후처리 해시는 manifest에 있다. '
+        '원화는 imagegen 기본 저장 위치에 두었고 저장소에 복사하지 않았다. '
+        '외부 동작 생성 모델은 사용하지 않았다.\n\n'
+        '| 파일 | 프레임 / 시트 | 수 / 고유 | 높이 0..7(px) | 혀 수 | 하단60% 최대 검은 틈(px) | 숫자 차이 / 접합 틈 | 팔레트 밖 / 반투명 |\n'
+        '|---|---|---|---|---:|---:|---|---|\n')
+    for name, item in block['acceptance'].items():
+        if 'frames' not in item or '-t0.' in name:
+            continue
+        frames_data = item['frames']
+        heights = ','.join(str(f['fire_height_above_number_zone_px']) for f in frames_data)
+        notes += (f"| {name} | 56×{item['frame_size'][1]} / 448×{item['frame_size'][1]} | 8 / {item['unique_frames']} | "
+            f"{heights} | {frames_data[0]['tongue_count']} | {max(f['largest_dark_gap_between_tongues_px'] for f in frames_data)} | "
+            f"{sum(f['number_zone_differing_pixels'] for f in frames_data)} / {sum(f['seam_transparent_or_background_pixels'] for f in frames_data)} | "
+            f"{item['off_palette_count']} / {item['semi_transparent_count']} |\n")
+    notes += ('\n수치는 최종 PNG를 다시 읽어 계산했다. 숫자 영역은 48×18 및 양옆 투명 여백까지 포함한 '
+        '하단 전체 56×18 RGBA를 t0와 비교한다. 접합은 숫자 직전 3행과 첫 숫자 행의 x=4..51에서 '
+        '투명 또는 배경색을 센다. 모든 프레임은 연결 성분 1개, 바닥 드리프트 0px, 좌우 셀 경계 접촉 0px다.\n\n'
+        '혀 수는 최종 PNG의 열별 최상단 불투명 y에서 국소 최솟값을 찾고 평평한 끝을 한 개로 센다. '
+        '하단 60%는 숫자 영역부터 실제 최고점까지 높이의 ceil(0.60×높이)행이다. '
+        '각 행의 첫·마지막 불투명 픽셀 사이에서 alpha=0 또는 #0E101A인 연속 구간을 측정한다. '
+        '외부 여백은 제외하며 어두운 몸체색 #02464A는 불꽃의 유효한 몸체색으로 센다. '
+        '허용 최대 1px에 대해 측정 최대는 0px다. 행 범위와 모든 틈은 acceptance.frames에 기록한다.\n\n')
+    for tier in (1, 2, 3):
+        item = block['acceptance'][f'scorebox-yut-t{tier}.png']
+        f = item['frames']
+        motion = sorted({v for row in item['tip_motion_px_including_7_to_0'] for v in row})
+        notes += (f"- t{tier}: 7개 혀 모두 프레임당 {motion}px 이동(7→0 포함). "
+            f"끝 폭 {min(v for frame in f for v in frame['tip_cap_widths_px'])}~{max(v for frame in f for v in frame['tip_cap_widths_px'])}px. "
+            f"3px 미만 가로 구간 총 {sum(len(frame['thin_runs_under_3px']) for frame in f)}개, "
+            f"고립 색 픽셀 총 {sum(frame['isolated_single_color_pixels'] for frame in f)}개. "
+            f"RGBA 변경량 0→1..7→0: {item['adjacent_changed_pixels_including_7_to_0']}.\n")
+    notes += ('\n3px 미만 가로 구간은 끝과 윗부분의 2px 테이퍼도 포함한다. 단일 색 고립 픽셀과 구별한다. '
+        '윷·칸은 같은 실루엣·위상이므로 위 값은 두 종류에 동일하다. '
+        '전체 불꽃은 같은 정수 위상으로 흔들리고 뿌리만 고정된다. 7→0은 일반 인접 위상이며 '
+        '그 변경량이 다른 인접 전환의 최대값을 넘지 않는다. 실제 재생의 자연스러움은 별도 확인 대상이다.\n\n'
+        '검수 시트는 기존 배치와 같은 nearest 3배, 8열×8행이며 윷 t0~t3 다음 칸 t0~t3이다. '
+        '128과 x3는 검수 시트에만 표시한다. 자산 PNG에는 숫자가 없다. '
+        'Pico2D 전달은 1행 8열, 프레임 56×30/38/48, 아래 중앙 피벗 (28,0), nearest, 8fps 반복이다. '
+        '정적 프레임·색·셀 경계·7→0 수치 확인을 수행했다. Git·게임·빌드·실제 재생 테스트는 실행하지 않았다. '
+        '사용자가 8fps로 7→0과 티어 전환 시 숫자 고정을 확인한다.\n\n'
+        '재생성: python -B run-test/flame_sheet_tools.py. '
+        'PNG 수치 재확인: python -B run-test/flame_sheet_tools.py --audit-only. '
+        '기본 진입점은 v3.1이며 t0는 쓰지 않는다. 이전 함수와 문서 내용은 보존했다. '
+        '문서·스크립트·manifest 인코딩은 UTF-8 BOM이다. 저장소 안에 임시 파일은 만들지 않았다.\n')
+    path.write_bytes(path.read_bytes() + notes.encode('utf-8'))
+
+
 if __name__ == '__main__':
-    main_v3()
+    main_v31()

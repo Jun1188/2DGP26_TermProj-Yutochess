@@ -26,7 +26,7 @@
 | 배경 | `bg-play.png`, `bg-menu.png` | 427×300 | 낮은 대비 무늬, 중앙은 비움 |
 | 윷판 | `board-cell.png`, `board-cell-wall.png`, `board-cell-corner.png`, `board-cell-center.png`, `board-cell-start.png` | 16×16 | 6×6 격자 칸 |
 | 윷판 길 | `path-h.png`, `path-v.png`, `path-diag.png` | 16×16 | 칸 사이 길 조각 |
-| 특수칸 아이콘 | `special-treasure.png`, `special-trap.png`, `special-bonus.png`, `special-gate.png` | 12×12 | 칸 위에 얹음 |
+| 특수칸 아이콘 | `special-treasure.png`, `special-trap.png`, `special-bonus.png`, `special-gate.png` | 16×16 | 칸 위에 얹음 |
 | 말 | `piece-a..d.png` | 16×16 ×4프레임(대기) | 4색: 금·민트·청록·주황 |
 | 적 | `enemy-scout.png`, `enemy-elite.png`, `enemy-boss.png`, `enemy-gatekeeper.png` | 24×24 ×4프레임(대기) | 도깨비·호랑이·저승사자 모티프 |
 | 윷가락 | `stick-front.png`, `stick-back.png`, `stick-marked.png` | 8×32 | 던지기 화면용 |

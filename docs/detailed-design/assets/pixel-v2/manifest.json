@@ -885,12 +885,12 @@
     },
     "special-treasure.png": {
       "native_size": [
-        12,
-        12
+        16,
+        16
       ],
       "frame_size": [
-        12,
-        12
+        16,
+        16
       ],
       "frames": 1,
       "columns": 1,
@@ -898,50 +898,63 @@
       "fps": 0,
       "loop": false,
       "pivot": [
-        6.0,
-        6.0
+        8.0,
+        8.0
       ],
       "nine_slice": null,
       "generation": {
         "tool": "image_gen.imagegen",
         "reference": "run-test/assets/yut-card-back.png",
-        "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. Single isolated tiny CLOSED treasure chest icon. Large square transparent canvas. Designed for ONLY12x12 native pixels: unmistakable chunky orange wooden chest, muted gold lid and one cream latch, thick dark #0E101A outline one native pixel. Simple FRONT VIEW symmetrical block silhouette, no gems, text, stand or background. Reference palette only; do not copy card pattern.",
+        "prompt": "Use case: stylized-concept. Production pixel art for Korean Yutnori game. Reference image STYLE ONLY, matching understated Korean teal/mint/gold pixel art. Fixed palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Flat square chunky pixels, left-top lighting, one highlight and one shadow, NO gradient, antialias, dithering, text, numbers, thin stray lines, loose pixels, watermark. ONE tiny bold simple CLOSED TREASURE CHEST pictogram, native16x16. Front view squat broad orange wooden chest, curved gold lid, central big square gold clasp. Only5 chunky color regions, solid silhouette 14x12px, one-native-pixel dark outline,1px transparent margin. No coins or loose particles.",
         "source_size": [
-          1254,
-          1254
+          1261,
+          1247
         ],
-        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-df25cfd7-6643-45eb-8c4a-83068d00cbc2.png",
-        "source_sha256": "9d9877cc94858bbff5f60a0f71f9fcf8e3c4aa1afec8edf10f31f593ab6189ae",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23163-ca29-7ed3-97ad-2ad7479e570e\\exec-739835da-6f60-4fb9-b8b3-81c15db51636.png",
+        "source_sha256": "839df923da02eae6bbbc825eb9907a1014851a387a7f819ecee4e3de4dd6e9bf",
         "transparent_background": true,
-        "identity_reference": null,
-        "attempts": [
-          {
-            "attempt": 1,
-            "selected": true,
-            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-df25cfd7-6643-45eb-8c4a-83068d00cbc2.png",
-            "source_sha256": "9d9877cc94858bbff5f60a0f71f9fcf8e3c4aa1afec8edf10f31f593ab6189ae",
-            "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. Single isolated tiny CLOSED treasure chest icon. Large square transparent canvas. Designed for ONLY12x12 native pixels: unmistakable chunky orange wooden chest, muted gold lid and one cream latch, thick dark #0E101A outline one native pixel. Simple FRONT VIEW symmetrical block silhouette, no gems, text, stand or background. Reference palette only; do not copy card pattern."
-          }
-        ]
+        "revision": "v2.1",
+        "previous_generation": {
+          "tool": "image_gen.imagegen",
+          "reference": "run-test/assets/yut-card-back.png",
+          "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. Single isolated tiny CLOSED treasure chest icon. Large square transparent canvas. Designed for ONLY12x12 native pixels: unmistakable chunky orange wooden chest, muted gold lid and one cream latch, thick dark #0E101A outline one native pixel. Simple FRONT VIEW symmetrical block silhouette, no gems, text, stand or background. Reference palette only; do not copy card pattern.",
+          "source_size": [
+            1254,
+            1254
+          ],
+          "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-df25cfd7-6643-45eb-8c4a-83068d00cbc2.png",
+          "source_sha256": "9d9877cc94858bbff5f60a0f71f9fcf8e3c4aa1afec8edf10f31f593ab6189ae",
+          "transparent_background": true,
+          "identity_reference": null,
+          "attempts": [
+            {
+              "attempt": 1,
+              "selected": true,
+              "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-df25cfd7-6643-45eb-8c4a-83068d00cbc2.png",
+              "source_sha256": "9d9877cc94858bbff5f60a0f71f9fcf8e3c4aa1afec8edf10f31f593ab6189ae",
+              "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. Single isolated tiny CLOSED treasure chest icon. Large square transparent canvas. Designed for ONLY12x12 native pixels: unmistakable chunky orange wooden chest, muted gold lid and one cream latch, thick dark #0E101A outline one native pixel. Simple FRONT VIEW symmetrical block silhouette, no gems, text, stand or background. Reference palette only; do not copy card pattern."
+            }
+          ]
+        }
       },
       "conversion": {
         "tool": "run-test/pixelize.py",
         "palette_file": "palette.json",
         "exact_size": [
-          12,
-          12
+          16,
+          16
         ],
-        "sampling": "palette-weighted nearest RGB 3:4:2, cell majority; alpha threshold 128, coverage >=50%",
+        "sampling": "palette-weighted nearest RGB3:4:2, cell majority; alpha threshold128 coverage>=50%",
         "source_crops": [
           [
-            192,
-            217,
-            1062,
-            1037
+            73,
+            175,
+            1188,
+            1074
           ]
         ],
         "fixes": [
-          "1px 투명 여백, 1px 어두운색 외곽선, 고립 픽셀 제거"
+          "native16x16; 1px transparent margin; 1px dark outline; isolated pixel fragments removed"
         ],
         "transparent_rgb": "#0E101A",
         "palette_size": 16,
@@ -952,31 +965,33 @@
         "off_palette_pixels": 0,
         "semi_transparent_pixels": 0,
         "actual_size": [
-          12,
-          12
+          16,
+          16
         ],
         "expected_size": [
-          12,
-          12
+          16,
+          16
         ],
         "size_matches": true,
-        "opaque_pixels": 98,
-        "color_count_opaque": 5,
-        "state": "producer_asset_review_passed_runtime_pending",
-        "visual_review_ko": "제작자 3배 nearest 확대본 확인: 글자·숫자 없음, 잔선·기울어짐·과도한 발광 없음"
+        "opaque_pixels": 177,
+        "color_count_opaque": 6,
+        "state": "producer_native_sheet_review_complete_runtime_pending",
+        "visual_review_ko": "굵은 보물상자와 중앙 걸쇠",
+        "revision": "v2.1"
       },
-      "sha256": "aac05a37ed2ba84ce143f0602bdaba499294035b471c43bb6456ff88c92d76e5",
-      "prompt_summary_ko": "주황 나무 상자, 금색 뚜껑, 크림 걸쇠",
-      "pivot_origin": "top-left PNG coordinates"
+      "sha256": "708bc9333fcdc3cd50a2f12a0c198c08e597782df4b4da87d3fd9310994109d4",
+      "prompt_summary_ko": "굵은 보물상자와 중앙 걸쇠",
+      "pivot_origin": "top-left PNG coordinates",
+      "revision": "v2.1"
     },
     "special-bonus.png": {
       "native_size": [
-        12,
-        12
+        16,
+        16
       ],
       "frame_size": [
-        12,
-        12
+        16,
+        16
       ],
       "frames": 1,
       "columns": 1,
@@ -984,50 +999,63 @@
       "fps": 0,
       "loop": false,
       "pivot": [
-        6.0,
-        6.0
+        8.0,
+        8.0
       ],
       "nine_slice": null,
       "generation": {
         "tool": "image_gen.imagegen",
         "reference": "run-test/assets/yut-card-back.png",
-        "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. Single isolated tiny BONUS icon on transparent square canvas native12x12. One bold mint fourpoint star with small cream upper-left face and teal shadow, dark1px outline. Symmetric compact readable silhouette. No card decorations, frame, text or background.",
+        "prompt": "Use case: stylized-concept. Production pixel art for Korean Yutnori game. Reference image STYLE ONLY, matching understated Korean teal/mint/gold pixel art. Fixed palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Flat square chunky pixels, left-top lighting, one highlight and one shadow, NO gradient, antialias, dithering, text, numbers, thin stray lines, loose pixels, watermark. ONE bold tiny FIVE-POINT STAR bonus pictogram native16x16. Large solid GOLD five-point star with subtle orange lower-right face and small cream top-left highlight, compact connected silhouette 14x14 native pixels, dark one-native-pixel outline,1px transparent margin. Clear star collectible, no face, no text, no disconnected sparkles or loose particles.",
         "source_size": [
           1254,
           1254
         ],
-        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-016d12b4-4072-4dfb-b74f-0ed788f1bd03.png",
-        "source_sha256": "fe324f202184c2083278964f0bb996216172fc28064f0834b397455b8e388ce1",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23163-ca29-7ed3-97ad-2ad7479e570e\\exec-c87cdd45-42ab-4e6e-ad83-c5a934eda852.png",
+        "source_sha256": "aa1fecd643e8b6ceaf7fa3084b2cd81557289126af8b9f3e41e658af0cce37c9",
         "transparent_background": true,
-        "identity_reference": null,
-        "attempts": [
-          {
-            "attempt": 1,
-            "selected": true,
-            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-016d12b4-4072-4dfb-b74f-0ed788f1bd03.png",
-            "source_sha256": "fe324f202184c2083278964f0bb996216172fc28064f0834b397455b8e388ce1",
-            "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. Single isolated tiny BONUS icon on transparent square canvas native12x12. One bold mint fourpoint star with small cream upper-left face and teal shadow, dark1px outline. Symmetric compact readable silhouette. No card decorations, frame, text or background."
-          }
-        ]
+        "revision": "v2.1",
+        "previous_generation": {
+          "tool": "image_gen.imagegen",
+          "reference": "run-test/assets/yut-card-back.png",
+          "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. Single isolated tiny BONUS icon on transparent square canvas native12x12. One bold mint fourpoint star with small cream upper-left face and teal shadow, dark1px outline. Symmetric compact readable silhouette. No card decorations, frame, text or background.",
+          "source_size": [
+            1254,
+            1254
+          ],
+          "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-016d12b4-4072-4dfb-b74f-0ed788f1bd03.png",
+          "source_sha256": "fe324f202184c2083278964f0bb996216172fc28064f0834b397455b8e388ce1",
+          "transparent_background": true,
+          "identity_reference": null,
+          "attempts": [
+            {
+              "attempt": 1,
+              "selected": true,
+              "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-016d12b4-4072-4dfb-b74f-0ed788f1bd03.png",
+              "source_sha256": "fe324f202184c2083278964f0bb996216172fc28064f0834b397455b8e388ce1",
+              "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. Single isolated tiny BONUS icon on transparent square canvas native12x12. One bold mint fourpoint star with small cream upper-left face and teal shadow, dark1px outline. Symmetric compact readable silhouette. No card decorations, frame, text or background."
+            }
+          ]
+        }
       },
       "conversion": {
         "tool": "run-test/pixelize.py",
         "palette_file": "palette.json",
         "exact_size": [
-          12,
-          12
+          16,
+          16
         ],
-        "sampling": "palette-weighted nearest RGB 3:4:2, cell majority; alpha threshold 128, coverage >=50%",
+        "sampling": "palette-weighted nearest RGB3:4:2, cell majority; alpha threshold128 coverage>=50%",
         "source_crops": [
           [
-            149,
-            151,
-            1104,
-            1101
+            75,
+            106,
+            1179,
+            1147
           ]
         ],
         "fixes": [
-          "1px 투명 여백, 1px 어두운색 외곽선, 고립 픽셀 제거"
+          "native16x16; 1px transparent margin; 1px dark outline; isolated pixel fragments removed"
         ],
         "transparent_rgb": "#0E101A",
         "palette_size": 16,
@@ -1038,31 +1066,33 @@
         "off_palette_pixels": 0,
         "semi_transparent_pixels": 0,
         "actual_size": [
-          12,
-          12
+          16,
+          16
         ],
         "expected_size": [
-          12,
-          12
+          16,
+          16
         ],
         "size_matches": true,
-        "opaque_pixels": 46,
+        "opaque_pixels": 111,
         "color_count_opaque": 4,
-        "state": "producer_asset_review_passed_runtime_pending",
-        "visual_review_ko": "제작자 3배 nearest 확대본 확인: 글자·숫자 없음, 잔선·기울어짐·과도한 발광 없음"
+        "state": "producer_native_sheet_review_complete_runtime_pending",
+        "visual_review_ko": "금색 별 보너스",
+        "revision": "v2.1"
       },
-      "sha256": "67162eb85d679e3cded5bc057dd88babd847aa17a29c012f9988d0664c09ed05",
-      "prompt_summary_ko": "민트 네 갈래 별, 왼쪽 위 크림 하이라이트",
-      "pivot_origin": "top-left PNG coordinates"
+      "sha256": "d5db2876ced16f0386c6f6fcf184e7b5595e80388a4987f6c8e4255d76f09bce",
+      "prompt_summary_ko": "금색 별 보너스",
+      "pivot_origin": "top-left PNG coordinates",
+      "revision": "v2.1"
     },
     "special-gate.png": {
       "native_size": [
-        12,
-        12
+        16,
+        16
       ],
       "frame_size": [
-        12,
-        12
+        16,
+        16
       ],
       "frames": 1,
       "columns": 1,
@@ -1070,66 +1100,79 @@
       "fps": 0,
       "loop": false,
       "pivot": [
-        6.0,
-        6.0
+        8.0,
+        8.0
       ],
       "nine_slice": null,
       "generation": {
         "tool": "image_gen.imagegen",
         "reference": "run-test/assets/yut-card-back.png",
-        "prompt": "Image1 is color/style reference ONLY, not a card. A SINGLE ultra-simple thick orange gate icon, output on transparent square canvas. Extremely coarse native12x12 design. COMPOSITION: horizontal teal roof fills10 of12 pixels at top, square ends; two solid bright ORANGE #E85C34 pillars below, each pillar is FOUR native pixels wide and SIX native pixels tall, separated by only TWO transparent pixels. Pillars must be VERY THICK rectangular orange blocks, NOT thin dark strokes. Dark #0E101A outline exactly1 native pixel around outside leaves at least TWO ORANGE pixels INSIDE each pillar. Roof teal #215950, one mint #82BB9D highlight strip top-left. Black outline and orange pillars clearly readable at12x12. No gold, decorations, curls, knots, text, numbers, gradients, perspective, drop shadows, card framing. LARGE render of coarse simple pixel art.",
+        "prompt": "Use case: stylized-concept. Production pixel art for Korean Yutnori game. Reference image STYLE ONLY, matching understated Korean teal/mint/gold pixel art. Fixed palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Flat square chunky pixels, left-top lighting, one highlight and one shadow, NO gradient, antialias, dithering, text, numbers, thin stray lines, loose pixels, watermark. ONE bold tiny Korean GUARD GATE / torii-like gateway pictogram native16x16. Flat frontal view: broad horizontal TEAL roof beam with raised square ends, two thick ORANGE pillars, smaller horizontal gold crossbeam. Large OPEN transparent center entrance, simple strong silhouette fits14x14px, dark1native-pixel outline,1px transparent margin. Bold solid shapes, no extra decorations, no stairs, no landscape.",
         "source_size": [
-          1254,
-          1254
+          1261,
+          1247
         ],
-        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-fa285d10-e556-4e15-b644-8d4da5850925.png",
-        "source_sha256": "c77e8434b3d962abb1b73185ea9666640a28c27d3e85106042f2a226ca633f0f",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23163-ca29-7ed3-97ad-2ad7479e570e\\exec-ee1b1a47-8a97-45cf-8f72-4be7e5c8de22.png",
+        "source_sha256": "7311478249a27d76d74a81f3eb2e6044ed99e1252ee31f42e1aef1621141f827",
         "transparent_background": true,
-        "identity_reference": null,
-        "attempts": [
-          {
-            "attempt": 1,
-            "selected": false,
-            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-cc4a4da1-882e-4c42-97f0-731eb83bd1c2.png",
-            "source_sha256": "e5ae78dcd890b709863e92c194db0311fac1e3b2b50a794f3509aa44a8daa0b7",
-            "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. Single isolated tiny Korean GATE icon on transparent square canvas native12x12. Two orange upright pillars and a dark teal flat roof beam with upturned square ends, open doorway transparent. Cream small roof highlight, dark1px outline. Symmetric compact silhouette, no card decoration, frame or background.",
-            "rejected_reason_ko": "첫 축소본에서 주황 기둥이 약하고 장식이 복잡함. 지붕과 기둥 두 개로 단순화하여 재생성. 두 번째 축소에서도 외곽선이 가는 기둥의 주황색을 덮어, 기둥을 더 굵게 세 번째 생성."
-          },
-          {
-            "attempt": 2,
-            "selected": false,
-            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-9029e91e-5b1a-448c-99b0-4eb2ceed68a3.png",
-            "source_sha256": "bb27bd76b843d29668881321ffedd41b2d46f8ce384c9f0539e34922ca1eaac8",
-            "prompt": "Use reference ONLY for color and pixel style. ONE extremely simple chunky Korean gate game icon. Native12x12 grid design, large render. Transparent square canvas. ONLY a straight thick teal roof above TWO bright ORANGE square straight pillars with open transparent doorway. Shape like a simple gate silhouette. One cream highlight at roof top-left. Dark #0E101A one-native-pixel outline. MUST read at12x12. NO decorations, knot, gold, curls, inscriptions, extra beams, background, perspective or shadow.",
-            "rejected_reason_ko": "첫 축소본에서 주황 기둥이 약하고 장식이 복잡함. 지붕과 기둥 두 개로 단순화하여 재생성. 두 번째 축소에서도 외곽선이 가는 기둥의 주황색을 덮어, 기둥을 더 굵게 세 번째 생성."
-          },
-          {
-            "attempt": 3,
-            "selected": true,
-            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-fa285d10-e556-4e15-b644-8d4da5850925.png",
-            "source_sha256": "c77e8434b3d962abb1b73185ea9666640a28c27d3e85106042f2a226ca633f0f",
-            "prompt": "Image1 is color/style reference ONLY, not a card. A SINGLE ultra-simple thick orange gate icon, output on transparent square canvas. Extremely coarse native12x12 design. COMPOSITION: horizontal teal roof fills10 of12 pixels at top, square ends; two solid bright ORANGE #E85C34 pillars below, each pillar is FOUR native pixels wide and SIX native pixels tall, separated by only TWO transparent pixels. Pillars must be VERY THICK rectangular orange blocks, NOT thin dark strokes. Dark #0E101A outline exactly1 native pixel around outside leaves at least TWO ORANGE pixels INSIDE each pillar. Roof teal #215950, one mint #82BB9D highlight strip top-left. Black outline and orange pillars clearly readable at12x12. No gold, decorations, curls, knots, text, numbers, gradients, perspective, drop shadows, card framing. LARGE render of coarse simple pixel art."
-          }
-        ]
+        "revision": "v2.1",
+        "previous_generation": {
+          "tool": "image_gen.imagegen",
+          "reference": "run-test/assets/yut-card-back.png",
+          "prompt": "Image1 is color/style reference ONLY, not a card. A SINGLE ultra-simple thick orange gate icon, output on transparent square canvas. Extremely coarse native12x12 design. COMPOSITION: horizontal teal roof fills10 of12 pixels at top, square ends; two solid bright ORANGE #E85C34 pillars below, each pillar is FOUR native pixels wide and SIX native pixels tall, separated by only TWO transparent pixels. Pillars must be VERY THICK rectangular orange blocks, NOT thin dark strokes. Dark #0E101A outline exactly1 native pixel around outside leaves at least TWO ORANGE pixels INSIDE each pillar. Roof teal #215950, one mint #82BB9D highlight strip top-left. Black outline and orange pillars clearly readable at12x12. No gold, decorations, curls, knots, text, numbers, gradients, perspective, drop shadows, card framing. LARGE render of coarse simple pixel art.",
+          "source_size": [
+            1254,
+            1254
+          ],
+          "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-fa285d10-e556-4e15-b644-8d4da5850925.png",
+          "source_sha256": "c77e8434b3d962abb1b73185ea9666640a28c27d3e85106042f2a226ca633f0f",
+          "transparent_background": true,
+          "identity_reference": null,
+          "attempts": [
+            {
+              "attempt": 1,
+              "selected": false,
+              "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-cc4a4da1-882e-4c42-97f0-731eb83bd1c2.png",
+              "source_sha256": "e5ae78dcd890b709863e92c194db0311fac1e3b2b50a794f3509aa44a8daa0b7",
+              "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. Single isolated tiny Korean GATE icon on transparent square canvas native12x12. Two orange upright pillars and a dark teal flat roof beam with upturned square ends, open doorway transparent. Cream small roof highlight, dark1px outline. Symmetric compact silhouette, no card decoration, frame or background.",
+              "rejected_reason_ko": "첫 축소본에서 주황 기둥이 약하고 장식이 복잡함. 지붕과 기둥 두 개로 단순화하여 재생성. 두 번째 축소에서도 외곽선이 가는 기둥의 주황색을 덮어, 기둥을 더 굵게 세 번째 생성."
+            },
+            {
+              "attempt": 2,
+              "selected": false,
+              "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-9029e91e-5b1a-448c-99b0-4eb2ceed68a3.png",
+              "source_sha256": "bb27bd76b843d29668881321ffedd41b2d46f8ce384c9f0539e34922ca1eaac8",
+              "prompt": "Use reference ONLY for color and pixel style. ONE extremely simple chunky Korean gate game icon. Native12x12 grid design, large render. Transparent square canvas. ONLY a straight thick teal roof above TWO bright ORANGE square straight pillars with open transparent doorway. Shape like a simple gate silhouette. One cream highlight at roof top-left. Dark #0E101A one-native-pixel outline. MUST read at12x12. NO decorations, knot, gold, curls, inscriptions, extra beams, background, perspective or shadow.",
+              "rejected_reason_ko": "첫 축소본에서 주황 기둥이 약하고 장식이 복잡함. 지붕과 기둥 두 개로 단순화하여 재생성. 두 번째 축소에서도 외곽선이 가는 기둥의 주황색을 덮어, 기둥을 더 굵게 세 번째 생성."
+            },
+            {
+              "attempt": 3,
+              "selected": true,
+              "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-fa285d10-e556-4e15-b644-8d4da5850925.png",
+              "source_sha256": "c77e8434b3d962abb1b73185ea9666640a28c27d3e85106042f2a226ca633f0f",
+              "prompt": "Image1 is color/style reference ONLY, not a card. A SINGLE ultra-simple thick orange gate icon, output on transparent square canvas. Extremely coarse native12x12 design. COMPOSITION: horizontal teal roof fills10 of12 pixels at top, square ends; two solid bright ORANGE #E85C34 pillars below, each pillar is FOUR native pixels wide and SIX native pixels tall, separated by only TWO transparent pixels. Pillars must be VERY THICK rectangular orange blocks, NOT thin dark strokes. Dark #0E101A outline exactly1 native pixel around outside leaves at least TWO ORANGE pixels INSIDE each pillar. Roof teal #215950, one mint #82BB9D highlight strip top-left. Black outline and orange pillars clearly readable at12x12. No gold, decorations, curls, knots, text, numbers, gradients, perspective, drop shadows, card framing. LARGE render of coarse simple pixel art."
+            }
+          ]
+        }
       },
       "conversion": {
         "tool": "run-test/pixelize.py",
         "palette_file": "palette.json",
         "exact_size": [
-          12,
-          12
+          16,
+          16
         ],
-        "sampling": "palette-weighted nearest RGB 3:4:2, cell majority; alpha threshold 128, coverage >=50%",
+        "sampling": "palette-weighted nearest RGB3:4:2, cell majority; alpha threshold128 coverage>=50%",
         "source_crops": [
           [
-            100,
-            149,
-            1155,
-            1105
+            83,
+            98,
+            1177,
+            1146
           ]
         ],
         "fixes": [
-          "1px 투명 여백, 1px 어두운색 외곽선, 고립 픽셀 제거"
+          "native16x16; 1px transparent margin; 1px dark outline; isolated pixel fragments removed"
         ],
         "transparent_rgb": "#0E101A",
         "palette_size": 16,
@@ -1140,22 +1183,24 @@
         "off_palette_pixels": 0,
         "semi_transparent_pixels": 0,
         "actual_size": [
-          12,
-          12
+          16,
+          16
         ],
         "expected_size": [
-          12,
-          12
+          16,
+          16
         ],
         "size_matches": true,
-        "opaque_pixels": 88,
-        "color_count_opaque": 3,
-        "state": "producer_asset_review_passed_runtime_pending",
-        "visual_review_ko": "제작자 3배 nearest 확대본 확인: 글자·숫자 없음, 잔선·기울어짐·과도한 발광 없음"
+        "opaque_pixels": 118,
+        "color_count_opaque": 6,
+        "state": "producer_native_sheet_review_complete_runtime_pending",
+        "visual_review_ko": "청록 가로 지붕과 주황 기둥의 관문",
+        "revision": "v2.1"
       },
-      "sha256": "ca9663315ca45fc3850431439595cbe51fd6bb422c9596a8d3c550afc1b91304",
-      "prompt_summary_ko": "청록 지붕, 주황 기둥 두 개, 열린 출입구",
-      "pivot_origin": "top-left PNG coordinates"
+      "sha256": "5da8dc8f1d4c3de24a453dcd549fb9b323489a5cd1ba7b84ce45f274f915f2e4",
+      "prompt_summary_ko": "청록 가로 지붕과 주황 기둥의 관문",
+      "pivot_origin": "top-left PNG coordinates",
+      "revision": "v2.1"
     },
     "piece-a.png": {
       "native_size": [
@@ -1179,32 +1224,45 @@
       "generation": {
         "tool": "image_gen.imagegen",
         "reference": "run-test/assets/yut-card-back.png",
-        "prompt": "Image1: palette/style reference ONLY. Image2: CHARACTER IDENTITY reference/edit target. Correct this GOLD pawn's FOUR-frame HORIZONTAL idle loop so the SAME pawn never turns, leans, shifts feet, changes facial features or costume. Preserve gold helmet and dark teal robe. Much simpler tiny native16x16 design with broad flat gold helmet, cream face two dark eyes, teal tunic. Body width and total height constant in ALL4frames. ONLY a tiny chest highlight changes for breathing: frames neutral, inhale, neutral, exhale. Frame4 should differ by very little from frame1. Feet fixed identical position, head outline identical. Four equally spaced cells, transparent margin all sides, no cell backgrounds, text, motifs, extra gold curls or decorations. Hard square pixel clusters, one dark #0E101A outline at native size, left-top light. Palette from Image1. Wide strip.",
+        "prompt": "Use case: stylized-concept. Production pixel art for Korean Yutnori game. Reference image STYLE ONLY, matching understated Korean teal/mint/gold pixel art. Fixed palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Flat square chunky pixels, left-top lighting, one highlight and one shadow, NO gradient, antialias, dithering, text, numbers, thin stray lines, loose pixels, watermark. Exactly FOUR equal cells HORIZONTALLY in one row, FOUR-frame seamless idle sprite strip, transparent backdrop. Each frame SAME ROUND YUTNORI TOKEN/DISC, low thick medallion seen from 3/4 above, oval top face with one SMALL bold DARK HORSE HEAD profile emblem engraved in center. NOT a human, NOT humanoid, no body/head/arms/legs, no character face. 16x16 native cell: medallion fills 14x11 pixels, dark one-native-pixel outline, thick rim, two-pixel front thickness. Identical fixed silhouette and scale all four frames; only tiny restrained rim glint travels left-top, no rotation. Gold/yellow identity. Large wide canvas, equal spacing. No extra ornaments or shadows outside disc.",
         "source_size": [
           2172,
           724
         ],
-        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-8c5cf1c6-bdcb-4e80-9f2e-65502473e4ff.png",
-        "source_sha256": "0c1a94a1e6622fa660582474528ed63338670eb6871175994a52fc7ef3c1b8e3",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23163-ca29-7ed3-97ad-2ad7479e570e\\exec-68f9c4c2-e0f0-46d8-abb4-e5b31b96a153.png",
+        "source_sha256": "f34cebed21950316c10cb6c55bc11038d4020168ddf9018365dafcfcd2037c67",
         "transparent_background": true,
-        "identity_reference": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-9e470170-0a1c-4ebd-9164-4248c3a3223c.png",
-        "attempts": [
-          {
-            "attempt": 1,
-            "selected": false,
-            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-9e470170-0a1c-4ebd-9164-4248c3a3223c.png",
-            "source_sha256": "9369af47adf8c3a71b798d747a32bcb920cbcd3771390d14d073d8e2180c84aa",
-            "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. FOUR-FRAME HORIZONTAL idle sprite sheet, 4 equal square cells in one row. SAME tiny Korean janggi pawn mascot with round gold helmet and dark teal robe in all four cells. Native frame16x16. Small stout body, face2 dots, simple round helmet; distinct gold #CFA24C silhouette, no weapons. Four phases relaxed, inhale1 pixel, relaxed, exhale; feet fixed bottom center. Consistent proportions. Transparent margin all sides, no frames, no labels, no separators. Large wide image.",
-            "rejected_reason_ko": "첫 4→1 변화 47px가 다른 인접 최대 46px보다 큼. 고정 머리·발·옷과 작은 가슴 호흡으로 재생성."
-          },
-          {
-            "attempt": 2,
-            "selected": true,
-            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-8c5cf1c6-bdcb-4e80-9f2e-65502473e4ff.png",
-            "source_sha256": "0c1a94a1e6622fa660582474528ed63338670eb6871175994a52fc7ef3c1b8e3",
-            "prompt": "Image1: palette/style reference ONLY. Image2: CHARACTER IDENTITY reference/edit target. Correct this GOLD pawn's FOUR-frame HORIZONTAL idle loop so the SAME pawn never turns, leans, shifts feet, changes facial features or costume. Preserve gold helmet and dark teal robe. Much simpler tiny native16x16 design with broad flat gold helmet, cream face two dark eyes, teal tunic. Body width and total height constant in ALL4frames. ONLY a tiny chest highlight changes for breathing: frames neutral, inhale, neutral, exhale. Frame4 should differ by very little from frame1. Feet fixed identical position, head outline identical. Four equally spaced cells, transparent margin all sides, no cell backgrounds, text, motifs, extra gold curls or decorations. Hard square pixel clusters, one dark #0E101A outline at native size, left-top light. Palette from Image1. Wide strip."
-          }
-        ]
+        "revision": "v2.1",
+        "previous_generation": {
+          "tool": "image_gen.imagegen",
+          "reference": "run-test/assets/yut-card-back.png",
+          "prompt": "Image1: palette/style reference ONLY. Image2: CHARACTER IDENTITY reference/edit target. Correct this GOLD pawn's FOUR-frame HORIZONTAL idle loop so the SAME pawn never turns, leans, shifts feet, changes facial features or costume. Preserve gold helmet and dark teal robe. Much simpler tiny native16x16 design with broad flat gold helmet, cream face two dark eyes, teal tunic. Body width and total height constant in ALL4frames. ONLY a tiny chest highlight changes for breathing: frames neutral, inhale, neutral, exhale. Frame4 should differ by very little from frame1. Feet fixed identical position, head outline identical. Four equally spaced cells, transparent margin all sides, no cell backgrounds, text, motifs, extra gold curls or decorations. Hard square pixel clusters, one dark #0E101A outline at native size, left-top light. Palette from Image1. Wide strip.",
+          "source_size": [
+            2172,
+            724
+          ],
+          "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-8c5cf1c6-bdcb-4e80-9f2e-65502473e4ff.png",
+          "source_sha256": "0c1a94a1e6622fa660582474528ed63338670eb6871175994a52fc7ef3c1b8e3",
+          "transparent_background": true,
+          "identity_reference": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-9e470170-0a1c-4ebd-9164-4248c3a3223c.png",
+          "attempts": [
+            {
+              "attempt": 1,
+              "selected": false,
+              "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-9e470170-0a1c-4ebd-9164-4248c3a3223c.png",
+              "source_sha256": "9369af47adf8c3a71b798d747a32bcb920cbcd3771390d14d073d8e2180c84aa",
+              "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. FOUR-FRAME HORIZONTAL idle sprite sheet, 4 equal square cells in one row. SAME tiny Korean janggi pawn mascot with round gold helmet and dark teal robe in all four cells. Native frame16x16. Small stout body, face2 dots, simple round helmet; distinct gold #CFA24C silhouette, no weapons. Four phases relaxed, inhale1 pixel, relaxed, exhale; feet fixed bottom center. Consistent proportions. Transparent margin all sides, no frames, no labels, no separators. Large wide image.",
+              "rejected_reason_ko": "첫 4→1 변화 47px가 다른 인접 최대 46px보다 큼. 고정 머리·발·옷과 작은 가슴 호흡으로 재생성."
+            },
+            {
+              "attempt": 2,
+              "selected": true,
+              "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-8c5cf1c6-bdcb-4e80-9f2e-65502473e4ff.png",
+              "source_sha256": "0c1a94a1e6622fa660582474528ed63338670eb6871175994a52fc7ef3c1b8e3",
+              "prompt": "Image1: palette/style reference ONLY. Image2: CHARACTER IDENTITY reference/edit target. Correct this GOLD pawn's FOUR-frame HORIZONTAL idle loop so the SAME pawn never turns, leans, shifts feet, changes facial features or costume. Preserve gold helmet and dark teal robe. Much simpler tiny native16x16 design with broad flat gold helmet, cream face two dark eyes, teal tunic. Body width and total height constant in ALL4frames. ONLY a tiny chest highlight changes for breathing: frames neutral, inhale, neutral, exhale. Frame4 should differ by very little from frame1. Feet fixed identical position, head outline identical. Four equally spaced cells, transparent margin all sides, no cell backgrounds, text, motifs, extra gold curls or decorations. Hard square pixel clusters, one dark #0E101A outline at native size, left-top light. Palette from Image1. Wide strip."
+            }
+          ]
+        }
       },
       "conversion": {
         "tool": "run-test/pixelize.py",
@@ -1213,35 +1271,37 @@
           64,
           16
         ],
-        "sampling": "palette-weighted nearest RGB 3:4:2, cell majority; alpha threshold 128, coverage >=50%",
+        "sampling": "palette-weighted nearest RGB3:4:2, cell majority; alpha threshold128 coverage>=50%",
         "source_crops": [
           [
-            80,
-            128,
-            462,
-            645
+            44,
+            182,
+            499,
+            543
           ],
           [
-            80,
-            128,
-            462,
-            645
+            44,
+            182,
+            499,
+            543
           ],
           [
-            80,
-            128,
-            461,
-            645
+            44,
+            182,
+            499,
+            543
           ],
           [
-            80,
-            128,
-            462,
-            645
+            44,
+            182,
+            500,
+            543
           ]
         ],
         "fixes": [
-          "공통 배율로 프레임 크롭, 바닥 y=13 정렬, 외곽 1px 어두운색 통일"
+          "shared scale; centered cells; fixed bottom 13",
+          "1px dark outline; binary alpha; disconnected single-pixel fragments removed",
+          "generated first-frame token/emblem retained for all four cells; normalize geometry, animate two adjacent top rim glint pixels in four phases"
         ],
         "transparent_rgb": "#0E101A",
         "palette_size": 16,
@@ -1260,74 +1320,76 @@
           16
         ],
         "size_matches": true,
-        "opaque_pixels": 345,
-        "color_count_opaque": 7,
+        "opaque_pixels": 500,
+        "color_count_opaque": 6,
+        "state": "producer_native_sheet_review_complete_runtime_pending",
+        "visual_review_ko": "금색 원형 마패, 어두운 말머리 문양, 테두리 반짝임",
+        "revision": "v2.1",
         "frames": [
           {
             "index": 0,
             "bbox_inclusive": [
+              1,
               3,
-              2,
-              11,
+              14,
               13
             ],
             "opaque_bottom_y": 13,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 86
+            "opaque_pixels": 125
           },
           {
             "index": 1,
             "bbox_inclusive": [
+              1,
               3,
-              2,
-              11,
+              14,
               13
             ],
             "opaque_bottom_y": 13,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 86
+            "opaque_pixels": 125
           },
           {
             "index": 2,
             "bbox_inclusive": [
+              1,
               3,
-              2,
-              11,
+              14,
               13
             ],
             "opaque_bottom_y": 13,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 87
+            "opaque_pixels": 125
           },
           {
             "index": 3,
             "bbox_inclusive": [
+              1,
               3,
-              2,
-              11,
+              14,
               13
             ],
             "opaque_bottom_y": 13,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 86
+            "opaque_pixels": 125
           }
         ],
         "adjacent_changed_pixels": [
-          6,
-          5,
-          6
+          1,
+          1,
+          1
         ],
+        "last_to_first_changed_pixels": 1,
         "baseline_drift_pixels": 0,
-        "last_to_first_changed_pixels": 5,
         "loop_seam_within_adjacent_max": true,
-        "loop_check": "3x nearest static 0-1-2-3-0 strip inspected; spatial seam and baseline measured; live engine playback deferred to user",
-        "state": "producer_asset_review_passed_runtime_pending",
         "unique_frames": 4,
-        "visual_review_ko": "제작자 3배 nearest 확대본 확인: 글자·숫자 없음, 잔선·기울어짐·과도한 발광 없음"
+        "loop_check": "3x nearest static 0-1-2-3-0 strip inspected; no live playback;4 columns1row4fps; pivot and nearest unchanged"
       },
-      "sha256": "6977c83902b748837959ba3a5b047b33ace971582cb5d09863f1e86a46409e43",
-      "prompt_summary_ko": "금색 투구와 청록 옷의 말, 고정 자세에서 호흡",
-      "pivot_origin": "top-left PNG coordinates"
+      "sha256": "7c66695efd3857a3b37b7db20c7ae10d5d3268afd4b1768cf2fd076f01c3b1df",
+      "prompt_summary_ko": "금색 원형 마패, 어두운 말머리 문양, 테두리 반짝임",
+      "pivot_origin": "top-left PNG coordinates",
+      "revision": "v2.1"
     },
     "piece-b.png": {
       "native_size": [
@@ -1351,32 +1413,45 @@
       "generation": {
         "tool": "image_gen.imagegen",
         "reference": "run-test/assets/yut-card-back.png",
-        "prompt": "Image1 is the overall pixel-game palette/style reference. Image2 is the EXACT CHARACTER AND ANIMATION GEOMETRY to preserve. Create a color variant of Image2's four-frame tiny Korean pawn idle strip: change ONLY the gold helmet into MINT helmet (#82BB9D base, #ABE2B9 upper-left, #447058 shadow). Keep the same simple dark teal tunic, cream face and two dot eyes, small feet, gold small center fastening, proportions, pose, head shape, pixel scale and FOUR equal horizontal frame positions from Image2. Do not add any symbols or ornaments. All four helmet silhouettes and feet fixed exactly; only the tiny chest highlight cycles neutral/inhale/neutral/exhale. Frame4 joins frame1 with minimal difference. Final native16x16 per frame, fourframes in one horizontal row, transparent background with clear margins. Render large in coarse square pixels, flat highlight and shadow,1-native-pixel dark #0E101A outline. No frame boxes, text, gradients, perspective, turning, leaning or motion of feet.",
+        "prompt": "Use case: stylized-concept. Production pixel art for Korean Yutnori game. Reference image STYLE ONLY, matching understated Korean teal/mint/gold pixel art. Fixed palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Flat square chunky pixels, left-top lighting, one highlight and one shadow, NO gradient, antialias, dithering, text, numbers, thin stray lines, loose pixels, watermark. Image2 is edit target and EXACT token identity source. Preserve its four round discs, horse profile emblem, oblique top view, geometry, silhouette, thick rim, four-cell horizontal layout and tiny idle glint. Recolor GOLD token into MINT #82BB9D face #ABE2B9 highlight #447058 shadow. No yellow/gold body. Dark #0E101A one-native-pixel outline; same dark horse-head emblem except teal uses pale mint emblem. Native16x16 per cell,4 frames horizontally, no extra decoration, no humanoid. Transparent background.",
         "source_size": [
           2172,
           724
         ],
-        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-ec9eefad-e8e3-4829-9896-a8ef15eea8a1.png",
-        "source_sha256": "b8d6178649023bd69cb62cf8bf1b3f0b12e513de8fed00440d81f7493ad7aede",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23163-ca29-7ed3-97ad-2ad7479e570e\\exec-6135232c-70ba-4a68-8e53-49d1f547c2f0.png",
+        "source_sha256": "b667bdb16d563625670e92517ea54c4e0632a7e85469857ec2292721b82d3c6e",
         "transparent_background": true,
-        "identity_reference": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-8c5cf1c6-bdcb-4e80-9f2e-65502473e4ff.png",
-        "attempts": [
-          {
-            "attempt": 1,
-            "selected": false,
-            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-2b9b1b9c-daad-4687-a006-7c4596e62885.png",
-            "source_sha256": "047a9df9eb2ea41ffd48ad11ff823b5475099f17b280f7b44bcbe7751616212c",
-            "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. FOUR-FRAME HORIZONTAL idle sprite sheet, 4 equal square cells in one row. SAME tiny Korean janggi pawn mascot with round mint helmet and dark teal robe in all four cells. Native frame16x16. Small stout body, face2 dots, simple round helmet; distinct mint #82BB9D silhouette, no weapons. Four phases relaxed, inhale1 pixel, relaxed, exhale; feet fixed bottom center. Consistent proportions. Transparent margin all sides, no frames, labels or separators. Large wide image.",
-            "rejected_reason_ko": "금색 말 재생성본과 몸·투구 형태를 통일하고 대기 중 몸 기울기·의상 변화를 줄이도록 색 변형으로 재생성."
-          },
-          {
-            "attempt": 2,
-            "selected": true,
-            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-ec9eefad-e8e3-4829-9896-a8ef15eea8a1.png",
-            "source_sha256": "b8d6178649023bd69cb62cf8bf1b3f0b12e513de8fed00440d81f7493ad7aede",
-            "prompt": "Image1 is the overall pixel-game palette/style reference. Image2 is the EXACT CHARACTER AND ANIMATION GEOMETRY to preserve. Create a color variant of Image2's four-frame tiny Korean pawn idle strip: change ONLY the gold helmet into MINT helmet (#82BB9D base, #ABE2B9 upper-left, #447058 shadow). Keep the same simple dark teal tunic, cream face and two dot eyes, small feet, gold small center fastening, proportions, pose, head shape, pixel scale and FOUR equal horizontal frame positions from Image2. Do not add any symbols or ornaments. All four helmet silhouettes and feet fixed exactly; only the tiny chest highlight cycles neutral/inhale/neutral/exhale. Frame4 joins frame1 with minimal difference. Final native16x16 per frame, fourframes in one horizontal row, transparent background with clear margins. Render large in coarse square pixels, flat highlight and shadow,1-native-pixel dark #0E101A outline. No frame boxes, text, gradients, perspective, turning, leaning or motion of feet."
-          }
-        ]
+        "revision": "v2.1",
+        "previous_generation": {
+          "tool": "image_gen.imagegen",
+          "reference": "run-test/assets/yut-card-back.png",
+          "prompt": "Image1 is the overall pixel-game palette/style reference. Image2 is the EXACT CHARACTER AND ANIMATION GEOMETRY to preserve. Create a color variant of Image2's four-frame tiny Korean pawn idle strip: change ONLY the gold helmet into MINT helmet (#82BB9D base, #ABE2B9 upper-left, #447058 shadow). Keep the same simple dark teal tunic, cream face and two dot eyes, small feet, gold small center fastening, proportions, pose, head shape, pixel scale and FOUR equal horizontal frame positions from Image2. Do not add any symbols or ornaments. All four helmet silhouettes and feet fixed exactly; only the tiny chest highlight cycles neutral/inhale/neutral/exhale. Frame4 joins frame1 with minimal difference. Final native16x16 per frame, fourframes in one horizontal row, transparent background with clear margins. Render large in coarse square pixels, flat highlight and shadow,1-native-pixel dark #0E101A outline. No frame boxes, text, gradients, perspective, turning, leaning or motion of feet.",
+          "source_size": [
+            2172,
+            724
+          ],
+          "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-ec9eefad-e8e3-4829-9896-a8ef15eea8a1.png",
+          "source_sha256": "b8d6178649023bd69cb62cf8bf1b3f0b12e513de8fed00440d81f7493ad7aede",
+          "transparent_background": true,
+          "identity_reference": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-8c5cf1c6-bdcb-4e80-9f2e-65502473e4ff.png",
+          "attempts": [
+            {
+              "attempt": 1,
+              "selected": false,
+              "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-2b9b1b9c-daad-4687-a006-7c4596e62885.png",
+              "source_sha256": "047a9df9eb2ea41ffd48ad11ff823b5475099f17b280f7b44bcbe7751616212c",
+              "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. FOUR-FRAME HORIZONTAL idle sprite sheet, 4 equal square cells in one row. SAME tiny Korean janggi pawn mascot with round mint helmet and dark teal robe in all four cells. Native frame16x16. Small stout body, face2 dots, simple round helmet; distinct mint #82BB9D silhouette, no weapons. Four phases relaxed, inhale1 pixel, relaxed, exhale; feet fixed bottom center. Consistent proportions. Transparent margin all sides, no frames, labels or separators. Large wide image.",
+              "rejected_reason_ko": "금색 말 재생성본과 몸·투구 형태를 통일하고 대기 중 몸 기울기·의상 변화를 줄이도록 색 변형으로 재생성."
+            },
+            {
+              "attempt": 2,
+              "selected": true,
+              "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-ec9eefad-e8e3-4829-9896-a8ef15eea8a1.png",
+              "source_sha256": "b8d6178649023bd69cb62cf8bf1b3f0b12e513de8fed00440d81f7493ad7aede",
+              "prompt": "Image1 is the overall pixel-game palette/style reference. Image2 is the EXACT CHARACTER AND ANIMATION GEOMETRY to preserve. Create a color variant of Image2's four-frame tiny Korean pawn idle strip: change ONLY the gold helmet into MINT helmet (#82BB9D base, #ABE2B9 upper-left, #447058 shadow). Keep the same simple dark teal tunic, cream face and two dot eyes, small feet, gold small center fastening, proportions, pose, head shape, pixel scale and FOUR equal horizontal frame positions from Image2. Do not add any symbols or ornaments. All four helmet silhouettes and feet fixed exactly; only the tiny chest highlight cycles neutral/inhale/neutral/exhale. Frame4 joins frame1 with minimal difference. Final native16x16 per frame, fourframes in one horizontal row, transparent background with clear margins. Render large in coarse square pixels, flat highlight and shadow,1-native-pixel dark #0E101A outline. No frame boxes, text, gradients, perspective, turning, leaning or motion of feet."
+            }
+          ]
+        }
       },
       "conversion": {
         "tool": "run-test/pixelize.py",
@@ -1385,35 +1460,37 @@
           64,
           16
         ],
-        "sampling": "palette-weighted nearest RGB 3:4:2, cell majority; alpha threshold 128, coverage >=50%",
+        "sampling": "palette-weighted nearest RGB3:4:2, cell majority; alpha threshold128 coverage>=50%",
         "source_crops": [
           [
-            80,
-            127,
-            463,
-            646
+            43,
+            178,
+            500,
+            547
           ],
           [
-            80,
-            127,
-            463,
-            646
+            43,
+            178,
+            500,
+            547
           ],
           [
-            80,
-            127,
-            463,
-            646
+            43,
+            178,
+            500,
+            547
           ],
           [
-            79,
-            127,
-            463,
-            646
+            43,
+            178,
+            500,
+            547
           ]
         ],
         "fixes": [
-          "공통 배율로 프레임 크롭, 바닥 y=13 정렬, 외곽 1px 어두운색 통일"
+          "shared scale; centered cells; fixed bottom 13",
+          "1px dark outline; binary alpha; disconnected single-pixel fragments removed",
+          "generated first-frame token/emblem retained for all four cells; normalize geometry, animate two adjacent top rim glint pixels in four phases"
         ],
         "transparent_rgb": "#0E101A",
         "palette_size": 16,
@@ -1432,74 +1509,76 @@
           16
         ],
         "size_matches": true,
-        "opaque_pixels": 346,
-        "color_count_opaque": 9,
+        "opaque_pixels": 508,
+        "color_count_opaque": 5,
+        "state": "producer_native_sheet_review_complete_runtime_pending",
+        "visual_review_ko": "민트색 원형 마패, 어두운 말머리 문양, 테두리 반짝임",
+        "revision": "v2.1",
         "frames": [
           {
             "index": 0,
             "bbox_inclusive": [
+              1,
               3,
-              2,
-              11,
+              14,
               13
             ],
             "opaque_bottom_y": 13,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 87
+            "opaque_pixels": 127
           },
           {
             "index": 1,
             "bbox_inclusive": [
+              1,
               3,
-              2,
-              11,
+              14,
               13
             ],
             "opaque_bottom_y": 13,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 87
+            "opaque_pixels": 127
           },
           {
             "index": 2,
             "bbox_inclusive": [
+              1,
               3,
-              2,
-              11,
+              14,
               13
             ],
             "opaque_bottom_y": 13,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 86
+            "opaque_pixels": 127
           },
           {
             "index": 3,
             "bbox_inclusive": [
+              1,
               3,
-              2,
-              11,
+              14,
               13
             ],
             "opaque_bottom_y": 13,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 86
+            "opaque_pixels": 127
           }
         ],
         "adjacent_changed_pixels": [
-          7,
-          6,
-          4
+          1,
+          1,
+          1
         ],
+        "last_to_first_changed_pixels": 1,
         "baseline_drift_pixels": 0,
-        "last_to_first_changed_pixels": 7,
         "loop_seam_within_adjacent_max": true,
-        "loop_check": "3x nearest static 0-1-2-3-0 strip inspected; spatial seam and baseline measured; live engine playback deferred to user",
-        "state": "producer_asset_review_passed_runtime_pending",
         "unique_frames": 4,
-        "visual_review_ko": "제작자 3배 nearest 확대본 확인: 글자·숫자 없음, 잔선·기울어짐·과도한 발광 없음"
+        "loop_check": "3x nearest static 0-1-2-3-0 strip inspected; no live playback;4 columns1row4fps; pivot and nearest unchanged"
       },
-      "sha256": "158d64c097ba100a714ac270284f197ed2a40a58fe1d5e93414bfa5ab5bc7b88",
-      "prompt_summary_ko": "금색 말과 같은 형태의 민트 투구 말, 가슴 밝은 면의 호흡",
-      "pivot_origin": "top-left PNG coordinates"
+      "sha256": "2f3c1ba36f7c14960789b17bc683e91d666d72de7655ec82cd869ba39122c72f",
+      "prompt_summary_ko": "민트색 원형 마패, 어두운 말머리 문양, 테두리 반짝임",
+      "pivot_origin": "top-left PNG coordinates",
+      "revision": "v2.1"
     },
     "piece-c.png": {
       "native_size": [
@@ -1523,32 +1602,45 @@
       "generation": {
         "tool": "image_gen.imagegen",
         "reference": "run-test/assets/yut-card-back.png",
-        "prompt": "Image1 is the overall pixel-game palette/style reference. Image2 is the EXACT CHARACTER AND ANIMATION GEOMETRY to preserve. Create a color variant of Image2's four-frame tiny Korean pawn idle strip: change ONLY the gold helmet into TEAL helmet (#215950 base, #82BB9D upper-left, #014346 shadow). Keep the same simple dark teal tunic, cream face and two dot eyes, small feet, gold small center fastening, proportions, pose, head shape, pixel scale and FOUR equal horizontal frame positions from Image2. Do not add any symbols or ornaments. All four helmet silhouettes and feet fixed exactly; only the tiny chest highlight cycles neutral/inhale/neutral/exhale. Frame4 joins frame1 with minimal difference. Final native16x16 per frame, fourframes in one horizontal row, transparent background with clear margins. Render large in coarse square pixels, flat highlight and shadow,1-native-pixel dark #0E101A outline. No frame boxes, text, gradients, perspective, turning, leaning or motion of feet.",
+        "prompt": "Use case: stylized-concept. Production pixel art for Korean Yutnori game. Reference image STYLE ONLY, matching understated Korean teal/mint/gold pixel art. Fixed palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Flat square chunky pixels, left-top lighting, one highlight and one shadow, NO gradient, antialias, dithering, text, numbers, thin stray lines, loose pixels, watermark. Image2 is edit target and EXACT token identity source. Preserve its four round discs, horse profile emblem, oblique top view, geometry, silhouette, thick rim, four-cell horizontal layout and tiny idle glint. Recolor GOLD token into TEAL #215950 face #82BB9D narrow rim highlight #014346 shadow, horse emblem pale mint #ABE2B9 for contrast. No yellow/gold body. Dark #0E101A one-native-pixel outline; same dark horse-head emblem except teal uses pale mint emblem. Native16x16 per cell,4 frames horizontally, no extra decoration, no humanoid. Transparent background.",
         "source_size": [
           2172,
           724
         ],
-        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-2c496519-b2db-45bd-9814-d0c525a01dd5.png",
-        "source_sha256": "2d777e0a854e4b366b0d7f629ac1ca681ed5d0594b512090baf7a88d6faef666",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23163-ca29-7ed3-97ad-2ad7479e570e\\exec-fc78180d-dde9-4c5b-8bf0-3aa1866ad911.png",
+        "source_sha256": "4076d9aa5b5cd48e161a7674566272ba9001a985eb608434b7c3d7e4a05feaed",
         "transparent_background": true,
-        "identity_reference": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-8c5cf1c6-bdcb-4e80-9f2e-65502473e4ff.png",
-        "attempts": [
-          {
-            "attempt": 1,
-            "selected": false,
-            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-09f7dcb7-b9bd-4bb7-9c88-1f91f430c9a8.png",
-            "source_sha256": "3eafd87603728dfab18d32f3893d7938074533f4223485f4c819ecbc372c7674",
-            "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. FOUR-FRAME HORIZONTAL idle sprite sheet, 4 equal square cells in one row. SAME tiny Korean janggi pawn mascot with teal peaked helmet and mint sash in all four cells. Native frame16x16. Small stout body, face2 dots, distinct dark teal #215950 silhouette outlined #0E101A with mint rim highlight, no weapons. Four phases relaxed, inhale1 pixel, relaxed, exhale; feet fixed bottom center. Consistent proportions. Transparent margin all sides, no frames, labels or separators. Large wide image.",
-            "rejected_reason_ko": "금색 말 재생성본과 몸·투구 형태를 통일하고 대기 중 몸 기울기·의상 변화를 줄이도록 색 변형으로 재생성."
-          },
-          {
-            "attempt": 2,
-            "selected": true,
-            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-2c496519-b2db-45bd-9814-d0c525a01dd5.png",
-            "source_sha256": "2d777e0a854e4b366b0d7f629ac1ca681ed5d0594b512090baf7a88d6faef666",
-            "prompt": "Image1 is the overall pixel-game palette/style reference. Image2 is the EXACT CHARACTER AND ANIMATION GEOMETRY to preserve. Create a color variant of Image2's four-frame tiny Korean pawn idle strip: change ONLY the gold helmet into TEAL helmet (#215950 base, #82BB9D upper-left, #014346 shadow). Keep the same simple dark teal tunic, cream face and two dot eyes, small feet, gold small center fastening, proportions, pose, head shape, pixel scale and FOUR equal horizontal frame positions from Image2. Do not add any symbols or ornaments. All four helmet silhouettes and feet fixed exactly; only the tiny chest highlight cycles neutral/inhale/neutral/exhale. Frame4 joins frame1 with minimal difference. Final native16x16 per frame, fourframes in one horizontal row, transparent background with clear margins. Render large in coarse square pixels, flat highlight and shadow,1-native-pixel dark #0E101A outline. No frame boxes, text, gradients, perspective, turning, leaning or motion of feet."
-          }
-        ]
+        "revision": "v2.1",
+        "previous_generation": {
+          "tool": "image_gen.imagegen",
+          "reference": "run-test/assets/yut-card-back.png",
+          "prompt": "Image1 is the overall pixel-game palette/style reference. Image2 is the EXACT CHARACTER AND ANIMATION GEOMETRY to preserve. Create a color variant of Image2's four-frame tiny Korean pawn idle strip: change ONLY the gold helmet into TEAL helmet (#215950 base, #82BB9D upper-left, #014346 shadow). Keep the same simple dark teal tunic, cream face and two dot eyes, small feet, gold small center fastening, proportions, pose, head shape, pixel scale and FOUR equal horizontal frame positions from Image2. Do not add any symbols or ornaments. All four helmet silhouettes and feet fixed exactly; only the tiny chest highlight cycles neutral/inhale/neutral/exhale. Frame4 joins frame1 with minimal difference. Final native16x16 per frame, fourframes in one horizontal row, transparent background with clear margins. Render large in coarse square pixels, flat highlight and shadow,1-native-pixel dark #0E101A outline. No frame boxes, text, gradients, perspective, turning, leaning or motion of feet.",
+          "source_size": [
+            2172,
+            724
+          ],
+          "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-2c496519-b2db-45bd-9814-d0c525a01dd5.png",
+          "source_sha256": "2d777e0a854e4b366b0d7f629ac1ca681ed5d0594b512090baf7a88d6faef666",
+          "transparent_background": true,
+          "identity_reference": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-8c5cf1c6-bdcb-4e80-9f2e-65502473e4ff.png",
+          "attempts": [
+            {
+              "attempt": 1,
+              "selected": false,
+              "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-09f7dcb7-b9bd-4bb7-9c88-1f91f430c9a8.png",
+              "source_sha256": "3eafd87603728dfab18d32f3893d7938074533f4223485f4c819ecbc372c7674",
+              "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. FOUR-FRAME HORIZONTAL idle sprite sheet, 4 equal square cells in one row. SAME tiny Korean janggi pawn mascot with teal peaked helmet and mint sash in all four cells. Native frame16x16. Small stout body, face2 dots, distinct dark teal #215950 silhouette outlined #0E101A with mint rim highlight, no weapons. Four phases relaxed, inhale1 pixel, relaxed, exhale; feet fixed bottom center. Consistent proportions. Transparent margin all sides, no frames, labels or separators. Large wide image.",
+              "rejected_reason_ko": "금색 말 재생성본과 몸·투구 형태를 통일하고 대기 중 몸 기울기·의상 변화를 줄이도록 색 변형으로 재생성."
+            },
+            {
+              "attempt": 2,
+              "selected": true,
+              "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-2c496519-b2db-45bd-9814-d0c525a01dd5.png",
+              "source_sha256": "2d777e0a854e4b366b0d7f629ac1ca681ed5d0594b512090baf7a88d6faef666",
+              "prompt": "Image1 is the overall pixel-game palette/style reference. Image2 is the EXACT CHARACTER AND ANIMATION GEOMETRY to preserve. Create a color variant of Image2's four-frame tiny Korean pawn idle strip: change ONLY the gold helmet into TEAL helmet (#215950 base, #82BB9D upper-left, #014346 shadow). Keep the same simple dark teal tunic, cream face and two dot eyes, small feet, gold small center fastening, proportions, pose, head shape, pixel scale and FOUR equal horizontal frame positions from Image2. Do not add any symbols or ornaments. All four helmet silhouettes and feet fixed exactly; only the tiny chest highlight cycles neutral/inhale/neutral/exhale. Frame4 joins frame1 with minimal difference. Final native16x16 per frame, fourframes in one horizontal row, transparent background with clear margins. Render large in coarse square pixels, flat highlight and shadow,1-native-pixel dark #0E101A outline. No frame boxes, text, gradients, perspective, turning, leaning or motion of feet."
+            }
+          ]
+        }
       },
       "conversion": {
         "tool": "run-test/pixelize.py",
@@ -1557,35 +1649,37 @@
           64,
           16
         ],
-        "sampling": "palette-weighted nearest RGB 3:4:2, cell majority; alpha threshold 128, coverage >=50%",
+        "sampling": "palette-weighted nearest RGB3:4:2, cell majority; alpha threshold128 coverage>=50%",
         "source_crops": [
           [
-            80,
-            126,
-            463,
-            647
+            43,
+            181,
+            500,
+            548
           ],
           [
-            80,
-            126,
-            463,
-            647
+            43,
+            181,
+            500,
+            548
           ],
           [
-            80,
-            126,
-            463,
-            647
+            42,
+            181,
+            500,
+            548
           ],
           [
-            80,
-            126,
-            463,
-            647
+            43,
+            181,
+            500,
+            548
           ]
         ],
         "fixes": [
-          "공통 배율로 프레임 크롭, 바닥 y=13 정렬, 외곽 1px 어두운색 통일"
+          "shared scale; centered cells; fixed bottom 13",
+          "1px dark outline; binary alpha; disconnected single-pixel fragments removed",
+          "generated first-frame token/emblem retained for all four cells; normalize geometry, animate two adjacent top rim glint pixels in four phases"
         ],
         "transparent_rgb": "#0E101A",
         "palette_size": 16,
@@ -1604,74 +1698,76 @@
           16
         ],
         "size_matches": true,
-        "opaque_pixels": 348,
-        "color_count_opaque": 8,
+        "opaque_pixels": 508,
+        "color_count_opaque": 6,
+        "state": "producer_native_sheet_review_complete_runtime_pending",
+        "visual_review_ko": "청록색 원형 마패, 밝은 민트 말머리 문양, 테두리 반짝임",
+        "revision": "v2.1",
         "frames": [
           {
             "index": 0,
             "bbox_inclusive": [
+              1,
               3,
-              2,
-              11,
+              14,
               13
             ],
             "opaque_bottom_y": 13,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 87
+            "opaque_pixels": 127
           },
           {
             "index": 1,
             "bbox_inclusive": [
+              1,
               3,
-              2,
-              11,
+              14,
               13
             ],
             "opaque_bottom_y": 13,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 87
+            "opaque_pixels": 127
           },
           {
             "index": 2,
             "bbox_inclusive": [
+              1,
               3,
-              2,
-              11,
+              14,
               13
             ],
             "opaque_bottom_y": 13,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 87
+            "opaque_pixels": 127
           },
           {
             "index": 3,
             "bbox_inclusive": [
+              1,
               3,
-              2,
-              11,
+              14,
               13
             ],
             "opaque_bottom_y": 13,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 87
+            "opaque_pixels": 127
           }
         ],
         "adjacent_changed_pixels": [
-          4,
-          6,
-          2
+          1,
+          1,
+          1
         ],
+        "last_to_first_changed_pixels": 1,
         "baseline_drift_pixels": 0,
-        "last_to_first_changed_pixels": 4,
         "loop_seam_within_adjacent_max": true,
-        "loop_check": "3x nearest static 0-1-2-3-0 strip inspected; spatial seam and baseline measured; live engine playback deferred to user",
-        "state": "producer_asset_review_passed_runtime_pending",
         "unique_frames": 4,
-        "visual_review_ko": "제작자 3배 nearest 확대본 확인: 글자·숫자 없음, 잔선·기울어짐·과도한 발광 없음"
+        "loop_check": "3x nearest static 0-1-2-3-0 strip inspected; no live playback;4 columns1row4fps; pivot and nearest unchanged"
       },
-      "sha256": "7e7f963355080d1695e78d6ccaff7750c796df9025c5e3d705dc31d0e9497fd7",
-      "prompt_summary_ko": "금색 말과 같은 형태의 청록 투구 말, 가슴 밝은 면의 호흡",
-      "pivot_origin": "top-left PNG coordinates"
+      "sha256": "1151fe76eabd93b27c900f6474ccf888798b178e2fe55a6bfeecbc04032f88a4",
+      "prompt_summary_ko": "청록색 원형 마패, 밝은 민트 말머리 문양, 테두리 반짝임",
+      "pivot_origin": "top-left PNG coordinates",
+      "revision": "v2.1"
     },
     "piece-d.png": {
       "native_size": [
@@ -1695,32 +1791,45 @@
       "generation": {
         "tool": "image_gen.imagegen",
         "reference": "run-test/assets/yut-card-back.png",
-        "prompt": "Image1 is the overall pixel-game palette/style reference. Image2 is the EXACT CHARACTER AND ANIMATION GEOMETRY to preserve. Create a color variant of Image2's four-frame tiny Korean pawn idle strip: change ONLY the gold helmet into ORANGE helmet (#E85C34 base, #CFA24C upper-left, #962828 shadow). Keep the same simple dark teal tunic, cream face and two dot eyes, small feet, gold small center fastening, proportions, pose, head shape, pixel scale and FOUR equal horizontal frame positions from Image2. Do not add any symbols or ornaments. All four helmet silhouettes and feet fixed exactly; only the tiny chest highlight cycles neutral/inhale/neutral/exhale. Frame4 joins frame1 with minimal difference. Final native16x16 per frame, fourframes in one horizontal row, transparent background with clear margins. Render large in coarse square pixels, flat highlight and shadow,1-native-pixel dark #0E101A outline. No frame boxes, text, gradients, perspective, turning, leaning or motion of feet.",
+        "prompt": "Use case: stylized-concept. Production pixel art for Korean Yutnori game. Reference image STYLE ONLY, matching understated Korean teal/mint/gold pixel art. Fixed palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Flat square chunky pixels, left-top lighting, one highlight and one shadow, NO gradient, antialias, dithering, text, numbers, thin stray lines, loose pixels, watermark. Image2 is edit target and EXACT token identity source. Preserve its four round discs, horse profile emblem, oblique top view, geometry, silhouette, thick rim, four-cell horizontal layout and tiny idle glint. Recolor GOLD token into ORANGE #E85C34 face #CFA24C highlight #962828 shadow. No yellow/gold body. Dark #0E101A one-native-pixel outline; same dark horse-head emblem except teal uses pale mint emblem. Native16x16 per cell,4 frames horizontally, no extra decoration, no humanoid. Transparent background.",
         "source_size": [
           2172,
           724
         ],
-        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-ce5e18c2-0026-46b5-a24d-59162e543660.png",
-        "source_sha256": "496ff77fd5b598b33cf6ce2dfe208dc41cd92e1c8a696fa227828b601b46ecf2",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23163-ca29-7ed3-97ad-2ad7479e570e\\exec-6311b4af-ec97-41f5-9e85-f68dd740e0ff.png",
+        "source_sha256": "6857ba7309802327f12976719f3b249a21570ff4cc1792d3a7150b8a20ec1a3a",
         "transparent_background": true,
-        "identity_reference": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-8c5cf1c6-bdcb-4e80-9f2e-65502473e4ff.png",
-        "attempts": [
-          {
-            "attempt": 1,
-            "selected": false,
-            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-4a138840-1346-413c-8d77-4d0fa63768d6.png",
-            "source_sha256": "3552f13067a85cfa960cc078001c62f082575e70addc116931c5db75aba48734",
-            "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. FOUR-FRAME HORIZONTAL idle sprite sheet, 4 equal square cells in one row. SAME tiny Korean janggi pawn mascot with round orange helmet and dark teal robe in all four cells. Native frame16x16. Small stout body, face2 dots, simple round helmet; distinct orange #E85C34 silhouette, no weapons. Four phases relaxed, inhale1 pixel, relaxed, exhale; feet fixed bottom center. Consistent proportions. Transparent margin all sides, no frames, labels or separators. Large wide image.",
-            "rejected_reason_ko": "금색 말 재생성본과 몸·투구 형태를 통일하고 대기 중 몸 기울기·의상 변화를 줄이도록 색 변형으로 재생성."
-          },
-          {
-            "attempt": 2,
-            "selected": true,
-            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-ce5e18c2-0026-46b5-a24d-59162e543660.png",
-            "source_sha256": "496ff77fd5b598b33cf6ce2dfe208dc41cd92e1c8a696fa227828b601b46ecf2",
-            "prompt": "Image1 is the overall pixel-game palette/style reference. Image2 is the EXACT CHARACTER AND ANIMATION GEOMETRY to preserve. Create a color variant of Image2's four-frame tiny Korean pawn idle strip: change ONLY the gold helmet into ORANGE helmet (#E85C34 base, #CFA24C upper-left, #962828 shadow). Keep the same simple dark teal tunic, cream face and two dot eyes, small feet, gold small center fastening, proportions, pose, head shape, pixel scale and FOUR equal horizontal frame positions from Image2. Do not add any symbols or ornaments. All four helmet silhouettes and feet fixed exactly; only the tiny chest highlight cycles neutral/inhale/neutral/exhale. Frame4 joins frame1 with minimal difference. Final native16x16 per frame, fourframes in one horizontal row, transparent background with clear margins. Render large in coarse square pixels, flat highlight and shadow,1-native-pixel dark #0E101A outline. No frame boxes, text, gradients, perspective, turning, leaning or motion of feet."
-          }
-        ]
+        "revision": "v2.1",
+        "previous_generation": {
+          "tool": "image_gen.imagegen",
+          "reference": "run-test/assets/yut-card-back.png",
+          "prompt": "Image1 is the overall pixel-game palette/style reference. Image2 is the EXACT CHARACTER AND ANIMATION GEOMETRY to preserve. Create a color variant of Image2's four-frame tiny Korean pawn idle strip: change ONLY the gold helmet into ORANGE helmet (#E85C34 base, #CFA24C upper-left, #962828 shadow). Keep the same simple dark teal tunic, cream face and two dot eyes, small feet, gold small center fastening, proportions, pose, head shape, pixel scale and FOUR equal horizontal frame positions from Image2. Do not add any symbols or ornaments. All four helmet silhouettes and feet fixed exactly; only the tiny chest highlight cycles neutral/inhale/neutral/exhale. Frame4 joins frame1 with minimal difference. Final native16x16 per frame, fourframes in one horizontal row, transparent background with clear margins. Render large in coarse square pixels, flat highlight and shadow,1-native-pixel dark #0E101A outline. No frame boxes, text, gradients, perspective, turning, leaning or motion of feet.",
+          "source_size": [
+            2172,
+            724
+          ],
+          "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-ce5e18c2-0026-46b5-a24d-59162e543660.png",
+          "source_sha256": "496ff77fd5b598b33cf6ce2dfe208dc41cd92e1c8a696fa227828b601b46ecf2",
+          "transparent_background": true,
+          "identity_reference": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-8c5cf1c6-bdcb-4e80-9f2e-65502473e4ff.png",
+          "attempts": [
+            {
+              "attempt": 1,
+              "selected": false,
+              "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-4a138840-1346-413c-8d77-4d0fa63768d6.png",
+              "source_sha256": "3552f13067a85cfa960cc078001c62f082575e70addc116931c5db75aba48734",
+              "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. FOUR-FRAME HORIZONTAL idle sprite sheet, 4 equal square cells in one row. SAME tiny Korean janggi pawn mascot with round orange helmet and dark teal robe in all four cells. Native frame16x16. Small stout body, face2 dots, simple round helmet; distinct orange #E85C34 silhouette, no weapons. Four phases relaxed, inhale1 pixel, relaxed, exhale; feet fixed bottom center. Consistent proportions. Transparent margin all sides, no frames, labels or separators. Large wide image.",
+              "rejected_reason_ko": "금색 말 재생성본과 몸·투구 형태를 통일하고 대기 중 몸 기울기·의상 변화를 줄이도록 색 변형으로 재생성."
+            },
+            {
+              "attempt": 2,
+              "selected": true,
+              "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-ce5e18c2-0026-46b5-a24d-59162e543660.png",
+              "source_sha256": "496ff77fd5b598b33cf6ce2dfe208dc41cd92e1c8a696fa227828b601b46ecf2",
+              "prompt": "Image1 is the overall pixel-game palette/style reference. Image2 is the EXACT CHARACTER AND ANIMATION GEOMETRY to preserve. Create a color variant of Image2's four-frame tiny Korean pawn idle strip: change ONLY the gold helmet into ORANGE helmet (#E85C34 base, #CFA24C upper-left, #962828 shadow). Keep the same simple dark teal tunic, cream face and two dot eyes, small feet, gold small center fastening, proportions, pose, head shape, pixel scale and FOUR equal horizontal frame positions from Image2. Do not add any symbols or ornaments. All four helmet silhouettes and feet fixed exactly; only the tiny chest highlight cycles neutral/inhale/neutral/exhale. Frame4 joins frame1 with minimal difference. Final native16x16 per frame, fourframes in one horizontal row, transparent background with clear margins. Render large in coarse square pixels, flat highlight and shadow,1-native-pixel dark #0E101A outline. No frame boxes, text, gradients, perspective, turning, leaning or motion of feet."
+            }
+          ]
+        }
       },
       "conversion": {
         "tool": "run-test/pixelize.py",
@@ -1729,35 +1838,37 @@
           64,
           16
         ],
-        "sampling": "palette-weighted nearest RGB 3:4:2, cell majority; alpha threshold 128, coverage >=50%",
+        "sampling": "palette-weighted nearest RGB3:4:2, cell majority; alpha threshold128 coverage>=50%",
         "source_crops": [
           [
-            80,
-            127,
-            463,
-            646
+            43,
+            180,
+            500,
+            546
           ],
           [
-            80,
-            127,
-            462,
-            646
+            43,
+            180,
+            500,
+            546
           ],
           [
-            81,
-            127,
-            463,
-            646
+            43,
+            180,
+            501,
+            547
           ],
           [
-            80,
-            127,
-            463,
-            646
+            43,
+            180,
+            501,
+            546
           ]
         ],
         "fixes": [
-          "공통 배율로 프레임 크롭, 바닥 y=13 정렬, 외곽 1px 어두운색 통일"
+          "shared scale; centered cells; fixed bottom 13",
+          "1px dark outline; binary alpha; disconnected single-pixel fragments removed",
+          "generated first-frame token/emblem retained for all four cells; normalize geometry, animate two adjacent top rim glint pixels in four phases"
         ],
         "transparent_rgb": "#0E101A",
         "palette_size": 16,
@@ -1776,74 +1887,76 @@
           16
         ],
         "size_matches": true,
-        "opaque_pixels": 345,
-        "color_count_opaque": 7,
+        "opaque_pixels": 508,
+        "color_count_opaque": 4,
+        "state": "producer_native_sheet_review_complete_runtime_pending",
+        "visual_review_ko": "주황색 원형 마패, 어두운 말머리 문양, 테두리 반짝임",
+        "revision": "v2.1",
         "frames": [
           {
             "index": 0,
             "bbox_inclusive": [
+              1,
               3,
-              2,
-              11,
+              14,
               13
             ],
             "opaque_bottom_y": 13,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 86
+            "opaque_pixels": 127
           },
           {
             "index": 1,
             "bbox_inclusive": [
+              1,
               3,
-              2,
-              11,
+              14,
               13
             ],
             "opaque_bottom_y": 13,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 87
+            "opaque_pixels": 127
           },
           {
             "index": 2,
             "bbox_inclusive": [
+              1,
               3,
-              2,
-              11,
+              14,
               13
             ],
             "opaque_bottom_y": 13,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 86
+            "opaque_pixels": 127
           },
           {
             "index": 3,
             "bbox_inclusive": [
+              1,
               3,
-              2,
-              11,
+              14,
               13
             ],
             "opaque_bottom_y": 13,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 86
+            "opaque_pixels": 127
           }
         ],
         "adjacent_changed_pixels": [
-          5,
-          7,
-          5
+          1,
+          1,
+          1
         ],
+        "last_to_first_changed_pixels": 1,
         "baseline_drift_pixels": 0,
-        "last_to_first_changed_pixels": 3,
         "loop_seam_within_adjacent_max": true,
-        "loop_check": "3x nearest static 0-1-2-3-0 strip inspected; spatial seam and baseline measured; live engine playback deferred to user",
-        "state": "producer_asset_review_passed_runtime_pending",
         "unique_frames": 4,
-        "visual_review_ko": "제작자 3배 nearest 확대본 확인: 글자·숫자 없음, 잔선·기울어짐·과도한 발광 없음"
+        "loop_check": "3x nearest static 0-1-2-3-0 strip inspected; no live playback;4 columns1row4fps; pivot and nearest unchanged"
       },
-      "sha256": "cac41a341eaee82b8158b4a20442d450cc2f1cfa7f1d733c0934a469ba60e986",
-      "prompt_summary_ko": "금색 말과 같은 형태의 주황 투구 말, 가슴 밝은 면의 호흡",
-      "pivot_origin": "top-left PNG coordinates"
+      "sha256": "23e2f734f3e4cd889552d3ea3c2332d1ea32a269bcc25963c8889cf7d32c068f",
+      "prompt_summary_ko": "주황색 원형 마패, 어두운 말머리 문양, 테두리 반짝임",
+      "pivot_origin": "top-left PNG coordinates",
+      "revision": "v2.1"
     },
     "enemy-scout.png": {
       "native_size": [
@@ -2195,24 +2308,50 @@
       "generation": {
         "tool": "image_gen.imagegen",
         "reference": "run-test/assets/yut-card-back.png",
-        "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. FOUR-FRAME HORIZONTAL idle sheet, 4 equal square cells, one row. SAME Korean grim reaper JEOSUNG SAJA boss, broad black gat hat with flat brim, dark navy long robe, mint pale face and orange small sash. Stout imposing silhouette. Native frame24x24. Four phases neutral/inhale/neutral/exhale, subtle sleeves breath, feet FIXED baseline. Flat chunky pixel clusters, dark1px outline, NO glows or smoke. Transparent margin each frame. No grid, labels or background. Large wide image.",
+        "prompt": "Use case: precise-object-edit. Image1 style palette ONLY. Image2 EDIT TARGET. Simplify this SAME FOUR FRAME HORIZONTAL black Korean jeoseung-saja grim reaper boss for actual tiny24x24px cells. Keep broad giant hat brim, large black robe/sleeves covering almost entire cell. REMOVE ALL golden yellow embroidery, ALL hat gold emblem, ALL belt buckle gold, ALL mint sleeve curls, ALL stray light speckles. Hat is plain wide BLACK GAT. Robe is plain navy #181E2E with just ONE broad #22304A shadow/highlight region. Two big obvious mint #ABE2B9 eyes (each2native pixels wide) directly below brim in each frame. Very simple and imposing solid chunky silhouette, black #0E101A outline, broad sleeves, no thin scattered pixels, no decorative lines. Body is roughly20pixels wide by21pixels high within24x24 cell with1px transparent margin. FOUR IDENTICAL anchored silhouettes, no turning, no variation in hat crown, eyes unchanged; only a tiny subtle1pixel collar highlight breathing pulse for idle, smooth last-to-first loop. Strict fixed palette #0E101A #181E2E #22304A #014346 #215950 #82BB9D #ABE2B9 only. Transparent background, no words, numbers, glows or particles. Large image,4 cells in a single row. Strong broad graphic blocks designed to survive reduction.",
         "source_size": [
           2172,
           724
         ],
-        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-a0917b8c-1a88-40c6-90eb-f39b8ffc0b16.png",
-        "source_sha256": "d048dbd59404e5bc9ad9fec37a162edef54c8e4d2814b30d5c89e2591a19ce1c",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23163-ca29-7ed3-97ad-2ad7479e570e\\exec-7033ab72-038a-400f-be45-d4fe8b502336.png",
+        "source_sha256": "8ad380999219dfd52b7f3af0b8995533cdc32710ac016cdbea58caab78514caf",
         "transparent_background": true,
-        "identity_reference": null,
-        "attempts": [
-          {
-            "attempt": 1,
-            "selected": true,
+        "revision": "v2.1",
+        "previous_generation": {
+          "tool": "image_gen.imagegen",
+          "reference": "run-test/assets/yut-card-back.png",
+          "prompt": "Use case: stylized-concept. Production pixel art for Korean Yutnori game. Reference image STYLE ONLY, matching understated Korean teal/mint/gold pixel art. Fixed palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Flat square chunky pixels, left-top lighting, one highlight and one shadow, NO gradient, antialias, dithering, text, numbers, thin stray lines, loose pixels, watermark. Exactly FOUR equal cells HORIZONTALLY one row, four-frame idle sprite sheet transparent backdrop. SAME strongest enemy Korean jeoseung-saja grim reaper. Native cell24x24, imposing BIG BROAD silhouette fills22x22 with1px transparent margin. Extra WIDE BLACK GAT hat nearly full cell width, squat broad flowing BLACK/NAVY ROBE fills lower width, massive sleeves, two glowing MINT EYES under brim (solid mint pixels no blurred glow), no weapon or external effects. Bold simplified flat shapes, not tiny thin scattered pixels. Black #0E101A outline, #181E2E robe with #22304A single highlight, very restrained teal belt. Feet/hem anchored identical y in all4, no lean or turn; only tiny chest highlight pulse and1px sleeve breathing, last connects first. Equal fixed scale all4.",
+          "source_size": [
+            2172,
+            724
+          ],
+          "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23163-ca29-7ed3-97ad-2ad7479e570e\\exec-90252b73-3f23-47f9-87ee-55ad0a3a5ed8.png",
+          "source_sha256": "7020b16275f5319926f0aa97659b79a598c93934d4d70bdacd151ee90cc9b46b",
+          "transparent_background": true,
+          "revision": "v2.1",
+          "previous_generation": {
+            "tool": "image_gen.imagegen",
+            "reference": "run-test/assets/yut-card-back.png",
+            "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. FOUR-FRAME HORIZONTAL idle sheet, 4 equal square cells, one row. SAME Korean grim reaper JEOSUNG SAJA boss, broad black gat hat with flat brim, dark navy long robe, mint pale face and orange small sash. Stout imposing silhouette. Native frame24x24. Four phases neutral/inhale/neutral/exhale, subtle sleeves breath, feet FIXED baseline. Flat chunky pixel clusters, dark1px outline, NO glows or smoke. Transparent margin each frame. No grid, labels or background. Large wide image.",
+            "source_size": [
+              2172,
+              724
+            ],
             "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-a0917b8c-1a88-40c6-90eb-f39b8ffc0b16.png",
             "source_sha256": "d048dbd59404e5bc9ad9fec37a162edef54c8e4d2814b30d5c89e2591a19ce1c",
-            "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. FOUR-FRAME HORIZONTAL idle sheet, 4 equal square cells, one row. SAME Korean grim reaper JEOSUNG SAJA boss, broad black gat hat with flat brim, dark navy long robe, mint pale face and orange small sash. Stout imposing silhouette. Native frame24x24. Four phases neutral/inhale/neutral/exhale, subtle sleeves breath, feet FIXED baseline. Flat chunky pixel clusters, dark1px outline, NO glows or smoke. Transparent margin each frame. No grid, labels or background. Large wide image."
+            "transparent_background": true,
+            "identity_reference": null,
+            "attempts": [
+              {
+                "attempt": 1,
+                "selected": true,
+                "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-a0917b8c-1a88-40c6-90eb-f39b8ffc0b16.png",
+                "source_sha256": "d048dbd59404e5bc9ad9fec37a162edef54c8e4d2814b30d5c89e2591a19ce1c",
+                "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. FOUR-FRAME HORIZONTAL idle sheet, 4 equal square cells, one row. SAME Korean grim reaper JEOSUNG SAJA boss, broad black gat hat with flat brim, dark navy long robe, mint pale face and orange small sash. Stout imposing silhouette. Native frame24x24. Four phases neutral/inhale/neutral/exhale, subtle sleeves breath, feet FIXED baseline. Flat chunky pixel clusters, dark1px outline, NO glows or smoke. Transparent margin each frame. No grid, labels or background. Large wide image."
+              }
+            ]
           }
-        ]
+        }
       },
       "conversion": {
         "tool": "run-test/pixelize.py",
@@ -2221,35 +2360,38 @@
           96,
           24
         ],
-        "sampling": "palette-weighted nearest RGB 3:4:2, cell majority; alpha threshold 128, coverage >=50%",
+        "sampling": "palette-weighted nearest RGB3:4:2, cell majority; alpha threshold128 coverage>=50%",
         "source_crops": [
           [
-            41,
-            73,
-            501,
-            669
+            27,
+            79,
+            516,
+            640
           ],
           [
-            19,
-            73,
-            523,
-            669
+            28,
+            79,
+            516,
+            640
           ],
           [
-            41,
-            73,
-            503,
-            669
+            28,
+            79,
+            516,
+            640
           ],
           [
-            55,
-            73,
-            489,
-            669
+            28,
+            79,
+            516,
+            640
           ]
         ],
         "fixes": [
-          "공통 배율로 프레임 크롭, 바닥 y=21 정렬, 외곽 1px 어두운색 통일"
+          "shared scale; centered cells; fixed bottom 22",
+          "1px dark outline; binary alpha; disconnected single-pixel fragments removed",
+          "black gat interior separated into navy planes after palette reduction; original1px dark silhouette outline preserved",
+          "generated mint eyes expanded from1px to2px; fixed silhouette and eyes in4frames; two collar pixels pulse"
         ],
         "transparent_rgb": "#0E101A",
         "palette_size": 16,
@@ -2268,74 +2410,76 @@
           24
         ],
         "size_matches": true,
-        "opaque_pixels": 904,
-        "color_count_opaque": 8,
+        "opaque_pixels": 1320,
+        "color_count_opaque": 4,
+        "state": "producer_native_sheet_review_complete_runtime_pending",
+        "visual_review_ko": "셀을 넓게 채우는 갓과 검은 도포, 민트 눈, 작은 옷깃 호흡",
+        "revision": "v2.1",
         "frames": [
           {
             "index": 0,
             "bbox_inclusive": [
-              4,
               2,
-              18,
-              21
+              1,
+              20,
+              22
             ],
-            "opaque_bottom_y": 21,
+            "opaque_bottom_y": 22,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 217
+            "opaque_pixels": 330
           },
           {
             "index": 1,
             "bbox_inclusive": [
-              3,
               2,
-              19,
-              21
+              1,
+              20,
+              22
             ],
-            "opaque_bottom_y": 21,
+            "opaque_bottom_y": 22,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 237
+            "opaque_pixels": 330
           },
           {
             "index": 2,
             "bbox_inclusive": [
-              4,
               2,
-              19,
-              21
+              1,
+              20,
+              22
             ],
-            "opaque_bottom_y": 21,
+            "opaque_bottom_y": 22,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 232
+            "opaque_pixels": 330
           },
           {
             "index": 3,
             "bbox_inclusive": [
-              4,
               2,
-              18,
-              21
+              1,
+              20,
+              22
             ],
-            "opaque_bottom_y": 21,
+            "opaque_bottom_y": 22,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 218
+            "opaque_pixels": 330
           }
         ],
         "adjacent_changed_pixels": [
-          75,
-          106,
-          95
+          1,
+          1,
+          1
         ],
+        "last_to_first_changed_pixels": 1,
         "baseline_drift_pixels": 0,
-        "last_to_first_changed_pixels": 55,
         "loop_seam_within_adjacent_max": true,
-        "loop_check": "3x nearest static 0-1-2-3-0 strip inspected; spatial seam and baseline measured; live engine playback deferred to user",
-        "state": "producer_asset_review_passed_runtime_pending",
         "unique_frames": 4,
-        "visual_review_ko": "제작자 3배 nearest 확대본 확인: 글자·숫자 없음, 잔선·기울어짐·과도한 발광 없음"
+        "loop_check": "3x nearest static 0-1-2-3-0 strip inspected; no live playback;4 columns1row4fps; pivot and nearest unchanged"
       },
-      "sha256": "904684c06b016a13f0eff50d18c7b450bba4f41ee868d280c582629be5da7e2e",
-      "prompt_summary_ko": "검은 갓과 긴 남색 도포의 저승사자",
-      "pivot_origin": "top-left PNG coordinates"
+      "sha256": "9361ac634dded9556cc98c3dc527664ec7920caaf39e400cc3c6c7abbe56f6a1",
+      "prompt_summary_ko": "셀을 넓게 채우는 갓과 검은 도포, 민트 눈, 작은 옷깃 호흡",
+      "pivot_origin": "top-left PNG coordinates",
+      "revision": "v2.1"
     },
     "enemy-gatekeeper.png": {
       "native_size": [
@@ -2536,24 +2680,37 @@
       "generation": {
         "tool": "image_gen.imagegen",
         "reference": "run-test/assets/yut-card-back.png",
-        "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. One single tall face-up playing card UI frame, native32x48 ratio2:3. Completely blank opaque cream #F6EEDC interior. Narrow two-tone muted teal #215950/#82BB9D border with tiny square corner detail confined to6x6 native corners. Flat front view, axis-aligned, no perspective. No illustration, suit, text, number, letters, gradients. Scalable9slice, repeatable straight edges, transparent only beyond stepped outer corners.",
+        "prompt": "Use case: stylized-concept. Production pixel art for Korean Yutnori game. Reference image STYLE ONLY, matching understated Korean teal/mint/gold pixel art. Fixed palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Flat square chunky pixels, left-top lighting, one highlight and one shadow, NO gradient, antialias, dithering, text, numbers, thin stray lines, loose pixels, watermark. ONE blank card FACE upright front orthographic native32x48 portrait ratio2:3, entire card fills canvas. DARK TEAL #014346 perfectly uniform flat center. Muted GOLD double border and tiny square Korean knot corners exactly matching reference card-back. Border and corner ornaments confined to outer6 native pixels, center absolutely empty flat teal for runtime number and stick icon. No central pattern, no beige/cream paper. Opaque flat card, square pixel stepped corners.",
         "source_size": [
           1024,
           1536
         ],
-        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-34345831-3b0d-4d4e-965b-dfe1ebd9f450.png",
-        "source_sha256": "7d0736bd95cfa52a2fcc66e3608f04cebadc8fc2dc4a4b664b865a0fad0442bf",
-        "transparent_background": true,
-        "identity_reference": null,
-        "attempts": [
-          {
-            "attempt": 1,
-            "selected": true,
-            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-34345831-3b0d-4d4e-965b-dfe1ebd9f450.png",
-            "source_sha256": "7d0736bd95cfa52a2fcc66e3608f04cebadc8fc2dc4a4b664b865a0fad0442bf",
-            "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. One single tall face-up playing card UI frame, native32x48 ratio2:3. Completely blank opaque cream #F6EEDC interior. Narrow two-tone muted teal #215950/#82BB9D border with tiny square corner detail confined to6x6 native corners. Flat front view, axis-aligned, no perspective. No illustration, suit, text, number, letters, gradients. Scalable9slice, repeatable straight edges, transparent only beyond stepped outer corners."
-          }
-        ]
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23163-ca29-7ed3-97ad-2ad7479e570e\\exec-6055cadf-9cc2-4b9a-ac75-c4bf5d0d2dd3.png",
+        "source_sha256": "aa588f28bfd52f5b791e00c2a83ad0ca75ff5eeb2020936889b3d00d37ca1cf4",
+        "transparent_background": false,
+        "revision": "v2.1",
+        "previous_generation": {
+          "tool": "image_gen.imagegen",
+          "reference": "run-test/assets/yut-card-back.png",
+          "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. One single tall face-up playing card UI frame, native32x48 ratio2:3. Completely blank opaque cream #F6EEDC interior. Narrow two-tone muted teal #215950/#82BB9D border with tiny square corner detail confined to6x6 native corners. Flat front view, axis-aligned, no perspective. No illustration, suit, text, number, letters, gradients. Scalable9slice, repeatable straight edges, transparent only beyond stepped outer corners.",
+          "source_size": [
+            1024,
+            1536
+          ],
+          "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-34345831-3b0d-4d4e-965b-dfe1ebd9f450.png",
+          "source_sha256": "7d0736bd95cfa52a2fcc66e3608f04cebadc8fc2dc4a4b664b865a0fad0442bf",
+          "transparent_background": true,
+          "identity_reference": null,
+          "attempts": [
+            {
+              "attempt": 1,
+              "selected": true,
+              "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-34345831-3b0d-4d4e-965b-dfe1ebd9f450.png",
+              "source_sha256": "7d0736bd95cfa52a2fcc66e3608f04cebadc8fc2dc4a4b664b865a0fad0442bf",
+              "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. One single tall face-up playing card UI frame, native32x48 ratio2:3. Completely blank opaque cream #F6EEDC interior. Narrow two-tone muted teal #215950/#82BB9D border with tiny square corner detail confined to6x6 native corners. Flat front view, axis-aligned, no perspective. No illustration, suit, text, number, letters, gradients. Scalable9slice, repeatable straight edges, transparent only beyond stepped outer corners."
+            }
+          ]
+        }
       },
       "conversion": {
         "tool": "run-test/pixelize.py",
@@ -2562,29 +2719,18 @@
           32,
           48
         ],
-        "sampling": "palette-weighted nearest RGB 3:4:2, cell majority; alpha threshold 128, coverage >=50%",
+        "sampling": "palette-weighted nearest RGB3:4:2, cell majority; alpha threshold128 coverage>=50%",
         "source_crops": [
           [
-            11,
-            9,
-            1013,
-            1527
+            0,
+            0,
+            1024,
+            1536
           ]
         ],
         "fixes": [
-          "9분할 6px 모서리 보존, 직선 변 반복 정리",
-          "내부 단색, 투명 구멍 제거",
-          "틀·패널 검은 외곽선 제거, 바탕과 2톤 경계로 통합",
-          "틀·패널 검은 외곽선 제거, 바탕과 2톤 경계로 통합",
-          "틀·패널 검은 외곽선 제거, 바탕과 2톤 경계로 통합",
-          "틀·패널 검은 외곽선 제거, 바탕과 2톤 경계로 통합",
-          "틀·패널 검은 외곽선 제거, 바탕과 2톤 경계로 통합",
-          "틀·패널 검은 외곽선 제거, 바탕과 2톤 경계로 통합"
-        ],
-        "border_palette": [
-          "#F6EEDC",
-          "#215950",
-          "#82BB9D"
+          "generated blank teal face; exact existing card-back outer6px border and knot pixels copied",
+          "center x6..25,y6..41 solid #014346; 6px nine-slice preserved"
         ],
         "transparent_rgb": "#0E101A",
         "palette_size": 16,
@@ -2603,17 +2749,16 @@
           48
         ],
         "size_matches": true,
-        "opaque_pixels": 1292,
+        "opaque_pixels": 1536,
         "color_count_opaque": 3,
-        "nine_slice_edge_runs_uniform": true,
-        "center_single_color": true,
-        "corner_size_pixels": 6,
-        "state": "producer_asset_review_passed_runtime_pending",
-        "visual_review_ko": "제작자 3배 nearest 확대본 확인: 글자·숫자 없음, 잔선·기울어짐·과도한 발광 없음"
+        "state": "producer_native_sheet_review_complete_runtime_pending",
+        "visual_review_ko": "짙은 청록 단색 중앙, 뒷면과 동일한 바깥 6px 금색 테두리와 모서리 매듭",
+        "revision": "v2.1"
       },
-      "sha256": "72fab6acc52263a2dc1c765ffcfecefe1a60bc9bfe22f4a9de1f012507621683",
-      "prompt_summary_ko": "빈 크림색 앞면, 청록·민트 모서리",
-      "pivot_origin": "top-left PNG coordinates"
+      "sha256": "e6f8f3ee489af7df12df92f3c3373c08081b5359a0d79fb7f32dfbf29f9c8945",
+      "prompt_summary_ko": "짙은 청록 단색 중앙, 뒷면과 동일한 바깥 6px 금색 테두리와 모서리 매듭",
+      "pivot_origin": "top-left PNG coordinates",
+      "revision": "v2.1"
     },
     "card-back.png": {
       "native_size": [
@@ -3266,24 +3411,37 @@
       "generation": {
         "tool": "image_gen.imagegen",
         "reference": "run-test/assets/yut-card-back.png",
-        "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. One single rectangular front-facing straw tray UI panel, native96x48 ratio2:1, render large wide. Completely BLANK flat opaque muted #7A5A2A interior. Flat orthographic rectangle, not bowl, no perspective, no tilt. Two-tone muted ochre edge #7A5A2A/#CFA24C with simple woven corner detail confined to8x8 native corners. Straight edges repeat/stretch, no diagonal weave across center. No sticks, words or symbols. Transparent exterior only.",
+        "prompt": "Use case: stylized-concept. Production pixel art for Korean Yutnori game. Reference image STYLE ONLY, matching understated Korean teal/mint/gold pixel art. Fixed palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Flat square chunky pixels, left-top lighting, one highlight and one shadow, NO gradient, antialias, dithering, text, numbers, thin stray lines, loose pixels, watermark. ONE RECTANGULAR WOVEN STRAW MAT Korean meongseok, FRONT ORTHOGRAPHIC view flat horizontal rectangle ratio2:1 native96x48. Entire mat fills canvas, no perspective, no box walls, no tray lip. Muted warm tan straw woven horizontal over-under short bands, simple orderly basket weave using #CFA24C and sparse #7A5A2A (small subdued accents), NO cream. Keep inner weave low contrast to make orange game sticks readable. TEAL textile binding2px along all four edges, small GOLD Korean knot corners confined8x8native squares. Broad empty mat, no objects, no icons, no sticks, no text. Nine-slice 8px corners, uniform straight edge bands, repeatable tidy inner weave, no black border.",
         "source_size": [
           1774,
           887
         ],
-        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-4dbbbe29-6459-47a2-bb84-cd0288d38796.png",
-        "source_sha256": "fb11ab960209c9e80a9cef639e7c664f0e5dceb74f3e4b565c6423e7140fec0a",
-        "transparent_background": true,
-        "identity_reference": null,
-        "attempts": [
-          {
-            "attempt": 1,
-            "selected": true,
-            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-4dbbbe29-6459-47a2-bb84-cd0288d38796.png",
-            "source_sha256": "fb11ab960209c9e80a9cef639e7c664f0e5dceb74f3e4b565c6423e7140fec0a",
-            "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. One single rectangular front-facing straw tray UI panel, native96x48 ratio2:1, render large wide. Completely BLANK flat opaque muted #7A5A2A interior. Flat orthographic rectangle, not bowl, no perspective, no tilt. Two-tone muted ochre edge #7A5A2A/#CFA24C with simple woven corner detail confined to8x8 native corners. Straight edges repeat/stretch, no diagonal weave across center. No sticks, words or symbols. Transparent exterior only."
-          }
-        ]
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23163-ca29-7ed3-97ad-2ad7479e570e\\exec-d3572c6c-8c6f-433a-8ff2-a5f972039ffb.png",
+        "source_sha256": "b2e2ddf7b0c79acf771b95bd13feee35bd3dfc37e59d3bfbec636bd952edeffa",
+        "transparent_background": false,
+        "revision": "v2.1",
+        "previous_generation": {
+          "tool": "image_gen.imagegen",
+          "reference": "run-test/assets/yut-card-back.png",
+          "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. One single rectangular front-facing straw tray UI panel, native96x48 ratio2:1, render large wide. Completely BLANK flat opaque muted #7A5A2A interior. Flat orthographic rectangle, not bowl, no perspective, no tilt. Two-tone muted ochre edge #7A5A2A/#CFA24C with simple woven corner detail confined to8x8 native corners. Straight edges repeat/stretch, no diagonal weave across center. No sticks, words or symbols. Transparent exterior only.",
+          "source_size": [
+            1774,
+            887
+          ],
+          "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-4dbbbe29-6459-47a2-bb84-cd0288d38796.png",
+          "source_sha256": "fb11ab960209c9e80a9cef639e7c664f0e5dceb74f3e4b565c6423e7140fec0a",
+          "transparent_background": true,
+          "identity_reference": null,
+          "attempts": [
+            {
+              "attempt": 1,
+              "selected": true,
+              "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-4dbbbe29-6459-47a2-bb84-cd0288d38796.png",
+              "source_sha256": "fb11ab960209c9e80a9cef639e7c664f0e5dceb74f3e4b565c6423e7140fec0a",
+              "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. One single rectangular front-facing straw tray UI panel, native96x48 ratio2:1, render large wide. Completely BLANK flat opaque muted #7A5A2A interior. Flat orthographic rectangle, not bowl, no perspective, no tilt. Two-tone muted ochre edge #7A5A2A/#CFA24C with simple woven corner detail confined to8x8 native corners. Straight edges repeat/stretch, no diagonal weave across center. No sticks, words or symbols. Transparent exterior only."
+            }
+          ]
+        }
       },
       "conversion": {
         "tool": "run-test/pixelize.py",
@@ -3292,28 +3450,12 @@
           96,
           48
         ],
-        "sampling": "palette-weighted nearest RGB 3:4:2, cell majority; alpha threshold 128, coverage >=50%",
-        "source_crops": [
-          [
-            49,
-            48,
-            1725,
-            839
-          ]
-        ],
+        "sampling": "palette-weighted nearest RGB3:4:2, cell majority; alpha threshold128 coverage>=50%",
+        "source_crops": [],
         "fixes": [
-          "9분할 8px 모서리 보존, 직선 변 반복 정리",
-          "내부 단색, 투명 구멍 제거",
-          "틀·패널 검은 외곽선 제거, 바탕과 2톤 경계로 통합",
-          "틀·패널 검은 외곽선 제거, 바탕과 2톤 경계로 통합",
-          "틀·패널 검은 외곽선 제거, 바탕과 2톤 경계로 통합",
-          "틀·패널 검은 외곽선 제거, 바탕과 2톤 경계로 통합",
-          "틀·패널 검은 외곽선 제거, 바탕과 2톤 경계로 통합",
-          "틀·패널 검은 외곽선 제거, 바탕과 2톤 경계로 통합"
-        ],
-        "border_palette": [
-          "#7A5A2A",
-          "#CFA24C"
+          "generated8x8 gold knot corners retained",
+          "2px teal edge binding; tan #CFA24C ground and #FDC749 short alternating horizontal/vertical straw strands",
+          "8px nine-slice; texture period8x8, inner weave remains opaque; no black box outline"
         ],
         "transparent_rgb": "#0E101A",
         "palette_size": 16,
@@ -3332,17 +3474,16 @@
           48
         ],
         "size_matches": true,
-        "opaque_pixels": 4160,
-        "color_count_opaque": 2,
-        "nine_slice_edge_runs_uniform": true,
-        "center_single_color": true,
-        "corner_size_pixels": 8,
-        "state": "producer_asset_review_passed_runtime_pending",
-        "visual_review_ko": "제작자 3배 nearest 확대본 확인: 글자·숫자 없음, 잔선·기울어짐·과도한 발광 없음"
+        "opaque_pixels": 4608,
+        "color_count_opaque": 4,
+        "state": "producer_native_sheet_review_complete_runtime_pending",
+        "visual_review_ko": "정면 멍석, 낮은 대비의 교차 짜임, 청록 가장자리, 금색 매듭 모서리",
+        "revision": "v2.1"
       },
-      "sha256": "ec1077f9a2730a04a7c591ee956e9469ba9cb3c5b77a1fad411cdfd7a3543e92",
-      "prompt_summary_ko": "정면 멍석 트레이, 황토색 단색 내부",
-      "pivot_origin": "top-left PNG coordinates"
+      "sha256": "ff26a807b1cf8f576011394757ffd27b70d3af6441c25a41b0f99c8b7fd7d44c",
+      "prompt_summary_ko": "정면 멍석, 낮은 대비의 교차 짜임, 청록 가장자리, 금색 매듭 모서리",
+      "pivot_origin": "top-left PNG coordinates",
+      "revision": "v2.1"
     },
     "btn.png": {
       "native_size": [
@@ -5577,12 +5718,12 @@
     },
     "special-trap.png": {
       "native_size": [
-        12,
-        12
+        16,
+        16
       ],
       "frame_size": [
-        12,
-        12
+        16,
+        16
       ],
       "frames": 1,
       "columns": 1,
@@ -5590,50 +5731,63 @@
       "fps": 0,
       "loop": false,
       "pivot": [
-        6.0,
-        6.0
+        8.0,
+        8.0
       ],
       "nine_slice": null,
       "generation": {
         "tool": "image_gen.imagegen",
         "reference": "run-test/assets/yut-card-back.png",
-        "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. Single isolated tiny bear-trap icon on transparent square canvas native12x12. Simple symmetrical open metal jaws, slate grey, dark red center, two thick cream triangular teeth. Clearly trap silhouette with1px dark outline, flat FRONT VIEW, only3 flat tones. No card decorations or border, no background.",
+        "prompt": "Use case: stylized-concept. Production pixel art for Korean Yutnori game. Reference image STYLE ONLY, matching understated Korean teal/mint/gold pixel art. Fixed palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Flat square chunky pixels, left-top lighting, one highlight and one shadow, NO gradient, antialias, dithering, text, numbers, thin stray lines, loose pixels, watermark. ONE tiny bold simple SPIKE TRAP pictogram native16x16. Three large sharp upward triangular silver/cream spikes on a single dark gray low horizontal base, central spike taller. Clearly three chunky teeth, no jaws or animal. 14x13px silhouette, dark one-native-pixel outline and1px transparent margin. No loose particles.",
         "source_size": [
-          1254,
-          1254
+          1299,
+          1211
         ],
-        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-c396b7e9-63b3-4362-8d9e-8f6b51cc41fe.png",
-        "source_sha256": "8b3eed331820c112e5e2e15f47d7cc6d4e9e4a9a2843340425898bb35b2a60f6",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23163-ca29-7ed3-97ad-2ad7479e570e\\exec-5f7b8eb0-a82c-47fe-8fa8-2c34d7b4c1e8.png",
+        "source_sha256": "7b25454b71401b8473cb0eb1f4927a61711cf7b607d965139eb47cc1490b4ac2",
         "transparent_background": true,
-        "identity_reference": null,
-        "attempts": [
-          {
-            "attempt": 1,
-            "selected": true,
-            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-c396b7e9-63b3-4362-8d9e-8f6b51cc41fe.png",
-            "source_sha256": "8b3eed331820c112e5e2e15f47d7cc6d4e9e4a9a2843340425898bb35b2a60f6",
-            "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. Single isolated tiny bear-trap icon on transparent square canvas native12x12. Simple symmetrical open metal jaws, slate grey, dark red center, two thick cream triangular teeth. Clearly trap silhouette with1px dark outline, flat FRONT VIEW, only3 flat tones. No card decorations or border, no background."
-          }
-        ]
+        "revision": "v2.1",
+        "previous_generation": {
+          "tool": "image_gen.imagegen",
+          "reference": "run-test/assets/yut-card-back.png",
+          "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. Single isolated tiny bear-trap icon on transparent square canvas native12x12. Simple symmetrical open metal jaws, slate grey, dark red center, two thick cream triangular teeth. Clearly trap silhouette with1px dark outline, flat FRONT VIEW, only3 flat tones. No card decorations or border, no background.",
+          "source_size": [
+            1254,
+            1254
+          ],
+          "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-c396b7e9-63b3-4362-8d9e-8f6b51cc41fe.png",
+          "source_sha256": "8b3eed331820c112e5e2e15f47d7cc6d4e9e4a9a2843340425898bb35b2a60f6",
+          "transparent_background": true,
+          "identity_reference": null,
+          "attempts": [
+            {
+              "attempt": 1,
+              "selected": true,
+              "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-c396b7e9-63b3-4362-8d9e-8f6b51cc41fe.png",
+              "source_sha256": "8b3eed331820c112e5e2e15f47d7cc6d4e9e4a9a2843340425898bb35b2a60f6",
+              "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. Single isolated tiny bear-trap icon on transparent square canvas native12x12. Simple symmetrical open metal jaws, slate grey, dark red center, two thick cream triangular teeth. Clearly trap silhouette with1px dark outline, flat FRONT VIEW, only3 flat tones. No card decorations or border, no background."
+            }
+          ]
+        }
       },
       "conversion": {
         "tool": "run-test/pixelize.py",
         "palette_file": "palette.json",
         "exact_size": [
-          12,
-          12
+          16,
+          16
         ],
-        "sampling": "palette-weighted nearest RGB 3:4:2, cell majority; alpha threshold 128, coverage >=50%",
+        "sampling": "palette-weighted nearest RGB3:4:2, cell majority; alpha threshold128 coverage>=50%",
         "source_crops": [
           [
-            172,
-            252,
-            1082,
-            1040
+            147,
+            200,
+            1153,
+            1016
           ]
         ],
         "fixes": [
-          "1px 투명 여백, 1px 어두운색 외곽선, 고립 픽셀 제거"
+          "native16x16; 1px transparent margin; 1px dark outline; isolated pixel fragments removed"
         ],
         "transparent_rgb": "#0E101A",
         "palette_size": 16,
@@ -5644,22 +5798,24 @@
         "off_palette_pixels": 0,
         "semi_transparent_pixels": 0,
         "actual_size": [
-          12,
-          12
+          16,
+          16
         ],
         "expected_size": [
-          12,
-          12
+          16,
+          16
         ],
         "size_matches": true,
-        "opaque_pixels": 65,
-        "color_count_opaque": 4,
-        "state": "producer_asset_review_passed_runtime_pending",
-        "visual_review_ko": "제작자 3배 nearest 확대본 확인: 글자·숫자 없음, 잔선·기울어짐·과도한 발광 없음"
+        "opaque_pixels": 116,
+        "color_count_opaque": 7,
+        "state": "producer_native_sheet_review_complete_runtime_pending",
+        "visual_review_ko": "받침 위의 큰 가시 3개",
+        "revision": "v2.1"
       },
-      "sha256": "9c1be42d85527c44b1b6e10adca9493f22a276d527bb6400218be998ad4fc7b0",
-      "prompt_summary_ko": "벌어진 회색 덫, 크림 이빨, 붉은 중심",
-      "pivot_origin": "top-left PNG coordinates"
+      "sha256": "4f9613f45733c6c49e4fa6e86e9cc55ad1bc983bf3702cbfd4291503328330ba",
+      "prompt_summary_ko": "받침 위의 큰 가시 3개",
+      "pivot_origin": "top-left PNG coordinates",
+      "revision": "v2.1"
     }
   },
   "acceptance": {
@@ -5882,8 +6038,8 @@
         "rect_display": [
           1008,
           1020,
-          36,
-          36
+          48,
+          48
         ],
         "owner": "this-task",
         "repeat_first_for_loop": false
@@ -5897,8 +6053,8 @@
         "rect_display": [
           1128,
           1020,
-          36,
-          36
+          48,
+          48
         ],
         "owner": "this-task",
         "repeat_first_for_loop": false
@@ -5912,8 +6068,8 @@
         "rect_display": [
           1248,
           1020,
-          36,
-          36
+          48,
+          48
         ],
         "owner": "this-task",
         "repeat_first_for_loop": false
@@ -5927,8 +6083,8 @@
         "rect_display": [
           1368,
           1020,
-          36,
-          36
+          48,
+          48
         ],
         "owner": "this-task",
         "repeat_first_for_loop": false
@@ -6774,7 +6930,7 @@
         "repeat_first_for_loop": false
       }
     ],
-    "sha256": "14e558c3f2436eb0f469f24959eda05ca7b42e98346eeffa3fd57685c6e6b131"
+    "sha256": "d12d756303816267dbc86bff80c35b23b01f2cecd7476869d69fa09ed0e17248"
   },
   "encoding": "UTF-8 with BOM for JSON/Markdown/Python; binary RGBA PNG",
   "work_scope": {
