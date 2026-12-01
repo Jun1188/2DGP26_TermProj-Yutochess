@@ -774,5 +774,561 @@ def main_v22():
                       for name, item in block['acceptance'].items()}, ensure_ascii=False, indent=2))
 
 
+V23_SLICES = ((0, 18), (18, 36), (36, 52))
+V23_WINDOWS = ((2, 20), (20, 36), (36, 54))
+V23_CENTERS = (11, 28, 44)
+
+
+def scorebox_frames_v23(seed, kind, tier, wrap_corners=True):
+    """생성 원화의 넓은 윤곽을 재표본화하고 밑동은 한 덩어리로 유지한다."""
+    height = SCOREBOX_HEIGHTS[tier]
+    _, _, plate = read_png(ASSETS / f'scorebox-{kind}-t0.png')
+    if not tier:
+        return [plate]
+    outer, inner = [rgba(c) for c in RAMPS[kind][1:]]
+    profiles = []
+    for lo, hi in V23_SLICES:
+        rows = []
+        for y, row in enumerate(seed):
+            xs = [x for x in range(lo, hi) if row[x] >= 1]
+            if xs:
+                rows.append((min(xs), max(xs)))
+        if not rows:
+            raise ValueError('imagegen 원화에서 세 혀를 찾을 수 없습니다.')
+        profiles.append(rows)
+    core_rows = []
+    for row in seed:
+        xs = [x for x in range(12, 40) if row[x] == 2]
+        if len(xs) >= 3:
+            core_rows.append((min(xs), max(xs)))
+    if not core_rows:
+        raise ValueError('imagegen 원화에 밝은 안쪽 심지가 필요합니다.')
+    animation = []
+    for frame in range(8):
+        image = blank(56, height + 24)
+        base_top = height - max(2, round(height * .30))
+        # 52px 밑동은 양쪽으로 판의 최대 폭보다 각각 2px 더 나간다.
+        for y in range(base_top, height):
+            for x in range(2, 54):
+                image[y][x] = outer
+        for lobe, profile in enumerate(profiles):
+            phase = (frame + TIP_PHASES[lobe]) % 8
+            top = (2, 0, 1)[lobe] + TIP_DY[phase] + 2
+            tip = V23_CENTERS[lobe] + TIP_DX[phase]
+            source_tip = sum(profile[0]) / 2
+            previous = None
+            for y in range(top, height):
+                depth = (y - top) / max(1, height - 1 - top)
+                left, right = profile[round(depth * (len(profile) - 1))]
+                center = round(2 + (left + right) / 2
+                               + (tip - 2 - source_tip) * (1 - depth))
+                width = max(3, right - left + 1)
+                # 끝 한 행만 1px다. 바로 아래는 최소 3px로 넓혀 잔선을 막는다.
+                if y == top:
+                    center, width = tip, 1
+                elif y == top + 1:
+                    center, width = tip, 3
+                lo, hi = V23_WINDOWS[lobe]
+                left = max(lo, center - width // 2)
+                right = min(hi - 1, center + (width - 1) // 2)
+                if previous:
+                    left = min(left, previous[1])
+                    right = max(right, previous[0])
+                for x in range(left, right + 1):
+                    image[y][x] = outer
+                previous = left, right
+        # 하나의 넓은 심지만 아래 중앙에 둔다. 생성 원화의 실제 심지 행을 사용한다.
+        core_top = max(base_top - 2, height // 2)
+        for y in range(core_top, height):
+            depth = (y - core_top) / max(1, height - 1 - core_top)
+            left, right = core_rows[round(depth * (len(core_rows) - 1))]
+            for x in range(2 + left, 3 + right):
+                if image[y][x][3]:
+                    image[y][x] = inner
+        paste(image, plate, 0, height)
+        if wrap_corners:
+            # 판의 불투명 픽셀은 보존하고 투명한 위쪽 모서리 포켓만 채운다.
+            for x in range(4, 52):
+                contour = next(y for y in range(24) if plate[y][x][3])
+                for y in range(contour):
+                    image[height + y][x] = outer
+        animation.append(image)
+    return animation
+
+
+def scorebox_audit_v23():
+    palette = {rgba(c)[:3] for c in json.loads(
+        (ASSETS / 'palette.json').read_text(encoding='utf-8-sig'))['colors']}
+    result = {}
+    for kind in RAMPS:
+        _, _, reference = read_png(ASSETS / f'scorebox-{kind}-t0.png')
+        for tier, flame_height in enumerate(SCOREBOX_HEIGHTS):
+            name = f'scorebox-{kind}-t{tier}.png'
+            width, height, sheet = read_png(ASSETS / name)
+            count = 8 if tier else 1
+            if (width, height) != (count * 56, flame_height + 24):
+                raise ValueError(f'{name}: 프레임 규격 불일치')
+            animation = [[row[i * 56:(i + 1) * 56] for row in sheet] for i in range(count)]
+            details = []
+            for i, image in enumerate(animation):
+                plate = image[-24:]
+                tips, caps, thin_rows = [], [], []
+                flame = image[:flame_height]
+                if tier:
+                    for lo, hi in V23_WINDOWS:
+                        top = min(y for y, row in enumerate(flame) if any(p[3] for p in row[lo:hi]))
+                        xs = [x for x in range(lo, hi) if flame[top][x][3]]
+                        tips.append([(min(xs) + max(xs)) / 2, top])
+                        caps.append(len(xs))
+                    for y, row in enumerate(flame):
+                        run = []
+                        for x, p in enumerate(row + [CLEAR]):
+                            if p[3]:
+                                run.append(x)
+                            elif run:
+                                if len(run) < 3 and not any(y == ty and tx in run for tx, ty in tips):
+                                    thin_rows.append([y, run[0], len(run)])
+                                run = []
+                gap_pixels = 0
+                if tier:
+                    for x in range(4, 52):
+                        contour = next(y for y in range(24) if reference[y][x][3])
+                        gap_pixels += sum(not image[y][x][3]
+                                          for y in range(flame_height - 1, flame_height + contour + 1))
+                opaque_changes = sum(p != q for row, ref in zip(plate, reference)
+                                     for p, q in zip(row, ref) if q[3])
+                reference_changes = sum(p != q for row, ref in zip(plate, reference)
+                                        for p, q in zip(row, ref))
+                row_changes = [sum(p != q for p, q in zip(row, first))
+                               for row, first in zip(plate, animation[0][-24:])]
+                details.append({
+                    'frame': i, 'plate_row_mismatches_px': row_changes,
+                    'plate_mismatches_px': sum(row_changes),
+                    'plate_opaque_mismatches_to_t0_px': opaque_changes,
+                    'plate_rgba_mismatches_to_t0_px': reference_changes,
+                    'corner_overlay_pixels': reference_changes - opaque_changes,
+                    'opaque_bottom_y': height - 1,
+                    'baseline_drift_px': max(y for y, row in enumerate(image) if any(p[3] for p in row)) - (height - 1),
+                    'flame_height_px': flame_height - min(t[1] for t in tips) if tier else 0,
+                    'flame_components': component_count(flame) if tier else 0,
+                    'combined_components': component_count(image),
+                    'seam_gap_px': sum(not image[flame_height - 1][x][3] for x in range(8, 48)) if tier else 0,
+                    'base_continuity_gap_pixels': gap_pixels,
+                    'base_continuity_full_plate_width': gap_pixels == 0,
+                    'flame_base_full_width_gap_pixels': sum(not image[flame_height - 1][x][3] for x in range(4, 52)) if tier else 0,
+                    'corner_wrap_outside_px': [2, 2] if tier and all(image[flame_height - 1][x][3] for x in (2, 3, 52, 53)) else [0, 0],
+                    'side_edge_touch_count': sum(bool(row[x][3]) for row in image for x in (0, 55)),
+                    'tip_centers_px': tips, 'tip_cap_widths_px': caps,
+                    'tongue_count': len(tips), 'thin_non_tip_runs': thin_rows,
+                })
+            deltas = [sum(p != q for a, b in zip(animation[i], animation[(i + 1) % count])
+                          for p, q in zip(a, b)) for i in range(count)]
+            result[name] = {
+                **metrics(sheet, palette), 'frame_size': [56, height], 'sheet_size': [width, height],
+                'frame_count': count, 'frames': details,
+                'all_plate_rows_identical_across_frames': all(d['plate_mismatches_px'] == 0 for d in details),
+                'all_opaque_plate_pixels_identical_to_t0': all(d['plate_opaque_mismatches_to_t0_px'] == 0 for d in details),
+                'all_plate_rgba_identical_to_t0': all(d['plate_rgba_mismatches_to_t0_px'] == 0 for d in details),
+                'unique_frames': len({bytes(v for row in f for p in row for v in p) for f in animation}),
+                'adjacent_changed_pixels_including_7_to_0': deltas,
+                'tip_displacements_px': [[round(math.dist(details[i]['tip_centers_px'][lobe],
+                    details[(i + 1) % count]['tip_centers_px'][lobe]), 4)
+                    for i in range(count)] for lobe in range(3)] if tier else [],
+            }
+    _, _, review = read_png(REVIEW / 'scorebox-v2-sheet.png')
+    result['scorebox-v2-sheet.png'] = metrics(review, palette)
+    return result
+
+
+def main_v23():
+    parser = argparse.ArgumentParser(description='v2.3 연결된 불꽃: scorebox t1..t3만 제작')
+    parser.add_argument('--source', type=Path)
+    parser.add_argument('--crop', type=int, nargs=4, default=(116, 168, 1212, 704))
+    parser.add_argument('--preserve-corner-alpha', action='store_true')
+    parser.add_argument('--audit-only', action='store_true')
+    args = parser.parse_args()
+    if args.audit_only:
+        print(json.dumps(scorebox_audit_v23(), ensure_ascii=False, indent=2))
+        return
+    data = json.loads(MANIFEST.read_text(encoding='utf-8-sig'))
+    if args.source:
+        width, height, source = read_png(args.source)
+        x0, y0, x1, y1 = args.crop
+        if not (0 <= x0 < x1 <= width and 0 <= y0 < y1 <= height):
+            raise ValueError('원화 범위 밖의 crop')
+        scratch = ASSETS / 'scorebox-yut-t3.png'
+        save(scratch, [row[x0:x1] for row in source[y0:y1]])
+        pixelize.pixelize(scratch, scratch, 52, grid_h=26, palette_file=ASSETS / 'palette.json')
+        _, _, native = read_png(scratch)
+        ramp = [rgba(c) for c in RAMPS['yut']]
+        seed = [[max(1, nearest(p, ramp)) if p[3] else -1 for p in row] for row in native]
+        block = {'revision': '2.3', 'source_path': str(args.source), 'source_size': [width, height],
+                 'source_sha256': hashlib.sha256(args.source.read_bytes()).hexdigest(),
+                 'source_crop_xyxy': list(args.crop), 'native_seed_indices': seed,
+                 'native_seed_size': [52, 26], 'transparent_background': True,
+                 'generator': 'built-in image_gen; sampled connected silhouette and single core; deterministic native phase motion',
+                 'postprocess_randomness': False}
+    else:
+        block = data['scorebox_v23']
+        seed = block['native_seed_indices']
+    wrap = not args.preserve_corner_alpha
+    animations, entries = [], {}
+    for kind in RAMPS:
+        for tier in range(4):
+            animation = scorebox_frames_v23(seed, kind, tier, wrap)
+            name = f'scorebox-{kind}-t{tier}.png'
+            if tier:
+                save(ASSETS / name, [sum(rows, []) for rows in zip(*animation)])
+            animations.append((kind, tier, animation))
+            entries[name] = {**data['scorebox_v22']['entries'][name],
+                             'sha256': hashlib.sha256((ASSETS / name).read_bytes()).hexdigest()}
+    scorebox_review(animations)
+    block.update({'entries': entries, 'acceptance': scorebox_audit_v23(),
+                  'corner_alpha_filled': wrap, 'tip_dx': TIP_DX, 'tip_dy': TIP_DY,
+                  'tip_phases': TIP_PHASES, 'tip_measurement_x_windows': V23_WINDOWS,
+                  'filter': 'nearest', 'fps': 8, 'loop': True, 'pivot_bottom_left_px': [28, 0],
+                  'postprocess_script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                  'game_launched': False, 'build_run': False, 'playback_checked': False})
+    data['scorebox_v23'] = block
+    MANIFEST.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8-sig')
+    print(json.dumps({name: {k: v for k, v in item.items() if k != 'frames'}
+                      for name, item in block['acceptance'].items()}, ensure_ascii=False, indent=2))
+
+
+V3_ABOVE = (3, 12, 20, 30)
+V3_RAMPS = {'yut': ('#02464A', '#82BB9D', '#ABE2B9'),
+            'cell': ('#E85C34', '#FDC749', '#F6EEDC')}
+V3_WINDOWS = ((2, 20), (20, 36), (36, 54))
+V3_CENTERS = (11, 28, 44)
+V3_FONT = {'0': ('111', '101', '101', '101', '111'),
+           '1': ('010', '110', '010', '010', '111'),
+           '2': ('111', '001', '111', '100', '111'),
+           '3': ('111', '001', '111', '001', '111'),
+           '4': ('101', '101', '111', '001', '001'),
+           '5': ('111', '100', '111', '001', '111'),
+           '6': ('111', '100', '111', '101', '111'),
+           '7': ('111', '001', '010', '010', '010'),
+           '8': ('111', '101', '111', '101', '111'),
+           'x': ('000', '101', '010', '101', '000'),
+           'y': ('000', '101', '111', '001', '110'),
+           'u': ('000', '101', '101', '101', '111'),
+           't': ('010', '111', '010', '010', '011'),
+           'c': ('000', '111', '100', '100', '111'),
+           'e': ('000', '111', '110', '100', '111'),
+           'l': ('100', '100', '100', '100', '111'),
+           '>': ('100', '010', '001', '010', '100'),
+           '-': ('000', '000', '111', '000', '000')}
+
+
+def v3_seed(source):
+    """원화의 불투명 실루엣을 48×46 격자로 표본화한다. 파일은 만들지 않는다."""
+    width, height, pixels = read_png(source)
+    ys = [y for y, row in enumerate(pixels) if sum(p[3] >= 224 for p in row) >= 20]
+    xs = [x for x in range(width) if sum(pixels[y][x][3] >= 224 for y in ys) >= 20]
+    crop = min(xs), min(ys), max(xs) + 1, max(ys) + 1
+    x0, y0, x1, y1 = crop
+    ramp = [rgba(c) for c in V3_RAMPS['yut']]
+    seed = []
+    for y in range(46):
+        row = []
+        for x in range(48):
+            sx = min(x1 - 1, x0 + int((x + .5) * (x1 - x0) / 48))
+            sy = min(y1 - 1, y0 + int((y + .5) * (y1 - y0) / 46))
+            samples = [pixels[yy][xx] for yy in range(max(y0, sy - 2), min(y1, sy + 3))
+                       for xx in range(max(x0, sx - 2), min(x1, sx + 3))]
+            solid = [p for p in samples if p[3] >= 224]
+            tones = [nearest(p, ramp) for p in solid]
+            row.append(max(set(tones), key=tones.count) if len(solid) * 2 >= len(samples) else -1)
+        seed.append(row)
+    return seed, [width, height], list(crop)
+
+
+def v3_zone(kind):
+    zone = blank(56, 18)
+    for y in range(18):
+        inset = (3, 1, 0)[min(17 - y, 2)]
+        for x in range(4 + inset, 52 - inset):
+            zone[y][x] = rgba(V3_RAMPS[kind][0])
+    return zone
+
+
+def v3_frames(seed, kind, tier):
+    above = V3_ABOVE[tier]
+    ramp = [rgba(c) for c in V3_RAMPS[kind]]
+    profiles = []
+    for lo, hi in ((0, 16), (16, 32), (32, 48)):
+        profile = []
+        for row in seed[:29]:
+            xs = [x for x in range(lo, hi) if row[x] >= 0]
+            if len(xs) >= 2:
+                profile.append((min(xs), max(xs)))
+        if not profile:
+            raise ValueError('생성 원화에서 세 개의 넓은 혀를 찾지 못했습니다.')
+        profiles.append(profile)
+    output = []
+    for frame in range(8 if tier else 1):
+        image = blank(56, above + 18)
+        # 숫자 영역의 윗변에는 둥근 모서리를 만들지 않는다.
+        paste(image, v3_zone(kind), 0, above)
+        for x in range(4, 52):
+            top = (1, 0, 1, 2, 1, 0)[min(5, (x - 4) // 8)] if not tier else above - 3 - ((x - 4) // 8 + frame // 2) % 3
+            for y in range(max(0, top), above):
+                image[y][x] = ramp[0]
+        if tier:
+            for lobe, profile in enumerate(profiles):
+                phase = (frame + TIP_PHASES[lobe]) % 8
+                top = (2, 0, 1)[lobe] + TIP_DY[phase] + 2
+                tip = V3_CENTERS[lobe] + TIP_DX[phase]
+                lo, hi = V3_WINDOWS[lobe]
+                source_tip = sum(profile[0]) / 2 + 4
+                previous = None
+                for y in range(top, above):
+                    depth = (y - top) / max(1, above - 1 - top)
+                    left, right = profile[round(depth * (len(profile) - 1))]
+                    center = round(4 + (left + right) / 2 + (tip - source_tip) * (1 - depth))
+                    width = max(5, right - left + 1)
+                    if y <= top + 1:
+                        center, width = tip, 3
+                    elif previous:
+                        old_center = (previous[0] + previous[1]) // 2
+                        center = min(old_center + 1, max(old_center - 1, center))
+                        width = min(width, previous[1] - previous[0] + 3)
+                    left, right = max(lo, center - width // 2), min(hi - 1, center + (width - 1) // 2)
+                    if previous:
+                        left, right = min(left, previous[1] - 1), max(right, previous[0] + 1)
+                    left, right = max(lo, left), min(hi - 1, right)
+                    if right - left < 2:
+                        left = min(max(lo, center - 1), hi - 3)
+                        right = left + 2
+                    for x in range(left, right + 1):
+                        # 각 혀의 위쪽만 밝힌다. 색 경계도 굽혀 가로 띠를 피한다.
+                        bend = .055 * ((x - left) // 3 % 3 - 1)
+                        tone = 2 if depth < .25 + bend else 1 if depth < .64 + bend else 0
+                        if not image[y][x][3] or tone > nearest(image[y][x], ramp):
+                            image[y][x] = ramp[tone]
+                    previous = left, right
+            # 몸체 옆에서도 같은 색 덩어리가 솟는다. 숫자 영역 아래로는 침범하지 않는다.
+            for side, phase in ((0, frame), (1, (frame + 4) % 8)):
+                reach = (2, 3, 4, 5, 5, 4, 3, 2)[phase]
+                for y in range(above - reach, above):
+                    inset = 0 if y < above - 2 else 2
+                    x0, x1 = (2 + inset, 7) if side == 0 else (49, 54 - inset)
+                    for x in range(x0, x1):
+                        image[y][x] = ramp[0]
+        # 실루엣을 보존하면서 색 경계의 고립된 한 픽셀만 이웃 면에 합친다.
+        for _ in range(3):
+            changes = []
+            for y in range(above):
+                for x, color in enumerate(image[y]):
+                    neighbors = [image[yy][xx] for xx, yy in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))
+                                 if 0 <= xx < 56 and 0 <= yy < len(image) and image[yy][xx][3]]
+                    if color[3] and color not in neighbors and neighbors:
+                        replacement = max(ramp, key=lambda p: (neighbors.count(p), -ramp.index(p)))
+                        changes.append((x, y, replacement))
+            for x, y, color in changes:
+                image[y][x] = color
+        output.append(image)
+    return output
+
+
+def v3_text(image, text, x0, y0, scale=1, color=None):
+    color = rgba('#F6EEDC') if color is None else color
+    for letter in text:
+        for y, row in enumerate(V3_FONT[letter]):
+            for x, value in enumerate(row):
+                if value == '1':
+                    for dy in range(scale):
+                        for dx in range(scale):
+                            image[y0 + y * scale + dy][x0 + x * scale + dx] = color
+        x0 += 4 * scale
+
+
+def v3_review(animations):
+    sheet = blank(32 + 8 * 60 + 4, 8 * 61 + 14, DARK)
+    for column in range(8):
+        v3_text(sheet, str(column), 32 + column * 60 + 26, 3)
+    for row, (kind, tier, animation) in enumerate(animations):
+        y0 = 14 + row * 61
+        v3_text(sheet, kind, 2, y0 + 28)
+        v3_text(sheet, 't' + str(tier), 2, y0 + 36)
+        for column in range(8):
+            image = [line[:] for line in animation[column % len(animation)]]
+            top = len(image) - 18
+            ink = DARK if kind == 'cell' else rgba('#F6EEDC')
+            v3_text(image, '128', 9, top + 4, 2, ink)
+            v3_text(image, 'x3', 36, top + 7, color=ink)
+            paste(sheet, image, 32 + column * 60, y0 + 48 - len(image))
+    save(REVIEW / 'scorebox-v2-sheet.png',
+         [[p for p in row for _ in range(3)] for row in sheet for _ in range(3)])
+
+
+def v3_audit():
+    palette = {rgba(c)[:3] for c in json.loads((ASSETS / 'palette.json').read_text(encoding='utf-8-sig'))['colors']}
+    result = {}
+    for kind in V3_RAMPS:
+        _, _, reference = read_png(ASSETS / f'scorebox-{kind}-t0.png')
+        zone = reference[-18:]
+        for tier, above in enumerate(V3_ABOVE):
+            name = f'scorebox-{kind}-t{tier}.png'
+            width, height, sheet = read_png(ASSETS / name)
+            count = 8 if tier else 1
+            if (width, height) != (56 * count, above + 18):
+                raise ValueError(name + ': 프레임 크기 불일치')
+            animation = [[line[i * 56:(i + 1) * 56] for line in sheet] for i in range(count)]
+            details = []
+            for index, image in enumerate(animation):
+                tips, caps = [], []
+                if tier:
+                    for lo, hi in V3_WINDOWS:
+                        y = next(y for y in range(above) if any(p[3] for p in image[y][lo:hi]))
+                        xs = [x for x in range(lo, hi) if image[y][x][3]]
+                        tips.append([(min(xs) + max(xs)) / 2, y])
+                        caps.append(len(xs))
+                mismatches = [sum(p != q for p, q in zip(line, ref)) for line, ref in zip(image[-18:], zone)]
+                # 숫자 영역 바로 위 3행과 첫 숫자 행의 폭 48px 전체를 실제 PNG에서 확인한다.
+                seam_gaps = sum(not image[y][x][3] or image[y][x][:3] == DARK[:3]
+                                for y in range(above - min(3, above), above + 1) for x in range(4, 52)) if tier else 0
+                thin = []
+                for y, line in enumerate(image):
+                    start = None
+                    for x, p in enumerate(line + [CLEAR]):
+                        if p[3] and start is None:
+                            start = x
+                        elif not p[3] and start is not None:
+                            if x - start < 3:
+                                thin.append([start, y, x - start])
+                            start = None
+                specks = sum(color[3] and not any(0 <= xx < 56 and 0 <= yy < height and image[yy][xx] == color
+                             for xx, yy in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)))
+                             for y, line in enumerate(image) for x, color in enumerate(line))
+                details.append({'frame': index, 'number_zone_row_differing_pixels': mismatches,
+                                'number_zone_differing_pixels': sum(mismatches),
+                                'seam_transparent_or_background_pixels': seam_gaps,
+                                'opaque_components': component_count(image), 'thin_runs_under_3px': thin,
+                                'isolated_single_color_pixels': specks,
+                                'side_cell_boundary_touch_pixels': sum(bool(line[x][3]) for line in image for x in (0, 55)),
+                                'bottom_y': max(y for y, line in enumerate(image) if any(p[3] for p in line)),
+                                'tip_centers_px': tips, 'tip_cap_widths_px': caps,
+                                'fire_height_above_number_zone_px': above - min(t[1] for t in tips) if tier else 0})
+            changed = [sum(p != q for a, b in zip(animation[i], animation[(i + 1) % count]) for p, q in zip(a, b))
+                       for i in range(count)]
+            result[name] = {**metrics(sheet, palette), 'frame_size': [56, height], 'sheet_size': [width, height],
+                            'frame_count': count, 'frames': details,
+                            'unique_frames': len({bytes(v for line in f for p in line for v in p) for f in animation}),
+                            'adjacent_changed_pixels_including_7_to_0': changed,
+                            'tip_motion_px_including_7_to_0': [[round(math.dist(details[i]['tip_centers_px'][lobe],
+                                details[(i + 1) % count]['tip_centers_px'][lobe]), 4) for i in range(count)]
+                                for lobe in range(3)] if tier else [],
+                            'number_zone_sha256': hashlib.sha256(bytes(v for line in zone for p in line for v in p)).hexdigest()}
+    _, _, review = read_png(REVIEW / 'scorebox-v2-sheet.png')
+    result['scorebox-v2-sheet.png'] = metrics(review, palette)
+    return result
+
+
+def main_v3():
+    parser = argparse.ArgumentParser(description='v3 불타는 상자: 지정한 8종과 검수 자료만 제작')
+    parser.add_argument('--source', type=Path)
+    parser.add_argument('--prompt', type=str)
+    parser.add_argument('--audit-only', action='store_true')
+    args = parser.parse_args()
+    if args.audit_only:
+        print(json.dumps(v3_audit(), ensure_ascii=False, indent=2))
+        return
+    data = json.loads(MANIFEST.read_text(encoding='utf-8-sig'))
+    if args.source:
+        seed, size, crop = v3_seed(args.source)
+        block = {'revision': '3', 'source_path': str(args.source), 'source_size': size,
+                 'source_sha256': hashlib.sha256(args.source.read_bytes()).hexdigest(),
+                 'source_crop_xyxy': crop, 'native_seed_indices': seed, 'native_seed_size': [48, 46],
+                 'generation_prompt': args.prompt, 'reference_images': ['run-test/assets/yut-card-back.png'],
+                 'reference_1_policy': 'concept only; never copied into repository or used as sprite source',
+                 'generator': 'built-in image_gen; image-derived silhouette profiles; deterministic native animation and palette recolor',
+                 'routing': {'sprite_gen': 'not configured in project', 'pixeloe': 'not installed',
+                             'pixelfx': 'not installed', 'ffmpeg': 'not installed',
+                             'selected': 'existing flame_sheet_tools.py; generated source profiles; no external motion model'},
+                 'transparent_background': True, 'postprocess_randomness': False}
+    else:
+        block = data['scorebox_v3']
+        seed = block['native_seed_indices']
+    animations, entries = [], {}
+    for kind in V3_RAMPS:
+        for tier, above in enumerate(V3_ABOVE):
+            animation = v3_frames(seed, kind, tier)
+            name = f'scorebox-{kind}-t{tier}.png'
+            save(ASSETS / name, [sum(lines, []) for lines in zip(*animation)])
+            animations.append((kind, tier, animation))
+            entries[name] = {'frame_size': [56, above + 18], 'frame_count': len(animation),
+                             'columns': len(animation), 'rows': 1, 'sheet_size': [56 * len(animation), above + 18],
+                             'number_zone_xywh_top_left': [4, above, 48, 18],
+                             'pivot_bottom_left_px': [28, 0], 'fps': 8 if tier else 0, 'loop': bool(tier),
+                             'filter': 'nearest', 'display_scale': 3, 'colors': list(V3_RAMPS[kind]),
+                             'sha256': hashlib.sha256((ASSETS / name).read_bytes()).hexdigest()}
+    v3_review(animations)
+    acceptance = v3_audit()
+    block.update({'entries': entries, 'acceptance': acceptance,
+                  'number_zone_identity_scope': 'per kind; all bottom 18 RGBA rows including transparent side margins and bottom corners versus t0, all frames and tiers',
+                  'tip_dx': TIP_DX, 'tip_dy': TIP_DY, 'tip_phases': TIP_PHASES,
+                  'tip_measurement_windows_x': V3_WINDOWS,
+                  'review': {'path': 'docs/art-review/scorebox-v2-sheet.png', 'scale': 3, 'filter': 'nearest',
+                             'columns': list(range(8)), 'row_order': [f'{kind}-t{tier}' for kind in V3_RAMPS for tier in range(4)],
+                             't0_repeated_for_review_only': True, 'sample_text': ['128', 'x3'],
+                             'bitmap_font': 'inline original 3x5 bitmap; 128 at 2x, x3 at 1x native',
+                             'sample_text_in_assets': False},
+                  'postprocess_script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                  'game_launched': False, 'build_run': False, 'playback_checked': False})
+    data['active_scorebox_revision'] = 'scorebox_v3'
+    data['scorebox_v3'] = block
+    MANIFEST.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8-sig')
+    notes = '\n\n## v3 불타는 상자\n\n'
+    notes += ('이 절과 manifest의 scorebox_v3가 현재 일체형 8종의 규격이다. 이전 절·manifest 블록은 제작 이력이다. '
+              '상자를 먼저 닫고 불꽃을 얹는 방식 대신, 몸체의 같은 청록/주황 덩어리가 위로 갈라져 불꽃이 되게 했다. '
+              '윗모서리·윗변·뚜껑·테두리는 없다. 각 혀의 아래는 몸체색, 중간은 민트/금색, 위 끝은 연민트/크림이며 색 경계도 굽는다. '
+              '양옆 윤곽도 몸체에서 솟고 흔들린다.\n\n'
+              '폭 56px, 숫자 영역은 맨 아래 18행의 x=4..51(48px)이다. 아래 모서리만 부드럽게 꺾인다. '
+              '영역 RGBA 전체(투명 여백 포함)를 종류별 t0와 비교한다. 종류 간에는 의도한 색 차이가 있다. '
+              't0는 몸체색의 완만한 물결 1프레임이다. t1~t3는 각 8프레임이다.\n\n'
+              '내장 imagegen 원화의 실루엣을 48×46으로 표본화해 세 혀의 행별 폭과 굽은 중심을 추출했다. '
+              '프로필 재표본화, 최소 3px 끝 폭 보강, 3색 정리, 고정 숫자 영역, 정수 위상 변형은 지정한 스크립트로 수행했다. '
+              '원화·SHA256·crop·seed·최종 프롬프트는 manifest에 있다. 첨부 1은 개념만 참고했으며 저장소에 복사하지 않았다. '
+              '스타일 입력은 yut-card-back.png다. PixelOE·pixelfx·ffmpeg는 없고 프로젝트에 sprite-gen 경로가 없어 기존 도구를 썼다. '
+              '외부 동작 모델 출력이 아니다. 새 의존성은 없다.\n\n'
+              '| 종류/티어 | 프레임 | 개수 | 실제 최고 높이 0..7 | 숫자 영역 차이 px | 접합 틈 px | 팔레트 밖 | 반투명 |\n'
+              '|---|---|---:|---|---:|---:|---:|---:|\n')
+    for name, item in acceptance.items():
+        if 'frames' not in item:
+            continue
+        frames_data = item['frames']
+        heights = ','.join(str(f['fire_height_above_number_zone_px']) for f in frames_data)
+        notes += (f"| {name} | {item['frame_size'][0]}×{item['frame_size'][1]} | {item['frame_count']} | {heights} | "
+                  f"{sum(f['number_zone_differing_pixels'] for f in frames_data)} | "
+                  f"{sum(f['seam_transparent_or_background_pixels'] for f in frames_data)} | "
+                  f"{item['off_palette_count']} | {item['semi_transparent_count']} |\n")
+    notes += ('\n접합 검사는 t1~t3의 숫자 영역 직전 3행과 첫 숫자 행의 48px 폭에서 투명 또는 배경색 #0E101A 픽셀을 센다. t0는 접합 검사 대상이 아니다. '
+              '전체 연결 성분·3px 미만 가는 가로 덩어리·셀 좌우 접촉·프레임별 끝 좌표와 끝 폭·모든 전환량은 manifest의 acceptance에 기록했다. '
+              '색 경계의 고립된 단일 픽셀도 이웃 면에 합치고 개수를 기록한다. '
+              'PNG에서 실제 끝 중심을 읽고 인접 프레임 유클리드 거리를 계산한다. 순서는 0→1,1→2,2→3,3→4,4→5,5→6,6→7,7→0이다.\n\n')
+    for tier in (1, 2, 3):
+        item = acceptance[f'scorebox-yut-t{tier}.png']
+        notes += f"- t{tier} 왼쪽/중앙/오른쪽 끝 이동(px): " + ' / '.join(','.join(map(str, values)) for values in item['tip_motion_px_including_7_to_0']) + '\n'
+    notes += ('\n검수 시트는 3배 nearest이며 위에서 윷 t0~t3, 칸 t0~t3, 열은 0~7이다. '
+              '숫자 128(비트맵 2배, 높이 10px)과 x3(높이 5px)는 검수 시트에만 그렸다. '
+              't0는 비교용으로만 8회 배치했다. 자산 PNG에는 문자·숫자가 없다. '
+              '7과 0의 끝 좌표 및 전환량을 함께 비교했다. 정적 PNG 수치 확인은 실제 속도에서의 루프 판정과 구분한다.\n\n'
+              'Pico2D 전달: 열 1(t0)/8(t1~t3), 행 1, 아래 중앙 피벗 (28,0), nearest, 표시 3배, 8fps 반복. '
+              '프레임 크기는 위 표의 H를 써서 clip_draw(frame*56,0,56,H)로 읽는다. '
+              '사용자 재생 확인: t1~t3를 8fps로 반복하고 마지막 7→0 전환, 양옆 흔들림, t0~t3 전환 시 숫자 고정을 확인한다. '
+              '게임 실행·빌드·재생 테스트는 사용자에게 맡겼다. '
+              '`python -B run-test/flame_sheet_tools.py --audit-only`는 PNG 수치 재확인용이다. '
+              '기본 실행은 manifest의 seed에서 지정한 파일만 재생성한다.\n\n'
+              'Git과 게임은 실행하지 않았다. 기존 분리형 자산과 다른 작업자 파일은 건드리지 않았다. '
+              '새 임시 파일은 없다. 생성 원화는 imagegen 기본 경로에 보존한다. 텍스트·스크립트는 UTF-8 BOM이다.\n')
+    path = REVIEW / 'flame-v2.md'
+    marker = '\n\n## v3 불타는 상자\n'.encode('utf-8')
+    previous_notes = path.read_bytes().partition(marker)[0]
+    path.write_bytes(previous_notes + notes.encode('utf-8'))
+    print(json.dumps({name: {key: value for key, value in item.items() if key != 'frames'}
+                      for name, item in acceptance.items()}, ensure_ascii=False, indent=2))
+
+
 if __name__ == '__main__':
-    main_v22()
+    main_v3()
