@@ -218,6 +218,38 @@ class App:
         self.ui_art[filename] = None
         return None
 
+    def draw_ui_cell(self, filename, column, row, columns, rows, x, y, w, h):
+        image = self.load_ui_asset(filename)
+        if image is None or not hasattr(image, 'clip_draw') or image.w < columns or image.h < rows:
+            return False
+        cw, ch = image.w // columns, image.h // rows
+        image.clip_draw(column * cw, image.h - (row + 1) * ch, cw, ch,
+                        round(x), round(y), round(w), round(h))
+        return True
+
+    def draw_board_piece(self, unit, x, y, selected=False, hot=False, clip='idle', progress=0):
+        carrier = self.game.carrier(unit)
+        count = len(unit['ids'])
+        row = (1, 2, 0, 3)[carrier % 4]  # A..D: mint, sky, gold, red.
+        column = min(5, count + 1) if count > 1 else 2 if selected else 1 if hot else 0
+        if not self.draw_ui_cell('pieces-disc-v2.png', column, row, 6, 4, x, y, 28, 28):
+            if not self.sprite_frame(('pawn', 'scout', 'trailScout', 'pawn')[carrier % 4], clip, x, y, 28, progress):
+                self.box(x - 10, y - 10, 20, 20, (GREEN, BLUE, GOLD, RED)[carrier % 4])
+        if selected or hot:
+            self.draw_ui_img('fx-piece-selected.png' if selected else 'fx-piece-hover.png', x - 14, y - 14, 28, 28)
+
+    def draw_enemy_portrait(self, kind, x, y, size, clip='idle', progress=0):
+        if not self.draw_ui_img(f'enemy-{kind}-portrait.png', x - size / 2, y - size / 2, size, size):
+            if not self.sprite_frame(kind, clip, x, y, size, progress):
+                self.box(x - size / 3, y - size / 3, size * 2 / 3, size * 2 / 3, RED, False)
+
+    def draw_route_segment(self, route, ax, ay, bx, by):
+        dx, dy = bx - ax, by - ay
+        column = 0 if not dy else 1 if not dx else 2 if dx * dy < 0 else 3
+        return self.draw_ui_cell(f'route-{route}-segments.png', column, 0, 4, 1,
+                                 (ax + bx) / 2, (ay + by) / 2,
+                                 max(8, abs(dx)), max(8, abs(dy)))
+
     def load_card_back(self):
         if self.card_back is not None or not getattr(self, 'p', None):
             return self.card_back
@@ -245,7 +277,7 @@ class App:
             self.buttons.append((x, y - 22, w + 6, h + 22, self.primary))
 
     def toggle_map(self):
-        self.map_overview = not self.map_overview
+        self.map_overview = True
 
     def label_pos(self, pos):
         fixed = {None: '출발 대기', '0': '출발', 'J': '귀환', 'C': '중앙 C', 'G': '완주 관문', 'END': '완주', 'back': '직전 칸'}
@@ -1189,7 +1221,7 @@ class App:
         if pos in obstacles:
             return 'tile-blocked-v2.png', (110, 126, 134), 1.05
         if kind == 'start':
-            return 'tile-special-v2.png', GREEN, 1.18
+            return 'tile-start-v2.png', GREEN, 1.18
         if pos == 'C':
             return 'tile-center-v2.png', GOLD, 1.24
         if kind == 'gate':
@@ -1200,6 +1232,10 @@ class App:
             return 'tile-event-v2.png', GOLD, 1.08
         if pos in loss_nodes:
             return 'tile-hazard-v2.png', (224, 96, 86), 1.02
+        if kind == 'extra':
+            return 'tile-extra-v2.png', GREEN, 1.08
+        if node['branch']:
+            return 'tile-branch-v2.png', GOLD, 1.14
         if kind == 'extra' and 'fast' in routes:
             return 'tile-shortcut-v2.png', CORAL, 1.08
         if kind == 'extra' and 'detour' in routes:
@@ -1232,7 +1268,7 @@ class App:
         now_t = time.monotonic()
         active = self.game.active()
         hover_node = hit_test(geometry, *self.mouse) if 'board' in layers else None
-        outer, fast, detour = (163, 179, 196), (216, 182, 106), (89, 175, 165)
+        outer, fast, detour = BLUE, GREEN, GOLD
 
         def stroke(ax, ay, bx, by, color, width=2):
             length = math.hypot(bx - ax, by - ay)
@@ -1292,13 +1328,14 @@ class App:
                 length = math.hypot(bx - ax, by - ay)
                 dx, dy = (bx - ax) / length, (by - ay) / length
                 color = {'outer': outer, 'fast': fast, 'detour': detour}[edge['route']]
-                if edge['route'] == 'detour':
+                route_art = self.draw_route_segment(edge['route'], ax, ay, bx, by)
+                if not route_art and edge['route'] == 'detour':
                     for start in range(0, math.ceil(length), 12):
                         stop = min(start + 8, length)
                         stroke(ax + start * dx, ay + start * dy, ax + stop * dx, ay + stop * dy, color, 4)
-                else:
+                elif not route_art:
                     stroke(ax, ay, bx, by, color, 4)
-                if edge['route'] == 'fast':
+                if not route_art and edge['route'] == 'fast':
                     mx, my = (ax + bx) / 2, (ay + by) / 2
                     for offset in (-3, 3):
                         cx, cy = mx + offset * dx, my + offset * dy
@@ -1318,29 +1355,30 @@ class App:
                 x, y = marker['center']
                 radius, kind = marker['radius'], marker['kind']
                 tile_file, _, _ = self._board_tile_asset(dict(marker, id=pos), obstacles, loss_nodes, special_nodes)
-                self.draw_ui_img(tile_file, x - 14, y - 14, 28, 28)
+                tile_art = self.draw_ui_img(tile_file, x - 14, y - 14, 28, 28)
                 color = GREEN if kind == 'start' else GOLD if kind in ('gate', 'finish', 'special') else outer
                 arc(x, y, radius - 1, color, width=2)
-                if kind == 'start':
-                    stroke(x - 6, y - 3, x - 6, y + 10, GREEN)
-                    polygon(x - 1, y + 6, 5, 3, GREEN)
-                elif kind == 'gate':
-                    self.box(x - 7, y - 2, 14, 13, GOLD, False)
-                    self.box(x - 4, y - 2, 8, 9, GOLD, False)
-                    arc(x, y, radius - 4, GOLD)
-                elif kind == 'finish':
-                    arc(x, y, radius - 5, GOLD)
-                    stroke(x - 7, y + 3, x - 2, y - 1, GREEN)
-                    stroke(x - 2, y - 1, x + 7, y + 8, GREEN)
-                elif kind == 'special':
-                    polygon(x, y + 3, 10, 4, GOLD, math.pi / 2)
-                elif kind == 'extra':
-                    polygon(x, y, radius - 4, 6, fast if 'fast' in marker['routes'] else detour)
-                if marker['branch']:
-                    arc(x, y, radius - 4, GOLD)
-                    stroke(x, y + 7, x, y + 11, GOLD)
-                    stroke(x, y + 11, x - 4, y + 14, GOLD)
-                    stroke(x, y + 11, x + 4, y + 14, GOLD)
+                if not tile_art:
+                    if kind == 'start':
+                        stroke(x - 6, y - 3, x - 6, y + 10, GREEN)
+                        polygon(x - 1, y + 6, 5, 3, GREEN)
+                    elif kind == 'gate':
+                        self.box(x - 7, y - 2, 14, 13, GOLD, False)
+                        self.box(x - 4, y - 2, 8, 9, GOLD, False)
+                        arc(x, y, radius - 4, GOLD)
+                    elif kind == 'finish':
+                        arc(x, y, radius - 5, GOLD)
+                        stroke(x - 7, y + 3, x - 2, y - 1, GREEN)
+                        stroke(x - 2, y - 1, x + 7, y + 8, GREEN)
+                    elif kind == 'special':
+                        polygon(x, y + 3, 10, 4, GOLD, math.pi / 2)
+                    elif kind == 'extra':
+                        polygon(x, y, radius - 4, 6, fast if 'fast' in marker['routes'] else detour)
+                    if marker['branch']:
+                        arc(x, y, radius - 4, GOLD)
+                        stroke(x, y + 7, x, y + 11, GOLD)
+                        stroke(x, y + 11, x - 4, y + 14, GOLD)
+                        stroke(x, y + 11, x + 4, y + 14, GOLD)
                 label(x, y - 8 if kind != 'normal' else y, pos)
                 if pos in loss_nodes:
                     stroke(x + 5, y + 7, x + 12, y + 7, CORAL)
@@ -1371,7 +1409,10 @@ class App:
                     clip = 'hit' if action['side'] == 'player' else 'attack'
                 if hover_node == guard['pos'] or clip != 'idle':
                     self.draw_ui_img('fx-aura-enemy.png', x - 16, y - 16, 32, 32)
-                self.sprite_frame(guard['kind'], clip, x, y - 2, 28, progress if clip != 'idle' else 0 if self.reduced else now_t % 1)
+                idle_frame = 0 if self.reduced else int(now_t * 2) % 2
+                if clip != 'idle' or not self.draw_ui_cell(f"enemy-{guard['kind']}-idle.png", idle_frame, 0, 2, 1, x, y - 2, 28, 28):
+                    if not self.sprite_frame(guard['kind'], clip, x, y - 2, 28, progress if clip != 'idle' else 0 if self.reduced else now_t % 1):
+                        polygon(x, y, 12, 4, RED)
                 hp = guard['hp']
                 if action.get('type') == 'strike' and action['side'] == 'player' and action['id'] == guard['id'] and not self.reduced:
                     hp = round(action['before'] + (action['after'] - action['before']) * progress)
@@ -1387,7 +1428,8 @@ class App:
                     aura = 'fx-aura-stack.png' if len(unit['ids']) >= 2 else 'fx-aura-ally.png'
                     self.draw_ui_img(aura, x - 16, y - 16, 32, 32)
                     arc(x, y, 15, GOLD if selected else GREEN)
-                self.sprite_frame('pawn', clip, x, y - 2, 28, progress if clip != 'idle' else 0)
+                hot = math.hypot(self.mouse[0] - x, self.mouse[1] - y) <= 18
+                self.draw_board_piece(unit, x, y - 2, selected, hot, clip, progress if clip != 'idle' else 0)
                 name = ''.join('ABCD'[i] for i in unit['ids'])
                 label(x, y - 8, name, GOLD if selected else INK)
                 hp = sum(self.game.state['pieces'][i]['hp'] for i in unit['ids'])
@@ -1415,9 +1457,12 @@ class App:
                 target_pos = projection['arrival'] if dest == 'back' else dest
                 x, y = marks[target_pos]['center']
                 radius = marks[target_pos]['radius']
-                for angle in (0, 90, 180, 270):
-                    arc(x, y, radius - 2, GREEN, angle + 12, angle + 58, 2)
-                arc(x, y + radius - 4, 1, GREEN, width=2)
+                frame = 0 if self.reduced else int(now_t * 2) % 2
+                if not self.draw_ui_cell('tile-candidate-ring-v2.png', frame, 0, 2, 1, x, y, 2 * radius + 8, 2 * radius + 8):
+                    if not self.draw_ui_img('fx-dest-ring.png', x - radius, y - radius, 2 * radius, 2 * radius):
+                        for angle in (0, 90, 180, 270):
+                            arc(x, y, radius - 2, GREEN, angle + 12, angle + 58, 2)
+                        arc(x, y + radius - 4, 1, GREEN, width=2)
                 if self.key_route == dest:
                     arc(x, y, radius - 5, GOLD)
                     arc(x, y, radius - 7, GOLD)
@@ -2034,7 +2079,7 @@ class App:
                 border = (107, 196, 245)
             elif hot:
                 border = GOLD
-            if not is_joker and self.draw_ui_img('ui-yut-card.png', x, cy_card, width, height):
+            if self.draw_ui_img('ui-card-surface.png', x, cy_card, width, height) or (not is_joker and self.draw_ui_img('ui-yut-card.png', x, cy_card, width, height)):
                 self.box(x, cy_card, width, height, border, False)
             else:
                 self.box(x, cy_card, width, height, fill)
@@ -2291,7 +2336,7 @@ class App:
             if not self.draw_ui_img('ui-hand-tray.png', 24, 16, 1232, 256):
                 self.panel_box(24, 16, 1232, 256, (16, 31, 30), (74, 108, 98), (38, 64, 58))
             self.text(46, 254, f"도착점 선택 · {hand['name']} (상한 {lim}칸 · 후보 {len(options)}곳)", GOLD, bold=True)
-            self.text_right(1240, 254, '지도에서 빛나는 칸을 누르거나 아래 후보를 선택하세요 (M: 확대·축소)', MUTED, max_w=640)
+            self.text_right(1240, 254, '전체 지도에서 빛나는 칸을 누르거나 아래 후보를 선택하세요', MUTED, max_w=640)
             projection = self.preview_route(selected_dest)
             can_stack = lambda pos: pos not in (None, 'END') and any(other['id'] != active['id'] and g.same(other['pos'], pos) for other in g.living())
             stacks_now = can_stack(projection['arrival'])
@@ -2515,7 +2560,7 @@ class App:
             self.draw_ui_img('ui-round-ready.png' if available else 'ui-round-quiet.png', x, 294, 348, 422 if available else 380)
             self.text(x + 31, 682 if available else 642, f"{card['id']}  {types[card['type']]}", accent, bold=True)
             if available:
-                self.sprite_frame(sprites[card['type']], 'idle', x + 174, 597, 82)
+                self.draw_enemy_portrait(sprites[card['type']], x + 174, 597, 82)
             else:
                 self.draw_ui_img('tile-finish-v2.png' if card['done'] else 'lock-seal.png', x + 149, 551, 50, 50)
             self.lines(x + 24, 539, card['map_name'], color=INK if available else MUTED, max_w=300, line_h=22, max_lines=2)
@@ -3131,11 +3176,15 @@ class App:
         kinds = {'stick': '윷', 'deckTrait': '덱 특성', 'pieceTrait': '말 특성', 'charm': '부적'}
         sprite_keys = {'deckTrait': 'deck', 'pieceTrait': 'pawn', 'charm': 'fortune'}
         accents = {'stick': INK, 'deckTrait': BLUE, 'pieceTrait': GREEN, 'charm': GOLD}
+        self.draw_ui_img('ui-shop-counter.png', 78, 340, 1128, 400)
         for slot, offer in enumerate(s['shop'][:3]):
             x = 96 + slot * 370
             product = g.product(offer)
             enabled, reason, where, note, cost = self._shop_offer_status(offer)
-            self.draw_ui_img('ui-shelf-card.png', x, 350, 342, 398)
+            self.draw_ui_img('ui-shop-slot.png', x - 4, 346, 350, 406)
+            if not self.draw_ui_img('ui-card-surface.png', x + 8, 358, 326, 382):
+                if not self.draw_ui_img('ui-shelf-card.png', x + 8, 358, 326, 382):
+                    self.box(x + 8, 358, 326, 382, DARK_INK)
             kind = offer['kind']
             accent = accents[kind]
             self.box(x + 26, 733, 290, 2, accent)
@@ -3236,7 +3285,7 @@ class App:
         # Right fighter (Enemy)
         self.box(748, 506, 264, 146, (56, 22, 26))
         self.box(748, 506, 264, 146, (255, 142, 120) if e_strike else RED, False)
-        self.sprite_frame(bv['enemy_kind'], e_clip, 880 + e_dx, 604, 72, progress)
+        self.draw_enemy_portrait(bv['enemy_kind'], 880 + e_dx, 604, 72, e_clip, progress)
         self.text_center(880, 554, bv['enemy_name'], INK, big=True, max_w=240)
         self.text_center(880, 532, f"HP {e_hp} / {bv['enemy_max']}", RED, bold=True)
         self.box(764, 513, 232, 9, (78, 36, 40))
@@ -3282,10 +3331,27 @@ class App:
             self.text_in_box(cx, y, w_s, 22, lbl, fg, small=True, pad=4)
             cx += w_s + 8
 
+    def draw_score_digits(self, x, y, w, h, value, color):
+        image = self._cached_text_image(self._get_font(hero=True), value, color)
+        if image is not None:
+            img, tw, th = image
+            scale = min(1., (w - 32) / max(1, tw), (h - 28) / max(1, th))
+            img.draw(round(x + w / 2), round(y + h / 2), max(1, round(tw * scale)), max(1, round(th * scale)))
+        else:
+            self.text_center(x + w / 2, y + h / 2, value, color, hero=True)
+
     def _draw_flame_box(self, color_kind, tier, bx, by, bw, bh, now_t, fps_list, phase_offset=0.0, flare=0):
         """Render tier 0 static score box or tier 1..3 full-box 4-frame animated flame loop."""
         base_file = f'ui-score-{color_kind}.png'
         if tier > 0:
+            full = self.load_ui_asset(f'flame-box-{color_kind}-{tier}.png')
+            if full is not None and hasattr(full, 'clip_draw') and full.w >= 4 and full.h > 0:
+                fw, fh = full.w // 4, full.h
+                frame = 0 if self.reduced else int((now_t * fps_list[tier] + phase_offset) % 4)
+                # v2 places the 104x66 body at (20,16) in each 144x98 cell.
+                full.clip_draw(frame * fw, 0, fw, fh, round(bx + bw / 2), round(by + bh / 2),
+                               round(bw * 144 / 104 + 2 * flare), round(bh * 98 / 66 + 2 * flare))
+                return
             overlay = self.load_ui_asset(f'flame-overlay-{color_kind}-{tier}.png')
             if overlay is not None and hasattr(overlay, 'clip_draw'):
                 edge = BLUE if color_kind == 'blue' else CORAL
@@ -3441,10 +3507,10 @@ class App:
         self.text_in_box(184, 673, 118, 22, c_name, c_ink, small=True, pad=5)
         # Score box numbers & multiplication sign drawn LAST
         self.text_center(bx + bw / 2, by + bh - 14, '기본점수', INK, small=True, max_w=bw - 8)
-        self.text_center(bx + bw / 2, by + 23, f"{show_n:,}", BLUE, hero=True, max_w=bw - 10)
+        self.draw_score_digits(bx, by, bw, bh, f"{show_n:,}", BLUE)
         self.text_center(171, 618, '×', MUTED, big=True)
         self.text_center(rx + rw / 2, ry + rh - 14, '배율', INK, small=True, max_w=rw - 8)
-        self.text_center(rx + rw / 2, ry + 23, f"{show_eff:g}", CORAL, hero=True, max_w=rw - 10)
+        self.draw_score_digits(rx, ry, rw, rh, f"{show_eff:g}", CORAL)
         self.box(42, 566, 258, 17, NAVY)
         self.text_center(bx + bw / 2, 575, '확정 합계' if live_val else n_parts, MUTED, small=True, max_w=bw + 8)
         self.text_center(rx + rw / 2, 575, m_sub, MUTED, small=True, max_w=rw + 8)
@@ -3611,8 +3677,7 @@ class App:
             layers = visible_layers(snapshot_layers(g, self.hover_path, fast=True), self.layers)
             self.draw_board(layers)
             self.draw_ui_img('icon-map.png', 1068, 852, 30, 30)
-            self.button(1104, 844, 152, 44, '전체 지도 [M]' if self.map_overview else '말 주변 [M]',
-                        self.toggle_map, not self.action and not self.throw_until)
+            self.text_in_box(1104, 844, 152, 44, '전체 지도', MUTED, bold=True)
             self.draw_action()
         elif phase == 'ROUND':
             self.round_picker()
