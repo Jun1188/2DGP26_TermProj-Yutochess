@@ -50,7 +50,8 @@ class FrameViewModel:
         return (
             s['revision'], s['round'], s['phase'], s['turn'], s['score'], s.get('target', 0),
             tuple(s['selected']), tuple(s.get('rolled', ())), tuple(s.get('roll_faces', ())),
-            s.get('active', 0), len(s['hand']), pending_hid,
+            tuple(s.get('locked', ())), s.get('rethrows_left', 0), s.get('rethrows_used', 0),
+            s.get('last_roll'), s.get('active', 0), len(s['hand']), pending_hid,
         )
 
     def ui_spec(self, game):

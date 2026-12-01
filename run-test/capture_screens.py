@@ -120,6 +120,9 @@ def main():
     for uid in list(g.state['hand'])[:4]:
         g.select(uid)
     shot(app, '08-play-selected')
+    g.toss()
+    g.toggle_lock(0)
+    shot(app, '08b-play-rethrow')
     g.state['score'] = g.state['target']
     g.finish_turn(False)
     shot(app, '09-reward')

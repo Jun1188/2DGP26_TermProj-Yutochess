@@ -47,22 +47,30 @@ class FeatureTests(unittest.TestCase):
 
     def test_regular_tile_positive_feedback(self):
         g = ready(scene('normal:gain')); p = g.preview('2')
-        rows = [r for r in p['state']['feedback'] if r['source'] == '일반 칸']
-        self.assertEqual([r['delta'] for r in rows], [10])
+        # 도(×1) × 한 번에(×1.5) × 일반 1칸(10) = 15
+        self.assertEqual(p['value']['cell_kind'], 'normal')
+        self.assertEqual(p['value']['cell_value'], 10)
+        self.assertEqual(p['value']['gain'], 15)
+        self.assertEqual(p['score_gain'], 15)
 
-    def test_regular_tile_negative_feedback(self):
-        g = ready(scene('normal:loss')); p = g.preview('4')
-        rows = [r for r in p['state']['feedback'] if r['source'] == '일반 칸']
-        self.assertEqual([r['delta'] for r in rows], [-5])
+    def test_special_tile_negative_score_feedback(self):
+        g = scene('tile:tax')
+        g.state['score'] = 200
+        ready(g, 'do')
+        p = g.preview('5')
+        # 도(×1) × 한 번에(×1.5) × 지름길(×1.5) × 함정(-30) = -68
+        self.assertEqual(p['value']['cell_kind'], 'special')
+        self.assertEqual(p['value']['cell_value'], -30)
+        self.assertLess(p['value']['gain'], 0)
+        self.assertEqual(p['state']['score'], 200 + p['value']['gain'])
 
     def test_all_special_tile_effects(self):
-        for kind in ['fortune', 'tax', 'well', 'haste', 'thorns']:
+        expected_scores = dict(fortune=60, tax=-30, well=20, haste=10, thorns=50)
+        for kind, expected_val in expected_scores.items():
             with self.subTest(tile=kind):
                 g = scene('tile:' + kind); p = g.state['pieces'][0]; g.place(g.active(), '5')
-                before = deepcopy(p); g.apply_tile(g.active())
-                self.assertEqual(g.state['feedback'][-1]['source'], '특수칸')
-                if kind == 'fortune': self.assertEqual(p['weight'] - before['weight'], 80)
-                if kind == 'tax': self.assertEqual(p['weight'] - before['weight'], -40)
+                before = deepcopy(p); info = g.apply_tile(g.active())
+                self.assertEqual(info['scoreValue'], expected_val)
                 if kind == 'well': self.assertEqual(p['hp'] - before['hp'], 25)
                 if kind == 'haste': self.assertEqual(p['moveBonus'], 1)
                 if kind == 'thorns': self.assertLess(p['hp'], before['hp'])
@@ -190,6 +198,7 @@ class FeatureTests(unittest.TestCase):
         for u in chosen:
             g.select(u)
         self.assertTrue(g.toss('backdo'))
+        self.assertTrue(g.confirm_toss())
         self.assertEqual(g.route_options(), ['back'])
         proj = g.preview('back')
         self.assertIsNone(proj['arrival'])
