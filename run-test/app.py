@@ -1815,9 +1815,11 @@ class App:
             self.text(560 + (shake if live_event else 0), 855 + (lift if live_event else 0),
                       f"{shown:,}", color if live_event else BLUE, bold=True, max_w=142)
             self.text(749, 887, '남은 투척 / 교체', MUTED, small=True)
-            self.text(749, 855, f"{s['tosses']} / {s['swaps']}", CORAL if s['tosses'] <= 2 else INK, bold=True)
+            tosses, swaps = s.get('tosses'), s.get('swaps')
+            low = isinstance(tosses, int) and tosses <= 2
+            self.text(749, 855, f"{'-' if tosses is None else tosses} / {'-' if swaps is None else swaps}", CORAL if low else INK, bold=True)
             self.text_right(1030, 880, '소지금', MUTED, small=True)
-            self.text_right(1030, 855, f"{s['coins']}냥", GOLD, big=True)
+            self.text_right(1030, 855, f"{s.get('coins', 0)}냥", GOLD, big=True)
             if event:
                 x = 274 if settled_event else 560
                 self.text(x, 819, f"{event['source']} {event['delta']:+,}", color, small=True, max_w=230)
@@ -1829,7 +1831,7 @@ class App:
             self.text(275, 868, '윷토체스 pico2d · ' + g.row['id'], GOLD, bold=True)
             self.text(550 + (shake if live_event else 0), 868 + (lift if live_event else 0), '보유 ' + format(shown, ','), color if live_event else GREEN, big=True)
             self.text(830 + (shake if settled_event else 0), 876 + (lift if settled_event else 0), f"완주 {settled:,} / 목표 {s['target']:,}", color if settled_event else INK, bold=True)
-            self.text(830, 850, f"투척 {s['tosses']} / 교체 {s['swaps']} / {s['coins']}냥 / 이자 {g.interest()}", MUTED, small=True)
+            self.text(830, 850, f"투척 {s.get('tosses', '-')} / 교체 {s.get('swaps', '-')} / {s.get('coins', 0)}냥 / 이자 {g.interest()}", MUTED, small=True)
 
     def draw_score_effect(self):
         event = self.score_event()

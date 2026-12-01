@@ -186,5 +186,16 @@ class ScreenFlowTests(unittest.TestCase):
         self.assertEqual(positions[1], positions[2])
 
 
+    def test_hud_draws_before_round_starts(self):
+        # 라운드 시작 전(투척·교체 값이 없는 상태)에도 HUD가 예외 없이 그려져야 한다.
+        state = self.app.game.state
+        for key in ('tosses', 'swaps'):
+            state.pop(key, None)
+        for phase in ('ROUND', 'TRAIT', 'PREP', 'SHOP'):
+            state['phase'] = phase
+            self.drawn.clear()
+            self.app.metrics()
+            self.assertIn('- / -', self.strings())
+
 if __name__ == '__main__':
     unittest.main()
