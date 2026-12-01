@@ -43,10 +43,12 @@ class ScreenFlowTests(unittest.TestCase):
             self.assertEqual(g.row['id'], round_id)
             self.clear_round(index)
             self.app.primary()
+            if round_id == '1-3':
+                break
             self.assertEqual(g.state['phase'], 'SHOP')
             self.app.shop_exit_action('다음 라운드')[1]()
             self.assertEqual(g.state['phase'], 'ROUND')
-        self.assertEqual(g.row['act'], 2)
+        self.assertEqual(g.state['phase'], 'DEMO_END')  # 데모는 1-3에서 끝난다
 
     def test_unfocused_confirm_never_exits_shop(self):
         self.clear_round(0)

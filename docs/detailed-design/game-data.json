@@ -5375,5 +5375,13 @@
       "ui-ribbon-bar.png",
       "fx-card-glow.png"
     ]
+  },
+  "demo": {
+    "lastRound": "1-3",
+    "infinite": {
+      "targetX": 1.5,
+      "enemyX": 1.25,
+      "rewardX": 1.2
+    }
   }
 }

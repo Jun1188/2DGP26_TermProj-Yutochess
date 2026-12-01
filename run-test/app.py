@@ -988,6 +988,8 @@ class App:
         elif s['phase'] == 'SELECT': self.toss()
         elif s['phase'] == 'RETHROW': self.confirm_toss()
         elif s['phase'] == 'REWARD': self.game.claim_reward('shop' if s['select_rounds'] else None)
+        elif s['phase'] == 'DEMO_END':
+            (self.continue_infinite if self.show_infinite_option else self.back_to_title)()
         elif s['phase'] == 'PREP' and len(s['deck']) >= self.game.rules['minDeckSize']:
             self.game.start_round()
             self.message = ''
@@ -2115,13 +2117,39 @@ class App:
             if phase == 'PREP':
                 self.text(lx, by + bh - 252, f"{s['risk']['name']}  ·  목표 {s['target']:,}점", GOLD, big=True)
 
+    def draw_demo_end(self):
+        """데모(1막 3라운드) 종료 화면: 요약과 다음 선택."""
+        g, s = self.game, self.game.state
+        self.panel_box(304, 300, 672, 420)
+        self.text_center(640, 670, '데모 종료', GOLD, hero=True)
+        self.text_center(640, 624, '1막 세 라운드를 모두 완주했습니다.', INK, max_w=600)
+        cleared = len(s.get('completed_rounds', [])) or 3
+        rows = [('완주한 라운드', f'{cleared}개'), ('누적 점수', f"{s.get('total', 0):,}점"), ('남은 재화', f"{s.get('coins', 0)}냥")]
+        for i, (label, value) in enumerate(rows):
+            y = 556 - i * 52
+            self.text(360, y, label, MUTED, max_w=300)
+            self.text_right(920, y, value, INK, big=True, max_w=300)
+        actions = [('타이틀로', self.back_to_title, True)]
+        if self.show_infinite_option:
+            actions.insert(0, ('계속하기 (무한 모드)', self.continue_infinite, True))
+        self.quick_actions(actions, y=330, width=300)
+
+    show_infinite_option = False
+
+    def back_to_title(self):
+        self.splash = 'title'
+
+    def continue_infinite(self):
+        if self.game.continue_infinite():
+            self.announce(f"무한 모드 {self.game.state['demo_cycle']}회차 · 목표와 적이 강해집니다")
+
     def quick_actions(self, rows, y=62, width=202, gap=12):
         if not rows:
             return
         total = len(rows) * width + (len(rows) - 1) * gap
         start = max(40, (W - total) // 2)
         for i, (text, action, enabled) in enumerate(rows):
-            is_primary = i == 0 and any(k in text for k in ('윷 뽑기', '던지기', '이동', '보상', '선택', '확정', '계속', '구매'))
+            is_primary = i == 0 and any(k in text for k in ('윷 뽑기', '던지기', '이동', '보상', '선택', '확정', '계속', '구매', '타이틀'))
             self.button(start + i * (width + gap), y, width, 38, text, action, enabled, primary=is_primary)
 
     def cycle_index(self, count):
@@ -3741,6 +3769,8 @@ class App:
             else:
                 actions = [('라운드 출전', self.primary, len(s['deck']) >= g.rules['minDeckSize'])]
             self.quick_actions(actions, y=282, width=240)
+        elif phase == 'DEMO_END':
+            self.draw_demo_end()
         elif phase in ('WIN', 'LOSE'):
             self.metrics()
             self.panel_box(300, 360, 680, 340, (18, 34, 34), GOLD if phase == 'WIN' else RED, (68, 102, 94))

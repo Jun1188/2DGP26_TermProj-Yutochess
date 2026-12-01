@@ -125,7 +125,7 @@ def play_round(seed, round_index, stats):
 
 def main():
     stats = dict(static={}, end={}, issue={}, finish=Counter(), caught=Counter(), lose_reason={}, examples=[])
-    for r in range(9):
+    for r in range(3):  # 데모는 1막 3라운드
         for seed in range(GAMES):
             rid_probe = None
             try:

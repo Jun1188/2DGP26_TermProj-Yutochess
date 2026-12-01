@@ -128,6 +128,14 @@ def main():
     shot(app, '09-reward')
     app.primary()
     shot(app, '10-shop')
+    # 1-2, 1-3을 점수 강제로 통과시켜 데모 종료 화면까지 간다.
+    for _ in range(2):
+        app.shop_exit_action('다음')[1]()
+        card = next(c for c in g.round_cards() if c.get('available', True))
+        app.choose_round(card['index']); app.choose_risk('standard'); app.continue_round()
+        g.state['score'] = g.state['target']; g.finish_turn(False)
+        app.primary()
+    shot(app, '11-demo-end')
     p.close_canvas()
 
 

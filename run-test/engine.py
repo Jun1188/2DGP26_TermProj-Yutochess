@@ -41,13 +41,41 @@ class Game:
             rethrows_left=0, rethrows_used=0, used=[], pending=None, last_roll=None, roll_detail=None,
             feedback=[], enemies=[], events=[], log=[], master=None, master_next=None, deck_traits=[], charms=[], hints_off=False,
             templates=[], reward=None, shop=[], remove_offers=[], rerolls=0, active=0, serial=0, last_draw=[],
-            select_rounds=False, completed_rounds=[], round_conditions={}, round_refill_bought=False,
+            select_rounds=False, completed_rounds=[], demo_cycle=0, round_conditions={}, round_refill_bought=False,
             round_rerolls=self.round_selection['initialRerolls'] if self.round_selection else 0)
 
     def difficulty(self):
         base = dict(enemyHpScale=1.0, enemyAttackScale=1.0, targetScale=1.0, rewardScale=1.0)
         base.update(self.data.get('difficulty') or {})
+        cycle = (getattr(self, 'state', None) or {}).get('demo_cycle', 0)
+        if cycle:
+            inf = self.demo_config.get('infinite', {})
+            base = dict(base,
+                        targetScale=base['targetScale'] * inf.get('targetX', 1.5) ** cycle,
+                        rewardScale=base['rewardScale'] * inf.get('rewardX', 1.2) ** cycle,
+                        enemyHpScale=base['enemyHpScale'] * inf.get('enemyX', 1.25) ** cycle,
+                        enemyAttackScale=base['enemyAttackScale'] * inf.get('enemyX', 1.25) ** cycle)
         return base
+
+    @property
+    def demo_config(self):
+        return self.data.get('demo') or {}
+
+    def is_demo_last_round(self):
+        last = self.demo_config.get('lastRound')
+        return bool(last) and self.rounds[self.state['round']]['id'] == last
+
+    def continue_infinite(self):
+        """데모 종료 화면에서 '계속하기': 1막 맵을 다시 도는 무한 모드로 넘어간다(상점을 거쳐 1-1부터)."""
+        s = self.state
+        if s['phase'] != 'DEMO_END':
+            return False
+        s['demo_cycle'] = s.get('demo_cycle', 0) + 1
+        s['completed_rounds'] = []
+        s['phase'] = 'CHOICE'
+        self.enter_shop()
+        self.log(f"무한 모드 {s['demo_cycle']}회차 시작")
+        return True
 
     def set_difficulty(self, **patch):
         diff = self.difficulty()
@@ -1405,6 +1433,15 @@ class Game:
             s['completed_rounds'].append(s['round'])
         finished = (len(s['completed_rounds']) == len(self.rounds) if s['select_rounds']
                     else s['round'] == len(self.rounds) - 1)
+        if self.is_demo_last_round():
+            if not s.get('demo_cycle'):
+                s['phase'] = 'DEMO_END'  # 데모(1막 3라운드) 끝: 계속하기 → 무한 모드
+                self.touch()
+                return
+            # 무한 모드: 1막 끝에서 회차를 올리고 1-1부터 다시
+            s['demo_cycle'] += 1
+            s['completed_rounds'] = []
+            finished = False
         s['phase'] = 'WIN' if finished else 'CHOICE'
         self.touch()
         if not finished and destination == 'shop':
