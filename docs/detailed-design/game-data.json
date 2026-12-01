@@ -1975,11 +1975,11 @@
         {"id": "17", "x": 3.6, "y": 5},
         {"id": "18", "x": 4.6, "y": 5},
         {"id": "19", "x": 5.6, "y": 5},
-        {"id": "h1", "x": 5.4, "y": 2.5},
-        {"id": "C", "x": 4.1, "y": 2.5, "tag": "center"},
-        {"id": "h2", "x": 2.8, "y": 2.5},
-        {"id": "v1", "x": 4.1, "y": 1.2},
-        {"id": "v2", "x": 4.1, "y": 3.8},
+        {"id": "h1", "x": 5.4, "y": 3},
+        {"id": "C", "x": 4.1, "y": 3, "tag": "center"},
+        {"id": "h2", "x": 2.8, "y": 3},
+        {"id": "v1", "x": 4.3, "y": 1.55},
+        {"id": "v2", "x": 3.9, "y": 4.15},
         {"id": "J", "x": 6.6, "y": 5, "aliasOf": "0", "tag": "join"},
         {"id": "G", "x": 6.6, "y": 6, "tag": "gate"},
         {"id": "END", "x": 6.6, "y": 7, "tag": "finish"},
@@ -2085,11 +2085,11 @@
         {"id": "J", "x": 5.2, "y": 6.0, "aliasOf": "0", "tag": "join"},
         {"id": "G", "x": 5.2, "y": 7.0, "tag": "gate"},
         {"id": "END", "x": 5.2, "y": 8.0, "tag": "finish"},
-        {"id": "e1", "x": 9.0, "y": 3.73, "tag": "shortcut"},
-        {"id": "e2", "x": 9.0, "y": 2.27, "tag": "shortcut"},
-        {"id": "w1", "x": 0, "y": 1.68, "tag": "detour"},
+        {"id": "e1", "x": 9, "y": 4, "tag": "shortcut"},
+        {"id": "e2", "x": 9, "y": 2, "tag": "shortcut"},
+        {"id": "w1", "x": 0.46, "y": 1.68, "tag": "detour"},
         {"id": "w2", "x": 0, "y": 2.55, "tag": "detour"},
-        {"id": "w3", "x": 0, "y": 3.42, "tag": "detour"}
+        {"id": "w3", "x": 0.35, "y": 3.42, "tag": "detour"}
       ],
       "routes": {
         "outer": ["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","J","G","END"],
@@ -2180,11 +2180,11 @@
         {"id": "19", "x": 4.6, "y": 5},
         {"id": "20", "x": 5.6, "y": 5},
         {"id": "21", "x": 6.6, "y": 5},
-        {"id": "a1", "x": 6.1, "y": 1.6},
+        {"id": "a1", "x": 6.12, "y": 1.18},
         {"id": "C", "x": 4.6, "y": 2.5, "tag": "center"},
-        {"id": "a2", "x": 3.1, "y": 3.4},
-        {"id": "b1", "x": 3.1, "y": 1.6},
-        {"id": "b2", "x": 6.1, "y": 3.4},
+        {"id": "a2", "x": 3.08, "y": 3.82},
+        {"id": "b1", "x": 3.08, "y": 1.18},
+        {"id": "b2", "x": 6.12, "y": 3.82},
         {"id": "J", "x": 7.6, "y": 5, "aliasOf": "0", "tag": "join"},
         {"id": "G", "x": 7.6, "y": 6, "tag": "gate"},
         {"id": "END", "x": 7.6, "y": 7, "tag": "finish"},
@@ -3151,7 +3151,7 @@
       "cell": 48,
       "objects": {
         "coin": {
-          "file": "assets/pixel/sprites/coinPlay.png",
+          "file": "assets/lacquer/sprites/coinPlay.png",
           "clips": {
             "front": {
               "row": 0,
@@ -3168,7 +3168,7 @@
           }
         },
         "joker": {
-          "file": "assets/pixel/sprites/jokerPlay.png",
+          "file": "assets/lacquer/sprites/jokerPlay.png",
           "clips": {
             "front": {
               "row": 0,
@@ -3185,7 +3185,7 @@
           }
         },
         "pawn": {
-          "file": "assets/pixel/sprites/pawnPlay.png",
+          "file": "assets/lacquer/sprites/pawnPlay.png",
           "clips": {
             "idle": {
               "row": 0,
@@ -3210,7 +3210,7 @@
           }
         },
         "scout": {
-          "file": "assets/pixel/sprites/scoutPlay.png",
+          "file": "assets/lacquer/sprites/scoutPlay.png",
           "clips": {
             "idle": {
               "row": 0,
@@ -3235,7 +3235,7 @@
           }
         },
         "goblin": {
-          "file": "assets/pixel/sprites/goblinPlay.png",
+          "file": "assets/lacquer/sprites/goblinPlay.png",
           "clips": {
             "idle": {
               "row": 0,
@@ -3260,7 +3260,7 @@
           }
         },
         "tiger": {
-          "file": "assets/pixel/sprites/tigerPlay.png",
+          "file": "assets/lacquer/sprites/tigerPlay.png",
           "clips": {
             "idle": {
               "row": 0,
@@ -3285,7 +3285,7 @@
           }
         },
         "reaper": {
-          "file": "assets/pixel/sprites/reaperPlay.png",
+          "file": "assets/lacquer/sprites/reaperPlay.png",
           "clips": {
             "idle": {
               "row": 0,
@@ -3310,7 +3310,7 @@
           }
         },
         "shortcutKeeper": {
-          "file": "assets/pixel/sprites/shortcutKeeperPlay.png",
+          "file": "assets/lacquer/sprites/shortcutKeeperPlay.png",
           "clips": {
             "idle": {
               "row": 0,
@@ -3335,7 +3335,7 @@
           }
         },
         "finishKeeper": {
-          "file": "assets/pixel/sprites/finishKeeperPlay.png",
+          "file": "assets/lacquer/sprites/finishKeeperPlay.png",
           "clips": {
             "idle": {
               "row": 0,
@@ -3360,7 +3360,7 @@
           }
         },
         "fortune": {
-          "file": "assets/pixel/sprites/fortunePlay.png",
+          "file": "assets/lacquer/sprites/fortunePlay.png",
           "clips": {
             "idle": {
               "row": 0,
@@ -3373,7 +3373,7 @@
           }
         },
         "well": {
-          "file": "assets/pixel/sprites/wellPlay.png",
+          "file": "assets/lacquer/sprites/wellPlay.png",
           "clips": {
             "idle": {
               "row": 0,
@@ -3386,7 +3386,7 @@
           }
         },
         "tax": {
-          "file": "assets/pixel/sprites/taxPlay.png",
+          "file": "assets/lacquer/sprites/taxPlay.png",
           "clips": {
             "idle": {
               "row": 0,
@@ -3399,7 +3399,7 @@
           }
         },
         "node": {
-          "file": "assets/pixel/sprites/nodePlay.png",
+          "file": "assets/lacquer/sprites/nodePlay.png",
           "clips": {
             "idle": {
               "row": 0,
@@ -3408,7 +3408,7 @@
           }
         },
         "deck": {
-          "file": "assets/pixel/sprites/deckPlay.png",
+          "file": "assets/lacquer/sprites/deckPlay.png",
           "clips": {
             "idle": {
               "row": 0,
@@ -3417,7 +3417,7 @@
           }
         },
         "impact": {
-          "file": "assets/pixel/sprites/impactPlay.png",
+          "file": "assets/lacquer/sprites/impactPlay.png",
           "clips": {
             "burst": {
               "row": 0,
@@ -3426,7 +3426,7 @@
           }
         },
         "score": {
-          "file": "assets/pixel/sprites/scorePlay.png",
+          "file": "assets/lacquer/sprites/scorePlay.png",
           "clips": {
             "burst": {
               "row": 0,
@@ -3435,7 +3435,7 @@
           }
         },
         "tile": {
-          "file": "assets/pixel/sprites/tilePlay.png",
+          "file": "assets/lacquer/sprites/tilePlay.png",
           "clips": {
             "burst": {
               "row": 0,
@@ -3444,7 +3444,7 @@
           }
         },
         "haste": {
-          "file": "assets/pixel/sprites/hastePlay.png",
+          "file": "assets/lacquer/sprites/hastePlay.png",
           "clips": {
             "idle": {
               "row": 0,
@@ -3457,7 +3457,7 @@
           }
         },
         "thorns": {
-          "file": "assets/pixel/sprites/thornsPlay.png",
+          "file": "assets/lacquer/sprites/thornsPlay.png",
           "clips": {
             "idle": {
               "row": 0,
@@ -3470,7 +3470,7 @@
           }
         },
         "felt": {
-          "file": "assets/pixel/sprites/felt.png",
+          "file": "assets/lacquer/sprites/felt.png",
           "clips": {
             "idle": {
               "row": 0,
@@ -3479,7 +3479,7 @@
           }
         },
         "marked": {
-          "file": "assets/pixel/sprites/markedPlay.png",
+          "file": "assets/lacquer/sprites/markedPlay.png",
           "clips": {
             "front": {
               "row": 0,
@@ -3496,7 +3496,7 @@
           }
         },
         "gem": {
-          "file": "assets/pixel/sprites/gemPlay.png",
+          "file": "assets/lacquer/sprites/gemPlay.png",
           "clips": {
             "front": {
               "row": 0,
@@ -3513,7 +3513,7 @@
           }
         },
         "iron": {
-          "file": "assets/pixel/sprites/ironPlay.png",
+          "file": "assets/lacquer/sprites/ironPlay.png",
           "clips": {
             "front": {
               "row": 0,
@@ -3530,7 +3530,7 @@
           }
         },
         "gold": {
-          "file": "assets/pixel/sprites/goldPlay.png",
+          "file": "assets/lacquer/sprites/goldPlay.png",
           "clips": {
             "front": {
               "row": 0,
@@ -3547,7 +3547,7 @@
           }
         },
         "star": {
-          "file": "assets/pixel/sprites/starPlay.png",
+          "file": "assets/lacquer/sprites/starPlay.png",
           "clips": {
             "front": {
               "row": 0,
@@ -3564,7 +3564,7 @@
           }
         },
         "anvil": {
-          "file": "assets/pixel/sprites/anvilPlay.png",
+          "file": "assets/lacquer/sprites/anvilPlay.png",
           "clips": {
             "front": {
               "row": 0,
@@ -3581,7 +3581,7 @@
           }
         },
         "bamboo": {
-          "file": "assets/pixel/sprites/bambooPlay.png",
+          "file": "assets/lacquer/sprites/bambooPlay.png",
           "clips": {
             "front": {
               "row": 0,
@@ -3598,7 +3598,7 @@
           }
         },
         "feather": {
-          "file": "assets/pixel/sprites/featherPlay.png",
+          "file": "assets/lacquer/sprites/featherPlay.png",
           "clips": {
             "front": {
               "row": 0,
@@ -3615,7 +3615,7 @@
           }
         },
         "coin1": {
-          "file": "assets/pixel/sprites/coin1Play.png",
+          "file": "assets/lacquer/sprites/coin1Play.png",
           "clips": {
             "front": {
               "row": 0,
@@ -3632,7 +3632,7 @@
           }
         },
         "coin2": {
-          "file": "assets/pixel/sprites/coin2Play.png",
+          "file": "assets/lacquer/sprites/coin2Play.png",
           "clips": {
             "front": {
               "row": 0,
@@ -3649,7 +3649,7 @@
           }
         },
         "coin3": {
-          "file": "assets/pixel/sprites/coin3Play.png",
+          "file": "assets/lacquer/sprites/coin3Play.png",
           "clips": {
             "front": {
               "row": 0,
@@ -3666,7 +3666,7 @@
           }
         },
         "coin4": {
-          "file": "assets/pixel/sprites/coin4Play.png",
+          "file": "assets/lacquer/sprites/coin4Play.png",
           "clips": {
             "front": {
               "row": 0,
@@ -3683,7 +3683,7 @@
           }
         },
         "coin5": {
-          "file": "assets/pixel/sprites/coin5Play.png",
+          "file": "assets/lacquer/sprites/coin5Play.png",
           "clips": {
             "front": {
               "row": 0,
@@ -3700,7 +3700,7 @@
           }
         },
         "coin6": {
-          "file": "assets/pixel/sprites/coin6Play.png",
+          "file": "assets/lacquer/sprites/coin6Play.png",
           "clips": {
             "front": {
               "row": 0,
@@ -3717,7 +3717,7 @@
           }
         },
         "trailScout": {
-          "file": "assets/pixel/sprites/trailScoutPlay.png",
+          "file": "assets/lacquer/sprites/trailScoutPlay.png",
           "clips": {
             "idle": {
               "row": 0,
@@ -3742,7 +3742,7 @@
           }
         },
         "chip": {
-          "file": "assets/pixel/sprites/chipPlay.png",
+          "file": "assets/lacquer/sprites/chipPlay.png",
           "clips": {
             "idle": {
               "row": 0,
@@ -3751,7 +3751,7 @@
           }
         },
         "select": {
-          "file": "assets/pixel/sprites/selectPlay.png",
+          "file": "assets/lacquer/sprites/selectPlay.png",
           "clips": {
             "burst": {
               "row": 0,
@@ -3760,7 +3760,7 @@
           }
         },
         "warning": {
-          "file": "assets/pixel/sprites/warningPlay.png",
+          "file": "assets/lacquer/sprites/warningPlay.png",
           "clips": {
             "burst": {
               "row": 0,

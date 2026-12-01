@@ -98,7 +98,7 @@
       '필수 스프라이트 또는 48px 셀 규격 오류');
     for(const [key,sheet] of Object.entries(sprites.objects)){
       const clips=Object.values(sheet.clips);
-      requireValue(typeof sheet.file==='string'&&/^assets\/(?:pixel\/)?sprites\/[A-Za-z][A-Za-z0-9]*\.png$/.test(sheet.file)&&clips.length,
+      requireValue(typeof sheet.file==='string'&&/^assets\/(?:(?:pixel|lacquer)\/)?sprites\/[A-Za-z][A-Za-z0-9]*\.png$/.test(sheet.file)&&clips.length,
         '스프라이트 파일 경로 또는 클립 오류: '+key);
       requireValue(clips.every(clip=>Number.isInteger(clip.row)&&clip.row>=0&&Number.isInteger(clip.frames)&&clip.frames>=1),
         '스프라이트 행 또는 프레임 수 오류: '+key);
