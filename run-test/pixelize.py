@@ -1,10 +1,13 @@
-"""Meshy 픽셀풍 그림을 실제 픽셀 격자와 공통 팔레트로 정리한다(잔선·중간색 제거).
+﻿"""Meshy 픽셀풍 그림을 실제 픽셀 격자와 공통 팔레트로 정리한다(잔선·중간색 제거).
 
 사용: python run-test/pixelize.py <원본 PNG> <결과 PNG> <격자 가로 칸 수> [--keep-alpha]
 - 덱 뒷면(run-test/assets/yut-card-back.png)에서 대표색 팔레트를 뽑는다.
 - 원본을 격자 칸으로 나눠 칸마다 가장 많은 팔레트 색 하나만 남긴다(최빈값).
 - 결과는 작은 실제 픽셀 이미지다. 게임은 이를 보간 없이(nearest) 확대해 그린다.
+- 고정 명세: --palette-file palette.json --size 16 16 (가로 격자 인수 생략 가능).
 """
+import argparse
+import json
 import sys
 from collections import Counter
 from pathlib import Path
@@ -42,21 +45,31 @@ def nearest(c, pal):
     return min(pal, key=lambda p: (p[0] - c[0]) ** 2 * 3 + (p[1] - c[1]) ** 2 * 4 + (p[2] - c[2]) ** 2 * 2)
 
 
-def pixelize(src, dest, grid_w):
-    pal = palette()
+def pixelize(src, dest, grid_w, *, grid_h=None, palette_file=None):
+    if palette_file is None:
+        pal = palette()
+    else:
+        data = json.loads(Path(palette_file).read_text(encoding='utf-8-sig'))
+        colors = data['colors'] if isinstance(data, dict) else data
+        if not colors or any(not isinstance(c, str) or len(c) != 7 or c[0] != '#' for c in colors):
+            raise ValueError('팔레트는 #RRGGBB 문자열 목록이어야 합니다.')
+        pal = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in colors]
+    if grid_w < 1 or (grid_h is not None and grid_h < 1):
+        raise ValueError('결과 크기는 1 이상이어야 합니다.')
     w, h, px = read_png(src)
     cell = w / grid_w
-    grid_h = max(1, round(h / cell))
+    cell_h = cell if grid_h is None else h / grid_h
+    grid_h = max(1, round(h / cell)) if grid_h is None else grid_h
     cache = {}
     out = []
     for gy in range(grid_h):
         row = []
-        y0, y1 = int(gy * cell), max(int(gy * cell) + 1, int((gy + 1) * cell))
+        y0, y1 = int(gy * cell_h), max(int(gy * cell_h) + 1, int((gy + 1) * cell_h))
         for gx in range(grid_w):
             x0, x1 = int(gx * cell), max(int(gx * cell) + 1, int((gx + 1) * cell))
             votes = Counter()
             alpha = 0
-            step = max(1, int(cell // 4))
+            step = max(1, int(min(cell, cell_h) // 4))
             n = 0
             for y in range(y0, min(y1, h), step):
                 for x in range(x0, min(x1, w), step):
@@ -79,5 +92,15 @@ def pixelize(src, dest, grid_w):
 
 
 if __name__ == '__main__':
-    a, b, g = sys.argv[1], sys.argv[2], int(sys.argv[3])
-    print(pixelize(a, b, g))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('src')
+    parser.add_argument('dest')
+    parser.add_argument('grid_w', type=int, nargs='?')
+    parser.add_argument('--palette-file', type=Path)
+    parser.add_argument('--size', type=int, nargs=2, metavar=('WIDTH', 'HEIGHT'))
+    parser.add_argument('--keep-alpha', action='store_true', help='기존 호환 옵션: 항상 이진 알파를 보존합니다.')
+    args = parser.parse_args()
+    if args.size is None and args.grid_w is None:
+        parser.error('가로 격자 또는 --size WIDTH HEIGHT가 필요합니다.')
+    width, height = args.size if args.size else (args.grid_w, None)
+    print(pixelize(args.src, args.dest, width, grid_h=height, palette_file=args.palette_file))
