@@ -458,79 +458,102 @@ def pawn_disc(colors, state='idle', count=1, phase=0):
 
 def enemy_board(kind, phase=0):
     out = Pixels(24, 24)
-    bob = phase % 2
-    out.rect(5, 22, 15, 1, INK)
     if kind == 'goblin':
-        out.poly([(6,20),(7,13),(10,11),(18,11),(22,15),(21,21)], INK)
-        out.rect(9, 14, 10, 6, PANEL)
-        out.rect(9, 16, 10, 1, GOLD[1])
-        out.rect(12, 17, 4, 4, MINT[0])
-        out.rect(8, 21, 4, 1, MINT[1])
-        out.rect(17, 21, 4, 1, MINT[1])
+        out.poly([(9,12),(17,12),(20,14),(20,17),(18,18),(10,18),(8,16)], MINT[0])
+        out.rect(10, 13, 8, 5, PANEL)
+        out.rect(10, 14, 8, 1, GOLD[1])
+        out.rect(10, 17, 8, 1, GOLD[2])
+        out.rect(10, 18, 3, 3, MINT[1])
+        out.rect(16, 18, 3, 3, MINT[1])
+        out.rect(10, 20, 4, 1, INK)
+        out.rect(16, 20, 4, 1, INK)
         # Spikes and long handle keep the club visible beside the head.
-        out.line((4, 19), (2+bob, 5), INK, 3)
-        out.line((5, 19), (3+bob, 5), GOLD[1])
-        out.poly([(1,4+bob),(4,2+bob),(6,5+bob),(6,12),(2,13),(1,10)], INK)
-        out.rect(2, 5+bob, 3, 7, MINT[1])
-        out.rect(2, 5+bob, 1, 6, MINT[2])
+        out.line((6, 18), (5, 7), GOLD[1], 2)
+        out.poly([(4,5),(5,4),(7,5),(7,11),(4,11)], MINT[1])
+        out.rect(4, 5, 1, 6, MINT[2])
         for yy in (6, 9):
-            out.rect(0, yy+bob, 2, 1, GOLD[2])
-            out.rect(5, yy+bob, 2, 1, GOLD[2])
-        cartouche(out, 8, 5-bob, 13, 10, MINT[0], INK, 3, 0)
-        out.poly([(8,8-bob),(7,3-bob),(10,5-bob),(11,8-bob)], GOLD[2])
-        out.poly([(17,8-bob),(20,2-bob),(20,7-bob),(19,9-bob)], GOLD[2])
-        out.poly([(10,5-bob),(12,2-bob),(14,4-bob),(16,2-bob),(18,5-bob)], INK)
-        out.rect(11, 6-bob, 7, 2, GOLD[1])
-        out.rect(10, 9-bob, 3, 1, MINT[3])
-        out.rect(17, 9-bob, 3, 1, MINT[3])
-        out.rect(13, 11-bob, 4, 2, INK)
-        out.rect(13, 12-bob, 1, 2, GOLD[2])
-        out.rect(16, 12-bob, 1, 2, GOLD[2])
-        out.rect(9, 14, 2, 2, MINT[2])
+            out.rect(3, yy, 1, 1, GOLD[2])
+            out.rect(7, yy, 1, 1, GOLD[2])
+        out.rect(6, 15, 3, 2, MINT[1])
+        cartouche(out, 9, 6, 11, 7, MINT[1], MINT[0], 2, 0)
+        out.poly([(10,8),(9,4),(12,6),(13,8)], GOLD[2])
+        out.poly([(17,8),(20,4),(20,7),(19,9)], GOLD[2])
+        out.rect(12, 6, 5, 1, GOLD[1])
+        out.rect(11, 8, 3, 1, INK)
+        out.rect(16, 8, 3, 1, INK)
+        out.rect(11, 9, 2, 1, MINT[3])
+        out.rect(17, 9, 2, 1, MINT[3])
+        out.rect(12, 11, 5, 1, INK)
+        out.rect(12, 11, 1, 2, GOLD[2])
+        out.rect(16, 11, 1, 2, GOLD[2])
+        out.rect(18, 14, 2, 3, MINT[1])
     elif kind == 'tiger':
-        out.poly([(3,18),(5,12),(19,12),(22,18),(21,22),(3,22)], INK)
-        out.rect(5, 16, 15, 5, SKY[1])
-        out.line((6, 17), (18, 17), SKY[2])
-        out.line((8, 20), (16, 20), GOLD[2])
-        out.poly([(4,9-bob),(4,3-bob),(8,4-bob),(11,2-bob),(16,3-bob),
-                  (20,2-bob),(21,9-bob),(20,14-bob),(16,17-bob),(8,16-bob),(3,12-bob)], INK)
-        out.poly([(5,5-bob),(8,6-bob),(11,4-bob),(16,5-bob),(19,4-bob),
-                  (20,10-bob),(18,14-bob),(12,16-bob),(6,13-bob)], RED[2])
-        out.rect(5, 4-bob, 2, 3, GOLD[2])
-        out.rect(18, 3-bob, 2, 3, GOLD[2])
-        out.rect(11, 4-bob, 2, 5, INK)
-        out.rect(9, 5-bob, 6, 1, INK)
-        out.line((5, 8-bob), (8, 9-bob), INK)
-        out.line((19, 7-bob), (16, 9-bob), INK)
-        out.rect(7, 9-bob, 3, 1, MINT[2])
-        out.rect(15, 9-bob, 3, 1, MINT[2])
-        out.rect(8, 11-bob, 10, 3, GOLD[2])
-        out.rect(11, 10-bob, 3, 2, RED[1])
-        out.rect(10, 13-bob, 6, 2, INK)
-        out.rect(10, 13-bob, 1, 1, GOLD[2])
-        out.rect(15, 13-bob, 1, 1, GOLD[2])
-        out.rect(5, 11-bob, 2, 1, INK)
-        out.rect(19, 11-bob, 2, 1, INK)
+        out.rect(8, 18, 3, 3, SKY[1])
+        out.rect(15, 18, 3, 3, SKY[1])
+        out.rect(7, 20, 4, 1, INK)
+        out.rect(15, 20, 4, 1, INK)
+        out.poly([(8,12),(17,12),(21,14),(20,18),(16,19),(9,19),(4,17),(4,14)], SKY[1])
+        cartouche(out, 4, 13, 5, 4, SKY[1], GOLD[2], 1, 0)
+        cartouche(out, 17, 13, 4, 4, SKY[1], GOLD[2], 1, 0)
+        out.line((10, 14), (15, 14), SKY[2])
+        out.poly([(10,15),(13,17),(16,15),(15,18),(11,18)], GOLD[2])
+        out.rect(12, 17, 2, 2, INK)
+        out.poly([(6,4),(9,5),(12,4),(16,5),(19,4),(19,9),(18,12),
+                  (15,13),(10,13),(6,11),(5,8)], GOLD[1])
+        out.poly([(8,6),(12,5),(17,6),(18,9),(16,12),(9,12),(6,9)], RED[2])
+        out.rect(6, 4, 2, 2, GOLD[2])
+        out.rect(17, 4, 2, 2, GOLD[2])
+        out.rect(12, 5, 1, 4, INK)
+        out.rect(10, 6, 5, 1, INK)
+        out.line((6, 8), (9, 9), INK)
+        out.line((18, 8), (16, 9), INK)
+        out.rect(8, 9, 2, 1, MINT[2])
+        out.rect(15, 9, 2, 1, MINT[2])
+        out.rect(9, 10, 8, 2, GOLD[2])
+        out.rect(12, 10, 2, 1, RED[1])
+        out.rect(11, 12, 4, 1, INK)
+        out.rect(6, 10, 2, 1, INK)
+        out.rect(18, 10, 1, 1, INK)
     else:
-        out.poly([(7,13),(17,13),(20,19+bob),(21,22),(3,22),(4,19+bob)], INK)
-        out.poly([(8,14),(16,14),(19,21),(5,21)], PANEL)
-        out.line((9, 15), (12, 21), GOLD[1])
-        out.line((15, 15), (12, 21), GOLD[1])
-        out.line((5, 20), (8, 18), DUSK)
-        out.line((17, 18), (19, 20), DUSK)
-        out.rect(9, 9+bob, 7, 7, INK)
-        out.poly([(10,9+bob),(15,9+bob),(15,13+bob),(12,16+bob),(10,13+bob)], MINT[1])
-        out.rect(10, 10+bob, 2, 1, MINT[2])
-        out.rect(14, 10+bob, 1, 1, MINT[2])
-        out.rect(12, 13+bob, 2, 1, MINT[0])
-        out.line((8, 9+bob), (8, 17), GOLD[1])
-        out.line((17, 9+bob), (17, 17), GOLD[1])
-        out.poly([(2,7+bob),(7,5+bob),(8,2+bob),(16,2+bob),(17,5+bob),(22,7+bob),(21,9+bob),(3,9+bob)], INK)
-        out.rect(9, 3+bob, 6, 2, NIGHT)
-        out.rect(3, 7+bob, 18, 1, DUSK)
-        out.rect(4, 8+bob, 16, 1, GOLD[1])
-        out.rect(11, 19, 3, 2, GOLD[2])
-    return out
+        out.rect(9, 19, 3, 2, INK)
+        out.rect(14, 19, 3, 2, INK)
+        out.poly([(9,12),(16,12),(18,14),(20,18),(18,19),(16,18),
+                  (16,20),(9,20),(9,18),(7,19),(5,18),(7,14)], PANEL)
+        out.line((8, 14), (6, 17), DUSK)
+        out.line((17, 14), (19, 17), DUSK)
+        out.line((10, 14), (13, 18), GOLD[1])
+        out.line((16, 14), (13, 18), GOLD[1])
+        out.rect(12, 18, 2, 2, GOLD[2])
+        out.poly([(9,9),(16,9),(16,13),(14,15),(11,15),(9,13)], SKY[3])
+        out.rect(9, 11, 1, 2, SKY[2])
+        out.rect(10, 11, 2, 1, INK)
+        out.rect(14, 11, 2, 1, INK)
+        out.rect(10, 11, 1, 1, MINT[2])
+        out.rect(14, 11, 1, 1, MINT[2])
+        out.rect(12, 13, 2, 1, DUSK)
+        out.line((8, 10), (8, 15), GOLD[1])
+        out.line((17, 10), (17, 15), GOLD[1])
+        out.poly([(4,9),(8,7),(9,4),(16,4),(17,7),(21,9),(20,10),(5,10)], INK)
+        out.rect(10, 5, 6, 2, NIGHT)
+        out.rect(10, 4, 5, 1, DUSK)
+        out.rect(5, 9, 15, 1, GOLD[1])
+
+    # Finish at native resolution: a 1 px rim must not become 2 px on export.
+    pose = Pixels(48, 48)
+    pose.paste(out, 0, -2*(phase % 2), 2)
+    mask = {(x, y) for y in range(48) for x in range(48) if pose.data[(y*48+x)*4+3]}
+    outline = {(x+dx, y+dy) for x, y in mask for dx in range(-2, 3) for dy in range(-2, 3)}
+    rim = {(x-1, y-1) for x, y in outline} - outline
+    result = Pixels(48, 48)
+    for y, width in ((44,18),(45,26),(46,18)):
+        result.rect(24-width//2, y, width, 1, INK)
+    for x, y in outline:
+        result.rect(x, y, 1, 1, INK)
+    light = {'goblin': MINT[2], 'tiger': GOLD[2], 'reaper': SKY[2]}[kind]
+    for x, y in rim:
+        result.rect(x, y, 1, 1, light)
+    result.paste(pose, 0, 0)
+    return result
 
 
 def enemy_portrait(kind):
@@ -824,10 +847,10 @@ def v2_main():
     review.mkdir(parents=True, exist_ok=True)
     written, gallery = [], []
 
-    def emit(name, image, role, old=None, show=True):
-        image.save(name, scale=2)
-        display = Pixels(image.w*2, image.h*2)
-        display.paste(image, 0, 0, 2)
+    def emit(name, image, role, old=None, show=True, scale=2):
+        image.save(name, scale=scale)
+        display = Pixels(image.w*scale, image.h*scale)
+        display.paste(image, 0, 0, scale)
         colors = {tuple(image.data[i:i+3]) for i in range(0, len(image.data), 4) if image.data[i+3]}
         written.append((name, display.w, display.h, role, len(colors), old))
         if show:
@@ -844,10 +867,10 @@ def v2_main():
     emit('fx-piece-selected.png', piece_outline('selected'), '말 선택 외곽선 / 내부 투명')
 
     for key in ('goblin', 'tiger', 'reaper'):
-        idle = Pixels(48, 24)
+        idle = Pixels(96, 48)
         for frame in range(2):
-            idle.paste(enemy_board(key, frame), frame*24, 0)
-        emit(f'enemy-{key}-idle.png', idle, '적 보드 대기 2프레임 / 각 48×48')
+            idle.paste(enemy_board(key, frame), frame*48, 0)
+        emit(f'enemy-{key}-idle.png', idle, '적 보드 대기 2프레임 / 각 48×48', scale=1)
         emit(f'enemy-{key}-portrait.png', enemy_portrait(key), '적 흉상 초상화 / 96×96')
 
     data = json.loads((DESIGN / 'game-data.json').read_text(encoding='utf-8-sig'))
@@ -856,23 +879,25 @@ def v2_main():
                      ('goblin',None),('tiger',None),('reaper',None)):
         entry = data['presentation']['sprites']['objects'][key]
         rows = entry['clips']
-        image = Pixels(max(v['frames'] for v in rows.values())*24, (max(v['row'] for v in rows.values())+1)*24)
+        cell_size = 24 if pal else 48
+        unit = cell_size//24
+        image = Pixels(max(v['frames'] for v in rows.values())*cell_size, (max(v['row'] for v in rows.values())+1)*cell_size)
         for clip, values in rows.items():
             for frame in range(values['frames']):
                 phase = (frame*2//values['frames']) % 2
                 pose = pawn_disc(pal, phase=phase if clip == 'move' else 0) if pal else enemy_board(key, phase)
-                cell = Pixels(24, 24)
+                cell = Pixels(cell_size, cell_size)
                 dx = (0,1,2,1,0,-1,0,0)[frame % 8] if clip == 'attack' else -1 if clip == 'hit' and phase == 0 else 0
-                dy = phase if clip == 'move' else 0
+                dy = phase if clip == 'move' and pal else 0
                 if clip == 'defeat':
                     # Fade in whole grid cells, without adding blended palette colours.
                     for yy in range(pose.h):
-                        if yy % 4 < min(4, frame//2):
+                        if (yy//unit) % 4 < min(4, frame//2):
                             pose.rect(0, yy, pose.w, 1, (0,0,0,0))
-                cell.paste(pose, dx, dy)
-                image.paste(cell, frame*24, values['row']*24)
+                cell.paste(pose, dx*unit, dy*unit)
+                image.paste(cell, frame*cell_size, values['row']*cell_size)
         name = 'sprites/'+Path(entry['file']).name
-        emit(name, image, f'기존 {key} 동작 시트 / 행·프레임 메타데이터 유지', name)
+        emit(name, image, f'기존 {key} 동작 시트 / 행·프레임 메타데이터 유지', name, scale=2 if pal else 1)
 
     node_files = {
         'tile-normal-v2.png': ('normal',STONE), 'tile-corner-v2.png': ('special',SKY),
@@ -922,8 +947,8 @@ def v2_main():
         x += block_w
     contact = Pixels(width, y+row_h+28)
     contact.rect(0,0,contact.w,contact.h,NIGHT)
-    sheet_label(contact, 'YUTOCHESS / LACQUER V2', 24, 16, 3, GOLD[2])
-    sheet_label(contact, 'CODE PIXELS / NATIVE ASSETS X2 / NIGHT BACKGROUND', 24, 42)
+    sheet_label(contact, 'YUTOCHESS / LACQUER V2.1', 24, 16, 3, GOLD[2])
+    sheet_label(contact, 'NATIVE ASSETS X2 / NIGHT / ENEMIES: 2PX INK + 1PX NW RIM', 24, 42)
     for n, (name, pal) in enumerate(ramps):
         xx = 24+n*160
         sheet_label(contact, name, xx, 62)
@@ -983,10 +1008,34 @@ def v2_main():
               '- 현재 app.py에는 선택적 v2 파일 우선 탐색이 있다. 해당 선택 파일이 나중에 추가되면 같은 역할의 기존 이름 PNG보다 우선할 수 있다. 이 작업에서는 별칭이나 연결 코드를 만들지 않는다.',
               '- 사용자가 확인할 항목: 48px에서 말머리·방망이·줄무늬·갓 구분, 선택 외곽선과 후보 링 겹침, 4프레임 불꽃의 네 변 움직임, 숫자·카드 본문 가독성, 기존 시트 클립 방향.',
               '- 삭제 후보 임시 파일: 없음. 참조 이미지와 기존 리소스는 보존한다.', '']
-    (review / 'lacquer-v2.md').write_text('\n'.join(lines), encoding='utf-8-sig')
+    notes = review / 'lacquer-v2.md'
+    previous = notes.read_text(encoding='utf-8-sig') if notes.exists() else '\n'.join(lines)
+    heading = '\n## v2.1 수정\n'
+    previous = previous.split(heading, 1)[0]
+    revision = [
+        heading,
+        '- 대상: `enemy-goblin-idle.png`, `enemy-tiger-idle.png`, `enemy-reaper-idle.png`와 대응하는 `sprites/goblinPlay.png`, `sprites/tigerPlay.png`, `sprites/reaperPlay.png`.',
+        '- 원형 플레이어 말과 구분되도록 어깨·몸통·다리 또는 도포를 갖춘 직립형 캐릭터로 수정했다. 발밑에는 26×3px의 작은 먹색 타원 그림자를 고정했다.',
+        '- 캐릭터 외곽은 48×48px 셀의 폭·높이 약 80%를 사용한다. 전체 몸체가 두 대기 프레임 사이에서 2px 위아래로 이동하며 그림자는 움직이지 않는다.',
+        '- 최종 PNG 해상도에서 2px INK 외곽선과 좌상단 방향의 1px 빛 테두리를 추가했다. 도깨비는 MINT[2], 호랑이는 GOLD[2], 저승사자는 SKY[2]를 사용한다.',
+        '- 도깨비의 방망이·뿔, 호랑이의 이마·볼 줄무늬와 금테 청색 갑옷, 저승사자의 검은 갓·창백한 SKY[3] 얼굴·민트색 발광 눈을 유지·강조했다. 흉상 초상화는 변경하지 않았다.',
+        '- v2 격자 계약의 예외: 적 보드 PNG는 몸체의 2×2px 격자를 유지하되 외곽선·빛 테두리는 최종 48px 해상도에서 그린다. 안티앨리어싱·반투명·새 색상은 사용하지 않는다.',
+        '- 대기 시트 96×48px와 기존 Play 시트 384×240px의 셀 크기·행·프레임 수를 유지했다. 위 v2 표의 적 보드 색 수는 최초 기록이며, 수정본의 실제 RGB 수는 아래 표를 따른다.',
+        '', '| 파일 | 크기 px | 색 수 (투명 제외) |', '|---|---:|---:|',
+    ]
+    for name, w, h, role, count, old in written:
+        if (name.startswith('enemy-') and '-idle.' in name) or name in ('sprites/goblinPlay.png','sprites/tigerPlay.png','sprites/reaperPlay.png'):
+            revision.append(f'| `{name}` | {w}×{h} | {count} |')
+    revision += [
+        '', '- 재생성: `python run-test/make_lacquer_art.py`. 종합 시트 제목은 v2.1로 갱신하고 NIGHT 배경 위에 수정된 적을 합성했다.',
+        '- 코드 수정은 `run-test/make_lacquer_art.py` 한 파일에 한정했다. 문서는 UTF-8 BOM을 유지한다. 게임 실행·빌드·테스트·커밋은 수행하지 않았다.',
+        '- 사용자 테스트: 게임에서 48px 적 3종을 야간 보드의 원형 말 옆에 놓고, 갓·방망이·줄무늬와 좌상단 빛 테두리의 구분 및 2px 대기 이동을 확인한다.',
+        '- 삭제 후보 임시 파일: 없음.',
+    ]
+    notes.write_text(previous + '\n'.join(revision) + '\n', encoding='utf-8-sig')
     print(f'Wrote {len(written)} asset PNGs; contact sheet {contact.w*2}x{contact.h*2}; Korean notes.')
     for name, w, h, role, count, old in written:
-        if name.startswith('enemy-'):
+        if name.startswith('enemy-') or name in ('sprites/goblinPlay.png','sprites/tigerPlay.png','sprites/reaperPlay.png'):
             print(f'{name}: {w}x{h}, {count} colours')
 
 
