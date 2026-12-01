@@ -18,8 +18,9 @@
     const baseline=engine.outcomes(sample.map(i=>i.uid));
     table('tblHands',['결과','이동','N','M','윷 공격 배율','윷 HP 배율','기본 확률(나무3+표시1)'],D.hands.map(h=>[h.name,h.move,h.chips,h.mult,'×'+h.attackX,'×'+h.healthX,pct(baseline.rows.find(v=>v.hand.id===h.id).p)]));
     const xy=id=>{const source=D.board.nodes.find(n=>n.id===id),n=source.aliasOf?D.board.nodes.find(n=>n.id===source.aliasOf):source;return [36+n.x*64,36+n.y*64];};
-    let svg='<svg viewBox="0 0 410 535" role="img" aria-label="전통 윷판과 완주 관문 G">';
-    for(const route of Object.values(D.board.drawPaths))svg+='<polyline points="'+route.map(id=>xy(id).join(',')).join(' ')+'" fill="none" stroke="var(--line)" stroke-width="2"/>';
+    const boardWidth=72+Math.max(...D.board.nodes.map(n=>n.x))*64;
+    let svg='<svg viewBox="0 0 '+boardWidth+' 535" role="img" aria-label="빠른길, 우회길, 완주 관문이 있는 윷판">';
+    for(const [id,route] of Object.entries(D.board.drawPaths))svg+='<polyline points="'+route.map(id=>xy(id).join(',')).join(' ')+'" fill="none" stroke="'+(id==='east'?'var(--red)':id==='west'?'var(--blue)':'var(--line)')+'" stroke-width="2"/>';
     for(const n of D.board.nodes.filter(n=>!n.aliasOf)){const [x,y]=xy(n.id);svg+='<circle cx="'+x+'" cy="'+y+'" r="'+(n.tag?12:8)+'" fill="var(--surface)" stroke="'+(['C','G'].includes(n.id)?'var(--red)':'var(--ink-2)')+'"/><text x="'+x+'" y="'+(y+23)+'" font-size="10" text-anchor="middle" fill="var(--ink)">'+esc(n.id==='G'?'관문 G':n.id==='0'?'출발·귀환':n.id==='END'?'완주':n.id)+'</text>';}
     $('boardSvg').innerHTML=svg+'</svg>';
     table('tblPathCases',['시작','결과','도착과 전투'],[['5','도','외곽 6 / 지름길 a1 중 실제 갈림길 선택'],['5','걸 · 지름길 선택','C · 지름길 보스 교전'],['a1','걸','C에서 강제 교전 · 승리하면 a3까지 이동'],['C · 생존 보스','도/개 등','현재 칸에서 먼저 결판을 내고 이동'],['19','도','J · 출발 모서리와 같은 귀환 합류'],['J','도','G · 관문 보스 교전 → 처치 시 아래 END'],['C · 처치 후','윷 · 중앙 지름길','G · 관문 정지·전투'],['출발 0','도','1번. G로 바로 가지 않고 코스를 돌아 J로 귀환'],['1','빽도','출발 대기. 관문으로 역진입 불가']]);
@@ -29,7 +30,7 @@
     $('calcSlots').innerHTML=init.map((id,i)=>'<div class="slot"><span>'+(i+1)+'</span><select data-stick="'+i+'">'+D.sticks.map(s=>'<option value="'+s.id+'"'+(s.id===id?' selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select><input data-level="'+i+'" type="number" min="0" max="10" value="0" aria-label="윷 '+(i+1)+' 강화 단계"></div>').join('');
     function recalc(){const picks=[...$('calcSlots').querySelectorAll('[data-stick]')].map((el,i)=>({uid:i+1,type:el.value,level:Math.max(0,Math.min(10,Math.floor(+$('calcSlots').querySelector('[data-level="'+i+'"]').value||0)))}));engine.state.collection=picks;const e=engine.outcomes(picks.map(i=>i.uid));$('calcEv').textContent=num(e.ev);$('calcRound').textContent=num(e.min)+'~'+num(e.max);$('calcExtra').textContent=pct(e.rows.filter(v=>['yut','mo'].includes(v.hand.id)).reduce((n,v)=>n+v.p,0));$('calcSynergy').textContent='윷 족보·숫자 족보·재질 보너스가 적용된 기본 성장량입니다.';table('calcTable',['결과','확률','기대 증가(해당 결과 조건)'],e.rows.map(v=>[v.hand.name,pct(v.p),v.p?num(v.gain/v.p):'—']));}
     $('calcSlots').oninput=recalc;recalc();
-    table('tblSticks',['코인','숫자','재질','가격','앞면 확률','N','+M','×M','효과'],D.sticks.map(s=>[s.name,s.rank??'조커',s.family,s.price,pct(s.pFlat),s.chips,s.addMult,s.xMult,s.effect]));
+    table('tblSticks',['코인','숫자','재질','가격','앞면 확률','N','+M','×M','효과'],D.sticks.map(s=>[s.name,s.rank??'조커',s.family,s.price,pct(s.pFlat??0.5),s.chips,s.addMult,s.xMult,s.effect]));
     table('tblFamilies',['재질','시너지'],D.families.map(f=>[f.name,f.summary]));
     table('tblCharms',['부적','가격','효과','박싱 제공'],D.charms.map(c=>[c.name,c.price,c.effect,D.shopPool.charms.includes(c.id)?'제공':'후속']));
     table('tblBuildTraits',['구분','카드','가격','효과'],[...D.deckTraits.map(t=>['덱',t.name,t.price,t.effect]),...D.pieceTraits.map(t=>['말',t.name,t.price,t.effect])]);

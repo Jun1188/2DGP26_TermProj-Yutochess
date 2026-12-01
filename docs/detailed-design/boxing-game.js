@@ -4,6 +4,8 @@
   const root=document.getElementById('boxingGame');
   const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const num=v=>Math.floor(v||0).toLocaleString('ko-KR');
+  const handOdds=(probabilities,id)=>probabilities[id]+(id==='do'?(probabilities.backdo??0):0);
+  const percent=p=>new Intl.NumberFormat('ko-KR',{style:'percent',maximumFractionDigits:1}).format(p);
   const fix=v=>Number(v).toFixed(2).replace(/0+$/,'').replace(/\.$/,'');
   function labelPos(p){
     if(p==null)return '출발 대기';
@@ -18,6 +20,8 @@
     if((m=/^v(\d+)$/.exec(str)))return '세로 다리 '+m[1];
     if((m=/^a(\d+)$/.exec(str)))return '지름길 A'+m[1];
     if((m=/^b(\d+)$/.exec(str)))return '지름길 B'+m[1];
+    if((m=/^e(\d+)$/.exec(str)))return '빠른길 '+m[1]+(str==='e1'?' · 감점':'');
+    if((m=/^w(\d+)$/.exec(str)))return '우회길 '+m[1];
     if((m=/^x(\d+)$/.exec(str)))return '확장 '+m[1];
     if(/^\d+$/.test(str))return '외곽 '+str+'번';
     return str+'번';
@@ -316,7 +320,10 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       }
       base+='<polyline points="'+['J','G','END'].map(p=>xy(p).join(',')).join(' ')+'" class="box-route"/>';
     }else{
-      for(const [id,route] of Object.entries(core.board().drawPaths))base+='<polyline points="'+route.map(p=>xy(p).join(',')).join(' ')+'" class="box-route"/>';
+      for(const [id,route] of Object.entries(core.board().drawPaths)){
+        const style=['east','west'].includes(id)?' box-route-'+id:'';
+        base+='<polyline points="'+route.map(p=>xy(p).join(',')).join(' ')+'" class="box-route'+style+'"/>';
+      }
     }
     for(const n of Object.values(nodes).filter(n=>!n.aliasOf)){
       const [x,y]=xy(n.id);
@@ -436,7 +443,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       if(conceal&&drawn)return '<article class="box-card box-hidden-stick" data-hand-uid="'+uid+'" data-new-draw="true" aria-label="새로 드로우한 비공개 윷">'+graphic('coin','back',52)+'</article>';
       const item=core.item(uid),b=core.stickById[item.type],picked=st.selected.includes(uid),tag=selectable?'button':'article';
       const art='<div class="yuto-coin-face">'+coinArt(uid,'front',66)+'<strong>'+esc((b.marked?'★ ':'')+(b.rank??'J'))+'</strong></div>';
-      return '<'+tag+(selectable?' type="button" data-action="card" data-value="'+uid+'" aria-pressed="'+picked+'"'+(locked()||(!picked&&st.selected.length+(st.rolled?.length||0)>=4)?' disabled':''):'')+' data-hand-uid="'+uid+'" class="box-card '+(picked?'chosen':'')+'"><small class="box-card-index">'+(i+1)+' · '+(picked?'선택됨':drawn?'새 윷':'남은 윷')+'</small>'+art+'<b>'+esc(b.name)+' +'+item.level+'</b><span>앞면 '+Math.round(b.pFlat*100)+'% · +'+b.chips+'칩</span></'+tag+'>';
+      return '<'+tag+(selectable?' type="button" data-action="card" data-value="'+uid+'" aria-pressed="'+picked+'"'+(locked()||(!picked&&st.selected.length+(st.rolled?.length||0)>=4)?' disabled':''):'')+' data-hand-uid="'+uid+'" class="box-card '+(picked?'chosen':'')+'"><small class="box-card-index">'+(i+1)+' · '+(picked?'선택됨':drawn?'새 윷':'남은 윷')+'</small>'+art+'<b>'+esc(b.name)+' +'+item.level+'</b><span>앞면 '+Math.round(core.frontProbability(uid)*100)+'% · +'+b.chips+'칩</span></'+tag+'>';
     }).join('')+'</div>';
   }
   function deckPanel(clickable=false) {
@@ -460,11 +467,12 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     if(st.phase==='MOVE')return '<div class="box-hand-area"><div class="box-draw-layout">'+deckPanel()+'<div><h4>남은 손패</h4>'+handCards(false,false)+'</div></div></div>';
     if(st.phase==='DRAW')return '<div class="box-hand-area"><div class="box-draw-layout">'+deckPanel()+'<div><h4>손패 보충</h4>'+drawButton()+handCards(false,false)+'</div></div></div>';
     if(st.phase==='REVEAL')return '<div class="box-hand-area"><div class="box-draw-layout">'+deckPanel()+'<div><h4>'+(drawing?'덱에서 손패로 옮기는 중':'손패 공개')+'</h4>'+handCards(true,false)+(drawing?'':button('손패 공개','reveal-hand','',locked(),'box-primary'))+'</div></div></div>';
-    const total=st.rolled.length,odds=!total&&st.selected.length===4?core.outcomes(st.selected):null;
+    const total=st.rolled.length,{probabilities,assumed}=core.conditionalOutcomes(st);
     return '<div class="box-hand-area"><div class="box-hand-heading"><h4>말 '+esc(g?core.name(g):'—')+' · 던짐 '+total+'/4 · 선택 '+st.selected.length+'</h4>'+
       button('선택한 코인 던지기','toss','',locked()||!st.selected.length||!g,'box-primary')+'</div>'+
       '<div class="box-draw-layout">'+deckPanel()+'<div>'+handCards()+
-      (odds?'<p class="box-prob">'+odds.rows.map(v=>v.hand.name+' '+(v.p*100).toFixed(0)+'%').join(' · ')+'</p>':'')+
+      '<p class="box-prob">'+D.hands.filter(h=>!h.markedOnly).map(h=>h.name+' '+percent(handOdds(probabilities,h.id))).join(' · ')+
+      (assumed?' · 빈 '+assumed+'칸 50:50 가정':'')+' · 도에 빽도 포함</p>'+
       button('손패 교체 · '+st.swaps,'swap','',locked()||!!total||!st.selected.length||st.swaps<=0)+'</div></div></div>';
   }
   async function drawCards() {
@@ -535,7 +543,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     const effect=selectedEffect?.uid===id&&performance.now()-selectedEffect.time<300;
     return '<div class="yuto-read-card'+(s().selected.includes(id)?' is-selected':'')+(effect?' has-selection-fx':'')+'">'+
       '<b class="yuto-rank">'+esc(rank)+(coin.marked?' ★':'')+'</b>'+coinArt(id,'front',76)+
-      (effect?graphic('select','burst',54):'')+'<div><strong>'+esc(coin.name)+(item.level?' +'+item.level:'')+'</strong><span>앞면 '+Math.round(coin.pFlat*100)+'%'+chips+'</span>'+
+      (effect?graphic('select','burst',54):'')+'<div><strong>'+esc(coin.name)+(item.level?' +'+item.level:'')+'</strong><span>앞면 '+Math.round(core.frontProbability(id)*100)+'%'+chips+'</span>'+
       (hint?'<small>'+esc(hint)+'</small>':'')+'</div></div>';
   }
   function resonanceMaxFactor(matchCount){
@@ -640,7 +648,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     const blueBoxSrc=esc(new URL('assets/flame-box-blue.png',assetBase).href);
     const redBoxSrc=esc(new URL('assets/flame-box-red.png',assetBase).href);
     if(st.pending?.hand)slotHandId=st.pending.hand.id;
-    else if(slotHandId==='backdo'&&!syn.hasMarked)slotHandId='geol';
+    else if(slotHandId==='backdo')slotHandId='do';
     const preview=core.scorePreview(slotHandId);
     const liveVal=activeFx?.value||null;
     const reels=[];
@@ -708,23 +716,24 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     if(st.phase==='MOVE'&&st.pending&&!activeFx?.value){
       bottom='<p class="yuto-sm-guide is-move"><b>'+esc(st.pending.hand.name)+'</b> · '+(st.pending.hand.move<0?'뒤로 1칸':st.pending.hand.move+'칸')+' — 지도에서 빛나는 도착점을 선택하세요.</p>';
     }else{
-      const handsToShow=D.hands.filter(h=>!h.markedOnly||syn.hasMarked);
+      const {probabilities,assumed}=core.conditionalOutcomes(st);
+      const handsToShow=D.hands.filter(h=>!h.markedOnly);
       const handTabs='<div class="yuto-sm-hand-tabs" role="tablist" aria-label="윷 족보별 점수 미리보기">'+handsToShow.map(h=>{
         const hp=core.scorePreview(h.id),active=h.id===preview.hand.id;
         return '<button type="button" role="tab" aria-selected="'+active+'" class="yuto-sm-tab'+(active?' is-active':'')+(hp.fireLevel>=2?' is-hot':'')+'" data-action="slot-hand" data-value="'+h.id+'">'+
-          '<b>'+esc(h.name)+'</b><small>'+(h.move<0?'뒤1':h.move+'칸')+'</small><strong>+'+num(hp.gain)+'</strong></button>';
+          '<b>'+esc(h.name)+'</b><small>'+percent(handOdds(probabilities,h.id))+'</small><strong>+'+num(hp.gain)+'</strong></button>';
       }).join('')+'</div>';
       let note='';
       if(isSelect&&syn.total<4&&syn.recommended.size>0){
         const bestNext=Math.max(...[...syn.recommended.values()].map(r=>r.next));
-        const nextName=bestNext>=4?'포카드':bestNext===3?'트리플':'원페어';
-        note='<p class="yuto-sm-guide is-blue">파란 패 추가 → <b>'+nextName+'</b> 승격</p>';
+        const nextName=[...syn.recommended.values()].find(r=>r.next===bestNext)?.label||'숫자 족보';
+        note='<p class="yuto-sm-guide is-blue">추천 <b>'+esc(nextName)+'</b></p>';
       }else if(isSelect&&syn.total===0&&syn.openingHint){
-        note='<p class="yuto-sm-guide is-blue">같은 숫자 <b>'+syn.openingHint.rank+'</b> '+syn.openingHint.count+'장 보유</p>';
+        note='<p class="yuto-sm-guide is-blue"><b>'+esc(syn.openingHint.name||'숫자 '+syn.openingHint.rank)+'</b> 후보</p>';
       }else if(st.phase==='DRAW'){
         note='<p class="yuto-sm-guide">덱을 눌러 이번 턴 윷패를 뽑으세요.</p>';
       }
-      bottom=handTabs+note;
+      bottom=handTabs+'<p class="yuto-sm-guide">'+(assumed?'빈 '+assumed+'칸 50:50 가정 · ':'')+'도에 빽도 포함</p>'+note;
     }
     return '<aside class="yuto-slot-machine fire-'+fireLevel+(syn.total===4||throwing?' is-pulled':'')+'" aria-label="투척 슬롯 머신">'+
       '<div class="yuto-sm-crown-wrap"><img class="yuto-sm-crown" src="'+crownSrc+'" alt="" onerror="this.style.display=\'none\'">'+
@@ -804,7 +813,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     let hint='같은 숫자를 모으면 숫자 족보 점수가 올라갑니다.';
     if(syn.total===4)hint='4장 준비 완료 · 왼쪽 슬롯에서 윷 족보별 점수를 확인하고 던지세요.';
     else if(syn.recommended.size>0)hint='파란 표시 패를 추가하면 숫자 족보가 승격됩니다.';
-    else if(syn.total===0&&syn.openingHint)hint='숫자 '+syn.openingHint.rank+'가 '+syn.openingHint.count+'장 있습니다.';
+    else if(syn.total===0&&syn.openingHint)hint=(syn.openingHint.name||'숫자 '+syn.openingHint.rank)+' 후보가 있습니다.';
     return '<div class="yuto-pick yuto-wide yuto-hand-tray"><div class="yuto-deck-hand-row">'+deckPanel(false)+'<div class="yuto-hand-col">'+
       '<div class="yuto-hand-bar"><h4>손패 · 말 '+esc(g?core.name(g):'-')+(g?.pos==null&&pb?' (출발 대기)':'')+'</h4><span class="yuto-hand-hint">'+esc(hint)+'</span></div>'+
       piggyBanner+compactHandCards(true)+'<div class="yuto-actions">'+

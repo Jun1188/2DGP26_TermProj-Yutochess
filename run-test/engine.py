@@ -361,7 +361,7 @@ class Game:
             unit['attackFactor'] = unit['baseAttackFactor'] * diff['enemyAttackScale']
             unit['hp'] = self.stats(unit)['maxHp']; s['guards'].append(unit)
         walls = set(self.row.get('obstacles', []))
-        candidates = [n['id'] for n in self.board['nodes'] if 'aliasOf' not in n and n['id'] not in walls and n['id'] not in {'0', 'J', 'C', 'G', 'END'}]
+        candidates = [n['id'] for n in self.board['nodes'] if 'aliasOf' not in n and n['id'] not in walls and n['id'] not in {'0', 'J', 'C', 'G', 'END', 'e1'}]
         plans = []
         for index in range(self.data['gameMaster']['planCount']):
             pinned = deepcopy(self.row.get('tilePlacements', []))
@@ -406,9 +406,27 @@ class Game:
         out = list(s['selected']); s['hand'] = [i for i in s['hand'] if i not in out]
         s['draw'] = self.shuffle(s['draw'] + out); s.update(selected=[], last_draw=[], phase='DRAW', swaps=s['swaps'] - 1); self.touch()
 
+    def front_probability(self, uid):
+        if uid is None:
+            return .5
+        item = self.item(uid)
+        base = self.sticks[item['type']].get('pFlat', .5)
+        upgrades = self.data['stickUpgrade']['levels']
+        upgrade_delta = sum(row['bonus'].get('pFlatDelta', 0) for row in upgrades if row['level'] <= item['level'])
+        return min(1.0, max(0.0, base + upgrade_delta + self.sum_trait('pFlatDelta')))
+
+    def _face_branches(self, items, fixed_faces=()):
+        chances = [self.front_probability(uid) for uid in items[len(fixed_faces):]]
+        for tail in product(('back', 'flat'), repeat=len(chances)):
+            probability = math.prod(chance if face == 'flat' else 1 - chance
+                                    for face, chance in zip(tail, chances))
+            if probability > 0:
+                yield [*fixed_faces, *tail], probability
+
     def hand_for(self, items, faces):
         count = faces.count('flat')
-        back = count == 1 and self.sticks[self.item(items[faces.index('flat')])['type']].get('marked', False)
+        uid = items[faces.index('flat')] if count == 1 else None
+        back = uid is not None and self.sticks[self.item(uid)['type']].get('marked', False)
         return self.hands['backdo'] if back else next(h for h in self.hands.values() if h['flats'] == count and not h.get('markedOnly'))
 
     def poker(self, items):
@@ -706,7 +724,7 @@ class Game:
             raise ValueError('고정 투척은 네 코인을 함께 선택하세요.')
         if forced == 'backdo' and not any(self.sticks[self.item(uid)['type']].get('marked') for uid in items):
             raise ValueError('빽도 고정에는 표시 코인이 필요합니다.')
-        faces = ['flat' if self.random() < 0.5 else 'back' for _ in items]
+        faces = ['flat' if self.random() < self.front_probability(uid) else 'back' for uid in items]
         if forced:
             faces = ['back'] * count
             order = sorted(range(count), key=lambda i: bool(self.sticks[self.item(items[i])['type']].get('marked')))
@@ -1396,9 +1414,7 @@ class Game:
 
     def outcomes(self, items):
         rows = {key: dict(probability=0.0, min=None, max=None) for key in self.hands}
-        for mask in range(16):
-            faces = ['flat' if mask & (1 << i) else 'back' for i in range(4)]
-            probability = 1 / 16
+        for faces, probability in self._face_branches(items):
             hand = self.hand_for(items, faces); gain = self.calculate(dict(items=items, faces=faces, hand=hand))['gain']
             row = rows[hand['id']]; row['probability'] += probability
             row['min'] = gain if row['min'] is None else min(row['min'], gain)
@@ -1427,54 +1443,22 @@ class Game:
         roll_faces = list(s.get('roll_faces', []))[:len(rolled)]
         selected = list(s.get('selected', []))
         chosen = rolled + selected
-        if not rolled and len(selected) == capacity:
-            raw = self.outcomes(selected)
-            probs = {key: raw[key]['probability'] for key in self.hands}
-            has_marked = any(self.sticks[self.item(uid)['type']].get('marked', False) for uid in selected)
-            return dict(
-                probs=probs,
-                show_backdo=has_marked or probs.get('backdo', 0.0) > 0.0,
-                condition=f'선택 {capacity}장 확정 조건',
-                is_exact=True,
-                filled=0,
-                selected=len(selected),
-                assumed=0,
-            )
-        unrolled_count = max(0, capacity - len(rolled))
-        assumed = max(0, capacity - len(chosen))
-        dummy_uid = next((e['uid'] for e in s['collection'] if not self.sticks[e['type']].get('marked', False)), None)
-        eval_items = chosen + [dummy_uid] * assumed if (assumed > 0 and dummy_uid is not None) else chosen
-        probs = {key: 0.0 for key in self.hands}
-        total_branches = 1 << unrolled_count
-        weight = 1.0 / total_branches
-        for mask in range(total_branches):
-            tail = ['flat' if mask & (1 << i) else 'back' for i in range(unrolled_count)]
-            faces = roll_faces + tail
-            if len(eval_items) == capacity:
-                hand = self.hand_for(eval_items, faces)
-            else:
-                count = faces.count('flat')
-                back = (count == 1 and faces.index('flat') < len(chosen)
-                        and self.sticks[self.item(chosen[faces.index('flat')])['type']].get('marked', False))
-                hand = self.hands['backdo'] if back else next(
-                    h for h in self.hands.values() if h['flats'] == count and not h.get('markedOnly')
-                )
-            probs[hand['id']] += weight
-        has_marked = any(self.sticks[self.item(uid)['type']].get('marked', False) for uid in chosen)
-        if not rolled and not selected:
-            cond = f'미선택 · 일반 {capacity}장 가정'
-        elif not rolled:
-            cond = f'선택 {len(selected)}장 + 일반 {assumed}장 가정'
-        elif assumed == 0:
-            cond = f'확정 {len(rolled)}장 + 선택 {len(selected)}장 기준'
-        elif not selected:
-            cond = f'확정 {len(rolled)}장 + 일반 {assumed}장 가정'
-        else:
-            cond = f'확정 {len(rolled)} + 선택 {len(selected)} + 일반 {assumed} 가정'
+        assumed = capacity - len(chosen)
+        probs = dict.fromkeys(self.hands, 0.0)
+        slots = chosen + [None] * assumed
+        for faces, weight in self._face_branches(slots, roll_faces):
+            probs[self.hand_for(slots, faces)['id']] += weight
+        parts = []
+        if rolled:
+            parts.append(f'확정 {len(rolled)}장')
+        if selected:
+            parts.append(f'선택 {len(selected)}장')
+        if assumed:
+            parts.append(f'빈 {assumed}칸 50:50 가정')
         return dict(
             probs=probs,
-            show_backdo=has_marked or probs.get('backdo', 0.0) > 0.0,
-            condition=cond,
+            show_backdo=probs.get('backdo', 0.0) > 0.0,
+            condition=' + '.join(parts),
             is_exact=(assumed == 0),
             filled=len(rolled),
             selected=len(selected),

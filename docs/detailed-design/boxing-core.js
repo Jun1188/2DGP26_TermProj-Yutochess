@@ -39,6 +39,13 @@
     const activeGroup=(st=s)=>living(st).find(g=>g.id===st.activeGroupId)||[...living(st)].sort((a,b)=>weight(b,st)-weight(a,st)||a.id-b.id)[0]||null;
     function setActive(gid){if(!s.rolled?.length&&['DRAW','REVEAL','SELECT'].includes(s.phase)&&living().some(g=>g.id===gid)){s.activeGroupId=gid;touched();}}
     const sumTrait=(key,st=s)=>st.deckTraits.reduce((n,t)=>n+(traitById[t.id][key]||0)*t.level,0);
+    function frontProbability(uid,st=s) {
+      if(uid==null)return 0.5;
+      const stick=item(uid,st);
+      const base=stickById[stick.type].pFlat??0.5;
+      const upgradeDelta=D.stickUpgrade.levels.reduce((total,level)=>total+(level.level<=stick.level?(level.bonus.pFlatDelta??0):0),0);
+      return Math.max(0,Math.min(1,base+upgradeDelta+sumTrait('pFlatDelta',st)));
+    }
     const pieceFactor=(p,key)=>p.traits.reduce((n,id)=>n*(pieceTraitById[id]?.[key]||1),1);
     const currentPlan=(st=s)=>st.master?.plans[st.master.index]||null;
     const field=(st=s)=>D.roundTraits.find(t=>t.id===currentPlan(st)?.roundTraitId)||D.roundTraits[0];
@@ -251,7 +258,10 @@
       for(const uid of chosen){const r=rankOf(uid);if(r===null)jokers++;else counts.set(r,(counts.get(r)||0)+1);}
       const bestCount=counts.size?Math.max(...counts.values()):0;
       const matchCount=chosen.length?Math.min(4,bestCount+jokers):0;
-      const tier=matchCount>=4?4:matchCount===3?3:matchCount===2?2:chosen.length?1:0;
+      const partialId=matchCount>=4?'four':matchCount===3?'three':matchCount===2?'pair':null;
+      const combo=chosen.length===R.sticksPerToss?poker(chosen,st):D.coinRules.poker.find(row=>row.id===partialId)||null;
+      const comboTier={four:4,straight:3,three:3,twoPair:2,pair:2};
+      const tier=combo?comboTier[combo.id]:chosen.length?1:0;
       let leadRanks=[];
       if(bestCount>0)leadRanks=[...counts.entries()].filter(([,c])=>c===bestCount).map(([r])=>r);
       else if(jokers>0){
@@ -261,7 +271,9 @@
         leadRanks=[...handCounts.entries()].filter(([,c])=>c===top).map(([r])=>r);
       }
       const matchedUids=new Set();
-      if(matchCount>=2){
+      if(['straight','twoPair'].includes(combo?.id)){
+        for(const uid of st.selected)matchedUids.add(uid);
+      }else if(matchCount>=2){
         for(const uid of st.selected){const r=rankOf(uid);if(r===null||leadRanks.includes(r))matchedUids.add(uid);}
       }
       const recommended=new Map();
@@ -288,8 +300,33 @@
           openingHint={rank:topRank,count:Math.min(4,topC+hJokers),uids};
         }
       }
-      const comboId=matchCount>=4?'four':matchCount===3?'three':matchCount===2?'pair':null;
-      const combo=comboId?D.coinRules.poker.find(row=>row.id===comboId):null;
+      // Rank each reachable four-stick loadout with the same Joker substitutions as scoring.
+      const capacity=R.sticksPerToss,priority=id=>D.coinRules.poker.findIndex(row=>row.id===id);
+      const bestByUid=new Map();
+      let bestOpen=null;
+      function consider(extra,start) {
+        if(chosen.length+extra.length===capacity){
+          const candidate=poker([...chosen,...extra],st);
+          if(!candidate)return;
+          const index=priority(candidate.id);
+          if(!bestOpen||index<bestOpen.index)bestOpen={candidate,index,extra};
+          for(const uid of extra){
+            if(!bestByUid.has(uid)||index<bestByUid.get(uid).index)bestByUid.set(uid,{candidate,index});
+          }
+          return;
+        }
+        for(let i=start;i<=unselected.length-(capacity-chosen.length-extra.length);i++)
+          consider([...extra,unselected[i]],i+1);
+      }
+      if(!D.coinRules.matchCountOnly&&chosen.length<capacity)consider([],0);
+      if(chosen.length){
+        for(const [uid,{candidate,index}] of bestByUid){
+          if(['straight','twoPair'].includes(candidate.id)&&(!combo||index<priority(combo.id)))
+            recommended.set(uid,{kind:'reach',next:comboTier[candidate.id],label:'→ '+candidate.name});
+        }
+      }else if(bestOpen&&['straight','twoPair'].includes(bestOpen.candidate.id)){
+        openingHint={name:bestOpen.candidate.name,count:capacity,uids:new Set(bestOpen.extra)};
+      }
       const hasMarked=chosen.some(uid=>stickById[item(uid,st).type].marked);
       return {chosen,total:chosen.length,matchCount,tier,leadRanks,matchedUids,recommended,openingHint,combo,hasMarked};
     }
@@ -315,14 +352,38 @@
       return {n,m,x,stackX,poker:bonus,gain:Math.min(C.maxWeight,Math.floor(n*m*x)),lines};
     }
     function handFor(items,faces,st=s) {
-      const flats=faces.filter(f=>f==='flat').length,back=flats===1&&stickById[item(items[faces.indexOf('flat')],st).type].marked;
+      const flats=faces.filter(f=>f==='flat').length,uid=items[faces.indexOf('flat')];
+      const back=flats===1&&uid!=null&&stickById[item(uid,st).type].marked;
       return D.hands.find(h=>back?h.id==='backdo':h.flats===flats&&!h.markedOnly);
+    }
+    function* faceBranches(items,fixedFaces,st) {
+      const chances=items.slice(fixedFaces.length).map(uid=>frontProbability(uid,st));
+      for(let mask=0;mask<(1<<chances.length);mask++){
+        const faces=[...fixedFaces];
+        let p=1;
+        chances.forEach((chance,i)=>{
+          const flat=!!(mask&(1<<i));
+          faces.push(flat?'flat':'back');
+          p*=flat?chance:1-chance;
+        });
+        if(p>0)yield {faces,p};
+      }
+    }
+    function conditionalOutcomes(st=s) {
+      const probabilities=Object.fromEntries(D.hands.map(h=>[h.id,0]));
+      if(st.pending?.hand){
+        probabilities[st.pending.hand.id]=1;
+        return {probabilities,assumed:0};
+      }
+      const slots=[...st.rolled,...st.selected],assumed=R.sticksPerToss-slots.length;
+      slots.push(...Array(assumed).fill(null));
+      for(const {faces,p} of faceBranches(slots,st.rollFaces,st))probabilities[handFor(slots,faces,st).id]+=p;
+      return {probabilities,assumed};
     }
     function outcomes(items,st=s) {
       const rows=Object.fromEntries(D.hands.map(h=>[h.id,{hand:h,p:0,gain:0,min:Infinity,max:0}]));
       let min=Infinity,max=0,ev=0;
-      for(let mask=0;mask<16;mask++){
-        let prob=1/16;const faces=items.map((uid,i)=>(mask&(1<<i))?'flat':'back');
+      for(const {faces,p:prob} of faceBranches(items,[],st)){
         const hand=handFor(items,faces,st),value=calculate({items,faces,hand},st).gain,v=rows[hand.id];
         v.p+=prob;v.gain+=prob*value;v.min=Math.min(v.min,value);v.max=Math.max(v.max,value);min=Math.min(min,value);max=Math.max(max,value);ev+=prob*value;
       }
@@ -375,7 +436,7 @@
       if(forced&&(s.rolled.length||items.length!==R.sticksPerToss)){log('고정 투척은 네 코인을 함께 선택하세요.');return false;}
       const order=items.map((_,i)=>i).sort((a,b)=>Number(!!stickById[item(items[a]).type].marked)-Number(!!stickById[item(items[b]).type].marked));
       if(forced==='backdo'&&!items.some(uid=>stickById[item(uid).type].marked)){log('빽도 고정에는 표시 코인이 필요합니다.');return false;}
-      const faces=items.map(()=>random()<0.5?'flat':'back');
+      const faces=items.map(uid=>random()<frontProbability(uid)?'flat':'back');
       if(forced){
         faces.fill('back');
         if(forced==='backdo')faces[order.at(-1)]='flat';
@@ -439,7 +500,7 @@
     }
     function makeMaster() {
       const blocked=obstacles();
-      const candidates=board().nodes.filter(n=>!n.aliasOf&&!blocked.has(n.id)&&!['0','J','C','G','END'].includes(n.id)).map(n=>n.id);
+      const candidates=board().nodes.filter(n=>!n.aliasOf&&!blocked.has(n.id)&&!['0','J','C','G','END','e1'].includes(n.id)).map(n=>n.id);
       const plans=[];
       for(let i=0;i<D.gameMaster.planCount;i++){
         const tiles=copy(row().tilePlacements||[]),count=row().tileCount-tiles.length;
@@ -1062,7 +1123,7 @@
     function replaceState(next) {s=next;s.lastDraw??=[];s.handFlow=1;touched();}
     function reconcile() {if(['DRAW','REVEAL','SELECT','MOVE'].includes(s.phase)&&(s.score>=s.target||!living().length||(s.phase!=='MOVE'&&s.tosses<=0)))finishTurn(true);}
     reset(C.defaultSeed);
-    return {get state(){return s;},rounds:allRounds,difficulty,setDifficulty,isGrid,obstacles,lossNodes,moveLimit,moveRange,setMoveLimit,stickById,traitById,pieceTraitById,row,board,boardPath,normalTile,item,weight,boardPos,samePos,living,activeGroup,setActive,routeOptions,movementForecast,carrier,name,stats,field,currentPlan,sumTrait,calculate,outcomes,handSynergy,scorePreview,interest,price,bossUnits,bossPlacements,risk,
+    return {get state(){return s;},rounds:allRounds,difficulty,setDifficulty,isGrid,obstacles,lossNodes,moveLimit,moveRange,setMoveLimit,stickById,traitById,pieceTraitById,row,board,boardPath,normalTile,item,weight,boardPos,samePos,living,activeGroup,setActive,routeOptions,movementForecast,carrier,name,stats,field,currentPlan,sumTrait,calculate,outcomes,conditionalOutcomes,frontProbability,handSynergy,scorePreview,interest,price,bossUnits,bossPlacements,risk,
       reset,chooseDeck,roundCards,resetRoundSelection,chooseRound,rerollRound,roundRefillCost,buyRoundRefill,chooseRisk,startRound,drawTurn,revealHand,handSize,select,swap,toss,plan,preview,commitMove,playMove,readyForNextRound,claimReward,enterShop,skipShop,nextRound,product,buy,reroll,rerollRemoveOffers,toggleDeck,saleRefund,removeItem,upgradeStick,capacity,upgradeDeckTrait,removeDeckTrait,upgradePiece,removePieceTrait,piggybackPlan,nextPieceCost,buyPiece,stickFuseChance,fuseSticks,pieceFuseChance,fusePieces,scenario,replaceState,reconcile,log,touched,sync,retune,updateRecord};
   }};
 })();

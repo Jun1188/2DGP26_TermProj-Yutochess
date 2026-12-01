@@ -475,6 +475,8 @@ html:has(#boxingGame.choosing-route) { overflow-anchor: none; scroll-behavior: a
 #boxingGame .box-guard .box-guard-hp { fill: #ffd0aa; }
 #boxingGame .box-piece > text { fill: #fff1d2; stroke: #24292d; stroke-width: 3px; paint-order: stroke; }
 #boxingGame .box-route { stroke: #7a6650; }
+#boxingGame .box-route-east { stroke: #d66d68; stroke-width: 3; }
+#boxingGame .box-route-west { stroke: #4eaaa4; stroke-width: 3; }
 #boxingGame .box-deck-stack { background-image: none; background-color: #202e31; }
 #boxingGame .box-deck-stack .yuto-sprite { align-self: center; margin-bottom: 1rem; }
 .yuto-sprite { display: inline-block; flex-shrink: 0; image-rendering: pixelated; }

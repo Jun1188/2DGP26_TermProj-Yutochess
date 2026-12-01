@@ -90,7 +90,10 @@ def validate_data(data):
             raise ValueError("중복 코인 ID")
         coin_ids = {x["id"] for x in data["sticks"]}
         for coin in data["sticks"]:
-            if not 0 <= coin["pFlat"] <= 1 or (coin["rank"] is not None and coin["rank"] not in range(1, 7)):
+            probability = coin.get("pFlat", .5)
+            if not finite_number(probability) or not 0 <= probability <= 1 or (
+                coin["rank"] is not None and coin["rank"] not in range(1, 7)
+            ):
                 raise ValueError("잘못된 코인 숫자 또는 앞면 확률")
         if not data["starterDecks"]:
             raise ValueError("시작 덱이 하나 이상 필요합니다.")

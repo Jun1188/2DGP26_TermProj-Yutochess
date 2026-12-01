@@ -27,7 +27,7 @@
       '게임마스터 개입 값 오류');
     const coins=new Set(data.sticks.map(coin=>coin.id));
     requireValue(coins.size===data.sticks.length,'중복 코인 ID');
-    for(const coin of data.sticks)requireValue(Number.isFinite(coin.pFlat)&&coin.pFlat>=0&&coin.pFlat<=1&&
+    for(const coin of data.sticks)requireValue(Number.isFinite(coin.pFlat??0.5)&&(coin.pFlat??0.5)>=0&&(coin.pFlat??0.5)<=1&&
       (coin.rank===null||Number.isInteger(coin.rank)&&coin.rank>=1&&coin.rank<=6),'잘못된 코인 숫자 또는 앞면 확률');
     requireValue(data.starterDecks.length>0,'시작 덱이 하나 이상 필요합니다.');
     for(const deck of data.starterDecks){
