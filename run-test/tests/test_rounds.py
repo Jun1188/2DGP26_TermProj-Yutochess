@@ -1,7 +1,8 @@
 ﻿import unittest
+from copy import deepcopy
 from tests.helpers import scene
 from engine import Game
-from maps import is_finish_reachable
+from maps import is_finish_reachable, unreachable_nodes
 
 class RoundTests(unittest.TestCase):
     def test_all_nine_rounds_have_correct_board_and_tile_counts(self):
@@ -14,6 +15,8 @@ class RoundTests(unittest.TestCase):
                 self.assertEqual(g.board['paths'], 'yut')
                 self.assertEqual(g.board['id'], g.row['id'])
                 self.assertTrue(is_finish_reachable(g.board))
+                self.assertEqual(unreachable_nodes(g.board), [])
+                self.assertFalse(any(u['pos'] in ('0', 'J', 'G') for u in g.state['guards']))
                 # 29 traditional yut stations (20 outer + 8 diagonals + C) + G + END = 31 non-alias nodes
                 physical_nodes = [n for n in g.board['nodes'] if 'aliasOf' not in n]
                 self.assertEqual(len(physical_nodes), 31)
@@ -56,14 +59,18 @@ class RoundTests(unittest.TestCase):
         self.assertTrue(g.buy(0))
         self.assertEqual(g.state['collection'][-1]['type'], 'joker')
 
-    def test_big_round_pulse_excludes_waiting_pieces(self):
-        for index, damage in [(2, 5), (5, 10), (8, 15)]:
+    def test_big_round_master_keeps_pulse_damage_off(self):
+        for index in (2, 5, 8):
             with self.subTest(round=index):
                 g = scene('round:' + str(index), pieces=2); g.place(g.active(), '1')
-                for plan in g.state['master']['plans']: plan['roundTraitId'] = 'calm'
-                a, b = g.state['pieces'][:2]; before_a, before_b = a['hp'], b['hp']
+                a, b = g.state['pieces'][:2]
+                before = (a['hp'], b['hp'], a['weight'], b['weight'])
+                before_tiles = deepcopy(g.plan_now()['tiles'])
+                g.state['turn'] = 2; g.master_phase()
+                self.assertEqual(g.state['master_next']['turn'], 3)
                 g.state['turn'] = 3; g.master_phase()
-                self.assertEqual(a['hp'], before_a - damage); self.assertEqual(b['hp'], before_b)
+                self.assertEqual((a['hp'], b['hp'], a['weight'], b['weight']), before)
+                self.assertNotEqual(g.plan_now()['tiles'], before_tiles)
 
     def test_target_and_boss_growth_increase(self):
         targets, boss_weights = [], []

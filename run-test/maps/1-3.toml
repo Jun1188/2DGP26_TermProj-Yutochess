@@ -6,7 +6,7 @@ start = [5, 5]
 paths = "yut"
 
 [[cell]]
-pos = [3, 2]
+pos = [1, 0]
 kind = "wall"
 
 [[cell]]
@@ -35,6 +35,6 @@ kind = "boss"
 enemy = "goblin"
 
 [[cell]]
-pos = "G"
+pos = [4, 5]
 kind = "gatekeeper"
 enemy = "finishKeeper"

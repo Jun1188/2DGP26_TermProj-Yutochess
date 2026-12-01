@@ -64,6 +64,9 @@ def play_round(seed, round_index, stats):
         ph = s['phase']
         if ph in ('REWARD', 'WIN', 'LOSE', 'SHOP', 'CHOICE', 'ROUND'):
             stats['end'][rid][ph] += 1
+            if ph == 'LOSE':
+                reason = 'tosses_exhausted' if s.get('tosses', 0) <= 0 else 'other'
+                stats['lose_reason'][rid][reason] += 1
             break
         if ph == 'DRAW':
             g.draw_hand(); g.reveal_hand(); continue
@@ -102,6 +105,7 @@ def play_round(seed, round_index, stats):
                 route = 'G'
             before_settled = sum(1 for p in s['pieces'] if p['settled'])
             g._move(route)
+            stats['caught'][rid] += sum(1 for e in s['events'] if e.get('caught'))
             if sum(1 for p in s['pieces'] if p['settled']) > before_settled:
                 stats['finish'][rid] += 1
             continue
@@ -120,7 +124,7 @@ def play_round(seed, round_index, stats):
 
 
 def main():
-    stats = dict(static={}, end={}, issue={}, finish=Counter(), examples=[])
+    stats = dict(static={}, end={}, issue={}, finish=Counter(), caught=Counter(), lose_reason={}, examples=[])
     for r in range(9):
         for seed in range(GAMES):
             rid_probe = None
@@ -138,7 +142,10 @@ def main():
     print('== 라운드 종료 결과')
     for rid, c in stats['end'].items():
         if rid != '?':
-            print(rid, dict(c), '완주 이벤트', stats['finish'][rid])
+            parts = [rid, dict(c), '완주 이벤트', stats['finish'][rid], '잡힘', stats['caught'][rid]]
+            if stats['lose_reason'][rid]:
+                parts.extend(['패배사유', dict(stats['lose_reason'][rid])])
+            print(*parts)
     print('== 문제')
     for rid, c in stats['issue'].items():
         if c:
@@ -158,6 +165,7 @@ def stats_setdefault(stats):
     if not isinstance(stats['end'], _Auto):
         stats['end'] = _Auto(stats['end'])
         stats['issue'] = _Auto(stats['issue'])
+        stats['lose_reason'] = _Auto(stats['lose_reason'])
     return stats
 
 

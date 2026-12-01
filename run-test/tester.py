@@ -269,8 +269,8 @@ class TesterApp(App):
             return
         unit = self.edit_unit()
         if unit.get('role'):
-            if pos in ('END', 'J'): return
-            unit['pos'] = pos; unit['history'] = []; self.game.touch()
+            if pos in ('0', 'J', 'G', 'END'): return
+            unit['pos'] = pos; unit['history'] = []; self.game.update_enemy_intents(); self.game.touch()
         else:
             if pos == 'END': return
             group = next((g for g in self.game.living() if unit['id'] in g['ids']), None)
@@ -286,7 +286,6 @@ class TesterApp(App):
         s = self.game.state; s['feedback'] = []; s['events'] = []
         if kind == 'enemy': self.game.enemy_phase()
         else: s['turn'] += 1; self.game.master_phase()
-        if not self.game.living(): s['phase'] = 'LOSE'; s['pending'] = None
         self.game.touch(); self.feedback(); self.message = '단독 단계 실행: ' + kind + ' / 장면 재선택으로 초기화'
 
     def save(self):

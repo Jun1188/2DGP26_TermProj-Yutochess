@@ -40,7 +40,7 @@ def _spawn_guard(game: Game, guardian_id: str, role: str, post: str):
     base_af = b['attackX'] * (1 + risk * c['riskAttackStep']) * calm
     unit = dict(
         id='boss-' + str(len(s['guards'])), kind=b['id'], role=role, name=b['name'], gimmick=b['gimmick'],
-        pickGimmick=s['risk']['bossGimmick'], pos=post, weight=math.floor(b['weight'] * game.row['bossScale'] + .5),
+        pickGimmick=s['risk']['bossGimmick'], pos=post, next=None, weight=math.floor(b['weight'] * game.row['bossScale'] + .5),
         baseHealth=c['bossBaseHealth'], baseAttack=c['bossBaseAttack'],
         healthCoeff=c['bossHealthWeightCoeff'], attackCoeff=c['bossAttackWeightCoeff'],
         healthScale=1, attackScale=1, baseHealthFactor=base_hf, baseAttackFactor=base_af,
@@ -136,5 +136,5 @@ def load_scene(game: Game, key='stack', seed=None):
         if category == 'product':
             s['shop'][0] = dict(kind=value, ref=parts[2], sold=False)
             if value == 'deckTrait': s['deck_traits'] = [t for t in s['deck_traits'] if t['id'] != parts[2]]
-    s['feedback'] = []; game.touch()
+    s['feedback'] = []; game.update_enemy_intents(); game.touch()
     return game

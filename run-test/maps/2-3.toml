@@ -49,6 +49,6 @@ kind = "boss"
 enemy = "tiger"
 
 [[cell]]
-pos = "G"
+pos = [4, 4]
 kind = "gatekeeper"
 enemy = "finishKeeper"

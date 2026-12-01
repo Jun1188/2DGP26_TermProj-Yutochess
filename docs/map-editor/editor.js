@@ -182,7 +182,7 @@
     return walls;
   }
 
-  function shortestFinishSteps(skeleton, walls) {
+  function buildPlayerEdges(skeleton, walls) {
     const edges = new Map();
     const ensure = (id) => {
       if (!edges.has(id)) edges.set(id, []);
@@ -203,12 +203,17 @@
       if (idx >= 0) list.splice(idx, 1);
     }
     edges.set('J', !walls.has('J') && !walls.has('G') ? ['G'] : []);
+    return edges;
+  }
 
+  function analyzeReachability(skeleton, walls) {
+    const edges = buildPlayerEdges(skeleton, walls);
     const seen = new Set(['0']);
     const queue = [['0', 0]];
+    let minSteps = -1;
     while (queue.length) {
       const [cur, dist] = queue.shift();
-      if (cur === 'G') return dist;
+      if (cur === 'G' && minSteps < 0) minSteps = dist;
       for (const nxt of edges.get(cur) || []) {
         if (!seen.has(nxt)) {
           seen.add(nxt);
@@ -216,8 +221,13 @@
         }
       }
     }
-    return -1;
+    const pathNodes = Array.from(skeleton.idToCoord.keys()).filter((id) => id !== 'J' && !walls.has(id));
+    if (!walls.has('G')) pathNodes.push('G');
+    const unreachable = pathNodes.filter((id) => !seen.has(id));
+    return { minSteps, unreachable };
   }
+
+  const UNIT_KINDS = new Set(['enemy', 'boss', 'gatekeeper']);
 
   function validateMap(skeleton) {
     const messages = [];
@@ -239,10 +249,20 @@
       messages.push({ level: 'error', text: `출발 칸 [${state.start[0]}, ${state.start[1]}]은 6×6 바깥 테두리에 있어야 합니다.` });
     } else {
       const sKey = posKey(state.start[0], state.start[1]);
-      if (state.cells.get(sKey)?.kind === 'wall') {
+      const startCell = state.cells.get(sKey);
+      if (startCell?.kind === 'wall') {
         startValid = false;
         messages.push({ level: 'error', text: '출발/완주 칸에 벽이 놓여 있습니다. 벽을 제거하세요.' });
+      } else if (startCell && UNIT_KINDS.has(startCell.kind)) {
+        messages.push({ level: 'error', text: '출발/귀환 칸(0·J)에는 적·보스·수문장을 둘 수 없습니다.' });
       }
+    }
+
+    if (UNIT_KINDS.has(state.cells.get('J')?.kind)) {
+      messages.push({ level: 'error', text: '귀환 칸(J)에는 적·보스·수문장을 둘 수 없습니다.' });
+    }
+    if (UNIT_KINDS.has(state.cells.get('G')?.kind)) {
+      messages.push({ level: 'error', text: '관문 칸(G)에는 적·보스·수문장을 둘 수 없습니다.' });
     }
 
     let minSteps = -1;
@@ -250,16 +270,22 @@
       if (walls.has('G')) {
         messages.push({ level: 'error', text: '관문 칸(G)에 벽을 둘 수 없습니다.' });
       } else {
-        minSteps = shortestFinishSteps(skeleton, walls);
+        const reach = analyzeReachability(skeleton, walls);
+        minSteps = reach.minSteps;
         if (minSteps < 0) {
           messages.push({ level: 'error', text: '벽이 모든 경로를 막아 출발에서 완주까지 도달할 수 없습니다.' });
+        } else if (reach.unreachable.length > 0) {
+          messages.push({
+            level: 'error',
+            text: `벽으로 인해 출발에서 도달할 수 없는 고립 칸이 있습니다: ${reach.unreachable.join(', ')}`,
+          });
         }
       }
     }
 
     let offPathEntities = 0;
     for (const [key, cell] of state.cells.entries()) {
-      if (key === 'C' || key === 'G' || cell.kind === 'wall' || cell.kind === 'path') continue;
+      if (key === 'C' || key === 'J' || key === 'G' || cell.kind === 'wall' || cell.kind === 'path') continue;
       if (!skeleton.posToId.has(key)) offPathEntities++;
     }
     if (offPathEntities > 0) {
@@ -310,6 +336,7 @@
       }
     }
     if (state.cells.has('C')) orderedKeys.push('C');
+    if (state.cells.has('J')) orderedKeys.push('J');
     if (state.cells.has('G')) orderedKeys.push('G');
 
     for (const key of orderedKeys) {
@@ -317,7 +344,7 @@
       if (!cell || cell.kind === 'path') continue;
       lines.push('');
       lines.push('[[cell]]');
-      if (key === 'C' || key === 'G') {
+      if (key === 'C' || key === 'J' || key === 'G') {
         lines.push(`pos = "${key}"`);
       } else {
         const [col, row] = key.split(',').map(Number);
@@ -414,6 +441,8 @@
       let k = null;
       if (item.pos === 'C' || (Array.isArray(item.pos) && item.pos[0] === 2.5 && item.pos[1] === 2.5)) {
         k = 'C';
+      } else if (item.pos === 'J') {
+        k = 'J';
       } else if (item.pos === 'G') {
         k = 'G';
       } else if (Array.isArray(item.pos) && item.pos.length === 2) {
@@ -465,18 +494,21 @@
       return;
     }
     if (state.tool === 'enemy') {
+      if (key === 'G') return;
       if (state.start && key === posKey(state.start[0], state.start[1])) return;
       state.cells.set(key, { kind: 'enemy', enemy: els.optEnemy.value });
       render();
       return;
     }
     if (state.tool === 'boss') {
+      if (key === 'G') return;
       if (state.start && key === posKey(state.start[0], state.start[1])) return;
       state.cells.set(key, { kind: 'boss', enemy: els.optBoss.value });
       render();
       return;
     }
     if (state.tool === 'gatekeeper') {
+      if (key === 'G') return;
       if (state.start && key === posKey(state.start[0], state.start[1])) return;
       state.cells.set(key, { kind: 'gatekeeper', enemy: els.optGatekeeper.value });
       render();

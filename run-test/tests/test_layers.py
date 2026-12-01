@@ -22,13 +22,12 @@ class LayerTests(unittest.TestCase):
         self.assertEqual(sum(n['id'] == '0' for n in nodes), 1)
         self.assertFalse(any(n['id'] == 'J' for n in nodes))
 
-    def test_dead_and_finished_pieces_are_not_drawn(self):
+    def test_finished_pieces_are_not_drawn(self):
         g = scene(pieces=3); g.place(g.state['groups'][2], '3')
-        g.state['pieces'][0]['hp'] = 0; g.cleanup()
         g.state['groups'][0]['pos'] = 'END'
         ids = [i for unit in snapshot_layers(g)['pieces'] for i in unit['ids']]
-        self.assertNotIn(0, ids); self.assertNotIn(1, ids)
-        self.assertIn(2, ids)
+        self.assertNotIn(0, ids)
+        self.assertIn(1, ids); self.assertIn(2, ids)
 
     def test_preview_path_is_a_separate_layer(self):
         g = ready(scene()); p = g.preview(); layers = snapshot_layers(g, p)

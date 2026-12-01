@@ -101,10 +101,10 @@
     "pieceBaseAttack": 8,
     "pieceHealthWeightCoeff": 0.25,
     "pieceAttackWeightCoeff": 0.18,
-    "bossBaseHealth": 45,
-    "bossBaseAttack": 14,
-    "bossHealthWeightCoeff": 0.22,
-    "bossAttackWeightCoeff": 0.09,
+    "bossBaseHealth": 22,
+    "bossBaseAttack": 8,
+    "bossHealthWeightCoeff": 0.03,
+    "bossAttackWeightCoeff": 0.008,
     "riskHealthStep": 0.25,
     "riskAttackStep": 0.18,
     "bossVictoryX": 1.5,
@@ -1020,8 +1020,8 @@
       "scoreReward": 40,
       "healthX": 1,
       "attackX": 1,
-      "baseHealth": 115,
-      "baseAttack": 32,
+      "baseHealth": 48,
+      "baseAttack": 12,
       "visionRange": 3,
       "effect": "정찰 적. 승리 시 칸 결과 40."
     },
@@ -1039,8 +1039,8 @@
       "scoreReward": 80,
       "healthX": 1,
       "attackX": 1,
-      "baseHealth": 145,
-      "baseAttack": 40,
+      "baseHealth": 68,
+      "baseAttack": 16,
       "visionRange": 3,
       "effect": "정예 적. 승리 시 칸 결과 80."
     }
@@ -1151,7 +1151,8 @@
           {
             "id": "1-2",
             "type": "elite",
-            "target": 1300,
+            "target": 1000,
+            "turnLimit": 14,
             "baseReward": 3,
             "bosses": [
               {
@@ -1167,7 +1168,7 @@
             ],
             "bossScale": 1.25,
             "baseRisk": 0,
-            "extraBosses": 1,
+            "extraBosses": 0,
             "extraBossPosts": [
               "10",
               "15",
@@ -1220,7 +1221,8 @@
           {
             "id": "1-3",
             "type": "boss",
-            "target": 1900,
+            "target": 1200,
+            "turnLimit": 16,
             "baseReward": 4,
             "bosses": [
               {
@@ -1236,7 +1238,7 @@
             ],
             "bossScale": 1.55,
             "baseRisk": 1,
-            "extraBosses": 2,
+            "extraBosses": 0,
             "extraBossPosts": [
               "7",
               "14",
@@ -1325,7 +1327,7 @@
             ],
             "bossScale": 1.9,
             "baseRisk": 1,
-            "extraBosses": 1,
+            "extraBosses": 0,
             "extraBossPosts": [
               "12",
               "18",
@@ -1399,7 +1401,7 @@
             ],
             "bossScale": 2.3,
             "baseRisk": 1,
-            "extraBosses": 2,
+            "extraBosses": 0,
             "extraBossPosts": [
               "6",
               "18",
@@ -1484,7 +1486,7 @@
             ],
             "bossScale": 2.8,
             "baseRisk": 2,
-            "extraBosses": 2,
+            "extraBosses": 0,
             "extraBossPosts": [
               "7",
               "14",
@@ -1578,7 +1580,7 @@
             ],
             "bossScale": 3.4,
             "baseRisk": 2,
-            "extraBosses": 2,
+            "extraBosses": 0,
             "extraBossPosts": [
               "8",
               "15",
@@ -1659,7 +1661,7 @@
             ],
             "bossScale": 4.1,
             "baseRisk": 2,
-            "extraBosses": 2,
+            "extraBosses": 0,
             "extraBossPosts": [
               "6",
               "12",
@@ -1745,7 +1747,7 @@
             ],
             "bossScale": 5.0,
             "baseRisk": 3,
-            "extraBosses": 3,
+            "extraBosses": 0,
             "extraBossPosts": [
               "7",
               "14",
