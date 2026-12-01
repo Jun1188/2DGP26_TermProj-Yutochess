@@ -5,26 +5,23 @@ from engine import Game
 class RoundTests(unittest.TestCase):
     def test_all_nine_rounds_have_correct_board_and_tile_counts(self):
         expected = [2, 3, 5, 3, 4, 6, 4, 5, 7]
-        normal_size = len(Game().data['board']['routes']['outer'])
-        grid_size = len(Game().data['gridBoard']['routes']['outer'])
+        data = Game().data
+        boards = dict(data['boardVariants'], board=data['board'], bigBoard=data['bigBoard'])
+        board_names = ['board', 'crossBridge', 'bigBoard', 'diamond', 'crossBridge', 'bigBoard', 'diamond', 'twinWing', 'bigBoard']
         obstacle_layouts = set()
         for index, count in enumerate(expected):
             with self.subTest(round=index):
                 g = scene('round:' + str(index))
-                if index == 0:
-                    self.assertFalse(g.is_grid)
-                    self.assertEqual(len(g.board['routes']['outer']), normal_size)
-                else:
-                    self.assertTrue(g.is_grid)
-                    self.assertEqual(len(g.board['routes']['outer']), grid_size)
-                    obstacles = tuple(g.row['obstacles'])
-                    self.assertTrue(obstacles)
+                self.assertFalse(g.is_grid)
+                self.assertEqual(g.board, boards[board_names[index]])
+                obstacles = tuple(g.row.get('obstacles', []))
+                if obstacles:
                     obstacle_layouts.add(obstacles)
-                    for plan in g.state['master']['plans']:
-                        self.assertFalse({t['pos'] for t in plan['tiles']} & set(obstacles))
-                for plan in g.state['master']['plans']: self.assertEqual(len(plan['tiles']), count)
+                for plan in g.state['master']['plans']:
+                    self.assertFalse({t['pos'] for t in plan['tiles']} & set(obstacles))
+                    self.assertEqual(len(plan['tiles']), count)
                 self.assertEqual(g.board['routes']['outer'][-3:], ['J', 'G', 'END'])
-        self.assertEqual(len(obstacle_layouts), 8)
+        self.assertEqual(len(obstacle_layouts), 5)
 
     def test_first_round_has_two_monsters_and_two_fixed_bosses(self):
         for risk in Game().data['riskChoices']:
@@ -55,7 +52,7 @@ class RoundTests(unittest.TestCase):
     def test_big_round_pulse_excludes_waiting_pieces(self):
         for index, damage in [(2, 5), (5, 10), (8, 15)]:
             with self.subTest(round=index):
-                g = scene('round:' + str(index)); g.place(g.active(), '1')
+                g = scene('round:' + str(index), pieces=2); g.place(g.active(), '1')
                 for plan in g.state['master']['plans']: plan['roundTraitId'] = 'calm'
                 a, b = g.state['pieces'][:2]; before_a, before_b = a['hp'], b['hp']
                 g.state['turn'] = 3; g.master_phase()
