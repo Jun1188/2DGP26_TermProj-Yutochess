@@ -781,10 +781,9 @@ class App:
                 x0, y0, x1, y1 = self._board_rect()
                 usable_w = (x1 - x0) - 124
                 usable_h = (y1 - y0) - 86
-                sy = usable_h / span_y
-                sx = min(usable_w / span_x, sy * 1.48)
-                cx = (x0 + x1) / 2 - 14
-                cy = (y0 + y1) / 2 - 8
+                sx = sy = min(usable_w / span_x, usable_h / span_y)  # 윷판은 정사각형 비율 유지
+                cx = (x0 + x1) / 2
+                cy = (y0 + y1) / 2
                 ox = cx - span_x * sx / 2
                 oy = cy + span_y * sy / 2
                 centers = {n['id']: (round(ox + (n['x'] - min_x) * sx), round(oy - (n['y'] - min_y) * sy)) for n in nodes}
@@ -1308,18 +1307,19 @@ class App:
                         self._draw_board_line(*self.xy(a), *self.xy(b), (78, 102, 118))
                 self._draw_board_line(*self.xy('G'), *self.xy('END'), (122, 146, 136))
             else:
-                thickness = {'outer': 3, 'finish': 3, 'east': 2, 'west': 2}
-                tones = {'outer': (163, 179, 164), 'finish': GOLD, 'east': (173, 107, 105), 'west': (89, 153, 147)}
+                thickness = {'outer': 6, 'finish': 6}
+                tones = {'outer': (176, 190, 172), 'finish': GOLD}
                 routes = layers['board']['paths']
-                for name in sorted(routes, key=lambda key: thickness.get(key, 1)):
-                    color = tones.get(name, (107, 112, 145))
+                for name in sorted(routes, key=lambda key: thickness.get(key, 4)):
+                    color = tones.get(name, (124, 132, 160))
+                    width = thickness.get(name, 4)
                     for a, b in zip(routes[name], routes[name][1:]):
                         ax, ay = self.xy(a)
                         bx, by = self.xy(b)
-                        for offset in range(thickness.get(name, 1)):
-                            self._draw_board_line(ax + offset, ay, bx + offset, by, color)
-                            if name in ('outer', 'finish'):
-                                self._draw_board_line(ax, ay + offset, bx, by + offset, color)
+                        for w, col in ((width + 4, DARK_INK), (width, color)):
+                            for offset in range(-(w // 2), w - w // 2):
+                                self._draw_board_line(ax + offset, ay, bx + offset, by, col)
+                                self._draw_board_line(ax, ay + offset, bx, by + offset, col)
             landmarks = {'0': '출발', 'C': '중앙', 'G': '관문', 'END': '완주'}
             normal_tiles = self.game.data['normalTiles']
             loss_nodes = set(self.game.loss_nodes)
