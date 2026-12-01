@@ -12,7 +12,7 @@ from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
-
+vcf 
 
 class RepositoryNotFoundError(RuntimeError):
     """분석 대상 Git 저장소를 찾지 못한 경우."""
