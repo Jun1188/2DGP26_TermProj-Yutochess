@@ -1,0 +1,25 @@
+{
+  "resource": "image-to-image",
+  "task": {
+    "id": "01a23029-68ae-77e6-b110-a286f3aaf7dc",
+    "type": "image-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1796104350301,
+    "started_at": 1796104350311,
+    "finished_at": 1796104393391,
+    "expires_at": 1796363593391,
+    "image_urls": [
+      "https://assets.meshy.ai/c0751aac-a983-4162-a5b2-6f4b0bde15ae/uploads/image_01a23029-68ae-77e6-b110-a286f3aaf7dc_0.png?Expires=1796363593&Signature=gtX3guw-VIPNYMxo8fA-BceZ89Fv9~2sqzgthLkmIYMNk7XTGGOGu8RLthO7p~MENXOf1CmFkyS3uuXg1tQ8JzF6v8w~fYdsHJoVCVD7HuQcNK9N-hVAb1fgfJeeUWwdveAvMroIIlogWgnRNFFx2-B4kVFB0Bu20-bWwW~tXm-SiMTMw3ZWe7oqd3GNif-RZgjFoKhdAjtncRF9bfIJHUkaIFc7tBXUN4N5SgAblXDa7ujh3Nzv2Snjk~4iP1DG1eSwZmMtnL6GFTa3U9OJpwBgYguDnxEC621UBlbjyV~b~lPJ0Tq7gXHVXiWZjzx0f4XoJnUPeq3lRnZiVMvGBw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 12,
+    "ai_model": "gpt-image-2-5-sunburst",
+    "prompt": "The same big round arcade push button but disabled: muted dark slate dome with a dim teal ring, empty face, single object. Match the color palette and Korean knot motifs of the reference image (deep teal, mint, gold, warm orange, dark navy). Clean polished 2D game UI art: smooth shapes, no stray lines, no noise, no grain, no text, no numbers, seen straight from the front."
+  },
+  "saved_files": [
+    "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\playhud-20261201\\btn-throw-off\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-01T05:53:17.423Z"
+}

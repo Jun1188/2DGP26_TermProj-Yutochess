@@ -1,0 +1,69 @@
+text-to-image 01a23015-efb1-711d-9389-6d5e2fe35a05
+[text-to-image] IN_PROGRESS 30%
+[text-to-image] SUCCEEDED 100%
+      ok in 36s
+{
+  "schema_version": "meshy.cli/v1",
+  "command": "text-to-image.create",
+  "ok": true,
+  "result": {
+    "task": {
+      "task_id": "01a23015-efb1-711d-9389-6d5e2fe35a05",
+      "resource": "text-to-image",
+      "endpoint": "/openapi/v1/text-to-image",
+      "type": "text-to-image",
+      "name": null,
+      "status": "SUCCEEDED",
+      "progress": 100,
+      "preceding_tasks": null,
+      "created_at": 1796103074012,
+      "started_at": 1796103074020,
+      "finished_at": 1796103108271,
+      "expires_at": 1796362308271,
+      "face_count": null,
+      "consumed_credits": 9,
+      "model_urls": {},
+      "image_urls": [
+        "https://assets.meshy.ai/c0751aac-a983-4162-a5b2-6f4b0bde15ae/uploads/image_01a23015-efb1-711d-9389-6d5e2fe35a05_0.png?Expires=1796362308&Signature=cP7S-zIAhEjqdf42lMIsYj4TRrv5ExN-bkT9E-JPF~UFGYiUVQWmvQ9JAeQxr4PGuwMDEJUKmmMrSUAIIBzI21opXeVX~mCDvkJAlThOwtdhy7fny8bGmGhKa4gigHR9BaEwUk6y~PIh7NwI25~xcoef4NeFnwXVgVWC9wW~az2XM1Fz9nnwk9EjRfEtDrZLM4hb23GLRhgxQ7ZSvt9RH-UcsAT1qtopWS8eAIKUTXRnvEDMyd2sWLIntgIo58drIhy84THjnXwISfk9N3l-r2RY2QwDU~BMi7nnO-r3M4kRyLleIX1dOcxVl61eQq9w11WshoQbWfwM2yKCrMGK9A__&Key-Pair-Id=K1VGYTHIYLM9UM"
+      ],
+      "texture_urls": [],
+      "thumbnail_url": null,
+      "thumbnail_urls": null,
+      "alpha_thumbnail_url": null,
+      "depth_map_url": null,
+      "result": null,
+      "printability": null,
+      "task_error": null
+    },
+    "submission": {
+      "state": "accepted",
+      "operation_id": "6aabce7f-361a-428c-8f43-df8330036839",
+      "task_id": "01a23015-efb1-711d-9389-6d5e2fe35a05",
+      "request_id": null
+    },
+    "downloads": {
+      "state": "completed",
+      "files": [
+        {
+          "key": "image.0",
+          "path": "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\ui-20261201\\card-shop\\image_0.png",
+          "status": "written",
+          "bytes": 630796,
+          "sha256": "2d52b76633c3cf5183cad057c30ff6b1de70abff4f5070096db2073361d743c1",
+          "error": null
+        }
+      ],
+      "metadata_path": "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\ui-20261201\\card-shop\\meta.json",
+      "material_links": null,
+      "skipped": []
+    },
+    "saved_json": null,
+    "wait": {
+      "timed_out": false,
+      "elapsed_seconds": 36.42,
+      "polls": 8
+    }
+  },
+  "error": null,
+  "warnings": []
+}

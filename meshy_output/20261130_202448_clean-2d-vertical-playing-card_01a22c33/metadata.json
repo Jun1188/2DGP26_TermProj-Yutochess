@@ -1,0 +1,20 @@
+{
+  "project_name": "Clean 2D vertical playing card surface centered on pure solid black background, warm cream traditional Korean hanji mulberry paper texture with delicate natural fibers, fine double-line woodblock ink and muted antique brass border frame, completely empty light cream center safe area for game sprite and text, flat front-facing 2D game UI card asset, no text, no letters, no numbers, no illustrations in center, no watermark",
+  "folder": "20261130_202448_clean-2d-vertical-playing-card_01a22c33",
+  "root_task_id": "01a22c33-4a6b-703f-9197-83fb72dfd221",
+  "created_at": "2026-11-30T11:24:48.852Z",
+  "updated_at": "2026-11-30T11:37:37.386Z",
+  "tasks": [
+    {
+      "task_id": "01a22c33-4a6b-703f-9197-83fb72dfd221",
+      "task_type": "text-to-image",
+      "stage": "model",
+      "prompt": "Clean 2D vertical playing card surface centered on pure solid black background, warm cream traditional Korean hanji mulberry paper texture with delicate natural fibers, fine double-line woodblock ink and muted antique brass border frame, completely empty light cream center safe area for game sprite and text, flat front-facing 2D game UI card asset, no text, no letters, no numbers, no illustrations in center, no watermark",
+      "status": "SUCCEEDED",
+      "files": [
+        "model.png"
+      ],
+      "created_at": "2026-11-30T11:37:37.385Z"
+    }
+  ]
+}

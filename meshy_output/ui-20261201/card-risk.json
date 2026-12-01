@@ -1,0 +1,69 @@
+text-to-image 01a23015-efe0-7011-8075-f2b15930a8da
+[text-to-image] IN_PROGRESS 30%
+[text-to-image] SUCCEEDED 100%
+      ok in 26s
+{
+  "schema_version": "meshy.cli/v1",
+  "command": "text-to-image.create",
+  "ok": true,
+  "result": {
+    "task": {
+      "task_id": "01a23015-efe0-7011-8075-f2b15930a8da",
+      "resource": "text-to-image",
+      "endpoint": "/openapi/v1/text-to-image",
+      "type": "text-to-image",
+      "name": null,
+      "status": "SUCCEEDED",
+      "progress": 100,
+      "preceding_tasks": null,
+      "created_at": 1796103073997,
+      "started_at": 1796103074011,
+      "finished_at": 1796103097372,
+      "expires_at": 1796362297372,
+      "face_count": null,
+      "consumed_credits": 9,
+      "model_urls": {},
+      "image_urls": [
+        "https://assets.meshy.ai/c0751aac-a983-4162-a5b2-6f4b0bde15ae/uploads/image_01a23015-efe0-7011-8075-f2b15930a8da_0.png?Expires=1796362297&Signature=DazXF8FbdNvzsKP9kbrIn4uaBKPjPhH8OEwyj8nab4xSjxYqH3AGAIaqRcGRAbWRUk1k-~1raIH-OG1Kj~30ZeReXa5fY7AHK7NKuLw5pNUm6vT9pzQ-0z3JyacrjgPzr69~XGa~NSYyY9Cz5-YCfrZhV~fm45GGT-anFBg9~0PWyU9oE1KaXQMXpzVm5LplkI6uMw1i8DRhjWa35BGYPKaQ9xpHoWmfOSSzgetEaga8Z2GUEoocykBjKNBs-i-lBiYFIBioYFByOUgOtQBuResqb6KxnDRuxEAZ54zIJNXiApVgzWCyEV16yrEQq5v56EwJQhz2mzjFTaKIcC7O5A__&Key-Pair-Id=K1VGYTHIYLM9UM"
+      ],
+      "texture_urls": [],
+      "thumbnail_url": null,
+      "thumbnail_urls": null,
+      "alpha_thumbnail_url": null,
+      "depth_map_url": null,
+      "result": null,
+      "printability": null,
+      "task_error": null
+    },
+    "submission": {
+      "state": "accepted",
+      "operation_id": "9a825912-4c69-45ec-889e-b99a18555a33",
+      "task_id": "01a23015-efe0-7011-8075-f2b15930a8da",
+      "request_id": null
+    },
+    "downloads": {
+      "state": "completed",
+      "files": [
+        {
+          "key": "image.0",
+          "path": "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\ui-20261201\\card-risk\\image_0.png",
+          "status": "written",
+          "bytes": 973207,
+          "sha256": "67e6f349618dbae6f408999220574605a256046cb23377a05479b70c0b3bf789",
+          "error": null
+        }
+      ],
+      "metadata_path": "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\ui-20261201\\card-risk\\meta.json",
+      "material_links": null,
+      "skipped": []
+    },
+    "saved_json": null,
+    "wait": {
+      "timed_out": false,
+      "elapsed_seconds": 26.29,
+      "polls": 6
+    }
+  },
+  "error": null,
+  "warnings": []
+}

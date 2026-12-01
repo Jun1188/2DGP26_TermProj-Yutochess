@@ -1,0 +1,25 @@
+{
+  "resource": "image-to-image",
+  "task": {
+    "id": "01a23029-684f-7084-9809-69593fe56aef",
+    "type": "image-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1796104350219,
+    "started_at": 1796104350229,
+    "finished_at": 1796104379090,
+    "expires_at": 1796363579090,
+    "image_urls": [
+      "https://assets.meshy.ai/c0751aac-a983-4162-a5b2-6f4b0bde15ae/uploads/image_01a23029-684f-7084-9809-69593fe56aef_0.png?Expires=1796363579&Signature=bqQIvewr93JJom-4q9ulrwcKh9rphQ3hoHQax6g~5gTcAZW2GNd9EFe1qSqBjA~8X0DFliz4AOZIL0zZylmiseedZeSVUvorNLi4A9qbYzXcqDOjcZ8SXxmR3tIpU6TFbP67fA31vfg90avJn6njphfP8-pAfwREruhTn0dOIugKSzOd60riZuyFIg1ckhGo0UKDAiT4pIrAv0ZHxel79h8DmaJqLkSKHlYsct0DZqq8VID-OO~B~X25GwZqi7M8bouTI0AW6a2kX0KmBugNtIggSK2gGG~39qKtdZqJhNb0VFe04yqWv7zQqahlGOVNtw6FvgkrRxltO71XEKB1zA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 12,
+    "ai_model": "gpt-image-2-5-sunburst",
+    "prompt": "A tall vertical HUD side panel: flat dark navy body with a thin gold border and small knot ornaments only at the four corners, inner area completely plain and empty, softly rounded corners. Match the color palette and Korean knot motifs of the reference image (deep teal, mint, gold, warm orange, dark navy). Clean polished 2D game UI art: smooth shapes, no stray lines, no noise, no grain, no text, no numbers, seen straight from the front."
+  },
+  "saved_files": [
+    "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\playhud-20261201\\hud-plate\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-01T05:53:01.767Z"
+}

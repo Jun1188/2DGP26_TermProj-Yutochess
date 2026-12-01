@@ -1,0 +1,25 @@
+{
+  "resource": "image-to-image",
+  "task": {
+    "id": "01a23023-cadf-7110-ac60-f4f3c71cafbc",
+    "type": "image-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1796103982517,
+    "started_at": 1796103982528,
+    "finished_at": 1796104011058,
+    "expires_at": 1796363211058,
+    "image_urls": [
+      "https://assets.meshy.ai/c0751aac-a983-4162-a5b2-6f4b0bde15ae/uploads/image_01a23023-cadf-7110-ac60-f4f3c71cafbc_0.png?Expires=1796363211&Signature=bwewmSnm5LUcG2YufbFEZiJSs01W5NfOzhJ1LjrzXVAR1CrD6OIbhhvoxT7~VCsI5LD41MGkjjLpOv1FwAt-tH74uXFebLdwt3AHB5QDiDpwEsydtEt57qtjMphU-TbsBTyVsshSwnknbGtd8Gkx7eDzmaUQApvl6zZaa-TYqqVeZJJzrHP0A2r7ch0TJMhe8kR4r2Nzl1S9HTdz3P3hCmljtnN8aFOvIYpY6YYprRWUo84iTcLjsrBi~ex40jSUs~KyGvWguKsXT0MZoX1-6ssIngsjgZOJLJMAIpp6HhHPbbIABoWax3we~p84gKZw8B~lO4Z2UPmEEavKUP0OeA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 9,
+    "ai_model": "nano-banana-pro",
+    "prompt": "Create a wide game board frame: thick gold and teal pixel border with knot ornaments at the four corners, the inside is one plain flat dark teal felt surface with no pattern. Use the reference image as the strict style guide: same crisp pixel art, same pixel density, same palette (deep teal, mint, gold, warm orange, dark navy), same Korean traditional knot and cloud ornaments, flat clean shading, no text, no letters, no numbers"
+  },
+  "saved_files": [
+    "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\unified-20261201\\board-frame\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-01T05:46:54.181Z"
+}

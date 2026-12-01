@@ -1,0 +1,25 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a22fd1-5cef-707d-ab41-dcb4dd5201d7",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1796098579860,
+    "started_at": 1796098579871,
+    "finished_at": 1796098591957,
+    "expires_at": 1796357791957,
+    "image_urls": [
+      "https://assets.meshy.ai/c0751aac-a983-4162-a5b2-6f4b0bde15ae/uploads/image_01a22fd1-5cef-707d-ab41-dcb4dd5201d7_0.png?Expires=1796357791&Signature=k1h0jgx-COA5hQSdRlG55YXmXNvVyLBRPfYtKXcgsOaXXVK8qeQj6XwAFFlvM~iM6YohtB4tqrlp~wAqlUvpXGX3mmFRYWWBfzzJCk4mCz2YVp3l-ACAAtfx~g-OrHnIM1GYU4bVf~gNu6okbaulNbPELMx-bfs-sydsq0NL2ryiKSXGftb~CoBwtPP9ywOmy~oP2sGnjyXFCFDHy5A~L--RF7PDSDyOy-18l17HOJ8RDeTBz7v6xU37mmnc5Jp9PEB9HM-d7IGohX9oheiJTb6A~EA6yG4ywwx5LjDKuwUdwZxfje7JGkuUusW4qG0m-tR8xJinxvJsYduswHhdLQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 6,
+    "ai_model": "nano-banana-2",
+    "prompt": "Sprite sheet 2x2 of four board game pawn tokens for a yutnori race game: round lacquer tokens with horse head emblem, colors brass gold, mint, sky blue, coral, top-down three-quarter view, each centered in its quadrant. 16-bit pixel art game asset, crisp 2px pixel grid, limited palette: deep ink navy #121521, night #191E2B, lacquer panel #232B3A, brass gold #F7C46D, mint #87E0B3, sky blue #8EC6F5, coral #FB9A87, cream highlight #F5E9CE, no paper or beige parchment, no text, no letters, no watermark, clean silhouette, Korean traditional lacquerware and yutnori motif"
+  },
+  "saved_files": [
+    "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\concept-20261201\\pieces\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-01T04:16:36.017Z"
+}

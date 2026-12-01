@@ -1,0 +1,70 @@
+image-to-image 01a23023-cb20-731c-a304-2dd6c0159622
+[image-to-image] IN_PROGRESS 10%
+[image-to-image] IN_PROGRESS 30%
+[image-to-image] SUCCEEDED 100%
+      ok in 26s
+{
+  "schema_version": "meshy.cli/v1",
+  "command": "image-to-image.create",
+  "ok": true,
+  "result": {
+    "task": {
+      "task_id": "01a23023-cb20-731c-a304-2dd6c0159622",
+      "resource": "image-to-image",
+      "endpoint": "/openapi/v1/image-to-image",
+      "type": "image-to-image",
+      "name": null,
+      "status": "SUCCEEDED",
+      "progress": 100,
+      "preceding_tasks": null,
+      "created_at": 1796103982529,
+      "started_at": 1796103982543,
+      "finished_at": 1796104004359,
+      "expires_at": 1796363204359,
+      "face_count": null,
+      "consumed_credits": 9,
+      "model_urls": {},
+      "image_urls": [
+        "https://assets.meshy.ai/c0751aac-a983-4162-a5b2-6f4b0bde15ae/uploads/image_01a23023-cb20-731c-a304-2dd6c0159622_0.png?Expires=1796363204&Signature=pbdwrQZuIcWwSmuL4~90W77U--VM4c2LkMSzX1~4-YFQkV0vP2l9obEBgknhR4rG-8ugVe1AU9XW2Vru5zXFcuCUPD4YsRQk65nx~PuHEvVoO3J3NW~qGDfKVAAyjiGPq3QtIK1BOcwQBDZG6lQUahlCdOGrxN7abUxeozBjQ43f3zlQt7XccKCRGjaqcc73ZLIMYIAHzn8kOCx3yhvWhm0aCyi1s0fBFFx2iJ-loFMaZfnNzf-Doknce1TLzhP-O-ySOV~6p5Z2e~ASIGTo6UmRpeRvwntu6ouSq1NbkPaPUu2rIBv~P0qB2mw87Q~H34BnmuMLpyFRiki55scnqA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+      ],
+      "texture_urls": [],
+      "thumbnail_url": null,
+      "thumbnail_urls": null,
+      "alpha_thumbnail_url": null,
+      "depth_map_url": null,
+      "result": null,
+      "printability": null,
+      "task_error": null
+    },
+    "submission": {
+      "state": "accepted",
+      "operation_id": "4e9bf88d-abd1-424c-aa8e-29d4c85aab25",
+      "task_id": "01a23023-cb20-731c-a304-2dd6c0159622",
+      "request_id": null
+    },
+    "downloads": {
+      "state": "completed",
+      "files": [
+        {
+          "key": "image.0",
+          "path": "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\unified-20261201\\bg-main\\image_0.png",
+          "status": "written",
+          "bytes": 1116144,
+          "sha256": "1b48ef39413955714bda16fa76fd2ddea539b9e6621ae6c1197c850bb7dcf178",
+          "error": null
+        }
+      ],
+      "metadata_path": "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\unified-20261201\\bg-main\\meta.json",
+      "material_links": null,
+      "skipped": []
+    },
+    "saved_json": null,
+    "wait": {
+      "timed_out": false,
+      "elapsed_seconds": 26.1,
+      "polls": 6
+    }
+  },
+  "error": null,
+  "warnings": []
+}

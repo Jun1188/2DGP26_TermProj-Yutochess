@@ -1,0 +1,25 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a23015-efb1-711d-9389-6d5e2fe35a05",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1796103074012,
+    "started_at": 1796103074020,
+    "finished_at": 1796103108271,
+    "expires_at": 1796362308271,
+    "image_urls": [
+      "https://assets.meshy.ai/c0751aac-a983-4162-a5b2-6f4b0bde15ae/uploads/image_01a23015-efb1-711d-9389-6d5e2fe35a05_0.png?Expires=1796362308&Signature=cP7S-zIAhEjqdf42lMIsYj4TRrv5ExN-bkT9E-JPF~UFGYiUVQWmvQ9JAeQxr4PGuwMDEJUKmmMrSUAIIBzI21opXeVX~mCDvkJAlThOwtdhy7fny8bGmGhKa4gigHR9BaEwUk6y~PIh7NwI25~xcoef4NeFnwXVgVWC9wW~az2XM1Fz9nnwk9EjRfEtDrZLM4hb23GLRhgxQ7ZSvt9RH-UcsAT1qtopWS8eAIKUTXRnvEDMyd2sWLIntgIo58drIhy84THjnXwISfk9N3l-r2RY2QwDU~BMi7nnO-r3M4kRyLleIX1dOcxVl61eQq9w11WshoQbWfwM2yKCrMGK9A__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 9,
+    "ai_model": "nano-banana-pro",
+    "prompt": "Vertical game card frame for a shop item: black lacquer border with brass price-tag corner at top right and mother-of-pearl flower inlay along the bottom edge, empty flat dark interior panel for text, clean straight edges, front view. Korean traditional najeonchilgi lacquerware style game UI art: glossy deep navy-black lacquer, thin brass trim, subtle mother-of-pearl inlay with iridescent teal and pink sheen, restrained and elegant, polished painterly 2D illustration, no text, no letters, no numbers, no watermark"
+  },
+  "saved_files": [
+    "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\ui-20261201\\card-shop\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-01T05:31:50.760Z"
+}

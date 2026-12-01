@@ -1,0 +1,20 @@
+{
+  "project_name": "Clean 2D game UI 9-slice rectangular panel frame centered on pure solid black background, dark Joseon black-pine lacquer wood border with brushed antique brass corner brackets and tiny corner rivets, smooth flat dark teal-charcoal matte interior filling the center with huge empty safe area for UI content, crisp front-facing orthographic 2D game UI asset, no text, no icons, no numbers, no watermark",
+  "folder": "20261130_202445_clean-2d-game-ui-9-slice-recta_01a22c33",
+  "root_task_id": "01a22c33-3cce-7487-9807-694363f17244",
+  "created_at": "2026-11-30T11:24:45.402Z",
+  "updated_at": "2026-11-30T11:37:34.374Z",
+  "tasks": [
+    {
+      "task_id": "01a22c33-3cce-7487-9807-694363f17244",
+      "task_type": "text-to-image",
+      "stage": "model",
+      "prompt": "Clean 2D game UI 9-slice rectangular panel frame centered on pure solid black background, dark Joseon black-pine lacquer wood border with brushed antique brass corner brackets and tiny corner rivets, smooth flat dark teal-charcoal matte interior filling the center with huge empty safe area for UI content, crisp front-facing orthographic 2D game UI asset, no text, no icons, no numbers, no watermark",
+      "status": "SUCCEEDED",
+      "files": [
+        "model.png"
+      ],
+      "created_at": "2026-11-30T11:37:34.372Z"
+    }
+  ]
+}

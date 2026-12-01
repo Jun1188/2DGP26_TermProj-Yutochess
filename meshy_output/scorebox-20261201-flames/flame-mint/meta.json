@@ -1,0 +1,25 @@
+{
+  "resource": "image-to-image",
+  "task": {
+    "id": "01a2302a-8a09-7242-bda6-ce80fca9edfe",
+    "type": "image-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1796104424472,
+    "started_at": 1796104424491,
+    "finished_at": 1796104451802,
+    "expires_at": 1796363651802,
+    "image_urls": [
+      "https://assets.meshy.ai/c0751aac-a983-4162-a5b2-6f4b0bde15ae/uploads/image_01a2302a-8a09-7242-bda6-ce80fca9edfe_0.png?Expires=1796363651&Signature=aI5x~pq5ZMG8V6l8wVPdWk~xlhetCHkBiXYBb7e9iJw7RS333PhrLF1B7Cc2tJtAlQja18KE0mIsLVPC6XpjG0JP3JulfXt4ezIT3rPxMzbdKGPAeyo-lOjBylh~TCtk4KMfl0uGLe6o7Grk8uJfXMpSdgPeQ~x6Q01BuKcQkT0usGd7ysUB2dPcXKb1OYFtlxi8zKetlz4f-0xE9rZoR64CFn2nKpSyYhiFUQsbStiqHKJpgT4oJd0gaWW95QvaLi9~P548-~-5Uu3aB3IaXYYvb-ylf~dl5r9tvojoVLUgaz8KR2xeN7~qiJnhOY2X7aTiBKNr7WY~aYq6mA~t2w__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 12,
+    "ai_model": "gpt-image-2-5-sunburst",
+    "prompt": "A single wide stylized fire made of a few large smooth rounded flame tongues of different heights, taller in the middle, soft rounded tips, perfectly flat straight bottom edge spanning the whole width so it can sit on top of a box. Exactly two flat tones: saturated mint green outer flame and a pale mint inner core. Isolated on a pure solid white background, no shadow, no smoke. Match the color palette of the reference image (deep teal, mint, gold, warm orange, dark navy). Clean flat 2D game UI art like a polished mobile card game: smooth vector-like shapes, absolutely no outlines, no stray lines, no noise, no texture, no gradients except one soft inner tone, crisp edges. No text, no numbers."
+  },
+  "saved_files": [
+    "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\scorebox-20261201-flames\\flame-mint\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-01T05:54:16.112Z"
+}

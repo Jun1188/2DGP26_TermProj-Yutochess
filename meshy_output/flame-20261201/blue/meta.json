@@ -1,0 +1,25 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a23008-18b2-76f2-a6c6-8a204b773a5d",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1796102167000,
+    "started_at": 1796102167010,
+    "finished_at": 1796102183995,
+    "expires_at": 1796361383995,
+    "image_urls": [
+      "https://assets.meshy.ai/c0751aac-a983-4162-a5b2-6f4b0bde15ae/uploads/image_01a23008-18b2-76f2-a6c6-8a204b773a5d_0.png?Expires=1796361383&Signature=ZTWicr2iN~aFjZfl9~TTb3QA8g-kX7nqfthXZojOa7agXZ~JNPBHXhJKZsAHgxQFOBhU0e8Uv0bF8xf286SN7NgjTFEk1XuXjFYDi1EKiTSvJx7ybSbt1GbU5P1b~NNTDLTGcV2BL~2FEH8xPHxVmKNDcf3aQpjoH3O9dHR1k7GMpJhh-llhp5b2VbeS0pXrD1SU5Vt~V4PO~ZbaxvOs9nFzVtQAnZhUOqyfW2MuxTFkdYwQIqbqyWqh4qu8z1OAuONtRw5Cg8MXyoAoBdSxh6DMuKFn~OhVnHLBzw2oVzJ--WTOQasbKclCZ-ubKRgZ-8E73IXaF1Y763LkgSWY4Q__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 6,
+    "ai_model": "nano-banana-2",
+    "prompt": "Pixel art animation sprite sheet, 4 frames in one horizontal row, of a tall rising magical flame for a game score panel: flame tongues rising upward from a flat bottom edge, wide base, flickering tips, each frame slightly different for looping. Colors: white-cyan core, sky blue body, deep navy blue edges, crisp 2px pixel grid, no outline box, no text, transparent background, evenly spaced frames, consistent base line"
+  },
+  "saved_files": [
+    "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\flame-20261201\\blue\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-01T05:16:28.469Z"
+}

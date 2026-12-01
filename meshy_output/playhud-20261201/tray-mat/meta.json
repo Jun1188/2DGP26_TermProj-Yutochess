@@ -1,0 +1,25 @@
+{
+  "resource": "image-to-image",
+  "task": {
+    "id": "01a23029-681c-7428-b07c-58ec3af3c01b",
+    "type": "image-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1796104350081,
+    "started_at": 1796104350093,
+    "finished_at": 1796104383170,
+    "expires_at": 1796363583170,
+    "image_urls": [
+      "https://assets.meshy.ai/c0751aac-a983-4162-a5b2-6f4b0bde15ae/uploads/image_01a23029-681c-7428-b07c-58ec3af3c01b_0.png?Expires=1796363583&Signature=NLcBNyW9ZbY6btdqk7sVvY9D9j5UyQfkqFwHwI42ZL1vT~vyGfdpZxdjx3frGT3Lzm8dV4uBF7DEpLrMWu6y3JjQHN0hEJWIYqtjUQFhMbO8U~~8IMw8eep3IcYOYvnj-gbXx00SbyXsYM-NLy7Ya0Fs0EDRTwmRkes5AqjRdsFsgqjDo~ycNiEVR~HWG2YdUq~PBG9ccgpFOv4duHBRiO36frOGbYJNV6TM3alyjy7LTORzJe5zp80EFC7WAbTM0EeENBBbhjj6MCqOhsVmr0LwsKYMLyx73qWI5vfGx9O56dAgfqY~7TNydPM5~6gvmM54JHuiC069CAS81JvLGw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 12,
+    "ai_model": "gpt-image-2-5-sunburst",
+    "prompt": "A wide shallow tray where four yut sticks are placed: a woven straw mat (Korean meongseok) surface with a clean simple weave in muted warm tan and teal, framed by a thin dark teal rim with small gold knot ornaments at the four corners, empty surface. Match the color palette and Korean knot motifs of the reference image (deep teal, mint, gold, warm orange, dark navy). Clean polished 2D game UI art: smooth shapes, no stray lines, no noise, no grain, no text, no numbers, seen straight from the front."
+  },
+  "saved_files": [
+    "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\playhud-20261201\\tray-mat\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-01T05:53:06.902Z"
+}

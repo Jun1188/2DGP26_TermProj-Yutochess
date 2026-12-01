@@ -1,0 +1,20 @@
+{
+  "project_name": "Full-bleed edge-to-edge seamless dark wallpaper filling 100 percent of the entire frame with no borders and no object cutouts: deep dark pine-teal and charcoal ink textured Korean hanji paper surface, soft dark vignette at outer edges, faint subtle muted antique-brass corner linework touching the very corners of the canvas, extremely low-contrast calm dark surface for a 2D strategy game screen background, flat 2D digital painting, no objects, no circles, no text, no watermark",
+  "folder": "20261130_203944_full-bleed-edge-to-edge-seamle_01a22c40",
+  "root_task_id": "01a22c40-f494-73bf-a441-614546c1b47a",
+  "created_at": "2026-11-30T11:39:44.443Z",
+  "updated_at": "2026-11-30T11:40:18.120Z",
+  "tasks": [
+    {
+      "task_id": "01a22c40-f494-73bf-a441-614546c1b47a",
+      "task_type": "text-to-image",
+      "stage": "model",
+      "prompt": "Full-bleed edge-to-edge seamless dark wallpaper filling 100 percent of the entire frame with no borders and no object cutouts: deep dark pine-teal and charcoal ink textured Korean hanji paper surface, soft dark vignette at outer edges, faint subtle muted antique-brass corner linework touching the very corners of the canvas, extremely low-contrast calm dark surface for a 2D strategy game screen background, flat 2D digital painting, no objects, no circles, no text, no watermark",
+      "status": "SUCCEEDED",
+      "files": [
+        "model.png"
+      ],
+      "created_at": "2026-11-30T11:40:18.119Z"
+    }
+  ]
+}

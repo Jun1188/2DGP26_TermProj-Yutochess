@@ -1,0 +1,20 @@
+{
+  "project_name": "Full-bleed edge-to-edge rectangular top-down 2D board game mat filling 100 percent of the image from edge to edge with zero gray background: slim dark carved walnut wooden border frame right along all four outer image edges with subtle inlaid antique brass corner accents, filling 92 percent inside with a smooth uniform deep dark pine-green woven felt tabletop surface, zero grid lines, zero circles, zero markings, quiet low-contrast matte center for game pieces, orthographic flat 2D game UI texture, no text, no watermark",
+  "folder": "20261130_203945_full-bleed-edge-to-edge-rectan_01a22c40",
+  "root_task_id": "01a22c40-f9c3-703a-8b9b-66008d4f01c5",
+  "created_at": "2026-11-30T11:39:45.778Z",
+  "updated_at": "2026-11-30T11:40:20.603Z",
+  "tasks": [
+    {
+      "task_id": "01a22c40-f9c3-703a-8b9b-66008d4f01c5",
+      "task_type": "text-to-image",
+      "stage": "model",
+      "prompt": "Full-bleed edge-to-edge rectangular top-down 2D board game mat filling 100 percent of the image from edge to edge with zero gray background: slim dark carved walnut wooden border frame right along all four outer image edges with subtle inlaid antique brass corner accents, filling 92 percent inside with a smooth uniform deep dark pine-green woven felt tabletop surface, zero grid lines, zero circles, zero markings, quiet low-contrast matte center for game pieces, orthographic flat 2D game UI texture, no text, no watermark",
+      "status": "SUCCEEDED",
+      "files": [
+        "model.png"
+      ],
+      "created_at": "2026-11-30T11:40:20.601Z"
+    }
+  ]
+}

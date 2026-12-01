@@ -1,0 +1,25 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a23015-efe0-7011-8075-f2b15930a8da",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1796103073997,
+    "started_at": 1796103074011,
+    "finished_at": 1796103097372,
+    "expires_at": 1796362297372,
+    "image_urls": [
+      "https://assets.meshy.ai/c0751aac-a983-4162-a5b2-6f4b0bde15ae/uploads/image_01a23015-efe0-7011-8075-f2b15930a8da_0.png?Expires=1796362297&Signature=DazXF8FbdNvzsKP9kbrIn4uaBKPjPhH8OEwyj8nab4xSjxYqH3AGAIaqRcGRAbWRUk1k-~1raIH-OG1Kj~30ZeReXa5fY7AHK7NKuLw5pNUm6vT9pzQ-0z3JyacrjgPzr69~XGa~NSYyY9Cz5-YCfrZhV~fm45GGT-anFBg9~0PWyU9oE1KaXQMXpzVm5LplkI6uMw1i8DRhjWa35BGYPKaQ9xpHoWmfOSSzgetEaga8Z2GUEoocykBjKNBs-i-lBiYFIBioYFByOUgOtQBuResqb6KxnDRuxEAZ54zIJNXiApVgzWCyEV16yrEQq5v56EwJQhz2mzjFTaKIcC7O5A__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 9,
+    "ai_model": "nano-banana-pro",
+    "prompt": "Vertical game card frame for a risk contract: black lacquer border with red lacquer accent band at the top and brass seal ornament, mother-of-pearl corner inlay, empty flat dark interior panel for text, clean straight edges, front view. Korean traditional najeonchilgi lacquerware style game UI art: glossy deep navy-black lacquer, thin brass trim, subtle mother-of-pearl inlay with iridescent teal and pink sheen, restrained and elegant, polished painterly 2D illustration, no text, no letters, no numbers, no watermark"
+  },
+  "saved_files": [
+    "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\ui-20261201\\card-risk\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-01T05:31:40.583Z"
+}

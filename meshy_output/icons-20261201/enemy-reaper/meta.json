@@ -1,0 +1,25 @@
+{
+  "resource": "image-to-image",
+  "task": {
+    "id": "01a2302f-eaac-770f-974a-80d29ab1c883",
+    "type": "image-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1796104776898,
+    "started_at": 1796104776917,
+    "finished_at": 1796104801344,
+    "expires_at": 1796364001344,
+    "image_urls": [
+      "https://assets.meshy.ai/c0751aac-a983-4162-a5b2-6f4b0bde15ae/uploads/image_01a2302f-eaac-770f-974a-80d29ab1c883_0.png?Expires=1796364001&Signature=boOsMqMSo2iRaNrTknhBA3tAqIKW0w6GMrrUo8Nl2I4IBHsEcyYlxKKaQEuZBRIjJKE~ZHLr9RfdoFdvL8FdjQiuCak~kPgWqRuDROg3-1g-2NLKNR4Iek-CI5VHu9-DoAlbpyzpaxiAW3fSgLeODa-MYmt94qCGrYlVODGEjeB88YJB9zuD-FaFap~eaOn-bcIqGq46bIGAdNMDKMVc-RaWvs1oU56DaLUP7BtKnwTwPGMjGKhtkiziBCkRDwyNjsRO~dDys5OTRfMl7YjmKDyEvSE7r1RVYMh7khUJBCwl4-e40rfJ5S11-Xy3tsptHl6aKjFN6HRfjK7kofDzMA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 9,
+    "ai_model": "nano-banana-pro",
+    "prompt": "Front-facing bust portrait of a Korean jeoseung-saja grim reaper: pale face, tall black gat hat, dark navy robe, faint glowing mint eyes. Use the reference image as the strict style guide: same chunky crisp pixel art with large clear pixels, same limited palette (deep teal, mint, gold, warm orange, cream, dark navy), bold readable silhouette with a dark outline, centered single character, plain flat background, no text, no letters, no numbers, no extra objects."
+  },
+  "saved_files": [
+    "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\icons-20261201\\enemy-reaper\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-01T06:00:03.547Z"
+}

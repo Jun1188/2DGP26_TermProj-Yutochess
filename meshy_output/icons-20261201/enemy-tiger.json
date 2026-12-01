@@ -1,0 +1,70 @@
+image-to-image 01a2302f-eac9-7171-8642-16ffcaf6c3ec
+[image-to-image] IN_PROGRESS 10%
+[image-to-image] IN_PROGRESS 30%
+[image-to-image] SUCCEEDED 100%
+      ok in 16s
+{
+  "schema_version": "meshy.cli/v1",
+  "command": "image-to-image.create",
+  "ok": true,
+  "result": {
+    "task": {
+      "task_id": "01a2302f-eac9-7171-8642-16ffcaf6c3ec",
+      "resource": "image-to-image",
+      "endpoint": "/openapi/v1/image-to-image",
+      "type": "image-to-image",
+      "name": null,
+      "status": "SUCCEEDED",
+      "progress": 100,
+      "preceding_tasks": null,
+      "created_at": 1796104776893,
+      "started_at": 1796104776909,
+      "finished_at": 1796104791606,
+      "expires_at": 1796363991606,
+      "face_count": null,
+      "consumed_credits": 9,
+      "model_urls": {},
+      "image_urls": [
+        "https://assets.meshy.ai/c0751aac-a983-4162-a5b2-6f4b0bde15ae/uploads/image_01a2302f-eac9-7171-8642-16ffcaf6c3ec_0.png?Expires=1796363991&Signature=iwCVogUlbxlR5Vdz7~kYcqTnfeazxP0uPvuaUW9hahL7hAs9lFPaD6mbCPmpWF8fJdD7EVS0C1lqco9DRG68FDfiW1OLt10Xtl6GbicXbiS0qnvu~BVGD~Omlg2HOT31pqVG~P2dR5dfgYaTiJ-zX~Ld7lW1BtwNdyzd4df9zCSNASUwbNqqeTJUrV0IV4O457KwL9rGczKXFgAQ3TsYpwLJUgrSZ8oOpxiamoALyGpknWlr~cs5QN40iwqCiI5esmq5BfDEDWNrqEx-R2e6R2NWlaCjseWUkj1PaPUcR1YWM99-SAawDCKK4Hq0UJbYDAe5dp5oPFOxGbG0CFKsUA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+      ],
+      "texture_urls": [],
+      "thumbnail_url": null,
+      "thumbnail_urls": null,
+      "alpha_thumbnail_url": null,
+      "depth_map_url": null,
+      "result": null,
+      "printability": null,
+      "task_error": null
+    },
+    "submission": {
+      "state": "accepted",
+      "operation_id": "8707d633-dc6c-499b-a866-d1f806a84d46",
+      "task_id": "01a2302f-eac9-7171-8642-16ffcaf6c3ec",
+      "request_id": null
+    },
+    "downloads": {
+      "state": "completed",
+      "files": [
+        {
+          "key": "image.0",
+          "path": "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\icons-20261201\\enemy-tiger\\image_0.png",
+          "status": "written",
+          "bytes": 912310,
+          "sha256": "50e2b6b50b85785d80cae4fa1577d160db5b8e30d42cb1b3ed50d97c3243a632",
+          "error": null
+        }
+      ],
+      "metadata_path": "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\icons-20261201\\enemy-tiger\\meta.json",
+      "material_links": null,
+      "skipped": []
+    },
+    "saved_json": null,
+    "wait": {
+      "timed_out": false,
+      "elapsed_seconds": 15.88,
+      "polls": 4
+    }
+  },
+  "error": null,
+  "warnings": []
+}

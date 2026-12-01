@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "projects": [
+    {
+      "folder": "20261130_202422_top-down-flat-2d-game-ui-backg_01a22c32",
+      "prompt": "Top-down flat 2D game UI background, dark pine-jade and charcoal traditional Korean hanji paper tabletop texture, faint antique brass corner filigree, very low contrast quiet matte center for board game readability, Joseon woodblock aesthetic, no text, no letters, no numbers, no watermark",
+      "task_type": "text-to-image",
+      "root_task_id": "01a22c32-e3dd-7719-be07-eb8c5d6e3ae9",
+      "created_at": "2026-11-30T11:24:22.617Z",
+      "updated_at": "2026-11-30T11:37:12.304Z",
+      "task_count": 1
+    },
+    {
+      "folder": "20261130_202443_flat-2d-game-ui-menu-backgroun_01a22c33",
+      "prompt": "Flat 2D game UI menu background, traditional Korean Joseon parlor mood, deep warm charcoal lacquer and dark teal-ink wash with subtle aged hanji paper grain and faint muted antique brass cloud scrollwork near outer edges only, quiet low-contrast dark center for crisp UI cards, no text, no letters, no numbers, no characters, no watermark",
+      "task_type": "text-to-image",
+      "root_task_id": "01a22c33-368b-779d-8ce1-91df9da62986",
+      "created_at": "2026-11-30T11:24:43.741Z",
+      "updated_at": "2026-11-30T11:37:33.071Z",
+      "task_count": 1
+    },
+    {
+      "folder": "20261130_202445_clean-2d-game-ui-9-slice-recta_01a22c33",
+      "prompt": "Clean 2D game UI 9-slice rectangular panel frame centered on pure solid black background, dark Joseon black-pine lacquer wood border with brushed antique brass corner brackets and tiny corner rivets, smooth flat dark teal-charcoal matte interior filling the center with huge empty safe area for UI content, crisp front-facing orthographic 2D game UI asset, no text, no icons, no numbers, no watermark",
+      "task_type": "text-to-image",
+      "root_task_id": "01a22c33-3cce-7487-9807-694363f17244",
+      "created_at": "2026-11-30T11:24:45.402Z",
+      "updated_at": "2026-11-30T11:37:34.374Z",
+      "task_count": 1
+    },
+    {
+      "folder": "20261130_202447_clean-2d-vertical-game-card-fr_01a22c33",
+      "prompt": "Clean 2D vertical game card frame centered on pure solid black background, dark pine-jade and charred wood border with subtle antique brass corner inlays, quiet smooth matte dark slate-teal interior with large empty center safe area for game UI text and sprites, traditional Korean woodblock craft style, front-facing flat orthographic UI asset, no text, no symbols, no numbers, no watermark",
+      "task_type": "text-to-image",
+      "root_task_id": "01a22c33-4301-7617-af1b-8b06267de4be",
+      "created_at": "2026-11-30T11:24:47.278Z",
+      "updated_at": "2026-11-30T11:37:36.034Z",
+      "task_count": 1
+    },
+    {
+      "folder": "20261130_202448_clean-2d-vertical-playing-card_01a22c33",
+      "prompt": "Clean 2D vertical playing card surface centered on pure solid black background, warm cream traditional Korean hanji mulberry paper texture with delicate natural fibers, fine double-line woodblock ink and muted antique brass border frame, completely empty light cream center safe area for game sprite and text, flat front-facing 2D game UI card asset, no text, no letters, no numbers, no illustrations in center, no watermark",
+      "task_type": "text-to-image",
+      "root_task_id": "01a22c33-4a6b-703f-9197-83fb72dfd221",
+      "created_at": "2026-11-30T11:24:48.852Z",
+      "updated_at": "2026-11-30T11:37:37.386Z",
+      "task_count": 1
+    },
+    {
+      "folder": "20261130_202450_2d-game-ui-sprite-sheet-of-thr_01a22c33",
+      "prompt": "2D game UI sprite sheet of three horizontal rectangular beveled buttons stacked vertically with wide even black spacing on a pure solid black background: top button is matte vermilion lacquer red with antique brass trim and tiny side rivets; middle button is matte dark pine-jade teal with muted brass trim; bottom button is weathered dark slate gray with tarnished bronze trim for disabled state. Completely blank empty centers for text overlay, flat front-facing orthographic Joseon craft UI style, no text, no letters, no icons, no watermark",
+      "task_type": "text-to-image",
+      "root_task_id": "01a22c33-522e-72c0-bff1-54db22343563",
+      "created_at": "2026-11-30T11:24:50.805Z",
+      "updated_at": "2026-11-30T11:37:39.388Z",
+      "task_count": 1
+    },
+    {
+      "folder": "20261130_202452_top-down-flat-2d-game-board-ta_01a22c33",
+      "prompt": "Top-down flat 2D game board tabletop surface, dark celadon-pine woven felt mat framed by carved dark walnut hardwood edges and subtle inlaid antique brass corner ornaments, very quiet uniform low-contrast matte interior with zero grid lines and zero markings so board nodes and pieces stand out clearly, traditional Korean board game aesthetic, orthographic top-down view, no text, no letters, no numbers, no pieces, no watermark",
+      "task_type": "text-to-image",
+      "root_task_id": "01a22c33-587d-7569-901f-268a3aa9870a",
+      "created_at": "2026-11-30T11:24:52.449Z",
+      "updated_at": "2026-11-30T11:37:41.347Z",
+      "task_count": 1
+    },
+    {
+      "folder": "20261130_202517_2d-game-ui-sprite-sheet-on-pur_01a22c33",
+      "prompt": "2D game UI sprite sheet on pure solid black background, cleanly separated with wide black margins: top row has one long ornate dark lacquer horizontal HUD plaque with antique brass beveled frame and quiet dark matte center; bottom row has two identical-sized rounded rectangular score boxes side by side — left box is deep cobalt-sapphire blue enamel with bright sky-blue rim (zero flames), right box is deep crimson-vermilion enamel with warm coral-gold rim (zero flames). Completely blank empty centers for numeric overlay, flat orthographic game UI style, no text, no numbers, no letters, no watermark",
+      "task_type": "text-to-image",
+      "root_task_id": "01a22c33-b8a7-7013-b78c-17a838061f69",
+      "created_at": "2026-11-30T11:25:17.160Z",
+      "updated_at": "2026-11-30T11:38:14.064Z",
+      "task_count": 1
+    },
+    {
+      "folder": "20261130_202519_clean-3x3-grid-game-sprite-atl_01a22c33",
+      "prompt": "Clean 3x3 grid game sprite atlas of 9 distinct top-down traditional Korean board game tile medallions evenly centered in 9 equal square cells on a pure solid black background, crisp readable silhouettes at small game size, zero text, zero numbers: Row 1 Left: smooth circular pale celadon jade stone disc (outer path); Row 1 Center: octagonal carved brass-ringed jade corner junction stone; Row 1 Right: warm amber-gold compass medallion (shortcut); Row 2 Left: carved dark wooden plank bridge stepping tile; Row 2 Center: jade and gold circular start lotus seal; Row 2 Right: ornate large octagonal bronze and jade central hall tile; Row 3 Left: fortified crimson lacquer and brass gatehouse tile; Row 3 Center: radiant golden-jade victory shrine medallion; Row 3 Right: cracked dark obsidian and crimson hazard stone tile. Top-down orthographic 2D game art, consistent lighting, no text, no watermark",
+      "task_type": "text-to-image",
+      "root_task_id": "01a22c33-c0a6-72af-9dab-5a998d72136b",
+      "created_at": "2026-11-30T11:25:19.153Z",
+      "updated_at": "2026-11-30T11:38:15.414Z",
+      "task_count": 1
+    },
+    {
+      "folder": "20261130_202520_clean-3x2-grid-game-vfx-sprite_01a22c33",
+      "prompt": "Clean 3x2 grid game VFX sprite atlas of 6 distinct top-down board game ring and burst effects evenly centered in 6 equal cells (3 columns by 2 rows) on a pure solid black background, open hollow centers so they never cover board tiles or text, zero text: Top-Left: soft glowing jade-green and gold circular ally selection halo ring; Top-Center: sharp crimson-red spiked octagonal enemy threat aura ring; Top-Right: delicate warm antique-gold dotted mystic halo for special tile; Bottom-Left: crisp golden four-corner bracket target reticle for destination tile; Bottom-Center: twin interlocking concentric golden-emerald rings for unit stacking piggyback bonus; Bottom-Right: stylized radial golden-vermilion starburst ring for combat clash and finish celebration. Flat 2D game VFX, pure black background for additive blending, no text, no watermark",
+      "task_type": "text-to-image",
+      "root_task_id": "01a22c33-c70a-7156-9f43-8de615585bd1",
+      "created_at": "2026-11-30T11:25:20.797Z",
+      "updated_at": "2026-11-30T11:38:16.742Z",
+      "task_count": 1
+    },
+    {
+      "folder": "20261130_202522_clean-2x2-grid-4-frame-2d-game_01a22c33",
+      "prompt": "Clean 2x2 grid 4-frame 2D game UI animation sprite sheet on pure solid black background: a dark sapphire-blue rectangular score box identical in position and size across all 4 frames, surrounded on ALL FOUR sides (top rim, left edge, right edge, corners, and bottom edge) plus subtle rising blue ember wisps across the front surface by Tier 1 gentle smoldering cobalt and cyan blue flames shifting smoothly across the 4 frames. Keep the center of the blue box dark, smooth, and completely empty for crisp white number overlay. Stylized crisp 2D game art, orthographic front view, zero text, zero numbers, no letters, no watermark",
+      "task_type": "text-to-image",
+      "root_task_id": "01a22c33-cedd-7542-b171-f41929ab482c",
+      "created_at": "2026-11-30T11:25:22.788Z",
+      "updated_at": "2026-11-30T11:38:19.298Z",
+      "task_count": 1
+    },
+    {
+      "folder": "20261130_202524_clean-2x2-grid-4-frame-2d-game_01a22c33",
+      "prompt": "Clean 2x2 grid 4-frame 2D game UI animation sprite sheet on pure solid black background: a dark cobalt-blue rectangular score box identical in position and size across all 4 frames, engulfed on ALL FOUR sides (tall dancing top flames, curling left and right side flames, blazing corners, glowing bottom edge) plus active luminous cyan flame tongues licking across the front face by Tier 2 intense roaring electric-blue fire cycling across the 4 frames. Keep the very center of the box deep navy-blue and uncluttered for bright white number overlay. Crisp stylized 2D game VFX, orthographic front view, zero text, zero numbers, no letters, no watermark",
+      "task_type": "text-to-image",
+      "root_task_id": "01a22c33-d5c4-762b-afb1-8c364ef6f970",
+      "created_at": "2026-11-30T11:25:24.571Z",
+      "updated_at": "2026-11-30T11:38:20.829Z",
+      "task_count": 1
+    },
+    {
+      "folder": "20261130_202539_clean-2x2-grid-4-frame-2d-game_01a22c34",
+      "prompt": "Clean 2x2 grid 4-frame 2D game UI animation sprite sheet on pure solid black background: a dark cobalt-blue rectangular score box identical in position and size across all 4 frames, completely wreathed on ALL FOUR sides (surging white-hot cyan top blaze, fierce side flame arcs, incandescent corners, blazing bottom edge) plus dynamic electric-white fire ripples sweeping across the front face for Tier 3 overdrive blue inferno cycling smoothly across 4 frames. Keep the inner center deep cobalt dark and clean for bold white numeric text overlay. Crisp stylized 2D game VFX, orthographic front view, zero text, zero numbers, no letters, no watermark",
+      "task_type": "text-to-image",
+      "root_task_id": "01a22c34-0ecf-7049-8bf1-9c4f2ee6260d",
+      "created_at": "2026-11-30T11:25:39.099Z",
+      "updated_at": "2026-11-30T11:38:22.215Z",
+      "task_count": 1
+    },
+    {
+      "folder": "20261130_202540_clean-2x2-grid-4-frame-2d-game_01a22c34",
+      "prompt": "Clean 2x2 grid 4-frame 2D game UI animation sprite sheet on pure solid black background: a dark crimson-red rectangular score box identical in position and size across all 4 frames, surrounded on ALL FOUR sides (top rim, left edge, right edge, corners, and bottom edge) plus subtle rising orange-amber ember wisps across the front surface by Tier 1 gentle smoldering scarlet and orange flames shifting smoothly across the 4 frames. Keep the center of the red box dark maroon, smooth, and completely empty for crisp white number overlay. Stylized crisp 2D game art, orthographic front view, zero text, zero numbers, no letters, no watermark",
+      "task_type": "text-to-image",
+      "root_task_id": "01a22c34-152e-7125-9a8b-50d6ca4974a8",
+      "created_at": "2026-11-30T11:25:40.730Z",
+      "updated_at": "2026-11-30T11:38:24.430Z",
+      "task_count": 1
+    },
+    {
+      "folder": "20261130_202542_clean-2x2-grid-4-frame-2d-game_01a22c34",
+      "prompt": "Clean 2x2 grid 4-frame 2D game UI animation sprite sheet on pure solid black background: a dark crimson-red rectangular score box identical in position and size across all 4 frames, engulfed on ALL FOUR sides (tall dancing orange-gold top flames, curling left and right side flames, blazing corners, glowing bottom edge) plus active luminous amber fire tongues licking across the front face by Tier 2 intense roaring vermilion-gold fire cycling across the 4 frames. Keep the very center of the box deep dark crimson and uncluttered for bright white number overlay. Crisp stylized 2D game VFX, orthographic front view, zero text, zero numbers, no letters, no watermark",
+      "task_type": "text-to-image",
+      "root_task_id": "01a22c34-1bce-72df-9373-53c37cf4ab98",
+      "created_at": "2026-11-30T11:25:42.413Z",
+      "updated_at": "2026-11-30T11:38:25.848Z",
+      "task_count": 1
+    },
+    {
+      "folder": "20261130_202544_clean-2x2-grid-4-frame-2d-game_01a22c34",
+      "prompt": "Clean 2x2 grid 4-frame 2D game UI animation sprite sheet on pure solid black background: a dark crimson-red rectangular score box identical in position and size across all 4 frames, completely wreathed on ALL FOUR sides (surging white-gold incandescent top blaze, fierce scarlet-orange side flame arcs, glowing corners, blazing bottom edge) plus dynamic golden-white fire ripples sweeping across the front face for Tier 3 overdrive scarlet inferno cycling smoothly across 4 frames. Keep the inner center deep crimson dark and clean for bold white numeric text overlay. Crisp stylized 2D game VFX, orthographic front view, zero text, zero numbers, no letters, no watermark",
+      "task_type": "text-to-image",
+      "root_task_id": "01a22c34-2390-7772-96fe-2077da31323b",
+      "created_at": "2026-11-30T11:25:44.453Z",
+      "updated_at": "2026-11-30T11:38:27.706Z",
+      "task_count": 1
+    },
+    {
+      "folder": "20261130_202644_clean-2x1-horizontal-2d-game-s_01a22c35",
+      "prompt": "Clean 2x1 horizontal 2D game sprite sheet of two distinct top-down Korean board game assets evenly centered side by side on a pure solid black background, zero text: Left cell: sealed dark iron-bound wooden barricade obstacle tile with crossed brass bands; Right cell: radiant golden-jade victory seal burst halo with open hollow center for finish line celebration. Orthographic top-down 2D game art, crisp silhouettes, pure black background, no text, no watermark",
+      "task_type": "text-to-image",
+      "root_task_id": "01a22c35-0d8b-73dc-90fc-6bbcde050372",
+      "created_at": "2026-11-30T11:26:44.391Z",
+      "updated_at": "2026-11-30T11:38:29.453Z",
+      "task_count": 1
+    },
+    {
+      "folder": "20261130_203944_full-bleed-edge-to-edge-seamle_01a22c40",
+      "prompt": "Full-bleed edge-to-edge seamless dark wallpaper filling 100 percent of the entire frame with no borders and no object cutouts: deep dark pine-teal and charcoal ink textured Korean hanji paper surface, soft dark vignette at outer edges, faint subtle muted antique-brass corner linework touching the very corners of the canvas, extremely low-contrast calm dark surface for a 2D strategy game screen background, flat 2D digital painting, no objects, no circles, no text, no watermark",
+      "task_type": "text-to-image",
+      "root_task_id": "01a22c40-f494-73bf-a441-614546c1b47a",
+      "created_at": "2026-11-30T11:39:44.443Z",
+      "updated_at": "2026-11-30T11:40:18.120Z",
+      "task_count": 1
+    },
+    {
+      "folder": "20261130_203945_full-bleed-edge-to-edge-rectan_01a22c40",
+      "prompt": "Full-bleed edge-to-edge rectangular top-down 2D board game mat filling 100 percent of the image from edge to edge with zero gray background: slim dark carved walnut wooden border frame right along all four outer image edges with subtle inlaid antique brass corner accents, filling 92 percent inside with a smooth uniform deep dark pine-green woven felt tabletop surface, zero grid lines, zero circles, zero markings, quiet low-contrast matte center for game pieces, orthographic flat 2D game UI texture, no text, no watermark",
+      "task_type": "text-to-image",
+      "root_task_id": "01a22c40-f9c3-703a-8b9b-66008d4f01c5",
+      "created_at": "2026-11-30T11:39:45.778Z",
+      "updated_at": "2026-11-30T11:40:20.603Z",
+      "task_count": 1
+    }
+  ]
+}

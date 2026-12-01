@@ -1,0 +1,70 @@
+text-to-image 01a23015-ef6b-702b-a5df-89df60ee231c
+[text-to-image] IN_PROGRESS 20%
+[text-to-image] IN_PROGRESS 30%
+[text-to-image] SUCCEEDED 100%
+      ok in 26s
+{
+  "schema_version": "meshy.cli/v1",
+  "command": "text-to-image.create",
+  "ok": true,
+  "result": {
+    "task": {
+      "task_id": "01a23015-ef6b-702b-a5df-89df60ee231c",
+      "resource": "text-to-image",
+      "endpoint": "/openapi/v1/text-to-image",
+      "type": "text-to-image",
+      "name": null,
+      "status": "SUCCEEDED",
+      "progress": 100,
+      "preceding_tasks": null,
+      "created_at": 1796103073904,
+      "started_at": 1796103073914,
+      "finished_at": 1796103097727,
+      "expires_at": 1796362297727,
+      "face_count": null,
+      "consumed_credits": 9,
+      "model_urls": {},
+      "image_urls": [
+        "https://assets.meshy.ai/c0751aac-a983-4162-a5b2-6f4b0bde15ae/uploads/image_01a23015-ef6b-702b-a5df-89df60ee231c_0.png?Expires=1796362297&Signature=ZRVUmHux0-B41uDd4VQMEBGhRsya7pFNm6wCD83IHERy0230xcd-FujMOeDDKqyLMUNBXDYbHEJWaD4wfem69uPtx3eRUCpWifAFL88QTAy6hxG9IjDQS~FvVrVQJmqYH~vPNvivH3AyRp-mSYzV5X0sZjnV65Z~2M-9miU~X3djyaCboCU6qTxsorzlGF83EaMMwZZ4ZKrSRIVXG0EFIISpIfDAdt3wgK4I171w1Wlu3X5-nO9j0SC~WKL1TOqFJaVynLaJdyybFeBzuoMBS7OsllXPKGYi0zCJ5ZmGmDwV02rJqJ5EScYVA-Nyvm~z-VKeeRcwxx7YSUGJcLOxVQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+      ],
+      "texture_urls": [],
+      "thumbnail_url": null,
+      "thumbnail_urls": null,
+      "alpha_thumbnail_url": null,
+      "depth_map_url": null,
+      "result": null,
+      "printability": null,
+      "task_error": null
+    },
+    "submission": {
+      "state": "accepted",
+      "operation_id": "040a7ff5-ce2b-4df7-8641-563260999a71",
+      "task_id": "01a23015-ef6b-702b-a5df-89df60ee231c",
+      "request_id": null
+    },
+    "downloads": {
+      "state": "completed",
+      "files": [
+        {
+          "key": "image.0",
+          "path": "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\ui-20261201\\card-round\\image_0.png",
+          "status": "written",
+          "bytes": 667678,
+          "sha256": "29f0f51854e220e6e75dbed8b6a7bcb46ea4942e785f1a3b49503b806a1dad8b",
+          "error": null
+        }
+      ],
+      "metadata_path": "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\ui-20261201\\card-round\\meta.json",
+      "material_links": null,
+      "skipped": []
+    },
+    "saved_json": null,
+    "wait": {
+      "timed_out": false,
+      "elapsed_seconds": 26.09,
+      "polls": 6
+    }
+  },
+  "error": null,
+  "warnings": []
+}

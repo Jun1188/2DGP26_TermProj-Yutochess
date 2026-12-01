@@ -1,0 +1,25 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a22fd1-5cef-712c-a502-b52e5fa917e7",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1796098579952,
+    "started_at": 1796098579963,
+    "finished_at": 1796098595313,
+    "expires_at": 1796357795313,
+    "image_urls": [
+      "https://assets.meshy.ai/c0751aac-a983-4162-a5b2-6f4b0bde15ae/uploads/image_01a22fd1-5cef-712c-a502-b52e5fa917e7_0.png?Expires=1796357795&Signature=Y8bEtLCmUdDStWaBIJN5VhGFhVfhgKrPnJsZllQ7NU7E1-rAEh0m~-fDuxxzhTtpXxTbFZT1i5IRMid80kAPZgqfQSD0FTj3GGud1-EkQdyHtJhTD418FCS2KHnBReQgiybTb2plkWzH-Gd48HkEIfqgadls1b1T4Vf~X8RBBABntq1NdrPMm840hg-g3Alv4F8N1F1ZYqQ4eis8mVQFD3RnqHnCmHACWVzHkjGVaOrP6sduIqd-PgzSD5AUgpdlT0lrg6dewT-eMbrAxBR5PVuoxRBWLJQP26V9otK8-lXzbHkbPGnAW1DGMd0Vegn2PIhs8okvXp49mKP3dKGZmg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 6,
+    "ai_model": "nano-banana-2",
+    "prompt": "Sprite sheet 3x3 of round board game node tiles for a yutnori board: start node, gate node, finish node, special event node, normal node, extra node, branch fork node, trap node, bonus node; lacquer discs with distinct brass and colored rims and simple pictogram icons. 16-bit pixel art game asset, crisp 2px pixel grid, limited palette: deep ink navy #121521, night #191E2B, lacquer panel #232B3A, brass gold #F7C46D, mint #87E0B3, sky blue #8EC6F5, coral #FB9A87, cream highlight #F5E9CE, no paper or beige parchment, no text, no letters, no watermark, clean silhouette, Korean traditional lacquerware and yutnori motif"
+  },
+  "saved_files": [
+    "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\concept-20261201\\tiles\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-01T04:16:36.066Z"
+}

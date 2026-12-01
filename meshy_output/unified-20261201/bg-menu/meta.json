@@ -1,0 +1,25 @@
+{
+  "resource": "image-to-image",
+  "task": {
+    "id": "01a23023-cb7d-732f-9fdd-574fd13c2628",
+    "type": "image-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1796103982540,
+    "started_at": 1796103982555,
+    "finished_at": 1796104004266,
+    "expires_at": 1796363204266,
+    "image_urls": [
+      "https://assets.meshy.ai/c0751aac-a983-4162-a5b2-6f4b0bde15ae/uploads/image_01a23023-cb7d-732f-9fdd-574fd13c2628_0.png?Expires=1796363204&Signature=memB3tCPZ11zQSG3sFojc7cPghavjnvFK5sLWV7PkQSZq13bGKGlpzrM5ruqTSY7zWVNbpmjN2cBVIs279S~Hh7nmnHeLDIbBkMg9p0b5CGDcnyu~lf8a4NncnjXVSAmfYfatGAoxDB4vU8l8AoV-LKjZ4bDOYVP2nPAL0jkz~p5HkNG8OzcN5T36ppD4daYpJE14kK-N2cIx6-ltlGZhufEd6bqpvk1nENVZrj1Q1T-vdalb5rcY-We81zIfYAgHl14-TbDsx4u18k627ali0JMT2~WKBY74GZgW2FZxiG4c84ls1NLuBDK4RctddLBfHiE907rbhIZP4bK3vv~qA__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 9,
+    "ai_model": "nano-banana-pro",
+    "prompt": "Create a full-screen game background: very dark navy surface with a faint, low-contrast repeating pattern of tiny teal cloud and knot motifs, slightly brighter toward the center, no frames, no panels, no objects. Use the reference image as the strict style guide: same crisp pixel art, same pixel density, same palette (deep teal, mint, gold, warm orange, dark navy), same Korean traditional knot and cloud ornaments, flat clean shading, no text, no letters, no numbers"
+  },
+  "saved_files": [
+    "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\unified-20261201\\bg-menu\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-01T05:46:49.033Z"
+}

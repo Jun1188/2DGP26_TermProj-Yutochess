@@ -1,0 +1,25 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a22fd1-5d9f-718b-af61-566c11d25f57",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1796098580159,
+    "started_at": 1796098580182,
+    "finished_at": 1796098594581,
+    "expires_at": 1796357794581,
+    "image_urls": [
+      "https://assets.meshy.ai/c0751aac-a983-4162-a5b2-6f4b0bde15ae/uploads/image_01a22fd1-5d9f-718b-af61-566c11d25f57_0.png?Expires=1796357794&Signature=SH-VBG~BT3aXpG3JyeNMGbxC-LKfbNHdjY9oSvWinoxeuGAKdN-Zb0-9ti3m6NR7M7HjMfCegbqhjbfVfEGwaZtgVFMXn5WsMvKxYaQyERmBQZR6jFtDgDlyWFLRjqU95kWEAjbiCEyGoaTLsfJevJP-Xb5FNYa9fuP7HBvokn4F6CtIjPyZ4kXOZ3jXLG80qKpMBvwbhiH7ciZjx0CFr-cTZXQmnOoFdb0XsWL923xQ4czkk4n-~N5gQJz2i8GzzfjU-wx6YEv4wHE52gQuiGRIGBT8Ri6lX1vbUFn0WqK6pRM-szLjkya0Mus0QH7~fpoVyNZqduRv3UFJYJFUnw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 6,
+    "ai_model": "nano-banana-2",
+    "prompt": "Sprite sheet 3 horizontal enemy portraits for a Korean folklore board game: small dokkaebi goblin with club, striped tiger guardian, grim reaper jeoseung-saja in black gat hat, front view bust, each in its own third. 16-bit pixel art game asset, crisp 2px pixel grid, limited palette: deep ink navy #121521, night #191E2B, lacquer panel #232B3A, brass gold #F7C46D, mint #87E0B3, sky blue #8EC6F5, coral #FB9A87, cream highlight #F5E9CE, no paper or beige parchment, no text, no letters, no watermark, clean silhouette, Korean traditional lacquerware and yutnori motif"
+  },
+  "saved_files": [
+    "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\concept-20261201\\enemies\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-01T04:16:36.384Z"
+}

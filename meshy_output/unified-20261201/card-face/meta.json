@@ -1,0 +1,25 @@
+{
+  "resource": "image-to-image",
+  "task": {
+    "id": "01a23025-39c6-75d9-822c-9775994132a0",
+    "type": "image-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1796104076481,
+    "started_at": 1796104076493,
+    "finished_at": 1796104087156,
+    "expires_at": 1796363287156,
+    "image_urls": [
+      "https://assets.meshy.ai/c0751aac-a983-4162-a5b2-6f4b0bde15ae/uploads/image_01a23025-39c6-75d9-822c-9775994132a0_0.png?Expires=1796363287&Signature=o84lB2DWt9M8in6~cyIuciRbK2yJZuizSuHQLA0kZ1N-xjh4reW2H0zCeUpgakgJnL5TGYPjHEPkdLfTUIUIjTw1TPecqxS2eHZ8Tjg2r5Fr9gapgk3zdAbLRY-Km3H1Sad328JP5hk3pCZBoyPzsjYT~RpdoLDMXaz2wUrAZtqlKW~giPvhkUe0wH1SXCy73Pi0GQATT~lyE8IcvcmWEQUfAaBZyBLco0JErnpgr-XivDVW2q8KwyYpqye22gMneuOGnYtxVz8aXsjST~wWQw-IlXWRnxdiLY~Q15Te19jyTJNaNx8IPjalnt5YG3S0R9SEBGAUJrmbw60zyl5CVg__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 9,
+    "ai_model": "nano-banana-pro",
+    "prompt": "Create the FRONT face of the same playing card: identical gold outer border and corner knot ornaments as the reference, but the whole center is one plain flat dark teal panel with no pattern, ready for a number and a stick icon to be drawn on top. Use the reference image as the strict style guide: same crisp pixel art, same pixel density, same palette, no text, no letters, no numbers"
+  },
+  "saved_files": [
+    "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\unified-20261201\\card-face\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-01T05:48:09.609Z"
+}

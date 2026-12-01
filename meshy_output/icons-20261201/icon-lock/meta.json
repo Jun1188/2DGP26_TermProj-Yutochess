@@ -1,0 +1,25 @@
+{
+  "resource": "image-to-image",
+  "task": {
+    "id": "01a2302f-e9c0-75b6-9de3-6c7700be7eb8",
+    "type": "image-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1796104776961,
+    "started_at": 1796104776971,
+    "finished_at": 1796104798650,
+    "expires_at": 1796363998650,
+    "image_urls": [
+      "https://assets.meshy.ai/c0751aac-a983-4162-a5b2-6f4b0bde15ae/uploads/image_01a2302f-e9c0-75b6-9de3-6c7700be7eb8_0.png?Expires=1796363998&Signature=T~Pn1iK~yjggO-Hh2d-q-7ELNp8XJVUbTXVpFlSKfx0C0AW1wYI216k5M4gNzq9Vt~5rxji8xvDkDt5ic6BFYRwVjiwVsJ6vH8BjuhxIkO80AG~2qiMPpw7LNptQpkf4zkcrmwrWTObjgqz8Nu1p-F0qZoCfiv7xwjyj2E3T9SycswAz1foAGYj77xabruwM09qu~CPOgPIpgJg9sHblLQKHIpi~AvbKQhPl2M4hb2HamQKcAVz315Pp92eXAfbqDyn990AhWmN72AipDT-M2ihUFrQEDPoXBRvA9xmLsMnnaJP~uO8VAtAQwIjaxONKq5gmBnwS~M~gYRgcviHgCQ__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 9,
+    "ai_model": "nano-banana-pro",
+    "prompt": "A small closed brass padlock with a teal tassel knot, centered. Use the reference image as the strict style guide: same chunky crisp pixel art with large clear pixels, same limited palette (deep teal, mint, gold, warm orange, cream, dark navy), bold readable silhouette with a dark outline, centered single character, plain flat background, no text, no letters, no numbers, no extra objects."
+  },
+  "saved_files": [
+    "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\icons-20261201\\icon-lock\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-01T06:00:03.492Z"
+}

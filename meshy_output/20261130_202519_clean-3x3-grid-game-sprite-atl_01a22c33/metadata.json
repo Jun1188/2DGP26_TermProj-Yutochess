@@ -1,0 +1,20 @@
+{
+  "project_name": "Clean 3x3 grid game sprite atlas of 9 distinct top-down traditional Korean board game tile medallions evenly centered in 9 equal square cells on a pure solid black background, crisp readable silhouettes at small game size, zero text, zero numbers: Row 1 Left: smooth circular pale celadon jade stone disc (outer path); Row 1 Center: octagonal carved brass-ringed jade corner junction stone; Row 1 Right: warm amber-gold compass medallion (shortcut); Row 2 Left: carved dark wooden plank bridge stepping tile; Row 2 Center: jade and gold circular start lotus seal; Row 2 Right: ornate large octagonal bronze and jade central hall tile; Row 3 Left: fortified crimson lacquer and brass gatehouse tile; Row 3 Center: radiant golden-jade victory shrine medallion; Row 3 Right: cracked dark obsidian and crimson hazard stone tile. Top-down orthographic 2D game art, consistent lighting, no text, no watermark",
+  "folder": "20261130_202519_clean-3x3-grid-game-sprite-atl_01a22c33",
+  "root_task_id": "01a22c33-c0a6-72af-9dab-5a998d72136b",
+  "created_at": "2026-11-30T11:25:19.153Z",
+  "updated_at": "2026-11-30T11:38:15.414Z",
+  "tasks": [
+    {
+      "task_id": "01a22c33-c0a6-72af-9dab-5a998d72136b",
+      "task_type": "text-to-image",
+      "stage": "model",
+      "prompt": "Clean 3x3 grid game sprite atlas of 9 distinct top-down traditional Korean board game tile medallions evenly centered in 9 equal square cells on a pure solid black background, crisp readable silhouettes at small game size, zero text, zero numbers: Row 1 Left: smooth circular pale celadon jade stone disc (outer path); Row 1 Center: octagonal carved brass-ringed jade corner junction stone; Row 1 Right: warm amber-gold compass medallion (shortcut); Row 2 Left: carved dark wooden plank bridge stepping tile; Row 2 Center: jade and gold circular start lotus seal; Row 2 Right: ornate large octagonal bronze and jade central hall tile; Row 3 Left: fortified crimson lacquer and brass gatehouse tile; Row 3 Center: radiant golden-jade victory shrine medallion; Row 3 Right: cracked dark obsidian and crimson hazard stone tile. Top-down orthographic 2D game art, consistent lighting, no text, no watermark",
+      "status": "SUCCEEDED",
+      "files": [
+        "model.png"
+      ],
+      "created_at": "2026-11-30T11:38:15.412Z"
+    }
+  ]
+}

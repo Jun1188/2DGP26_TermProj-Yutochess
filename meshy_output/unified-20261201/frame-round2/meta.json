@@ -1,0 +1,25 @@
+{
+  "resource": "image-to-image",
+  "task": {
+    "id": "01a23031-2a12-710a-ad88-b63fd7f88ebb",
+    "type": "image-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1796104858830,
+    "started_at": 1796104858840,
+    "finished_at": 1796104871785,
+    "expires_at": 1796364071785,
+    "image_urls": [
+      "https://assets.meshy.ai/c0751aac-a983-4162-a5b2-6f4b0bde15ae/uploads/image_01a23031-2a12-710a-ad88-b63fd7f88ebb_0.png?Expires=1796364071&Signature=Ag2pN4dIktysbERlxwYWGIiEjme-PZwlc2ZmpOGf5agvxIu2hKfe4w0hk-0S74etohB9dCYmTgZ~v3Mfi2dfPmlrn25AuFOV0CY2Bm4Nj8Yq0obs35uQxGQ2jWHYg9N0bitq5KTxcQCLNLwxDRaT4f8M2QMsgR6ZD35u4FSCyuE4sz9rKsMHTx-CUp7cflpoChP3GIaoGnaCVw-ja2Ix-PhXkMXMgo~P4HiRWpKSZLJolSlXPyB8FYagmoa65f8pU2kYm4km8j0x5t0Tud1Y3hWziMbtXWMm0lsYwOZiTJwutBZA6jb2UQUzaAJk29SS3VdSus7mpXZXOOfaqgBYng__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 9,
+    "ai_model": "nano-banana-pro",
+    "prompt": "Create a tall vertical card frame for choosing a battle round: thick gold and teal pixel border with knot ornaments at the four corners and a small header plate at the top center. The frame must be perfectly axis-aligned and flat, seen exactly from the front, no perspective, no tilt, no rotation, perfectly straight vertical and horizontal edges. The inside is one plain flat dark navy panel, nothing drawn inside. Use the reference image as the strict style guide: same chunky crisp pixel art, same palette, no text."
+  },
+  "saved_files": [
+    "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\unified-20261201\\frame-round2\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-01T06:01:14.966Z"
+}

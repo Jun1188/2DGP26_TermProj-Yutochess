@@ -1,0 +1,25 @@
+{
+  "resource": "text-to-image",
+  "task": {
+    "id": "01a2300c-c81d-77e6-ad46-7d1081b14f90",
+    "type": "text-to-image",
+    "status": "SUCCEEDED",
+    "progress": 100,
+    "preceding_tasks": 0,
+    "created_at": 1796102473993,
+    "started_at": 1796102474028,
+    "finished_at": 1796102496253,
+    "expires_at": 1796361696253,
+    "image_urls": [
+      "https://assets.meshy.ai/c0751aac-a983-4162-a5b2-6f4b0bde15ae/uploads/image_01a2300c-c81d-77e6-ad46-7d1081b14f90_0.png?Expires=1796361696&Signature=JBqoPisA9Zic0SmcvEgVhA~WWW8B0VzrGdwibumEoaOmvBQR30x34E4GW8RU4C8JHQrO3d5xJVTXN7PZew7ZPUxDDdVeAM3~dYo9v9Ui31f~EZEwSgN~1AwVrBxzBcMCTQDBX5ervRidLvOv4NEXGrq0hdtrKiqdLHcWdS5MoNGxBJV2TfP-8jilN1uKuJvW53N2JL~1DWUKxovwaGUd7YF1CwGy4G~oGefEnN-IcaO7xnBCsJv8-scOZktzLhZqy8Oe-zm~qyQgSZnat7SZIkiG1dGFcdbYMcupo8cWWfv8WFHLVN5GaNzDS7INUCscYMGgojPOzDabC6nIJ8Wkaw__&Key-Pair-Id=K1VGYTHIYLM9UM"
+    ],
+    "consumed_credits": 9,
+    "ai_model": "nano-banana-pro",
+    "prompt": "Pixel art game VFX sprite sheet: exactly 4 animation frames stacked vertically, each frame is a wide horizontal strip of fire flames rising upward from a perfectly flat straight bottom edge that spans the full width. Every frame has identical width, identical bottom baseline and similar overall height; only the flame tongue shapes change between frames for a smooth seamless loop. Many overlapping flame tongues of varied heights, taller in the middle, softer at both ends. Crisp 2px pixel grid, 4-tone shading with a dark outline. No text, no box, no ground, transparent background, equal spacing between frames. Colors: deep crimson outline, coral red body, golden orange inner flame, cream white core."
+  },
+  "saved_files": [
+    "C:\\Users\\변준영\\바탕 화면\\college\\2d-GameProgramming\\2DGP_2026_Term-Proj-2024184011\\meshy_output\\flame-strip-20261201\\red\\image_0.png"
+  ],
+  "skipped": [],
+  "downloaded_at": "2026-12-01T05:21:41.017Z"
+}
