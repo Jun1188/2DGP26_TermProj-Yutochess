@@ -102,13 +102,16 @@ class App:
         self.shop_services = False; self.edit = False; self.edit_index = 0; self.target = 0; self.inventory_page = 0
         self.message = '장면 선택 후 드로우 → 공개 → 윷 4개 선택 → 투척'
         self.reduced = False; self.effects = True; self.fx_start = 0; self.fx_rows = []; self.drawing_until = 0
-        self.show_recommendations = True
         self.help_return = ''
         self.metric_start = 0; self.sprite = None; self.reset_score_feedback()
 
     @property
     def compact(self):
         return not self.testing and not self.edit and not self.developer
+
+    @property
+    def show_recommendations(self):
+        return not self.game.state.get('hints_off', False)
 
     def pane(self, mode=''):
         self.play_pane = mode
@@ -119,7 +122,7 @@ class App:
         self.pane('hands')
 
     def toggle_recommendations(self):
-        self.show_recommendations = not self.show_recommendations
+        self.game.toggle_hints()
         self.announce('숫자 족보 추천 표시 ' + ('켜짐' if self.show_recommendations else '꺼짐 (조합·확률은 유지)'))
 
     def step_back_pane(self):
@@ -1173,7 +1176,7 @@ class App:
         if self.details:
             for i, hand in enumerate(self.game.data['hands']):
                 self.text(21, 718 - 21 * (i + 1), f"{hand['name']} · {hand['chips']}칩 ×{hand['mult']:g}")
-            for i, poker in enumerate(self.game.data['coinRules']['poker']):
+            for i, poker in enumerate(self.game.combo_table()):
                 self.text(21, 574 - 23 * i, f"{poker['name']} · +{poker['n']} / +{poker['m']} / ×{poker['x']:g}", GOLD)
         self.button(20, 213, 204, 30, '동작 줄이기 ' + ('ON' if self.reduced else 'OFF'), self.toggle_motion)
         self.button(20, 173, 204, 30, '개발자', lambda: setattr(self, 'developer', not self.developer))
@@ -2177,10 +2180,6 @@ class App:
         if not force and time.monotonic() < expiry:
             return
         self.card_click = None
-        state = self.game.state
-        if (context == self.play_context and state['phase'] == 'SELECT' and uid in state['hand']
-                and not self.inspect_coin and not self.play_pane and not self.action and not self.throw_until):
-            self.activate(lambda: self.compact_pick(uid))
 
     def click_hand_card(self, uid):
         now = time.monotonic()
@@ -2188,10 +2187,15 @@ class App:
             prev_uid, expiry, context = self.card_click
             if uid == prev_uid and now < expiry and self.play_context == context:
                 self.card_click = None
+                state = self.game.state
+                if state['phase'] == 'SELECT' and uid not in state['selected']:
+                    self.activate(lambda: self.compact_pick(uid))
                 self.open_coin_detail(uid)
                 return
             self.finish_card_click(force=True)
-        self.card_click = (uid, now + .25, self.play_context)
+        if self.game.state['phase'] == 'SELECT':
+            self.activate(lambda: self.compact_pick(uid))
+        self.card_click = (uid, now + .35, self.play_context)
 
     def coin_detail(self):
         g = self.game
@@ -2269,7 +2273,7 @@ class App:
         self.panel_box(160, 24, 960, 246, (20, 38, 36), (132, 162, 146), (62, 92, 84))
         if self.play_pane == 'hands':
             self.text(192, 236, '족보표 · 윷 족보 + 숫자 족보', GOLD, True)
-            self.text_right(1088, 236, 'H 또는 Esc로 닫기', MUTED, small=True)
+            self.text_right(1088, 236, 'J 또는 Esc로 닫기', MUTED, small=True)
             hands = self.game.data['hands']
             for idx, h in enumerate(hands[:6]):
                 cx = 192 + idx * 148
@@ -2277,7 +2281,7 @@ class App:
                 self.box(cx, 176, 138, 44, (86, 120, 108), False)
                 self.text(cx + 12, 200, f"{h['name']} · {'뒤1' if h['move'] < 0 else str(h['move']) + '칸'}", GOLD)
                 self.text(cx + 12, 182, f"+{h['chips']}칩 ×{h['mult']:g}", INK)
-            active = [p for p in rules['poker'] if not rules.get('matchCountOnly') or p['id'] in ('four', 'three', 'pair')]
+            active = self.game.combo_table()
             n_act = max(1, len(active))
             gap_p = 10
             card_w = (896 - gap_p * (n_act - 1)) // n_act
@@ -2286,14 +2290,15 @@ class App:
                 bonus = [b for b in (f"기본 +{row['n']}" if row['n'] else '', f"배율 +{row['m']}" if row['m'] else '', f"×{row['x']:g}" if row['x'] != 1 else '') if b]
                 self.box(cx, 106, card_w, 54, (28, 52, 48))
                 self.box(cx, 106, card_w, 54, (96, 132, 118), False)
-                self.text(cx + 10, 140, row.get('label', row['name']), GOLD, bold=True, small=n_act > 3, max_w=card_w - 20)
-                self.text(cx + 10, 118, ' · '.join(bonus), INK, small=n_act > 3, max_w=card_w - 20)
+                self.text(cx + 10, 140, row['name'], GOLD, bold=True, small=n_act > 3, max_w=card_w - 20)
+                self.text(cx + 10, 126, row['condition'], MUTED, small=True, max_w=card_w - 20)
+                self.text(cx + 10, 112, ' · '.join(bonus), INK, small=n_act > 3, max_w=card_w - 20)
             rule_note = '조커(J)는 가장 점수가 큰 숫자 족보에 필요한 숫자를 자동으로 대신합니다.' + ('' if rules.get('matchCountOnly') else ' (4연속·투페어 활성)')
             self.text(192, 84, rule_note, MUTED, max_w=896)
             self.quick_actions([
                 ('점수 공식 보기', lambda: self.pane('points'), True),
-                ('추천 표시 ' + ('ON [G]' if self.show_recommendations else 'OFF [G]'), self.toggle_recommendations, True),
-                ('닫기 [Esc/H]', lambda: self.pane(self.help_return), True),
+                ('추천 표시 ' + ('ON [H/G]' if self.show_recommendations else 'OFF [H/G]'), self.toggle_recommendations, True),
+                ('닫기 [Esc/J]', lambda: self.pane(self.help_return), True),
             ], y=36, width=212)
             return
         elif self.play_pane == 'sources':
@@ -2412,7 +2417,7 @@ class App:
             self.panel_box(180, 30, 920, 234, (20, 38, 36), (132, 162, 146), (62, 92, 84))
             self.text(212, 230, '행동 메뉴', GOLD, True)
             cards = [
-                ('족보표 [H]', '이동 칸수와 같은 숫자 보너스 확인', lambda: self.open_hands_help('menu'), True),
+                ('족보표 [J]', '이동 칸수와 같은 숫자 보너스 확인', lambda: self.open_hands_help('menu'), True),
                 ('점수 공식', '기본점수 × 배율 계산과 직전 내역', lambda: self.pane('points'), True),
                 ('말 바꾸기', '이번 턴에 움직일 말 고르기' if can_piece else '던지는 중에는 변경 불가', lambda: self.pane('piece'), can_piece),
             ]
@@ -2427,7 +2432,7 @@ class App:
                 if enabled:
                     self.buttons.append((cx, 112, 276, 92, cb))
             self.quick_actions([
-                ('추천 표시 ' + ('ON [G]' if self.show_recommendations else 'OFF [G]'), self.toggle_recommendations, True),
+                ('추천 표시 ' + ('ON [H/G]' if self.show_recommendations else 'OFF [H/G]'), self.toggle_recommendations, True),
                 ('동작 줄이기 ' + ('ON' if self.reduced else 'OFF'), self.toggle_motion, True),
                 ('개발자 보기', lambda: setattr(self, 'developer', True), True),
                 self.quick_return(),
@@ -2462,7 +2467,7 @@ class App:
                     self.text(204, 108, '첫 길목 · 1번 칸에 도깨비 길잡이', CORAL, max_w=492)
             self.quick_actions([
                 ('윷 뽑기 [Space]', self.primary, True),
-                ('족보 보기 [H]', lambda: self.open_hands_help(''), True),
+                ('족보 보기 [J]', lambda: self.open_hands_help(''), True),
                 ('메뉴', lambda: self.pane('menu'), True),
             ], y=24, width=194, gap=12)
         elif phase == 'REVEAL':
@@ -2505,7 +2510,7 @@ class App:
                     hint_col = GREEN
                 elif not self.show_recommendations:
                     c_lbl = syn['combo']['name'] if syn.get('combo') else ('단일' if syn['total'] else '미선택')
-                    hint_txt = f"추천 꺼짐 · 현재 조합: {c_lbl} (H: 족보표 · G: 추천 켜기)"
+                    hint_txt = f"추천 꺼짐 · 현재 조합: {c_lbl} (J: 족보표 · H/G: 추천 켜기)"
                     hint_col = MUTED
                 elif syn.get('guide'):
                     hint_txt = syn['guide']
@@ -2526,7 +2531,7 @@ class App:
             actions = [
                 (f'{selected}개 던지기 [Space]', self.toss, bool(selected and active and s['tosses'] > 0)),
                 (f"교체 · {s['swaps']}회 [R]", self.compact_swap, bool(selected and s['swaps'] and not filled)),
-                ('족보 보기 [H]', lambda: self.open_hands_help(''), True),
+                ('족보 보기 [J]', lambda: self.open_hands_help(''), True),
             ]
             if not filled and len(g.living()) > 1:
                 lbl_p = f"+ 말 {g.name(pb['reserve'])} 출발" if (pb and not is_res) else f"말 바꾸기 ({g.name(active) if active else '-'})"
@@ -3359,10 +3364,10 @@ class App:
             return f'{round(pct)}%'
         return f'{pct:.1f}%'
 
-    @staticmethod
-    def visible_hand_probability(info, hand_id):
-        probs = info['probs']
-        return probs.get(hand_id, 0.0) + (probs.get('backdo', 0.0) if hand_id == 'do' else 0.0)
+    def visible_hand_probability(self, info, hand_id):
+        if 'display_probs' not in info:
+            info['display_probs'] = self.game.display_distribution()
+        return info['display_probs'].get(hand_id, 0.0)
 
     def draw_slot_machine(self):
         g, s = self.game, self.game.state
@@ -3785,6 +3790,16 @@ class App:
         if (key == p.SDLK_m or key in (ord('+'), getattr(p, 'SDLK_KP_PLUS', -1))) and not self.splash and not self.action and not self.throw_until and state['phase'] in ('DRAW', 'REVEAL', 'SELECT', 'MOVE', 'RESOLVE'):
             self.toggle_map()
             return
+        if not self.splash and not self.action and not self.throw_until and state['phase'] in ('DRAW', 'REVEAL', 'SELECT', 'MOVE'):
+            if key == getattr(p, 'SDLK_j', ord('j')):
+                if self.play_pane == 'hands':
+                    self.pane(self.help_return)
+                else:
+                    self.open_hands_help(self.play_pane)
+                return
+            if key in (getattr(p, 'SDLK_h', ord('h')), getattr(p, 'SDLK_g', ord('g'))):
+                self.toggle_recommendations()
+                return
         round_picker = state['phase'] == 'ROUND'
         risk_popup = state['phase'] == 'TRAIT' and state['select_rounds']
         if (self.compact or round_picker or risk_popup) and not self.splash:
@@ -3804,16 +3819,6 @@ class App:
             if key == p.SDLK_TAB and self.buttons:
                 self.key_focus = 0 if self.key_focus is None else (self.key_focus + 1) % len(self.buttons)
                 return
-            if not self.action and not self.throw_until and state['phase'] in ('DRAW', 'SELECT', 'MOVE'):
-                if key == getattr(p, 'SDLK_h', ord('h')):
-                    if self.play_pane == 'hands':
-                        self.pane(self.help_return)
-                    elif not self.play_pane or self.play_pane == 'menu':
-                        self.open_hands_help(self.play_pane)
-                    return
-                if key == getattr(p, 'SDLK_g', ord('g')):
-                    self.toggle_recommendations()
-                    return
             if round_picker and index is not None:
                 available = [card for card in game.round_cards() if card['available']]
                 if available:
@@ -3980,6 +3985,15 @@ class App:
                         self.mouse = (event.x, H - 1 - event.y)
                         if not self.compact:
                             self.key_route = None
+                    elif event.type == p.SDL_MOUSEBUTTONDOWN and event.button == 3:
+                        if not self.splash and self.inspect_coin is None and not self.action and not self.throw_until and not self.play_pane:
+                            mx, my = event.x, H - 1 - event.y
+                            card = next((c for c in reversed(self.card_hitboxes)
+                                         if c[0] <= mx <= c[0] + c[2] and c[1] <= my <= c[1] + c[3]), None)
+                            if card:
+                                self.card_click = None
+                                input_used = True
+                                self.open_coin_detail(card[4])
                     elif event.type == p.SDL_MOUSEBUTTONDOWN and event.button == 1:
                         self.mouse = (event.x, H - 1 - event.y)
                         mx, my = self.mouse

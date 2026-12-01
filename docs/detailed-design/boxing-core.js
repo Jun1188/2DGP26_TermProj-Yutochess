@@ -84,7 +84,7 @@
     function reset(seed) {
       const startPieces=Math.max(1,Math.min(R.maxPieces??R.piecesPerPlayer??4,R.startingPieces??1));
       s={version:3,lastFeedback:[],lastEnemyTurns:[],seed:seed>>>0,rng:seed>>>0,serial:0,revision:0,round:0,phase:'MENU',handFlow:1,lastDraw:[],practice:false,activeGroupId:null,lastRoll:null,lastTurn:null,turn:0,startedAt:Date.now(),
-        collection:[],deck:[],rolled:[],rollFaces:[],used:[],capacity:R.startingDeckMax,deckTraits:[],charms:[],coins:D.economy.startCoins,
+        collection:[],deck:[],rolled:[],rollFaces:[],used:[],capacity:R.startingDeckMax,deckTraits:[],charms:[],hints_off:false,coins:D.economy.startCoins,
         templates:Array.from({length:startPieces},(_,id)=>makeTemplate(id)),
         master:null,pieces:[],groups:[],guards:[],hand:[],draw:[],selected:[],pending:null,riskOffers:[],trait:null,target:0,score:0,total:0,tosses:0,swaps:0,
         shop:[],removeOffers:[],rerolls:0,completedRounds:[],roundConditions:{},roundRerolls:roundSelection?.initialRerolls??0,roundRefillBought:false,reward:null,log:[],record:{maxGain:0,maxWeight:0,maxAttack:0,maxHp:0,maxHit:0,maxN:0,maxM:0,maxX:1,bosses:0}};
@@ -227,8 +227,13 @@
       touched();log(row().id+' 출전 · 수문장 2체 + 일반 보스 '+(s.guards.length-2)+'체 · 사용한 윷은 매 턴 덱으로 돌아가 셔플.');updateRecord(s);
     }
     function upgradeBonus(i) {return D.stickUpgrade.levels.filter(l=>l.level<=i.level).reduce((v,l)=>({n:v.n+(l.bonus.chips||0),m:v.m+(l.bonus.addMult||0),x:v.x*(l.bonus.xMult||1)}),{n:0,m:0,x:1});}
-    function poker(items,st=s) {
-      if(items.length!==4)return null;
+    function comboTable() {
+      return D.coinRules.poker.filter(row=>!D.coinRules.matchCountOnly||['four','three','pair'].includes(row.id))
+        .map(row=>({...row,chips:row.n,mult:row.m}));
+    }
+    function toggleHints() {s.hints_off=!s.hints_off;touched();}
+    function poker(items,st=s,partial=false) {
+      if(!items.length||items.length>4||(!partial&&items.length!==4))return null;
       const rules=D.coinRules,ranks=items.map(uid=>stickById[item(uid,st).type].rank);
       let best=rules.poker.length,jokerRanks=[];
       function rankHand(index,chosen) {
@@ -241,7 +246,7 @@
         const sorted=[...chosen].sort((a,b)=>a-b);
         const counts=[...new Set(sorted)].map(rank=>sorted.filter(v=>v===rank).length).sort((a,b)=>b-a);
         const id=counts[0]===4?'four':counts[0]===3?'three':counts[1]===2&&!rules.matchCountOnly?'twoPair':
-          counts[0]===2?'pair':!rules.matchCountOnly&&sorted[3]-sorted[0]===3?'straight':null;
+          counts[0]===2?'pair':sorted.length===4&&!rules.matchCountOnly&&sorted[3]-sorted[0]===3?'straight':null;
         const priority=rules.poker.findIndex(row=>row.id===id);
         if(priority>=0&&priority<best){
           best=priority;
@@ -258,8 +263,7 @@
       for(const uid of chosen){const r=rankOf(uid);if(r===null)jokers++;else counts.set(r,(counts.get(r)||0)+1);}
       const bestCount=counts.size?Math.max(...counts.values()):0;
       const matchCount=chosen.length?Math.min(4,bestCount+jokers):0;
-      const partialId=matchCount>=4?'four':matchCount===3?'three':matchCount===2?'pair':null;
-      const combo=chosen.length===R.sticksPerToss?poker(chosen,st):D.coinRules.poker.find(row=>row.id===partialId)||null;
+      const combo=poker(chosen,st,true);
       const comboTier={four:4,straight:3,three:3,twoPair:2,pair:2};
       const tier=combo?comboTier[combo.id]:chosen.length?1:0;
       let leadRanks=[];
@@ -280,12 +284,11 @@
       if(chosen.length>=1&&chosen.length<R.sticksPerToss){
         for(const uid of unselected){
           const r=rankOf(uid);
+          const immediate=poker([...chosen,uid],st,true),next=comboTier[immediate?.id]||1;
           if(r===null){
-            const next=Math.min(4,matchCount+1);
-            recommended.set(uid,{kind:'joker',next,label:next>=4?'조커·포카드!':next===3?'조커·트리플!':'조커·페어!'});
+            recommended.set(uid,{kind:'joker',next,label:'조커·'+immediate.name+'!'});
           }else if(leadRanks.includes(r)){
-            const next=Math.min(4,(counts.get(r)||0)+jokers+1);
-            recommended.set(uid,{kind:'match',rank:r,next,label:next>=4?r+' 포카드!':next===3?r+' 트리플!':'같은 '+r+'·페어'});
+            recommended.set(uid,{kind:'match',rank:r,next,label:r+' '+immediate.name});
           }
         }
       }
@@ -297,7 +300,8 @@
         for(const [r,c] of hCounts.entries())if(c>topC||(c===topC&&r>topRank)){topRank=r;topC=c;}
         if(topRank!==null&&topC+hJokers>=2){
           const uids=new Set(st.hand.filter(uid=>rankOf(uid)===topRank||(topC<2&&rankOf(uid)===null)));
-          openingHint={rank:topRank,count:Math.min(4,topC+hJokers),uids};
+          const candidate=poker([...uids].slice(0,R.sticksPerToss),st,true);
+          openingHint={rank:topRank,count:Math.min(4,topC+hJokers),uids,name:candidate.name};
         }
       }
       // Rank each reachable four-stick loadout with the same Joker substitutions as scoring.
@@ -328,6 +332,7 @@
         openingHint={name:bestOpen.candidate.name,count:capacity,uids:new Set(bestOpen.extra)};
       }
       const hasMarked=chosen.some(uid=>stickById[item(uid,st).type].marked);
+      if(st.hints_off){recommended.clear();openingHint=null;}
       return {chosen,total:chosen.length,matchCount,tier,leadRanks,matchedUids,recommended,openingHint,combo,hasMarked};
     }
     function calculate(pending,st=s,p=null,size=1,finishCount=0) {
@@ -379,6 +384,11 @@
       slots.push(...Array(assumed).fill(null));
       for(const {faces,p} of faceBranches(slots,st.rollFaces,st))probabilities[handFor(slots,faces,st).id]+=p;
       return {probabilities,assumed};
+    }
+    function displayDistribution(items=null,st=s) {
+      const probabilities=items===null?conditionalOutcomes(st).probabilities:Object.fromEntries(D.hands.map(h=>[h.id,0]));
+      if(items!==null)for(const {faces,p} of faceBranches(items,[],st))probabilities[handFor(items,faces,st).id]+=p;
+      return Object.fromEntries(['do','gae','geol','yut','mo'].map(id=>[id,probabilities[id]+(id==='do'?probabilities.backdo||0:0)]));
     }
     function outcomes(items,st=s) {
       const rows=Object.fromEntries(D.hands.map(h=>[h.id,{hand:h,p:0,gain:0,min:Infinity,max:0}]));
@@ -1123,7 +1133,7 @@
     function replaceState(next) {s=next;s.lastDraw??=[];s.handFlow=1;touched();}
     function reconcile() {if(['DRAW','REVEAL','SELECT','MOVE'].includes(s.phase)&&(s.score>=s.target||!living().length||(s.phase!=='MOVE'&&s.tosses<=0)))finishTurn(true);}
     reset(C.defaultSeed);
-    return {get state(){return s;},rounds:allRounds,difficulty,setDifficulty,isGrid,obstacles,lossNodes,moveLimit,moveRange,setMoveLimit,stickById,traitById,pieceTraitById,row,board,boardPath,normalTile,item,weight,boardPos,samePos,living,activeGroup,setActive,routeOptions,movementForecast,carrier,name,stats,field,currentPlan,sumTrait,calculate,outcomes,conditionalOutcomes,frontProbability,handSynergy,scorePreview,interest,price,bossUnits,bossPlacements,risk,
+    return {get state(){return s;},rounds:allRounds,difficulty,setDifficulty,isGrid,obstacles,lossNodes,moveLimit,moveRange,setMoveLimit,stickById,traitById,pieceTraitById,row,board,boardPath,normalTile,item,weight,boardPos,samePos,living,activeGroup,setActive,routeOptions,movementForecast,carrier,name,stats,field,currentPlan,sumTrait,calculate,poker,comboTable,toggleHints,outcomes,displayDistribution,conditionalOutcomes,frontProbability,handSynergy,scorePreview,interest,price,bossUnits,bossPlacements,risk,
       reset,chooseDeck,roundCards,resetRoundSelection,chooseRound,rerollRound,roundRefillCost,buyRoundRefill,chooseRisk,startRound,drawTurn,revealHand,handSize,select,swap,toss,plan,preview,commitMove,playMove,readyForNextRound,claimReward,enterShop,skipShop,nextRound,product,buy,reroll,rerollRemoveOffers,toggleDeck,saleRefund,removeItem,upgradeStick,capacity,upgradeDeckTrait,removeDeckTrait,upgradePiece,removePieceTrait,piggybackPlan,nextPieceCost,buyPiece,stickFuseChance,fuseSticks,pieceFuseChance,fusePieces,scenario,replaceState,reconcile,log,touched,sync,retune,updateRecord};
   }};
 })();

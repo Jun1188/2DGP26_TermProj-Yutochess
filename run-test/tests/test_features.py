@@ -84,8 +84,8 @@ class FeatureTests(unittest.TestCase):
     def test_same_number_rules_and_joker_substitution(self):
         g = scene()
         make = lambda *types: [g.add_item(kind) for kind in types]
-        self.assertIsNone(g.poker(make('coin1', 'coin2', 'coin3', 'coin4')))
-        self.assertEqual(g.poker(make('coin1', 'coin1', 'coin2', 'coin2'))['id'], 'pair')
+        self.assertEqual(g.poker(make('coin1', 'coin2', 'coin3', 'coin4'))['id'], 'straight')
+        self.assertEqual(g.poker(make('coin1', 'coin1', 'coin2', 'coin2'))['id'], 'twoPair')
         three = g.poker(make('coin3', 'coin3', 'joker', 'coin5'))
         self.assertEqual((three['id'], three['jokerRanks']), ('three', [3]))
 

@@ -35,7 +35,7 @@ class Game:
         self.state = dict(seed=seed & 0xffffffff, rng=seed & 0xffffffff, revision=0,
             round=0, phase='DRAW', turn=0, score=0, total=0, coins=0, pieces=[], groups=[], guards=[],
             collection=[], deck=[], hand=[], draw=[], selected=[], pending=None, last_roll=None, roll_detail=None,
-            feedback=[], enemies=[], events=[], log=[], master=None, deck_traits=[], charms=[],
+            feedback=[], enemies=[], events=[], log=[], master=None, deck_traits=[], charms=[], hints_off=False,
             templates=[], reward=None, shop=[], remove_offers=[], rerolls=0, active=0, serial=0, last_draw=[],
             select_rounds=False, completed_rounds=[], round_conditions={}, round_refill_bought=False,
             round_rerolls=self.round_selection['initialRerolls'] if self.round_selection else 0)
@@ -429,10 +429,19 @@ class Game:
         back = uid is not None and self.sticks[self.item(uid)['type']].get('marked', False)
         return self.hands['backdo'] if back else next(h for h in self.hands.values() if h['flats'] == count and not h.get('markedOnly'))
 
-    def poker(self, items):
+    def combo_table(self):
+        rules = self.data['coinRules']
+        return [dict(row, chips=row['n'], mult=row['m']) for row in rules['poker']
+                if not rules.get('matchCountOnly') or row['id'] in ('four', 'three', 'pair')]
+
+    def toggle_hints(self):
+        self.state['hints_off'] = not self.state.get('hints_off', False)
+        self.touch()
+
+    def poker(self, items, partial=False):
         rules = self.data['coinRules']
         ranks = [self.sticks[self.item(uid)['type']]['rank'] for uid in items]
-        if len(ranks) != 4:
+        if not ranks or len(ranks) > 4 or (not partial and len(ranks) != 4):
             return None
         order = {row['id']: i for i, row in enumerate(rules['poker'])}
         substitutions = range(rules['rankMin'], rules['rankMax'] + 1)
@@ -446,7 +455,7 @@ class Game:
             elif counts[0] == 3: key = 'three'
             elif counts == [2, 2]: key = 'pair' if matches_only else 'twoPair'
             elif counts[0] == 2: key = 'pair'
-            elif not matches_only and max(values) - min(values) == 3: key = 'straight'
+            elif len(values) == 4 and not matches_only and max(values) - min(values) == 3: key = 'straight'
             else: continue
             priority = order.get(key, len(order))
             if priority < best:
@@ -472,11 +481,7 @@ class Game:
                 counts[r] = counts.get(r, 0) + 1
         best_count = max(counts.values(), default=0)
         match_count = min(4, best_count + jokers) if chosen else 0
-        exact_combo = self.poker(chosen) if len(chosen) == capacity else None
-        partial_id = 'four' if match_count >= 4 else 'three' if match_count == 3 else 'pair' if match_count == 2 else None
-        combo = exact_combo if len(chosen) == capacity else (
-            next((row for row in poker_rows if row['id'] == partial_id), None) if partial_id else None
-        )
+        combo = self.poker(chosen, partial=True)
         tier_map = {'four': 4, 'straight': 3, 'three': 3, 'twoPair': 2, 'pair': 2}
         tier = tier_map.get(combo['id'], 1 if chosen else 0) if combo else (1 if chosen else 0)
         lead_ranks = []
@@ -519,12 +524,9 @@ class Game:
                     alt_no_joker = entry
                 if cand['id'] in need_cnt:
                     all_ranks = [rank_of(uid) for uid in all_uids]
-                    j_tot = all_ranks.count(None)
-                    r_cnt = {}
-                    for r in all_ranks:
-                        if r is not None:
-                            r_cnt[r] = r_cnt.get(r, 0) + 1
-                    core_ranks = {r for r, c in r_cnt.items() if c + j_tot >= need_cnt[cand['id']]}
+                    replacements = iter(cand['jokerRanks'])
+                    resolved = [next(replacements) if r is None else r for r in all_ranks]
+                    core_ranks = {r for r in resolved if resolved.count(r) >= need_cnt[cand['id']]}
                     contrib = [uid for uid in extra if rank_of(uid) is None or rank_of(uid) in core_ranks]
                 else:
                     contrib = list(extra)
@@ -537,28 +539,27 @@ class Game:
         if 1 <= len(chosen) < capacity:
             for uid in unselected:
                 r = rank_of(uid)
+                immediate = self.poker(chosen + [uid], partial=True)
+                nxt = tier_map.get(immediate['id'], 1) if immediate else 1
                 re = reach_by_uid.get(uid)
                 r_combo = re['combo'] if re else None
                 r_prio = re['prio'] if re else len(order)
                 if r is None:
-                    nxt = min(4, match_count + 1)
                     if r_combo and r_prio < cur_prio:
                         r_name = r_combo['name']
                         lbl = f'조커·{r_name}!' if (rem == 1 or r_combo['id'] in ('four', 'three', 'straight', 'twoPair')) else f'조커→{r_name}'
                         recommended[uid] = dict(kind='joker', next=max(nxt, tier_map.get(r_combo['id'], 2)),
                                                 reach_id=r_combo['id'], reach_name=r_name, uses_joker=True, label=lbl)
                     else:
-                        recommended[uid] = dict(kind='joker', next=nxt, reach_id=partial_id,
-                                                reach_name='포카드' if nxt >= 4 else '트리플' if nxt == 3 else '원페어',
-                                                uses_joker=True,
-                                                label='조커·포카드!' if nxt >= 4 else '조커·트리플!' if nxt == 3 else '조커·페어!')
+                        recommended[uid] = dict(kind='joker', next=nxt, reach_id=immediate['id'],
+                                                reach_name=immediate['name'], uses_joker=True,
+                                                label=f"조커·{immediate['name']}!")
                 elif r in lead_ranks:
-                    nxt = min(4, counts.get(r, 0) + jokers + 1)
-                    imm = '포카드' if nxt >= 4 else '트리플' if nxt == 3 else '원페어'
-                    if r_combo and r_prio < order.get('four' if nxt >= 4 else 'three' if nxt == 3 else 'pair', len(order)):
+                    imm = immediate['name']
+                    if r_combo and r_prio < order.get(immediate['id'], len(order)):
                         lbl = f'{r} {imm}→{r_combo["name"]}'
                     else:
-                        lbl = f'{r} 포카드!' if nxt >= 4 else f'{r} 트리플!' if nxt == 3 else f'같은 {r}·페어'
+                        lbl = f'{r} {imm}'
                     recommended[uid] = dict(kind='match', rank=r, next=nxt,
                                             reach_id=r_combo['id'] if r_combo else None,
                                             reach_name=r_combo['name'] if r_combo else imm,
@@ -600,8 +601,9 @@ class Game:
                         top_rank, top_c = r, c
                 if top_rank is not None and top_c + h_jokers >= 2:
                     uids = {uid for uid in s['hand'] if rank_of(uid) == top_rank or (top_c < 2 and rank_of(uid) is None)}
+                    candidate = self.poker(list(uids)[:capacity], partial=True)
                     opening_hint = dict(rank=top_rank, count=min(4, top_c + h_jokers), uids=uids,
-                                        combo_id='pair', combo_name='원페어', uses_joker=top_c < 2, alt_name=None)
+                                        combo_id=candidate['id'], combo_name=candidate['name'], uses_joker=top_c < 2, alt_name=None)
         guide = ''
         if len(chosen) < capacity and best_reach:
             rc = best_reach['combo']
@@ -619,6 +621,8 @@ class Game:
             else:
                 guide = f"현재 {cur_name} 유지 · {rc['name']} 완성 가능"
         has_marked = any(self.sticks[self.item(uid)['type']].get('marked', False) for uid in chosen)
+        if s.get('hints_off'):
+            recommended, opening_hint, guide = {}, None, ''
         return dict(chosen=chosen, total=len(chosen), match_count=match_count, tier=tier, lead_ranks=lead_ranks,
                     matched_uids=matched_uids, recommended=recommended, opening_hint=opening_hint, combo=combo,
                     has_marked=has_marked, best_reach=best_reach, alt_no_joker=alt_no_joker, guide=guide)
@@ -1426,6 +1430,17 @@ class Game:
             row['min'] = gain if row['min'] is None else min(row['min'], gain)
             row['max'] = gain if row['max'] is None else max(row['max'], gain)
         return rows
+
+    def display_distribution(self, items=None):
+        """Five UI buckets; detailed scoring keeps backdo separate."""
+        if items is None:
+            probs = self.conditional_outcomes()['probs']
+        else:
+            probs = dict.fromkeys(self.hands, 0.0)
+            for faces, weight in self._face_branches(items):
+                probs[self.hand_for(items, faces)['id']] += weight
+        return {key: probs[key] + (probs.get('backdo', 0.0) if key == 'do' else 0.0)
+                for key in ('do', 'gae', 'geol', 'yut', 'mo')}
 
     def conditional_outcomes(self):
         """Exact yut-hand probabilities conditioned on already-rolled faces and selected sticks."""
