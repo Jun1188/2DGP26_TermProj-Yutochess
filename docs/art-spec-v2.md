@@ -1,5 +1,7 @@
 ﻿# 윷토체스 아트 명세 v2 — 하나로 통일한 2D 픽셀 아트 (2026-12-01)
 
+화면 배치는 `docs/layout-v2.md`의 영역·크기를 따른다.
+
 목표: 3라운드 루프가 **제대로 된 2D 픽셀 게임**처럼 보이게 한다. 번쩍이는 도박 사이트 느낌(네온, 과한 불꽃, 금색 남발, 그라데이션)을 없앤다.
 담당: 리소스·이펙트 생성은 Codex(`gpt-6.1-sol`, 추론 high)가 `imagegen` 스킬과 `sprite-animation-routing` 스킬로 만든다. Claude는 명세와 점검만 한다.
 
@@ -33,6 +35,7 @@
 | 버튼 | `btn.png`, `btn-hot.png`, `btn-disabled.png`, `btn-primary.png` | 48×16 | 9분할 모서리 4px |
 | 점수 상자 | `score-yut.png`(윷 배율), `score-cell.png`(칸 결과) | 48×24 | 9분할, 차분한 색 |
 | 멍석 트레이 | `tray.png` | 96×48 | 정면, 9분할 모서리 8px |
+| 던지기 버튼 | `btn-throw.png`, `btn-throw-hot.png`, `btn-throw-disabled.png` | 64×64 | 큰 둥근 버튼(화면 192×192), 글자 없음 |
 | 이펙트 | `fx-hit.png`(6프레임), `fx-coin.png`(6), `fx-sparkle.png`(6), `fx-dust.png`(6), `fx-score-pop.png`(6) | 32×32/프레임 | 가로 시트, 루프 아님 |
 | 아이콘 | `icon-lock.png`, `icon-coin.png`, `icon-reroll.png`, `icon-target.png` | 12×12 | |
 | 점수 상자 불꽃 | `flame-yut-t1..t3.png`, `flame-cell-t1..t3.png` | 64×40 ×8프레임(루프) | 아래 2-1절 |
