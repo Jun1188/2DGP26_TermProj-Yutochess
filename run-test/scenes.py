@@ -64,7 +64,10 @@ def load_scene(game: Game, key='stack', seed=None):
     if key == 'failure':
         s['tosses'] = 1
         s['guards'] = [guard for guard in s['guards'] if guard['role'] != 'monster']
-    if category == 'normal': game.place(g, '3' if value == 'loss' else '1')
+    if category == 'normal':
+        game.place(g, '3' if value == 'loss' else '1')
+        # 일반 칸 효과만 격리하도록 몬스터를 치운다(시작 칸 1번에 정찰병이 있어 전투가 먼저 일어남).
+        s['guards'] = [guard for guard in s['guards'] if guard['role'] != 'monster']
     if category == 'tile':
         game.place(g, '4'); s['pieces'][0]['hp'] = max(1, s['pieces'][0]['hp'] - 30)
         s['master']['plans'] = [dict(tiles=[dict(pos='5', type=value)], roundTraitId='calm') for _ in s['master']['plans']]

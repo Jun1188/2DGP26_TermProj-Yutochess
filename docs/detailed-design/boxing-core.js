@@ -1111,7 +1111,7 @@
         place(g,'4');
         if(value==='backdo'){const marked=s.draw.find(uid=>stickById[item(uid).type].marked);if(marked){s.draw=s.draw.filter(uid=>uid!==marked);s.draw.push(marked);}}
       }
-      if(category==='normal')place(g,value==='loss'?'3':'1');
+      if(category==='normal'){place(g,value==='loss'?'3':'1');s.guards=s.guards.filter(x=>x.role!=='monster');}
       if(category==='boss'){
         const type=D.guardians.find(b=>b.id===value&&b.kind==='boss');
         const boss=s.guards.find(b=>b.role===(type?'extra':'monster'));

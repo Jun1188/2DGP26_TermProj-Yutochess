@@ -39,8 +39,6 @@ class FeatureTests(unittest.TestCase):
         self.assertEqual([e['side'] for e in result['events'][:2]], ['enemy', 'player'])
         self.assertGreater(result['player_after'], 0)
 
-    # 버그: normal:gain 체험은 +10 칸에 도달하기 전에 1번 칸 몬스터와 싸워 말이 사망한다.
-    @unittest.expectedFailure
     def test_regular_tile_positive_feedback(self):
         g = ready(scene('normal:gain')); p = g.preview('2')
         rows = [r for r in p['state']['feedback'] if r['source'] == '일반 칸']
