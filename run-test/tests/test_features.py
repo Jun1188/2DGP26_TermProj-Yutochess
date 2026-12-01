@@ -124,18 +124,20 @@ class FeatureTests(unittest.TestCase):
     def test_yut_board_routes_and_obstacles(self):
         g = scene('round:1')
         self.assertFalse(g.is_grid)
-        self.assertEqual(g.board, g.data['boardVariants']['crossBridge'])
-        # 격자 대각선 대신 실제 십자 다리를 따라 이동한다.
+        self.assertEqual(g.board, g.data['board'])
+        # 전통 윷판의 대각선 지름길을 따라 이동한다.
         g.place(g.active(), '5')
         ready(g, 'mo')
         dests = g.destinations()
-        self.assertEqual([step['pos'] for step in dests['C']], ['6', '7', 'v1', 'C'])
+        self.assertEqual([step['pos'] for step in dests['C']], ['a1', 'a2', 'C'])
         self.assertNotIn('p5x7', dests)
-        # 2-2의 v1 봉인은 통과할 수 없으므로 가로 다리로 우회한다.
+        # 2-2(한 변 6칸)의 a2 봉인은 통과할 수 없어 대각선으로 중앙에 닿지 못한다.
         g2 = ready(scene('round:4'), 'mo')
-        g2.place(g2.active(), '5')
+        self.assertEqual(g2.board, g2.data['boardVariants']['crossBridge'])
+        g2.place(g2.active(), '6')
         blocked_dests = g2.destinations()
-        self.assertEqual([step['pos'] for step in blocked_dests['C']], ['4', '3', '2', 'h1', 'C'])
+        self.assertNotIn('C', blocked_dests)
+        self.assertIn('a1', blocked_dests)
         obstacles = set(g2.row['obstacles'])
         self.assertFalse(set(blocked_dests) & obstacles)
         for path in blocked_dests.values():
@@ -156,7 +158,7 @@ class FeatureTests(unittest.TestCase):
             g.set_move_limit(2, -1)
         self.assertEqual(g.move_limit(g.state['templates'][2]), 1)
         self.assertFalse(g.set_move_limit(2, -1))
-        # 다음 라운드의 십자 다리 윷판에서도 모(5칸)를 이동 상한 3칸으로 제한한다.
+        # 다음 라운드의 전통 윷판(6칸 변)에서도 모(5칸)를 이동 상한 3칸으로 제한한다.
         g.advance_round()
         g.set_risk('standard')
         g.start_round()

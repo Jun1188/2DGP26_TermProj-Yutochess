@@ -7,7 +7,7 @@ class RoundTests(unittest.TestCase):
         expected = [2, 3, 5, 3, 4, 6, 4, 5, 7]
         data = Game().data
         boards = dict(data['boardVariants'], board=data['board'], bigBoard=data['bigBoard'])
-        board_names = ['board', 'crossBridge', 'bigBoard', 'diamond', 'crossBridge', 'bigBoard', 'diamond', 'twinWing', 'bigBoard']
+        board_names = ['board', 'board', 'bigBoard', 'crossBridge', 'crossBridge', 'bigBoard', 'diamond', 'twinWing', 'bigBoard']
         obstacle_layouts = set()
         for index, count in enumerate(expected):
             with self.subTest(round=index):

@@ -63,13 +63,14 @@ class BoardLayoutTests(unittest.TestCase):
     def test_square_boards_keep_equal_side_lengths(self):
         for data in self.data:
             for name, board in boards(data).items():
-                if name not in ("board", "bigBoard", "crossBridge"):
+                if name == "gridBoard":
                     continue
+                side = len([n for n in board["nodes"] if n["id"].isdigit()]) // 4
                 result = layout(board)
-                a, b, c = path_points(result, ["5", "10", "15"])
+                a, b, c = path_points(result, [str(side), str(2 * side), str(3 * side)])
                 self.assertLessEqual(abs(math.dist(a, b) - math.dist(b, c)), 2)
 
-    def test_routes_branches_and_five_extra_cells(self):
+    def test_routes_branches_and_traditional_shape(self):
         for data in self.data:
             for name, board in boards(data).items():
                 result = layout(board)
@@ -84,13 +85,12 @@ class BoardLayoutTests(unittest.TestCase):
                 for ident in board.get("branchOnStop", {}):
                     self.assertTrue(result["nodes"][ident]["branch"])
                 if name != "gridBoard":
-                    self.assertEqual(sum(result["nodes"][i]["kind"] == "extra" for i in ("e1", "e2", "w1", "w2", "w3")), 5)
-                    self.assertEqual(len(board["branchOnStop"]), 5)
-                    self.assertEqual(result["nodes"][board["routes"]["east"][0]]["branch"], True)
-                    self.assertEqual(result["nodes"][board["routes"]["west"][0]]["branch"], True)
-                    points = path_points(result, ["w1", "w2", "w3"])
-                    self.assertEqual(len({p[0] for p in points}), 1)
-                    self.assertLessEqual(abs(math.dist(points[0], points[1]) - math.dist(points[1], points[2])), 2)
+                    self.assertFalse(any(n["kind"] == "extra" for n in result["nodes"].values()))
+                    self.assertNotIn("east", board["routes"])
+                    self.assertNotIn("west", board["routes"])
+                    self.assertEqual(len(board["branchOnStop"]), 3)
+                    side = len([n for n in board["nodes"] if n["id"].isdigit()]) // 4
+                    self.assertEqual(set(board["branchOnStop"]), {str(side), str(2 * side), "C"})
                     self.assertEqual(result["nodes"]["J"]["alias_of"], "0")
                     self.assertNotEqual(result["nodes"]["0"]["center"], result["nodes"]["J"]["center"])
                     self.assertEqual(len({result["nodes"][i]["center"][0] for i in ("J", "G", "END")}), 1)
