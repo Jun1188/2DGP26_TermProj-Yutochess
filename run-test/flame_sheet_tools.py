@@ -484,5 +484,295 @@ def main():
                       for name, item in data['acceptance'].items()}, ensure_ascii=False, indent=2))
 
 
+SCOREBOX_HEIGHTS = (0, 10, 18, 26)
+SCOREBOX_BODY = {'yut': '#02464A', 'cell': '#E85C34'}
+SCOREBOX_CROP = (72, 198, 1158, 670)
+SCOREBOX_PROMPT = "Use case: precise-object-edit. Asset type: source sprite for a Korean yut-game combined scorebox plate-and-fire animation, later reduced to 56x50 native pixels. Reference images: docs/art-review/vfx-v2-sheet.png is the faulty old separated output; docs/art-review/flame-v2-sheet.png is shape inspiration only; run-test/assets/yut-card-back.png is palette/style only. Create ONE large isolated combined sprite, front view, actual transparent background, no sheet, no labels. A perfectly flat dark teal #02464A rounded rectangular plate width exactly twice height, completely empty broad front for digits. NO lip, ledge, raised rim, border, outline, perspective top, handles, pot. Broad mint flame grows DIRECTLY FROM THE PLATE'S TOP EDGE and fuses into its top 3 native pixels and rounded top corners; continuous silhouette, ZERO gap, NO separately drawn curled base strip, NO horizontal band between flame and plate. Three broad asymmetric soft flame tongues, tallest center rises about plate height, side tongues slightly lower. Blunt tips at least 3 native pixels wide and thick roots 10-16 native px; smooth flat blobs, strong simple broad curves and wide valleys, no tiny curls, needle tips, hairs, thin lines, holes, particles, sparks, glow, gradients, antialias texture, shadow. Flame main mint #82BB9D, small chunky pale-mint inner lobes #ABE2B9, base fades via a single flat teal #215950 mass into plate. 2-3 flat tones only. The source flame silhouette will be sampled and animated deterministically with 2-4 native px tip motions in 8 cyclic phases; no animation in this source. Flame stays within the plate side bounds; corners wrapped inside bounds, plate bottom perfectly level. Full object centered with generous transparent margins on every side, object aspect about 48:50. Keep all digits/text/decorations absent. Prioritize one uninterrupted object and an extremely clean flat broad flame shape."
+
+
+def scorebox_seed(source, crop):
+    """생성 원화의 불꽃만 축소한다. 작업 공간도 허용된 최종 경로만 쓴다."""
+    width, height, pixels = read_png(source)
+    x0, y0, x1, y1 = crop
+    if not (0 <= x0 < x1 <= width and 0 <= y0 < y1 <= height):
+        raise ValueError('원화 안의 crop 좌표가 필요합니다.')
+    scratch = ASSETS / 'scorebox-yut-t3.png'
+    save(scratch, [row[x0:x1] for row in pixels[y0:y1]])
+    pixelize.pixelize(scratch, scratch, 48, grid_h=26,
+                      palette_file=ASSETS / 'palette.json')
+    _, _, native = read_png(scratch)
+    ramp = [rgba(c) for c in RAMPS['yut']]
+    # 청록 뿌리 띠는 사용하지 않는다. 생성된 민트 윤곽과 심지만 보존한다.
+    seed = [[nearest(p, ramp) if p[3] else -1 for p in row] for row in native]
+    return seed, [width, height]
+
+
+def scorebox_plate(kind):
+    plate = blank(56, 24)
+    for y in range(24):
+        inset = (4, 2, 1, 0)[min(y, 23 - y, 3)]
+        for x in range(4 + inset, 52 - inset):
+            plate[y][x] = rgba(SCOREBOX_BODY[kind])
+    return plate
+
+
+def scorebox_frames(seed, kind, tier):
+    height = SCOREBOX_HEIGHTS[tier]
+    plate = scorebox_plate(kind)
+    if tier == 0:
+        return [plate]
+    profiles = []
+    for x0, x1 in LOBE_SLICES:
+        profile = []
+        for y, row in enumerate(seed):
+            xs = [x for x in range(x0, x1) if row[x] >= 1]
+            if xs:
+                profile.append((y, min(xs), max(xs)))
+        if not profile:
+            raise ValueError('새 원화에 굵은 민트 혀 세 개가 필요합니다.')
+        profiles.append(profile)
+    animation = []
+    windows = ((4, 21), (21, 36), (36, 52))
+    for frame in range(8):
+        image = blank(56, height + 24)
+        for lobe, profile in enumerate(profiles):
+            phase = (frame + TIP_PHASES[lobe]) % 8
+            top = TIP_HEIGHT_OFFSETS[lobe] + TIP_DY[phase] + 2
+            tip = (14, 28, 42)[lobe] + TIP_DX[phase]
+            source_tip = sum(profile[0][1:]) / 2
+            previous = None
+            for y in range(top, height):
+                depth = (y - top) / max(1, height - 1 - top)
+                sy, left, right = profile[round(depth * (len(profile) - 1))]
+                center = round(4 + (left + right) / 2
+                               + (tip - 4 - source_tip) * (1 - depth))
+                width = max(3, right - left + 1)
+                if y == top:
+                    center, width = tip, 3
+                low, high = windows[lobe]
+                center = max(low + 1, min(high - 2, center))
+                start = max(low, center - width // 2)
+                end = min(high - 1, center + (width - 1) // 2)
+                if previous:
+                    start = min(start, previous[1] - 2)
+                    end = max(end, previous[0] + 2)
+                previous = start, end
+                core = []
+                for x in range(start, end + 1):
+                    sx = max(left, min(right, round((left + right) / 2 + x - center)))
+                    tone = max(1, seed[sy][sx])
+                    image[y][x] = rgba(RAMPS[kind][tone])
+                    if tone == 2:
+                        core.append(x)
+                if 0 < len(core) < 3:
+                    for x in core:
+                        image[y][x] = rgba(RAMPS[kind][1])
+        # 같은 불꽃 면을 판 윗변의 40px까지 잇는다. 별도 뿌리 색/띠는 없다.
+        for x in range(8, 48):
+            if not image[height - 1][x][3]:
+                image[height - 1][x] = rgba(RAMPS[kind][1])
+        # 판 폭 밖으로 돌출되는 턱 없이 둥근 윗모서리 안으로 밑동을 넣는다.
+        for y in range(max(0, height - 2), height):
+            for x in list(range(8)) + list(range(48, 56)):
+                image[y][x] = CLEAR
+        # 밑동의 아래 3px는 판과 색/형상을 공유한다. t0까지 판 24행 전체가 같다.
+        paste(image, plate[:3], 0, height)
+        paste(image, plate, 0, height)
+        animation.append(image)
+    return animation
+
+
+def scorebox_audit():
+    colors = json.loads((ASSETS / 'palette.json').read_text(encoding='utf-8-sig'))['colors']
+    palette = {rgba(c)[:3] for c in colors}
+    result = {}
+    for kind in RAMPS:
+        _, _, reference = read_png(ASSETS / f'scorebox-{kind}-t0.png')
+        for tier, flame_height in enumerate(SCOREBOX_HEIGHTS):
+            name = f'scorebox-{kind}-t{tier}.png'
+            width, height, sheet = read_png(ASSETS / name)
+            count = 1 if tier == 0 else 8
+            if (width, height) != (56 * count, 24 + flame_height):
+                raise ValueError(f'{name}: 지정한 프레임 크기와 다릅니다.')
+            animation = [[row[i * 56:(i + 1) * 56] for row in sheet] for i in range(count)]
+            details = []
+            for frame, image in enumerate(animation):
+                plate = image[-24:]
+                points = [(x, y) for y, row in enumerate(image) for x, p in enumerate(row) if p[3]]
+                mismatch_rows = [sum(p != q for p, q in zip(row, ref))
+                                 for row, ref in zip(plate, reference)]
+                tips, caps, runs = [], [], []
+                if tier:
+                    for x0, x1 in ((4, 21), (21, 36), (36, 52)):
+                        tip_y = min(y for y in range(flame_height - 2)
+                                    for x in range(x0, x1) if image[y][x][3])
+                        xs = [x for x in range(x0, x1) if image[tip_y][x][3]]
+                        tips.append([(min(xs) + max(xs)) / 2, tip_y])
+                        caps.append(len(xs))
+                    for row in image[:flame_height - 2]:
+                        run = 0
+                        for p in row + [CLEAR]:
+                            if p[3]:
+                                run += 1
+                            elif run:
+                                runs.append(run)
+                                run = 0
+                plate_bytes = bytes(v for row in plate for p in row for v in p)
+                details.append({
+                    'frame': frame, 'plate_row_mismatches_px': mismatch_rows,
+                    'plate_mismatches_px': sum(mismatch_rows),
+                    'plate_rgba_sha256': hashlib.sha256(plate_bytes).hexdigest(),
+                    'opaque_bottom_y': max(y for x, y in points),
+                    'flame_height_px': flame_height - min(y for x, y in points) if tier else 0,
+                    'combined_components': component_count(image),
+                    'seam_gap_px': sum(not image[flame_height - 1][x][3] or not image[flame_height][x][3]
+                                       for x in range(8, 48)) if tier else 0,
+                    'side_edge_touch_count': sum(row[x][3] != 0 for row in image for x in (0, 55)),
+                    'tip_centers_px': tips, 'tip_cap_widths_px': caps,
+                    'min_upper_silhouette_run_px': min(runs) if runs else None,
+                })
+            deltas = [sum(p != q for a, b in zip(animation[i], animation[(i + 1) % count])
+                          for p, q in zip(a, b)) for i in range(count)]
+            result[name] = {
+                **metrics(sheet, palette), 'frame_size': [56, height],
+                'sheet_size': [width, height], 'frame_count': count, 'frames': details,
+                'all_plate_rows_identical_to_t0': all(d['plate_mismatches_px'] == 0 for d in details),
+                'unique_frames': len({bytes(v for row in f for p in row for v in p) for f in animation}),
+                'adjacent_changed_pixels_including_7_to_0': deltas,
+                'tip_displacements_px': [[round(math.dist(details[i]['tip_centers_px'][lobe],
+                                              details[(i + 1) % count]['tip_centers_px'][lobe]), 4)
+                                          for i in range(count)] for lobe in range(3)] if tier else [],
+            }
+    _, _, review = read_png(REVIEW / 'scorebox-v2-sheet.png')
+    result['scorebox-v2-sheet.png'] = metrics(review, palette)
+    return result
+
+
+def scorebox_review(animations):
+    # 정확히 8열: t0만 비교를 위해 같은 단일 프레임을 8번 배치한다.
+    sheet = blank(8 * 60 + 4, sum(h + 24 + 8 for h in SCOREBOX_HEIGHTS) * 2 + 4, DARK)
+    y0 = 4
+    for kind, tier, frames_data in animations:
+        for column in range(8):
+            paste(sheet, frames_data[column % len(frames_data)], 4 + column * 60, y0)
+        y0 += SCOREBOX_HEIGHTS[tier] + 24 + 8
+    scaled = [[p for p in row for _ in range(3)] for row in sheet for _ in range(3)]
+    save(REVIEW / 'scorebox-v2-sheet.png', scaled)
+
+
+def scorebox_notes(block):
+    text = '\n\n## v2.2 일체형\n\n'
+    text += ('판과 불꽃을 함께 담은 scorebox-*.png 8종을 추가했다. 기존 분리형 파일은 보존한다. '
+             '이 절은 새 일체형 자산에만 적용한다.\n\n'
+             '- 원본 프레임 폭은 56px, 판은 x=4..51의 48×24px다. 판 아래 여백은 없다. '
+             't0=56×24, t1=56×34, t2=56×42, t3=56×50. t0는 1프레임, 나머지는 가로 8프레임이다.\n'
+             '- 윷 판 #02464A, 불꽃 #82BB9D·#ABE2B9. 칸 판 #E85C34(주황), 불꽃 #CFA24C·#FDC749. '
+             '각 종류는 3색만 쓴다. 판은 돌출 턱·윗면·외곽선 없는 평평한 둥근 면이다.\n'
+             '- 판의 상단 3px는 불꽃 밑동과 같은 면을 공유한다. 모서리 감싸기도 판의 둥근 윤곽 안에 둔다. '
+             '판 위의 별도 청록/주황 받침 띠를 만들지 않는다. 판 전체 24행은 종류별 t0에서 고정한다. '
+             '불꽃 색은 숫자 영역으로 내려오지 않는다. 판 로컬 (4,4)..(43,19)는 비어 있다.\n'
+             '- 모든 프레임은 판 밑면 기준으로 정렬한다. 시트별 판 최하단 y는 23·33·41·49다. '
+             '티어 전환 시 시트 중심 대신 아래쪽 중앙 피벗 (28,0)을 사용한다(Pico2D 아래쪽 기준).\n\n'
+             '### 생성과 변환\n\n'
+             '내장 imagegen으로 결합 원화를 생성했다. 참조는 vfx-v2-sheet.png·flame-v2-sheet.png와 '
+             'yut-card-back.png다. 원문 프롬프트·생성 원화 경로/해시·crop은 manifest의 scorebox_v22에 있다. '
+             '해당 crop을 pixelize.py의 최빈값 축소로 48×26 격자와 고정 16색에 맞추고, 생성된 민트 혀의 '
+             '윤곽·심지를 표본화했다. 별도 sprite-gen·pixelfx 경로는 프로젝트에서 찾지 못해 지정한 '
+             'flame_sheet_tools.py로 결정적 움직임을 만들었다. 외부 동작 생성 모델을 실행한 결과는 아니다.\n\n'
+             '프레임 위상은 8단계 정수 타원이며 세 혀의 위상을 다르게 한다. 끝의 폭은 최소 3px다. '
+             '7→0도 같은 타원의 한 단계다. 정적 수치와 실제 재생 평가는 구분한다.\n\n'
+             '### PNG에서 계산한 수치\n\n'
+             '| 종류/티어 | 프레임 | 시트 | 불꽃 높이 0..7 (px) | 판 불일치 px | 팔레트 밖 | 반투명 |\n'
+             '|---|---|---|---|---:|---:|---:|\n')
+    for name, item in block['acceptance'].items():
+        if not name.startswith('scorebox-') or 'frames' not in item:
+            continue
+        heights = ','.join(str(f['flame_height_px']) for f in item['frames'])
+        size = lambda values: '×'.join(str(v) for v in values)
+        text += (f"| {name} | {size(item['frame_size'])} | {size(item['sheet_size'])} | {heights} | "
+                 f"{sum(f['plate_mismatches_px'] for f in item['frames'])} | {item['off_palette_count']} | "
+                 f"{item['semi_transparent_count']} |\n")
+    text += ('\n판 24행 전체의 RGBA를 프레임별로 t0와 비교했다. 행별 불일치 수와 판 해시, 연결 성분, '
+             '접합 틈, 좌우 셀 경계, 혀 끝 폭·이동, 모든 인접 전환량(7→0 포함)은 manifest에 기록한다. '
+             '불꽃 최고점이 캔버스 맨 위 y=0에 닿는 프레임은 지정한 최대 높이를 채운 정상 결과다.\n\n'
+             '검수 시트는 3배 nearest, 8열×8행이다. 위에서 윷 t0,t1,t2,t3 → 칸 t0,t1,t2,t3, '
+             '열은 프레임 0..7이다. t0행만 단일 프레임을 반복 표시한다.\n\n'
+             '### 사용자에게 맡기는 실행 확인\n\n'
+             '빌드·게임·애니메이션 재생 테스트는 실행하지 않았다. 사용자는 한 프레임 전체를 '
+             '`clip_draw(frame*56,0,56,H)`로 읽고, 아래쪽 중앙 피벗·nearest·3배·8fps로 재생한다. '
+             '판/불꽃의 추가 합성은 필요 없다. t0→t3 전환에서 판과 숫자가 고정되는지, 7→0이 자연스러운지 '
+             '확인한다. `python -B run-test/flame_sheet_tools.py --audit-only`는 새 PNG의 정적 수치만 다시 읽는다. '
+             '기본 명령은 manifest의 축소 원화로 새 일체형 파일만 재생성한다. 이전 main은 제작 이력으로 보존하며 '
+             '현재 진입점에서는 호출하지 않는다.\n\n'
+             'Git 명령은 실행하지 않았다. 문서·스크립트·manifest는 UTF-8 BOM이다. '
+             '추가한 임시 파일은 없다. imagegen 서비스의 생성 원본은 기본 저장 위치에 보존한다.\n')
+    path = REVIEW / 'flame-v2.md'
+    # 이전 문서 바이트를 그대로 유지하고 새 절만 덧붙인다.
+    path.write_bytes(path.read_bytes() + text.encode('utf-8'))
+
+
+def main_v22():
+    parser = argparse.ArgumentParser(description='v2.2 일체형 점수 상자만 제작한다.')
+    parser.add_argument('--source', type=Path)
+    parser.add_argument('--crop', type=int, nargs=4, default=SCOREBOX_CROP)
+    parser.add_argument('--audit-only', action='store_true')
+    args = parser.parse_args()
+    if args.audit_only:
+        print(json.dumps(scorebox_audit(), ensure_ascii=False, indent=2))
+        return
+    data = json.loads(MANIFEST.read_text(encoding='utf-8-sig'))
+    if args.source:
+        seed, source_size = scorebox_seed(args.source, args.crop)
+        block = {
+            'revision': '2.2', 'source_path': str(args.source), 'source_size': source_size,
+            'source_sha256': hashlib.sha256(args.source.read_bytes()).hexdigest(),
+            'source_crop_xyxy': list(args.crop), 'native_seed_size': [48, 26],
+            'native_seed_indices': seed, 'generation_prompt': SCOREBOX_PROMPT,
+            'generator': 'built-in image_gen; image-derived profiles; deterministic integer-phase motion',
+            'reference_images': ['docs/art-review/vfx-v2-sheet.png', 'docs/art-review/flame-v2-sheet.png',
+                                 'run-test/assets/yut-card-back.png'],
+            'transparent_background': True, 'random_seed': None, 'postprocess_randomness': False,
+        }
+    else:
+        block = data['scorebox_v22']
+        seed = block['native_seed_indices']
+    animations, entries = [], {}
+    for kind in RAMPS:
+        for tier, height in enumerate(SCOREBOX_HEIGHTS):
+            animation = scorebox_frames(seed, kind, tier)
+            name = f'scorebox-{kind}-t{tier}.png'
+            save(ASSETS / name, [sum(rows, []) for rows in zip(*animation)])
+            animations.append((kind, tier, animation))
+            entries[name] = {
+                'frame_size': [56, height + 24], 'frame_count': len(animation),
+                'sheet_size': [56 * len(animation), height + 24], 'columns': len(animation), 'rows': 1,
+                'plate_xywh_top_left': [4, height, 48, 24], 'flame_max_height_px': height,
+                'root_overlap_plate_rows': [0, 1, 2] if tier else [],
+                'plate_color': SCOREBOX_BODY[kind], 'flame_colors': list(RAMPS[kind][1:]),
+                'pivot_bottom_left_px': [28, 0], 'fps': 8 if tier else 0,
+                'loop': bool(tier), 'filter': 'nearest', 'display_scale': 3,
+                'sha256': hashlib.sha256((ASSETS / name).read_bytes()).hexdigest(),
+            }
+    scorebox_review(animations)
+    block.update({
+        'entries': entries, 'acceptance': scorebox_audit(),
+        'plate_identity_scope': 'all 24 rows, RGBA including transparent corners and 4px side margins; all frames and tiers within each kind versus t0',
+        'pixelize_parameters': {'grid_w': 48, 'grid_h': 26, 'palette_file': 'palette.json'},
+        'postprocess_script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        'pixelize_sha256': hashlib.sha256((ROOT / 'run-test/pixelize.py').read_bytes()).hexdigest(),
+        'tip_dx': TIP_DX, 'tip_dy': TIP_DY, 'tip_phases': TIP_PHASES,
+        'review': {'path': 'docs/art-review/scorebox-v2-sheet.png', 'scale': 3, 'filter': 'nearest',
+                   'row_order': ['yut-t0', 'yut-t1', 'yut-t2', 'yut-t3', 'cell-t0', 'cell-t1', 'cell-t2', 'cell-t3'],
+                   'columns': list(range(8)), 't0_repeated_for_comparison_only': True},
+        'game_launched': False, 'build_run': False, 'playback_checked': False,
+    })
+    data['scorebox_v22'] = block
+    MANIFEST.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8-sig')
+    if '\n## v2.2 일체형' not in (REVIEW / 'flame-v2.md').read_text(encoding='utf-8-sig'):
+        scorebox_notes(block)
+    print(json.dumps({name: {k: v for k, v in item.items() if k != 'frames'}
+                      for name, item in block['acceptance'].items()}, ensure_ascii=False, indent=2))
+
+
 if __name__ == '__main__':
-    main()
+    main_v22()

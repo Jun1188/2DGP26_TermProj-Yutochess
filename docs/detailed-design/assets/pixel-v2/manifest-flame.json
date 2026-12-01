@@ -3595,5 +3595,4881 @@
       24,
       26
     ]
+  },
+  "scorebox_v22": {
+    "revision": "2.2",
+    "source_path": "C:\\Users\\변준영\\.codex\\generated_images\\01a23158-292c-7060-94c4-38b981de2d9f\\exec-3b85b4b4-fc1f-4d35-8d98-28b1f4ce6f83.png",
+    "source_size": [
+      1229,
+      1280
+    ],
+    "source_sha256": "e0d3b2990379b9649c817e0539a8da79ade187b07652df838ca5b3a66361fefe",
+    "source_crop_xyxy": [
+      72,
+      198,
+      1158,
+      670
+    ],
+    "native_seed_size": [
+      48,
+      26
+    ],
+    "native_seed_indices": [
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        -1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        0,
+        0,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        1,
+        0,
+        1,
+        1,
+        2,
+        2,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        2,
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        0,
+        1,
+        -1,
+        -1
+      ],
+      [
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        2,
+        2,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        -1,
+        -1
+      ]
+    ],
+    "generation_prompt": "Use case: precise-object-edit. Asset type: source sprite for a Korean yut-game combined scorebox plate-and-fire animation, later reduced to 56x50 native pixels. Reference images: docs/art-review/vfx-v2-sheet.png is the faulty old separated output; docs/art-review/flame-v2-sheet.png is shape inspiration only; run-test/assets/yut-card-back.png is palette/style only. Create ONE large isolated combined sprite, front view, actual transparent background, no sheet, no labels. A perfectly flat dark teal #02464A rounded rectangular plate width exactly twice height, completely empty broad front for digits. NO lip, ledge, raised rim, border, outline, perspective top, handles, pot. Broad mint flame grows DIRECTLY FROM THE PLATE'S TOP EDGE and fuses into its top 3 native pixels and rounded top corners; continuous silhouette, ZERO gap, NO separately drawn curled base strip, NO horizontal band between flame and plate. Three broad asymmetric soft flame tongues, tallest center rises about plate height, side tongues slightly lower. Blunt tips at least 3 native pixels wide and thick roots 10-16 native px; smooth flat blobs, strong simple broad curves and wide valleys, no tiny curls, needle tips, hairs, thin lines, holes, particles, sparks, glow, gradients, antialias texture, shadow. Flame main mint #82BB9D, small chunky pale-mint inner lobes #ABE2B9, base fades via a single flat teal #215950 mass into plate. 2-3 flat tones only. The source flame silhouette will be sampled and animated deterministically with 2-4 native px tip motions in 8 cyclic phases; no animation in this source. Flame stays within the plate side bounds; corners wrapped inside bounds, plate bottom perfectly level. Full object centered with generous transparent margins on every side, object aspect about 48:50. Keep all digits/text/decorations absent. Prioritize one uninterrupted object and an extremely clean flat broad flame shape.",
+    "generator": "built-in image_gen; image-derived profiles; deterministic integer-phase motion",
+    "reference_images": [
+      "docs/art-review/vfx-v2-sheet.png",
+      "docs/art-review/flame-v2-sheet.png",
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent_background": true,
+    "random_seed": null,
+    "postprocess_randomness": false,
+    "entries": {
+      "scorebox-yut-t0.png": {
+        "frame_size": [
+          56,
+          24
+        ],
+        "frame_count": 1,
+        "sheet_size": [
+          56,
+          24
+        ],
+        "columns": 1,
+        "rows": 1,
+        "plate_xywh_top_left": [
+          4,
+          0,
+          48,
+          24
+        ],
+        "flame_max_height_px": 0,
+        "root_overlap_plate_rows": [],
+        "plate_color": "#02464A",
+        "flame_colors": [
+          "#82BB9D",
+          "#ABE2B9"
+        ],
+        "pivot_bottom_left_px": [
+          28,
+          0
+        ],
+        "fps": 0,
+        "loop": false,
+        "filter": "nearest",
+        "display_scale": 3,
+        "sha256": "826917e240201653c60214b1c88bbb84e043c83534db0416a18051b81dd28788"
+      },
+      "scorebox-yut-t1.png": {
+        "frame_size": [
+          56,
+          34
+        ],
+        "frame_count": 8,
+        "sheet_size": [
+          448,
+          34
+        ],
+        "columns": 8,
+        "rows": 1,
+        "plate_xywh_top_left": [
+          4,
+          10,
+          48,
+          24
+        ],
+        "flame_max_height_px": 10,
+        "root_overlap_plate_rows": [
+          0,
+          1,
+          2
+        ],
+        "plate_color": "#02464A",
+        "flame_colors": [
+          "#82BB9D",
+          "#ABE2B9"
+        ],
+        "pivot_bottom_left_px": [
+          28,
+          0
+        ],
+        "fps": 8,
+        "loop": true,
+        "filter": "nearest",
+        "display_scale": 3,
+        "sha256": "06ad10c9d4e63ed79d5c9c7347ae1ba1fb4cf25dfc6e3cbd3ef6fb559755f6ed"
+      },
+      "scorebox-yut-t2.png": {
+        "frame_size": [
+          56,
+          42
+        ],
+        "frame_count": 8,
+        "sheet_size": [
+          448,
+          42
+        ],
+        "columns": 8,
+        "rows": 1,
+        "plate_xywh_top_left": [
+          4,
+          18,
+          48,
+          24
+        ],
+        "flame_max_height_px": 18,
+        "root_overlap_plate_rows": [
+          0,
+          1,
+          2
+        ],
+        "plate_color": "#02464A",
+        "flame_colors": [
+          "#82BB9D",
+          "#ABE2B9"
+        ],
+        "pivot_bottom_left_px": [
+          28,
+          0
+        ],
+        "fps": 8,
+        "loop": true,
+        "filter": "nearest",
+        "display_scale": 3,
+        "sha256": "be5a815ad06251ea48fb0b656d399544eda2584e16ef6322bf6765b6ecd5a40f"
+      },
+      "scorebox-yut-t3.png": {
+        "frame_size": [
+          56,
+          50
+        ],
+        "frame_count": 8,
+        "sheet_size": [
+          448,
+          50
+        ],
+        "columns": 8,
+        "rows": 1,
+        "plate_xywh_top_left": [
+          4,
+          26,
+          48,
+          24
+        ],
+        "flame_max_height_px": 26,
+        "root_overlap_plate_rows": [
+          0,
+          1,
+          2
+        ],
+        "plate_color": "#02464A",
+        "flame_colors": [
+          "#82BB9D",
+          "#ABE2B9"
+        ],
+        "pivot_bottom_left_px": [
+          28,
+          0
+        ],
+        "fps": 8,
+        "loop": true,
+        "filter": "nearest",
+        "display_scale": 3,
+        "sha256": "1fbcbca1fb07bc184462c56b841dc22f9527e1a857aff908c9424357e28ce824"
+      },
+      "scorebox-cell-t0.png": {
+        "frame_size": [
+          56,
+          24
+        ],
+        "frame_count": 1,
+        "sheet_size": [
+          56,
+          24
+        ],
+        "columns": 1,
+        "rows": 1,
+        "plate_xywh_top_left": [
+          4,
+          0,
+          48,
+          24
+        ],
+        "flame_max_height_px": 0,
+        "root_overlap_plate_rows": [],
+        "plate_color": "#E85C34",
+        "flame_colors": [
+          "#CFA24C",
+          "#FDC749"
+        ],
+        "pivot_bottom_left_px": [
+          28,
+          0
+        ],
+        "fps": 0,
+        "loop": false,
+        "filter": "nearest",
+        "display_scale": 3,
+        "sha256": "49dd51fdc34dcf9fe325ad648a0ef4a962a5ee644e72cbc806faed46b83e51d2"
+      },
+      "scorebox-cell-t1.png": {
+        "frame_size": [
+          56,
+          34
+        ],
+        "frame_count": 8,
+        "sheet_size": [
+          448,
+          34
+        ],
+        "columns": 8,
+        "rows": 1,
+        "plate_xywh_top_left": [
+          4,
+          10,
+          48,
+          24
+        ],
+        "flame_max_height_px": 10,
+        "root_overlap_plate_rows": [
+          0,
+          1,
+          2
+        ],
+        "plate_color": "#E85C34",
+        "flame_colors": [
+          "#CFA24C",
+          "#FDC749"
+        ],
+        "pivot_bottom_left_px": [
+          28,
+          0
+        ],
+        "fps": 8,
+        "loop": true,
+        "filter": "nearest",
+        "display_scale": 3,
+        "sha256": "f87c26dd6f43f931e869ac3c19fd7cc255acd07b9615738b5a7d5d6fdb8340eb"
+      },
+      "scorebox-cell-t2.png": {
+        "frame_size": [
+          56,
+          42
+        ],
+        "frame_count": 8,
+        "sheet_size": [
+          448,
+          42
+        ],
+        "columns": 8,
+        "rows": 1,
+        "plate_xywh_top_left": [
+          4,
+          18,
+          48,
+          24
+        ],
+        "flame_max_height_px": 18,
+        "root_overlap_plate_rows": [
+          0,
+          1,
+          2
+        ],
+        "plate_color": "#E85C34",
+        "flame_colors": [
+          "#CFA24C",
+          "#FDC749"
+        ],
+        "pivot_bottom_left_px": [
+          28,
+          0
+        ],
+        "fps": 8,
+        "loop": true,
+        "filter": "nearest",
+        "display_scale": 3,
+        "sha256": "cb998436b655a65cc17f55781d0c4584356ef168020c6ba2b700162f65978c61"
+      },
+      "scorebox-cell-t3.png": {
+        "frame_size": [
+          56,
+          50
+        ],
+        "frame_count": 8,
+        "sheet_size": [
+          448,
+          50
+        ],
+        "columns": 8,
+        "rows": 1,
+        "plate_xywh_top_left": [
+          4,
+          26,
+          48,
+          24
+        ],
+        "flame_max_height_px": 26,
+        "root_overlap_plate_rows": [
+          0,
+          1,
+          2
+        ],
+        "plate_color": "#E85C34",
+        "flame_colors": [
+          "#CFA24C",
+          "#FDC749"
+        ],
+        "pivot_bottom_left_px": [
+          28,
+          0
+        ],
+        "fps": 8,
+        "loop": true,
+        "filter": "nearest",
+        "display_scale": 3,
+        "sha256": "5b06190ce9bfafa2d3a521ecc99afdc829b4677dbbd338d0b8e9248d8aaa1d9d"
+      }
+    },
+    "acceptance": {
+      "scorebox-yut-t0.png": {
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "transparent_nonzero_rgb_count": 0,
+        "frame_size": [
+          56,
+          24
+        ],
+        "sheet_size": [
+          56,
+          24
+        ],
+        "frame_count": 1,
+        "frames": [
+          {
+            "frame": 0,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 23,
+            "flame_height_px": 0,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [],
+            "tip_cap_widths_px": [],
+            "min_upper_silhouette_run_px": null
+          }
+        ],
+        "all_plate_rows_identical_to_t0": true,
+        "unique_frames": 1,
+        "adjacent_changed_pixels_including_7_to_0": [
+          0
+        ],
+        "tip_displacements_px": []
+      },
+      "scorebox-yut-t1.png": {
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "transparent_nonzero_rgb_count": 0,
+        "frame_size": [
+          56,
+          34
+        ],
+        "sheet_size": [
+          448,
+          34
+        ],
+        "frame_count": 8,
+        "frames": [
+          {
+            "frame": 0,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 33,
+            "flame_height_px": 10,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                18.0,
+                4
+              ],
+              [
+                28.0,
+                0
+              ],
+              [
+                39.0,
+                7
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 1,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 33,
+            "flame_height_px": 10,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                17.0,
+                6
+              ],
+              [
+                31.0,
+                0
+              ],
+              [
+                38.0,
+                5
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 2,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 33,
+            "flame_height_px": 8,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                14.0,
+                6
+              ],
+              [
+                32.0,
+                2
+              ],
+              [
+                39.0,
+                3
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 3,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 33,
+            "flame_height_px": 7,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                11.0,
+                6
+              ],
+              [
+                31.0,
+                4
+              ],
+              [
+                42.0,
+                3
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 4,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 33,
+            "flame_height_px": 7,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                10.0,
+                4
+              ],
+              [
+                28.0,
+                4
+              ],
+              [
+                45.0,
+                3
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 5,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 33,
+            "flame_height_px": 8,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                11.0,
+                2
+              ],
+              [
+                25.0,
+                4
+              ],
+              [
+                46.0,
+                5
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 6,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 33,
+            "flame_height_px": 8,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                14.0,
+                2
+              ],
+              [
+                24.0,
+                2
+              ],
+              [
+                45.0,
+                7
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 7,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 33,
+            "flame_height_px": 10,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                17.0,
+                2
+              ],
+              [
+                25.0,
+                0
+              ],
+              [
+                42.0,
+                7
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          }
+        ],
+        "all_plate_rows_identical_to_t0": true,
+        "unique_frames": 8,
+        "adjacent_changed_pixels_including_7_to_0": [
+          72,
+          83,
+          64,
+          72,
+          78,
+          85,
+          77,
+          69
+        ],
+        "tip_displacements_px": [
+          [
+            2.2361,
+            3.0,
+            3.0,
+            2.2361,
+            2.2361,
+            3.0,
+            3.0,
+            2.2361
+          ],
+          [
+            3.0,
+            2.2361,
+            2.2361,
+            3.0,
+            3.0,
+            2.2361,
+            2.2361,
+            3.0
+          ],
+          [
+            2.2361,
+            2.2361,
+            3.0,
+            3.0,
+            2.2361,
+            2.2361,
+            3.0,
+            3.0
+          ]
+        ]
+      },
+      "scorebox-yut-t2.png": {
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "transparent_nonzero_rgb_count": 0,
+        "frame_size": [
+          56,
+          42
+        ],
+        "sheet_size": [
+          448,
+          42
+        ],
+        "frame_count": 8,
+        "frames": [
+          {
+            "frame": 0,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 41,
+            "flame_height_px": 18,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                18.0,
+                4
+              ],
+              [
+                28.0,
+                0
+              ],
+              [
+                39.0,
+                7
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 1,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 41,
+            "flame_height_px": 18,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                17.0,
+                6
+              ],
+              [
+                31.0,
+                0
+              ],
+              [
+                38.0,
+                5
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 2,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 41,
+            "flame_height_px": 16,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                14.0,
+                6
+              ],
+              [
+                32.0,
+                2
+              ],
+              [
+                39.0,
+                3
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 3,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 41,
+            "flame_height_px": 15,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                11.0,
+                6
+              ],
+              [
+                31.0,
+                4
+              ],
+              [
+                42.0,
+                3
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 4,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 41,
+            "flame_height_px": 15,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                10.0,
+                4
+              ],
+              [
+                28.0,
+                4
+              ],
+              [
+                45.0,
+                3
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 5,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 41,
+            "flame_height_px": 16,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                11.0,
+                2
+              ],
+              [
+                25.0,
+                4
+              ],
+              [
+                46.0,
+                5
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 6,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 41,
+            "flame_height_px": 16,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                14.0,
+                2
+              ],
+              [
+                24.0,
+                2
+              ],
+              [
+                45.0,
+                7
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 7,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 41,
+            "flame_height_px": 18,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                17.0,
+                2
+              ],
+              [
+                25.0,
+                0
+              ],
+              [
+                42.0,
+                7
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          }
+        ],
+        "all_plate_rows_identical_to_t0": true,
+        "unique_frames": 8,
+        "adjacent_changed_pixels_including_7_to_0": [
+          107,
+          135,
+          123,
+          131,
+          123,
+          134,
+          149,
+          132
+        ],
+        "tip_displacements_px": [
+          [
+            2.2361,
+            3.0,
+            3.0,
+            2.2361,
+            2.2361,
+            3.0,
+            3.0,
+            2.2361
+          ],
+          [
+            3.0,
+            2.2361,
+            2.2361,
+            3.0,
+            3.0,
+            2.2361,
+            2.2361,
+            3.0
+          ],
+          [
+            2.2361,
+            2.2361,
+            3.0,
+            3.0,
+            2.2361,
+            2.2361,
+            3.0,
+            3.0
+          ]
+        ]
+      },
+      "scorebox-yut-t3.png": {
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "transparent_nonzero_rgb_count": 0,
+        "frame_size": [
+          56,
+          50
+        ],
+        "sheet_size": [
+          448,
+          50
+        ],
+        "frame_count": 8,
+        "frames": [
+          {
+            "frame": 0,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 49,
+            "flame_height_px": 26,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                18.0,
+                4
+              ],
+              [
+                28.0,
+                0
+              ],
+              [
+                39.0,
+                7
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 1,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 49,
+            "flame_height_px": 26,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                17.0,
+                6
+              ],
+              [
+                31.0,
+                0
+              ],
+              [
+                38.0,
+                5
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 2,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 49,
+            "flame_height_px": 24,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                14.0,
+                6
+              ],
+              [
+                32.0,
+                2
+              ],
+              [
+                39.0,
+                3
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 3,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 49,
+            "flame_height_px": 23,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                11.0,
+                6
+              ],
+              [
+                31.0,
+                4
+              ],
+              [
+                42.0,
+                3
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 4,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 49,
+            "flame_height_px": 23,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                10.0,
+                4
+              ],
+              [
+                28.0,
+                4
+              ],
+              [
+                45.0,
+                3
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 5,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 49,
+            "flame_height_px": 24,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                11.0,
+                2
+              ],
+              [
+                25.0,
+                4
+              ],
+              [
+                46.0,
+                5
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 6,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 49,
+            "flame_height_px": 24,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                14.0,
+                2
+              ],
+              [
+                24.0,
+                2
+              ],
+              [
+                45.0,
+                7
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 7,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "0702191261ca759ad3ea8c6c9c56686a011252b5c0b4e33eeee2554db28348ac",
+            "opaque_bottom_y": 49,
+            "flame_height_px": 26,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                17.0,
+                2
+              ],
+              [
+                25.0,
+                0
+              ],
+              [
+                42.0,
+                7
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          }
+        ],
+        "all_plate_rows_identical_to_t0": true,
+        "unique_frames": 8,
+        "adjacent_changed_pixels_including_7_to_0": [
+          129,
+          164,
+          188,
+          174,
+          159,
+          174,
+          220,
+          185
+        ],
+        "tip_displacements_px": [
+          [
+            2.2361,
+            3.0,
+            3.0,
+            2.2361,
+            2.2361,
+            3.0,
+            3.0,
+            2.2361
+          ],
+          [
+            3.0,
+            2.2361,
+            2.2361,
+            3.0,
+            3.0,
+            2.2361,
+            2.2361,
+            3.0
+          ],
+          [
+            2.2361,
+            2.2361,
+            3.0,
+            3.0,
+            2.2361,
+            2.2361,
+            3.0,
+            3.0
+          ]
+        ]
+      },
+      "scorebox-cell-t0.png": {
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "transparent_nonzero_rgb_count": 0,
+        "frame_size": [
+          56,
+          24
+        ],
+        "sheet_size": [
+          56,
+          24
+        ],
+        "frame_count": 1,
+        "frames": [
+          {
+            "frame": 0,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 23,
+            "flame_height_px": 0,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [],
+            "tip_cap_widths_px": [],
+            "min_upper_silhouette_run_px": null
+          }
+        ],
+        "all_plate_rows_identical_to_t0": true,
+        "unique_frames": 1,
+        "adjacent_changed_pixels_including_7_to_0": [
+          0
+        ],
+        "tip_displacements_px": []
+      },
+      "scorebox-cell-t1.png": {
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "transparent_nonzero_rgb_count": 0,
+        "frame_size": [
+          56,
+          34
+        ],
+        "sheet_size": [
+          448,
+          34
+        ],
+        "frame_count": 8,
+        "frames": [
+          {
+            "frame": 0,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 33,
+            "flame_height_px": 10,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                18.0,
+                4
+              ],
+              [
+                28.0,
+                0
+              ],
+              [
+                39.0,
+                7
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 1,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 33,
+            "flame_height_px": 10,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                17.0,
+                6
+              ],
+              [
+                31.0,
+                0
+              ],
+              [
+                38.0,
+                5
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 2,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 33,
+            "flame_height_px": 8,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                14.0,
+                6
+              ],
+              [
+                32.0,
+                2
+              ],
+              [
+                39.0,
+                3
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 3,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 33,
+            "flame_height_px": 7,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                11.0,
+                6
+              ],
+              [
+                31.0,
+                4
+              ],
+              [
+                42.0,
+                3
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 4,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 33,
+            "flame_height_px": 7,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                10.0,
+                4
+              ],
+              [
+                28.0,
+                4
+              ],
+              [
+                45.0,
+                3
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 5,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 33,
+            "flame_height_px": 8,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                11.0,
+                2
+              ],
+              [
+                25.0,
+                4
+              ],
+              [
+                46.0,
+                5
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 6,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 33,
+            "flame_height_px": 8,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                14.0,
+                2
+              ],
+              [
+                24.0,
+                2
+              ],
+              [
+                45.0,
+                7
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 7,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 33,
+            "flame_height_px": 10,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                17.0,
+                2
+              ],
+              [
+                25.0,
+                0
+              ],
+              [
+                42.0,
+                7
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          }
+        ],
+        "all_plate_rows_identical_to_t0": true,
+        "unique_frames": 8,
+        "adjacent_changed_pixels_including_7_to_0": [
+          72,
+          83,
+          64,
+          72,
+          78,
+          85,
+          77,
+          69
+        ],
+        "tip_displacements_px": [
+          [
+            2.2361,
+            3.0,
+            3.0,
+            2.2361,
+            2.2361,
+            3.0,
+            3.0,
+            2.2361
+          ],
+          [
+            3.0,
+            2.2361,
+            2.2361,
+            3.0,
+            3.0,
+            2.2361,
+            2.2361,
+            3.0
+          ],
+          [
+            2.2361,
+            2.2361,
+            3.0,
+            3.0,
+            2.2361,
+            2.2361,
+            3.0,
+            3.0
+          ]
+        ]
+      },
+      "scorebox-cell-t2.png": {
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "transparent_nonzero_rgb_count": 0,
+        "frame_size": [
+          56,
+          42
+        ],
+        "sheet_size": [
+          448,
+          42
+        ],
+        "frame_count": 8,
+        "frames": [
+          {
+            "frame": 0,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 41,
+            "flame_height_px": 18,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                18.0,
+                4
+              ],
+              [
+                28.0,
+                0
+              ],
+              [
+                39.0,
+                7
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 1,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 41,
+            "flame_height_px": 18,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                17.0,
+                6
+              ],
+              [
+                31.0,
+                0
+              ],
+              [
+                38.0,
+                5
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 2,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 41,
+            "flame_height_px": 16,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                14.0,
+                6
+              ],
+              [
+                32.0,
+                2
+              ],
+              [
+                39.0,
+                3
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 3,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 41,
+            "flame_height_px": 15,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                11.0,
+                6
+              ],
+              [
+                31.0,
+                4
+              ],
+              [
+                42.0,
+                3
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 4,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 41,
+            "flame_height_px": 15,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                10.0,
+                4
+              ],
+              [
+                28.0,
+                4
+              ],
+              [
+                45.0,
+                3
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 5,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 41,
+            "flame_height_px": 16,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                11.0,
+                2
+              ],
+              [
+                25.0,
+                4
+              ],
+              [
+                46.0,
+                5
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 6,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 41,
+            "flame_height_px": 16,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                14.0,
+                2
+              ],
+              [
+                24.0,
+                2
+              ],
+              [
+                45.0,
+                7
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 7,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 41,
+            "flame_height_px": 18,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                17.0,
+                2
+              ],
+              [
+                25.0,
+                0
+              ],
+              [
+                42.0,
+                7
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          }
+        ],
+        "all_plate_rows_identical_to_t0": true,
+        "unique_frames": 8,
+        "adjacent_changed_pixels_including_7_to_0": [
+          107,
+          135,
+          123,
+          131,
+          123,
+          134,
+          149,
+          132
+        ],
+        "tip_displacements_px": [
+          [
+            2.2361,
+            3.0,
+            3.0,
+            2.2361,
+            2.2361,
+            3.0,
+            3.0,
+            2.2361
+          ],
+          [
+            3.0,
+            2.2361,
+            2.2361,
+            3.0,
+            3.0,
+            2.2361,
+            2.2361,
+            3.0
+          ],
+          [
+            2.2361,
+            2.2361,
+            3.0,
+            3.0,
+            2.2361,
+            2.2361,
+            3.0,
+            3.0
+          ]
+        ]
+      },
+      "scorebox-cell-t3.png": {
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "transparent_nonzero_rgb_count": 0,
+        "frame_size": [
+          56,
+          50
+        ],
+        "sheet_size": [
+          448,
+          50
+        ],
+        "frame_count": 8,
+        "frames": [
+          {
+            "frame": 0,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 49,
+            "flame_height_px": 26,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                18.0,
+                4
+              ],
+              [
+                28.0,
+                0
+              ],
+              [
+                39.0,
+                7
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 1,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 49,
+            "flame_height_px": 26,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                17.0,
+                6
+              ],
+              [
+                31.0,
+                0
+              ],
+              [
+                38.0,
+                5
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 2,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 49,
+            "flame_height_px": 24,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                14.0,
+                6
+              ],
+              [
+                32.0,
+                2
+              ],
+              [
+                39.0,
+                3
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 3,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 49,
+            "flame_height_px": 23,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                11.0,
+                6
+              ],
+              [
+                31.0,
+                4
+              ],
+              [
+                42.0,
+                3
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 4,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 49,
+            "flame_height_px": 23,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                10.0,
+                4
+              ],
+              [
+                28.0,
+                4
+              ],
+              [
+                45.0,
+                3
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 5,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 49,
+            "flame_height_px": 24,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                11.0,
+                2
+              ],
+              [
+                25.0,
+                4
+              ],
+              [
+                46.0,
+                5
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 6,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 49,
+            "flame_height_px": 24,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                14.0,
+                2
+              ],
+              [
+                24.0,
+                2
+              ],
+              [
+                45.0,
+                7
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          },
+          {
+            "frame": 7,
+            "plate_row_mismatches_px": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "plate_mismatches_px": 0,
+            "plate_rgba_sha256": "2d61210fbb7f6470e87605232ede6ee28463809670df052f7d7c144166c243f9",
+            "opaque_bottom_y": 49,
+            "flame_height_px": 26,
+            "combined_components": 1,
+            "seam_gap_px": 0,
+            "side_edge_touch_count": 0,
+            "tip_centers_px": [
+              [
+                17.0,
+                2
+              ],
+              [
+                25.0,
+                0
+              ],
+              [
+                42.0,
+                7
+              ]
+            ],
+            "tip_cap_widths_px": [
+              3,
+              3,
+              3
+            ],
+            "min_upper_silhouette_run_px": 3
+          }
+        ],
+        "all_plate_rows_identical_to_t0": true,
+        "unique_frames": 8,
+        "adjacent_changed_pixels_including_7_to_0": [
+          129,
+          164,
+          188,
+          174,
+          159,
+          174,
+          220,
+          185
+        ],
+        "tip_displacements_px": [
+          [
+            2.2361,
+            3.0,
+            3.0,
+            2.2361,
+            2.2361,
+            3.0,
+            3.0,
+            2.2361
+          ],
+          [
+            3.0,
+            2.2361,
+            2.2361,
+            3.0,
+            3.0,
+            2.2361,
+            2.2361,
+            3.0
+          ],
+          [
+            2.2361,
+            2.2361,
+            3.0,
+            3.0,
+            2.2361,
+            2.2361,
+            3.0,
+            3.0
+          ]
+        ]
+      },
+      "scorebox-v2-sheet.png": {
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "transparent_nonzero_rgb_count": 0
+      }
+    },
+    "plate_identity_scope": "all 24 rows, RGBA including transparent corners and 4px side margins; all frames and tiers within each kind versus t0",
+    "pixelize_parameters": {
+      "grid_w": 48,
+      "grid_h": 26,
+      "palette_file": "palette.json"
+    },
+    "postprocess_script_sha256": "33acb4b42d8f5f693aab3ae7681f42f43fd5eeef33b21f3361ef386a6769310b",
+    "pixelize_sha256": "a619772644507c2bce28be467cdac49afa7f8337f2bea9811cd06758045f93b7",
+    "tip_dx": [
+      0,
+      3,
+      4,
+      3,
+      0,
+      -3,
+      -4,
+      -3
+    ],
+    "tip_dy": [
+      -2,
+      -2,
+      0,
+      2,
+      2,
+      2,
+      0,
+      -2
+    ],
+    "tip_phases": [
+      2,
+      0,
+      5
+    ],
+    "review": {
+      "path": "docs/art-review/scorebox-v2-sheet.png",
+      "scale": 3,
+      "filter": "nearest",
+      "row_order": [
+        "yut-t0",
+        "yut-t1",
+        "yut-t2",
+        "yut-t3",
+        "cell-t0",
+        "cell-t1",
+        "cell-t2",
+        "cell-t3"
+      ],
+      "columns": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "t0_repeated_for_comparison_only": true
+    },
+    "game_launched": false,
+    "build_run": false,
+    "playback_checked": false
   }
 }
