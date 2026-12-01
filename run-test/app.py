@@ -6,6 +6,7 @@ import os
 import time
 import json
 from engine import Game, ROOT, SHARED
+from board_layout import layout, hit_test, path_points
 from view_model import FrameViewModel, LAYER_NAMES, snapshot_layers, visible_layers
 
 W, H = 1280, 900
@@ -704,7 +705,7 @@ class App:
         return y
 
     def _board_rect(self):
-        return (332, 282, 1252, 822) if (self.compact and not self.edit) else None
+        return (332, 282, 1252, 822)
 
     def _in_board_rect(self, x, y, pad=18):
         rect = self._board_rect()
@@ -757,76 +758,32 @@ class App:
 
     def _board_geom(self):
         board = self.game.board
-        nodes = board['nodes']
-        if self.compact and not self.edit and not self.map_overview:
-            fx, fy = self._focus_logical()
-            key = (id(board), True, False, False, round(fx, 2), round(fy, 2))
-        else:
-            fx = fy = 0.0
-            key = (id(board), self.compact, self.edit, self.map_overview, 0.0, 0.0)
+        x0, y0, x1, y1 = self._board_rect()
+        frame = (x0, y0, x1 - x0, y1 - y0)
+        key = (json.dumps(board, sort_keys=True), frame)
         cached = self._board_geom_cache
         if cached and cached[0] == key:
-            return cached[1], cached[2]
-        if self.compact and not self.edit:
-            if self.map_overview:
-                min_x = min(n['x'] for n in nodes)
-                max_x = max(n['x'] for n in nodes)
-                min_y = min(n['y'] for n in nodes)
-                max_y = max(n['y'] for n in nodes)
-                span_x = max(1.0, max_x - min_x)
-                span_y = max(1.0, max_y - min_y)
-                x0, y0, x1, y1 = self._board_rect()
-                usable_w = (x1 - x0) - 124
-                usable_h = (y1 - y0) - 86
-                sy = usable_h / span_y
-                sx = min(usable_w / span_x, sy * 1.48)
-                cx = (x0 + x1) / 2 - 14
-                cy = (y0 + y1) / 2 - 8
-                ox = cx - span_x * sx / 2
-                oy = cy + span_y * sy / 2
-                centers = {n['id']: (round(ox + (n['x'] - min_x) * sx), round(oy - (n['y'] - min_y) * sy)) for n in nodes}
-            else:
-                zoom = 112.0
-                centers = {n['id']: (round(792 + (n['x'] - fx) * zoom), round(540 - (n['y'] - fy) * zoom)) for n in nodes}
-        else:
-            scale = min(460 / max(n['x'] for n in nodes), 440 / max(n['y'] for n in nodes))
-            centers = {n['id']: (round(300 + n['x'] * scale), round(795 - n['y'] * scale)) for n in nodes}
-        pts = [centers[n['id']] for n in nodes if n['id'] != 'J']
-        min_px = 999.0
-        for i in range(len(pts)):
-            ax, ay = pts[i]
-            for j in range(i + 1, len(pts)):
-                d = math.hypot(ax - pts[j][0], ay - pts[j][1])
-                if 1.0 < d < min_px:
-                    min_px = d
-        tile_scale = max(0.74, min(1.0, min_px / 54.0))
-        self._board_min_px = min_px
-        self._board_geom_cache = (key, centers, tile_scale)
-        return centers, tile_scale
+            return cached[1]
+        geometry = layout(board, frame)
+        self._board_geom_cache = (key, geometry)
+        return geometry
 
     def xy(self, pos):
-        pid = self.game.physical(pos or '0')
-        centers, _ = self._board_geom()
-        return centers[pid]
+        return tuple(self._board_geom()['nodes'][pos or '0']['center'])
 
     def _board_tile_scale(self, nodes):
-        _, tile_scale = self._board_geom()
-        return tile_scale
+        return self._board_geom()['nodes']['0']['radius'] / 18
 
     def piece_xy(self, unit):
         if unit['pos'] is None:
-            if self.compact and not self.edit:
-                x0, y0 = self.xy('0')
-                active = self.game.active()
-                if active and active['id'] == unit['id']:
-                    return x0, y0
-                # Stage inactive waiting pieces in open right margin beside '0' so they never overlap G or 19
-                reserves = [g for g in self.game.living() if g['pos'] is None and (not active or g['id'] != active['id'])]
-                slot = next((idx for idx, g in enumerate(reserves) if g['id'] == unit['id']), 0)
-                rect = self._board_rect()
-                max_x = (rect[2] - 28) if rect else (x0 + 180)
-                return min(max_x, round(x0 + 76 + slot * 36)), y0
-            return 300 + unit['ids'][0] * 70, 310
+            active = self.game.active()
+            if active and active['id'] == unit['id']:
+                return self.xy('0')
+            reserves = [g for g in self.game.living() if g['pos'] is None and (not active or g['id'] != active['id'])]
+            slot = next((i for i, g in enumerate(reserves) if g['id'] == unit['id']), 0)
+            # Waiting tray is below the map, independent of start/gate coordinates.
+            x0, y0, x1, _ = self._board_rect()
+            return x1 - 160 + slot * 44, y0 - 24
         return self.xy(unit['pos'])
 
     def reset_score_feedback(self):
@@ -1198,49 +1155,55 @@ class App:
                 self.text(21, 420 - 21 * i, f"{source[:9]} {n:g} / {m:g} / ×{x:.2f}", MUTED)
 
     def draw_hover_path(self, path):
-        points = [self.xy(self.game.active()['pos'])] + [self.xy(step['pos']) for step in path]
+        geometry = self._board_geom()
+        ids = [self.game.active()['pos'] or '0'] + [step['pos'] for step in path]
+        points = path_points(geometry, ids)
         for index, ((ax, ay), (bx, by)) in enumerate(zip(points, points[1:])):
             length = math.hypot(bx - ax, by - ay)
             if not length: continue
             dx, dy = (bx - ax) / length, (by - ay) / length
+            begin = geometry['nodes'][ids[0]]['radius'] if index == 0 else 0
             end = length
             if index == len(points) - 2:
-                end = max(1, length - 21)
+                end = length - geometry['nodes'][ids[-1]]['radius']
                 tip_x, tip_y = ax + end * dx, ay + end * dy
                 for side in (-1, 1):
                     self._draw_board_line(tip_x, tip_y,
                                           tip_x - 8 * dx - side * 4 * dy,
                                           tip_y - 8 * dy + side * 4 * dx, GOLD)
-            for start in range(0, math.ceil(end), 9):
+            for start in range(begin, math.ceil(end), 9):
                 stop = min(start + 4, end)
                 self._draw_board_line(ax + start * dx, ay + start * dy,
                                       ax + stop * dx, ay + stop * dy, GOLD)
+                self._draw_board_line(ax + start * dx - dy, ay + start * dy + dx,
+                                      ax + stop * dx - dy, ay + stop * dy + dx, GOLD)
 
     def _board_tile_asset(self, node, obstacles, loss_nodes, special_nodes=()):
         pos = node['id']
+        kind, routes = node['kind'], node['routes']
         if pos in obstacles:
             return 'tile-blocked-v2.png', (110, 126, 134), 1.05
-        if pos == '0':
+        if kind == 'start':
             return 'tile-special-v2.png', GREEN, 1.18
         if pos == 'C':
             return 'tile-center-v2.png', GOLD, 1.24
-        if pos == 'G':
+        if kind == 'gate':
             return 'tile-gate-v2.png', RED, 1.22
-        if pos == 'END':
+        if kind == 'finish':
             return 'tile-finish-v2.png', (252, 224, 138), 1.24
-        if pos in special_nodes:
+        if kind == 'special' or pos in special_nodes:
             return 'tile-event-v2.png', GOLD, 1.08
         if pos in loss_nodes:
             return 'tile-hazard-v2.png', (224, 96, 86), 1.02
-        if node.get('tag') == 'shortcut':
+        if kind == 'extra' and 'fast' in routes:
             return 'tile-shortcut-v2.png', CORAL, 1.08
-        if node.get('tag') == 'detour':
+        if kind == 'extra' and 'detour' in routes:
             return 'tile-favored-v2.png', GREEN, 1.08
-        if pos.startswith(('h', 'v')):
+        if 'fast' in routes and 'detour' in routes:
             return 'tile-bridge-v2.png', (214, 174, 108), 1.04
-        if pos.startswith(('a', 'b')):
+        if 'fast' in routes:
             return 'tile-shortcut-v2.png', (226, 186, 104), 1.04
-        if node.get('tag') == 'corner':
+        if node['branch']:
             return 'tile-corner-v2.png', (182, 212, 198), 1.14
         return 'tile-normal-v2.png', (114, 148, 152), 1.0
 
@@ -1255,253 +1218,216 @@ class App:
         self.text_in_box(px, py, pw, ph, label, fg, small=True, pad=3)
 
     def draw_board(self, layers):
+        geometry = self._board_geom()
+        marks = geometry['nodes']
         action = self.action_fx or {}
         progress = 1 if self.reduced else self.effect_progress()
         rect = self._board_rect()
-        if rect is not None:
-            x0, y0, x1, y1 = rect
-            self.draw_ui_img('ui-board-frame.png', x0, y0, x1 - x0, y1 - y0)
+        x0, y0, x1, y1 = rect
+        now_t = time.monotonic()
+        active = self.game.active()
+        hover_node = hit_test(geometry, *self.mouse) if 'board' in layers else None
+        outer, fast, detour = (163, 179, 196), (216, 182, 106), (89, 175, 165)
+
+        def stroke(ax, ay, bx, by, color, width=2):
+            length = math.hypot(bx - ax, by - ay)
+            nx, ny = (-(by - ay) / length, (bx - ax) / length) if length else (0, 1)
+            for i in range(width):
+                offset = i - (width - 1) / 2
+                self._draw_board_line(ax + nx * offset, ay + ny * offset,
+                                      bx + nx * offset, by + ny * offset, color)
+
+        def arc(x, y, radius, color, begin=0, end=360, width=1):
+            angles = list(range(begin, end, 10)) + [end]
+            for a, b in zip(angles, angles[1:]):
+                ar, br = math.radians(a), math.radians(b)
+                stroke(x + radius * math.cos(ar), y + radius * math.sin(ar),
+                       x + radius * math.cos(br), y + radius * math.sin(br), color, width)
+
+        def polygon(x, y, radius, count, color, rotation=0):
+            points = [(x + radius * math.cos(rotation + i * math.tau / count),
+                       y + radius * math.sin(rotation + i * math.tau / count)) for i in range(count)]
+            for a, b in zip(points, points[1:] + points[:1]):
+                stroke(*a, *b, color)
+
         def motion_position(ident, enemy, x, y):
             if action.get('type') != 'step' or action['id'] != ident or action['enemy'] != enemy:
                 return x, y, 'idle'
             ax, ay = self.xy(action['origin'])
             bx, by = self.xy(action['pos'])
-            key = next((guard['kind'] for guard in self.game.state['guards'] if guard['id'] == ident), 'pawn') if enemy else 'pawn'
+            key = next((g['kind'] for g in self.game.state['guards'] if g['id'] == ident), 'pawn') if enemy else 'pawn'
             clips = self.game.data['presentation']['sprites']['objects'][key]['clips']
             return ax + (bx - ax) * progress, ay + (by - ay) * progress, 'move' if 'move' in clips else 'walk'
-        boss_nodes = {self.game.physical(b['pos']) for b in layers.get('bosses', [])}
-        piece_nodes = {self.game.physical(u['pos'] or '0') for u in layers.get('pieces', [])}
-        occupied_nodes = boss_nodes | piece_nodes
-        board_labels = []
-        hover_node = None
-        if 'board' in layers and self._in_board_rect(*self.mouse):
-            points = [node for node in layers['board']['nodes'] if not node.get('aliasOf')]
-            closest = min(points, key=lambda node: math.dist(self.xy(node['id']), self.mouse), default=None)
-            if closest is not None and math.dist(self.xy(closest['id']), self.mouse) <= 22:
-                hover_node = closest['id']
-        detail = self.edit or self.diagnostics or not self.compact
+
+        def hp_bar(x, y, ratio, enemy=False, selected=False):
+            px, py = round(x - 17), round(y + 10)
+            self.box(px, py, 34, 5, NAVY)
+            if ratio > 0:
+                self.box(px + 1, py + 1, max(1, round(32 * ratio)), 3, RED if enemy or ratio <= .3 else GREEN)
+            self.box(px, py, 34, 5, GOLD if selected else EDGE, False)
+
+        def label(x, y, value, color=INK):
+            image = self._cached_text_image(self._get_font(small=True), value, color)
+            if image is not None:
+                img, width, height = image
+                scale = min(1., 28 / max(1, width), 12 / max(1, height))
+                img.draw(round(x), round(y), max(1, round(width * scale)), max(1, round(height * scale)))
+            else:
+                self.text_center(x, y, value, color, small=True, max_w=28)
+
+        self.draw_ui_img('ui-board-frame.png', x0, y0, x1 - x0, y1 - y0)
         if 'board' in layers:
-            ts = self._board_tile_scale(layers['board']['nodes'])
-            if rect is not None:
-                x0, y0, x1, y1 = rect
-                if not self.load_ui_asset('ui-board-frame.png'):
-                    for y in range(y0 + 24, y1 - 12, 48):
-                        for x in range(x0 + 24, x1 - 12, 48):
-                            self.sprite_frame('felt', 'idle', x, y)
-            else:
-                for y in range(325, 819, 48):
-                    for x in range(290, 857, 48):
+            if not self.load_ui_asset('ui-board-frame.png'):
+                for y in range(y0 + 24, y1 - 12, 48):
+                    for x in range(x0 + 24, x1 - 12, 48):
                         self.sprite_frame('felt', 'idle', x, y)
+            for edge in geometry['edges']:
+                ax, ay = marks[edge['source']]['center']
+                bx, by = marks[edge['target']]['center']
+                length = math.hypot(bx - ax, by - ay)
+                dx, dy = (bx - ax) / length, (by - ay) / length
+                color = {'outer': outer, 'fast': fast, 'detour': detour}[edge['route']]
+                if edge['route'] == 'detour':
+                    for start in range(0, math.ceil(length), 12):
+                        stop = min(start + 8, length)
+                        stroke(ax + start * dx, ay + start * dy, ax + stop * dx, ay + stop * dy, color, 4)
+                else:
+                    stroke(ax, ay, bx, by, color, 4)
+                if edge['route'] == 'fast':
+                    mx, my = (ax + bx) / 2, (ay + by) / 2
+                    for offset in (-3, 3):
+                        cx, cy = mx + offset * dx, my + offset * dy
+                        stroke(cx - 5 * dy, cy + 5 * dx, cx + 5 * dy, cy - 5 * dx, color)
+                if edge['target'] == 'END' or edge['source'] == 'END':
+                    ex, ey = marks['END']['center']
+                    ox, oy = (bx, by) if edge['source'] == 'END' else (ax, ay)
+                    distance = math.hypot(ex - ox, ey - oy)
+                    ux, uy = (ex - ox) / distance, (ey - oy) / distance
+                    tx, ty = ex - 22 * ux, ey - 22 * uy
+                    for side in (-1, 1):
+                        stroke(tx, ty, tx - 6 * ux - side * 3 * uy, ty - 6 * uy + side * 3 * ux, GREEN)
             obstacles = set(layers['board'].get('obstacles', []))
-            if layers['board'].get('grid'):
-                edges = self.game.map_edges(False)
-                seen_edges = set()
-                for a, nbrs in edges.items():
-                    for b in nbrs:
-                        pair = (a, b) if a < b else (b, a)
-                        if pair in seen_edges:
-                            continue
-                        seen_edges.add(pair)
-                        self._draw_board_line(*self.xy(a), *self.xy(b), (78, 102, 118))
-                self._draw_board_line(*self.xy('G'), *self.xy('END'), (122, 146, 136))
-            else:
-                thickness = {'outer': 3, 'finish': 3, 'east': 2, 'west': 2}
-                tones = {'outer': (163, 179, 164), 'finish': GOLD, 'east': (173, 107, 105), 'west': (89, 153, 147)}
-                routes = layers['board']['paths']
-                for name in sorted(routes, key=lambda key: thickness.get(key, 1)):
-                    color = tones.get(name, (107, 112, 145))
-                    for a, b in zip(routes[name], routes[name][1:]):
-                        ax, ay = self.xy(a)
-                        bx, by = self.xy(b)
-                        for offset in range(thickness.get(name, 1)):
-                            self._draw_board_line(ax + offset, ay, bx + offset, by, color)
-                            if name in ('outer', 'finish'):
-                                self._draw_board_line(ax, ay + offset, bx, by + offset, color)
-            landmarks = {'0': '출발', 'C': '중앙', 'G': '관문', 'END': '완주'}
-            normal_tiles = self.game.data['normalTiles']
             loss_nodes = set(self.game.loss_nodes)
-            special_nodes = {self.game.physical(t['pos']) for t in layers.get('specials', [])}
-            obs_r = round(15 * ts)
-            for n in layers['board']['nodes']:
-                pos = n['id']
-                if pos == 'J':
-                    continue
-                x, y = self.xy(pos)
-                if not self._in_board_rect(x, y, 20):
-                    continue
-                tile_file, ring_col, size_mul = self._board_tile_asset(n, obstacles, loss_nodes, special_nodes)
-                tile_sz = 32 if n.get('tag') or pos in special_nodes or pos in obstacles else 22
-                if pos in ('0', 'G', 'END', 'C'):
-                    tile_sz = 38
-                tile_sz = max(16, round(tile_sz * ts / 2) * 2)
+            special_nodes = {t['pos'] for t in layers.get('specials', [])}
+            for pos, marker in marks.items():
+                x, y = marker['center']
+                radius, kind = marker['radius'], marker['kind']
+                tile_file, _, _ = self._board_tile_asset(dict(marker, id=pos), obstacles, loss_nodes, special_nodes)
+                self.draw_ui_img(tile_file, x - 14, y - 14, 28, 28)
+                color = GREEN if kind == 'start' else GOLD if kind in ('gate', 'finish', 'special') else outer
+                arc(x, y, radius - 1, color, width=2)
+                if kind == 'start':
+                    stroke(x - 6, y - 3, x - 6, y + 10, GREEN)
+                    polygon(x - 1, y + 6, 5, 3, GREEN)
+                elif kind == 'gate':
+                    self.box(x - 7, y - 2, 14, 13, GOLD, False)
+                    self.box(x - 4, y - 2, 8, 9, GOLD, False)
+                    arc(x, y, radius - 4, GOLD)
+                elif kind == 'finish':
+                    arc(x, y, radius - 5, GOLD)
+                    stroke(x - 7, y + 3, x - 2, y - 1, GREEN)
+                    stroke(x - 2, y - 1, x + 7, y + 8, GREEN)
+                elif kind == 'special':
+                    polygon(x, y + 3, 10, 4, GOLD, math.pi / 2)
+                elif kind == 'extra':
+                    polygon(x, y, radius - 4, 6, fast if 'fast' in marker['routes'] else detour)
+                if marker['branch']:
+                    arc(x, y, radius - 4, GOLD)
+                    stroke(x, y + 7, x, y + 11, GOLD)
+                    stroke(x, y + 11, x - 4, y + 14, GOLD)
+                    stroke(x, y + 11, x + 4, y + 14, GOLD)
+                label(x, y - 8 if kind != 'normal' else y, pos)
+                if pos in loss_nodes:
+                    stroke(x + 5, y + 7, x + 12, y + 7, CORAL)
                 if pos in obstacles:
-                    if not self.draw_ui_img(tile_file, x - tile_sz / 2, y - tile_sz / 2, tile_sz, tile_sz):
-                        self.box(x - obs_r, y - obs_r, obs_r * 2, obs_r * 2, (26, 34, 38))
-                        self.box(x - obs_r, y - obs_r, obs_r * 2, obs_r * 2, ring_col, False)
-                        self.p.draw_line(round(x - obs_r + 5), round(y - obs_r + 5), round(x + obs_r - 5), round(y + obs_r - 5), *ring_col)
-                        self.p.draw_line(round(x - obs_r + 5), round(y + obs_r - 5), round(x + obs_r - 5), round(y - obs_r + 5), *ring_col)
-                    continue
-                if not self.draw_ui_img(tile_file, x - tile_sz / 2, y - tile_sz / 2, tile_sz, tile_sz):
-                    self.sprite_frame('node', 'idle', x, y, round((30 if n.get('tag') else 24) * ts))
-                    if pos in ('0', 'C', 'G', 'END') or pos in loss_nodes or pos.startswith(('a', 'b', 'h', 'v')) or n.get('tag') == 'corner':
-                        hr = round(tile_sz * 0.48)
-                        self.box(x - hr, y - hr, hr * 2, hr * 2, ring_col, False)
-                if pos == '0' and self.game.state['phase'] == 'DRAW' and self.game.state['turn'] == 0:
-                    halo = tile_sz + 20
-                    self.draw_ui_img('fx-dest-ring.png', x - halo / 2, y - halo / 2, halo, halo)
-                if pos in loss_nodes and (detail or pos == hover_node or pos == 'e1'):
-                    board_labels.append((x + round(16 * ts), y + round(13 * ts), f"{normal_tiles['loss']:+d}", CORAL, NAVY, RED, 'left'))
-                label = pos if self.edit or self.diagnostics else landmarks.get(pos) if pos != 'C' or hover_node == pos else None
-                if label:
-                    if pos in ('0', 'G', 'END') and not (self.edit or self.diagnostics):
-                        # Anchor start/gate/finish labels to the open right margin so vertical 0-G-END never collides
-                        lbl_col = GREEN if pos == '0' else (RED if pos == 'G' else GOLD)
-                        board_labels.append((x + round(22 * ts), y, label, lbl_col, (12, 24, 26), lbl_col, 'left'))
-                    else:
-                        ly = y - round((30 if pos in occupied_nodes else 24) * ts)
-                        board_labels.append((x, ly, label, GOLD if pos == 'C' else INK, (12, 24, 26), (92, 120, 112), 'center'))
-        else:
-            ts = 1.0
-        now_t = time.monotonic()
-        pulse = 1.0 if self.reduced else (1.0 + 0.05 * math.sin(now_t * 3.0))
-        bv_spec = self.vm.ui_spec(self.game).get('boardVisuals') or {}
-        spec_labels = bv_spec.get('specialLabels') or {'fortune': '축복', 'well': '샘', 'tax': '통행세', 'haste': '질주', 'thorns': '가시'}
-        # Layer 4 + 5: Special tile ground auras & icons (labels deferred to top text layer)
+                    for side in (-1, 1):
+                        stroke(x - 10, y - side * 10, x + 10, y + side * 10, RED, 3)
         if 'specials' in layers:
-            for idx, t in enumerate(layers['specials']):
-                x, y = self.xy(t['pos'])
-                if not self._in_board_rect(x, y, 22):
-                    continue
-                active_tile = action.get('type') == 'tile' and action.get('pos') == t['pos']
-                sp_aura = round(48 * ts * (1.14 if active_tile else pulse))
-                if active_tile or hover_node == t['pos']:
-                    self.draw_ui_img('fx-aura-special.png', x - sp_aura / 2, y - sp_aura / 2, sp_aura, sp_aura)
-                self.sprite_frame(t['type'], 'activate' if active_tile else 'idle', x, y, round(36 * ts), progress if active_tile else 0)
-                sp_lbl = spec_labels.get(t['type'])
-                if sp_lbl and (detail or active_tile or hover_node == t['pos']):
-                    phys = self.game.physical(t['pos'])
-                    if phys in occupied_nodes:
-                        board_labels.append((x - round(22 * ts), y, sp_lbl, GOLD, (22, 34, 24), GOLD, 'right'))
-                    else:
-                        board_labels.append((x, y - round(24 * ts), sp_lbl, GOLD, (22, 34, 24), (176, 146, 78), 'center'))
-        # Layer 6: Hover/selected route preview path
-        if layers.get('path'):
-            self.draw_hover_path(layers['path'])
-        # Layer 7: Move destination target rings & non-overlapping click hitboxes
-        active = self.game.active()
-        dest_badges = []
-        if self.game.state['phase'] == 'MOVE' and not self.edit and not self.action and not self.throw_until:
-            min_px = getattr(self, '_board_min_px', 54.0)
-            hit_r = min(max(18, round(22 * ts)), max(14, int(min_px * 0.44)))
-            ring_r = round(18 * ts)
-            dest_sz = round(48 * ts * (1.0 if self.reduced else (1.0 + 0.08 * math.sin(now_t * 4.4))))
+            for tile in layers['specials']:
+                x, y = self.xy(tile['pos'])
+                activated = action.get('type') == 'tile' and action.get('pos') == tile['pos']
+                if activated:
+                    self.draw_ui_img('fx-aura-special.png', x - 16, y - 16, 32, 32)
+                polygon(x, y, 13, 4, GOLD, math.pi / 2)
+                self.sprite_frame(tile['type'], 'activate' if activated else 'idle', x, y, 22, progress if activated else 0)
+        preview = layers.get('path')
+        if hover_node and self.game.state['phase'] == 'MOVE' and not self.edit and not self.action and not self.throw_until:
             for dest in self.vm.route_options(self.game):
-                proj = self.preview_route(dest)
-                target_pos = proj['arrival'] if dest == 'back' else dest
-                dx, dy = self.xy(target_pos)
-                if not self._in_board_rect(dx, dy, 22):
-                    continue
-                chosen = self.key_route == dest
-                stacks = bool(active and target_pos not in (None, 'END') and any(
-                    o['id'] != active['id'] and self.game.same(o['pos'], target_pos) for o in self.game.living()
-                ))
-                ring_asset = 'fx-aura-stack.png' if stacks else 'fx-dest-ring.png'
-                if not self.draw_ui_img(ring_asset, dx - dest_sz / 2, dy - dest_sz / 2, dest_sz, dest_sz):
-                    self.draw_ui_img('fx-dest-ring.png', dx - dest_sz / 2, dy - dest_sz / 2, dest_sz, dest_sz)
-                if chosen:
-                    self.box(dx - ring_r - 2, dy - ring_r - 2, ring_r * 2 + 4, ring_r * 2 + 4, GOLD, False)
-                if stacks or proj['state']['events']:
-                    tag_t = '★업기' if stacks else '[교전]'
-                    tag_bg = (146, 102, 22) if stacks else (154, 42, 38)
-                    tag_bd = GOLD if stacks else (255, 178, 164)
-                    phys_t = self.game.physical(target_pos)
-                    # Lift arrival badge clear above HP bar when a unit occupies the target node
-                    by_off = round((34 if phys_t in occupied_nodes else 21) * ts)
-                    top_clamp = (rect[3] - 24) if rect else 810
-                    dest_badges.append((dx, min(top_clamp, dy + by_off), tag_t, (255, 250, 236), tag_bg, tag_bd))
-                self.buttons.append((dx - hit_r, dy - hit_r, hit_r * 2, hit_r * 2, lambda d=dest: self.pick_destination(d)))
-        # Layer 8 + 9: Enemies & Pieces (ground aura under sprite, compact HP bar above)
+                projection = self.preview_route(dest)
+                if (projection['arrival'] if dest == 'back' else dest) == hover_node:
+                    preview = projection['path']
+                    break
+        if preview:
+            self.draw_hover_path(preview)
         if 'bosses' in layers:
-            for idx, b in enumerate(layers['bosses']):
-                x, y = self.xy(b['pos'])
-                x, y, clip = motion_position(b['id'], True, x, y)
-                if not self._in_board_rect(x, y, 24):
-                    continue
-                if action.get('type') == 'strike' and action.get('pos') == b['pos']:
+            for guard in layers['bosses']:
+                x, y, clip = motion_position(guard['id'], True, *self.xy(guard['pos']))
+                if action.get('type') == 'strike' and action.get('pos') == guard['pos']:
                     clip = 'hit' if action['side'] == 'player' else 'attack'
-                bob = 0.0 if (self.reduced or clip != 'idle') else math.sin(now_t * 3.2 + idx * 1.1) * 1.8
-                en_aura = round(54 * ts * pulse)
-                if detail or hover_node == b['pos'] or clip != 'idle':
-                    self.draw_ui_img('fx-aura-enemy.png', x - en_aura / 2, y - en_aura / 2 - 2, en_aura, en_aura)
-                self.sprite_frame(b['kind'], clip, x, y + bob, round(46 * ts), progress if clip != 'idle' else 0 if self.reduced else now_t % 1)
-                hp = b['hp']
-                if action.get('type') == 'strike' and action['side'] == 'player' and action['id'] == b['id'] and not self.reduced:
+                if hover_node == guard['pos'] or clip != 'idle':
+                    self.draw_ui_img('fx-aura-enemy.png', x - 16, y - 16, 32, 32)
+                self.sprite_frame(guard['kind'], clip, x, y - 2, 28, progress if clip != 'idle' else 0 if self.reduced else now_t % 1)
+                hp = guard['hp']
+                if action.get('type') == 'strike' and action['side'] == 'player' and action['id'] == guard['id'] and not self.reduced:
                     hp = round(action['before'] + (action['after'] - action['before']) * progress)
-                b_max = max(1, self.game.stats(b)['maxHp'])
-                b_ratio = max(0., min(1., hp / b_max))
-                px, py = round(x - 17), round(y + round(22 * ts))
-                self.box(px, py, 34, 6, (34, 17, 20))
-                if b_ratio > 0:
-                    self.box(px + 1, py + 1, max(1, round(32 * b_ratio)), 4, (232, 94, 80))
-                self.box(px, py, 34, 6, (148, 62, 54), False)
-        piece_badges = []
+                hp_bar(x, y, max(0., min(1., hp / max(1, self.game.stats(guard)['maxHp']))), enemy=True)
         if 'pieces' in layers:
-            for idx, unit in enumerate(layers['pieces']):
+            for unit in layers['pieces']:
                 x, y = self.piece_xy(unit)
                 x, y, clip = motion_position(unit['id'], False, x, y)
-                if not self._in_board_rect(x, y, 22):
-                    continue
                 if action.get('type') == 'strike' and self.game.same(action.get('pos'), unit['pos']):
                     clip = 'attack' if action['side'] == 'player' else 'hit'
-                is_act = bool(active and active['id'] == unit['id'])
-                is_stacked = len(unit['ids']) >= 2
-                bob = 0.0 if (self.reduced or clip != 'idle') else math.sin(now_t * 3.6 + idx) * (2.2 if is_act else 1.0)
-                if is_stacked:
-                    st_aura = round(58 * ts * pulse)
-                    if not self.draw_ui_img('fx-aura-stack.png', x - st_aura / 2, y - st_aura / 2 - 1, st_aura, st_aura):
-                        self.draw_ui_img('fx-aura-ally.png', x - st_aura / 2, y - st_aura / 2 - 1, st_aura, st_aura)
-                elif is_act:
-                    al_aura = round(52 * ts * pulse)
-                    self.draw_ui_img('fx-aura-ally.png', x - al_aura / 2, y - al_aura / 2 - 1, al_aura, al_aura)
-                self.sprite_frame('pawn', clip, x, y + bob, round(40 * ts), progress if clip != 'idle' else 0)
-                label = ''.join('ABCD'[i] for i in unit['ids'])
-                piece_badges.append((x, y - round(22 * ts), label, GOLD if is_act else INK, (12, 24, 26), GOLD if is_act else (96, 132, 120)))
-                p_hp = sum(self.game.state['pieces'][i]['hp'] for i in unit['ids'])
+                selected = bool(active and active['id'] == unit['id'])
+                if selected or len(unit['ids']) >= 2:
+                    aura = 'fx-aura-stack.png' if len(unit['ids']) >= 2 else 'fx-aura-ally.png'
+                    self.draw_ui_img(aura, x - 16, y - 16, 32, 32)
+                    arc(x, y, 15, GOLD if selected else GREEN)
+                self.sprite_frame('pawn', clip, x, y - 2, 28, progress if clip != 'idle' else 0)
+                name = ''.join('ABCD'[i] for i in unit['ids'])
+                label(x, y - 8, name, GOLD if selected else INK)
+                hp = sum(self.game.state['pieces'][i]['hp'] for i in unit['ids'])
                 if action.get('type') == 'strike' and action['side'] == 'enemy' and action['id'] == unit['id'] and not self.reduced:
-                    p_hp = round(action['before'] + (action['after'] - action['before']) * progress)
-                p_max = max(1, sum(self.game.stats(self.game.state['pieces'][i])['maxHp'] for i in unit['ids']))
-                p_ratio = max(0., min(1., p_hp / p_max))
-                px, py = round(x - 17), round(y + round(22 * ts))
-                self.box(px, py, 34, 6, (13, 25, 26))
-                if p_ratio > 0:
-                    self.box(px + 1, py + 1, max(1, round(32 * p_ratio)), 4, RED if p_ratio <= .3 else GREEN)
-                self.box(px, py, 34, 6, GOLD if is_act else (62, 92, 86), False)
-        # Layer 10: All text labels & pills drawn ABOVE auras and sprites so effects never obscure text
-        for lx, ly, lbl, fg, bg, bd, align in board_labels:
-            if detail:
-                self._draw_board_pill(lx, ly, lbl, fg=fg, bg=bg, border=bd, align=align)
-            elif align == 'left':
-                self.text(lx, ly, lbl, fg, bold=True, small=True)
-            elif align == 'right':
-                self.text_right(lx, ly, lbl, fg, small=True)
-            else:
-                self.text_center(lx, ly, lbl, fg, small=True)
-        for bx_p, by_p, lbl, fg, bg, bd in piece_badges:
-            self._draw_board_pill(bx_p, by_p, lbl, fg=fg, bg=bg, border=bd, align='center')
-        for dx_b, dy_b, lbl, fg, bg, bd in dest_badges:
-            self._draw_board_pill(dx_b, dy_b, lbl, fg=fg, bg=bg, border=bd, align='center')
+                    hp = round(action['before'] + (action['after'] - action['before']) * progress)
+                maximum = max(1, sum(self.game.stats(self.game.state['pieces'][i])['maxHp'] for i in unit['ids']))
+                hp_bar(x, y, max(0., min(1., hp / maximum)), selected=selected)
+        occupied = {guard['pos'] for guard in layers.get('bosses', [])}
+        occupied.update(unit['pos'] or '0' for unit in layers.get('pieces', [])
+                        if unit['pos'] is not None or (active and active['id'] == unit['id']))
+        for pos in occupied:
+            marker = marks[pos]
+            x, y = marker['center']
+            color = GREEN if marker['kind'] == 'start' else GOLD if marker['kind'] in ('gate', 'finish', 'special') else outer
+            arc(x, y, marker['radius'] - 1, color, width=2)
+            if marker['branch']:
+                arc(x, y, marker['radius'] - 4, GOLD)
+                stroke(x, y + 7, x, y + 11, GOLD)
+                stroke(x, y + 11, x - 4, y + 14, GOLD)
+                stroke(x, y + 11, x + 4, y + 14, GOLD)
+        # Candidates are last so occupying pieces cannot hide their rings.
+        if self.game.state['phase'] == 'MOVE' and not self.edit and not self.action and not self.throw_until:
+            for dest in self.vm.route_options(self.game):
+                projection = self.preview_route(dest)
+                target_pos = projection['arrival'] if dest == 'back' else dest
+                x, y = marks[target_pos]['center']
+                radius = marks[target_pos]['radius']
+                for angle in (0, 90, 180, 270):
+                    arc(x, y, radius - 2, GREEN, angle + 12, angle + 58, 2)
+                arc(x, y + radius - 4, 1, GREEN, width=2)
+                if self.key_route == dest:
+                    arc(x, y, radius - 5, GOLD)
+                    arc(x, y, radius - 7, GOLD)
         # Layer 11: Floating board FX popups (-damage / +score) and combat/finish bursts
         if action.get('pos') and action.get('type') in ('strike', 'tile', 'score'):
             fx_x, fx_y = self.xy(action['pos'])
             if self._in_board_rect(fx_x, fx_y, 18):
                 drift = 0 if self.reduced else round(progress * 26)
                 if action['type'] == 'strike':
-                    bsz = round(54 * ts)
+                    bsz = 34
                     self.draw_ui_img('fx-combat-clash.png', fx_x - bsz / 2, fx_y - bsz / 2, bsz, bsz)
                     if action.get('damage'):
                         self.text_center(fx_x, fx_y + 34 + drift, f"-{action['damage']}", GREEN if action['side'] == 'player' else RED, big=True)
                 elif action.get('pos') == 'END' and action.get('delta'):
-                    bsz = round(68 * ts)
+                    bsz = 34
                     self.draw_ui_img('fx-finish-settle.png', fx_x - bsz / 2, fx_y - bsz / 2, bsz, bsz)
                     self.text_center(fx_x, fx_y + 34 + drift, f"{action['delta']:+,}점", GOLD, big=True)
                 elif action.get('delta'):
@@ -1510,24 +1436,24 @@ class App:
         if action.get('type') == 'strike' and action['side'] == 'player' and action['after'] == 0:
             sx, sy = self.xy(action['pos'])
             if self._in_board_rect(sx, sy, 22):
-                self.sprite_frame(action['sprite'], 'defeat', sx, sy, 52, progress)
+                self.sprite_frame(action['sprite'], 'defeat', sx, sy - 2, 28, progress)
         if action.get('type') == 'strike' and action.get('defeated'):
             sx, sy = self.xy(action['pos'])
             if self._in_board_rect(sx, sy, 22):
-                self.sprite_frame('pawn', 'defeat', sx, sy, 42, progress)
+                self.sprite_frame('pawn', 'defeat', sx, sy - 2, 28, progress)
         if rect is not None:
             x0, y0, x1, y1 = rect
-            if self.map_overview and 'east' in self.game.board['drawPaths']:
-                self.text(x0 + 30, y1 - 25, '우회길', GREEN, small=True)
-                self.text_right(x1 - 30, y1 - 25, '빠른길', CORAL, small=True)
-            if hover_node and self.game.state['phase'] != 'MOVE':
+            if any(edge['route'] == 'fast' for edge in geometry['edges']):
+                self.text(x0 + 30, y1 - 25, '우회길', detour, small=True)
+                self.text_right(x1 - 30, y1 - 25, '빠른길', fast, small=True)
+            if hover_node:
                 tail = next((entry['pos'] for entry in layers.get('specials', []) if entry['pos'] == hover_node), None)
                 name = self.label_pos(hover_node)
                 if tail:
                     tile = next(entry for entry in layers['specials'] if entry['pos'] == tail)
                     event = next(entry for entry in self.game.data['specialTiles'] if entry['id'] == tile['type'])
                     name += ' · ' + event['name']
-                self.text_center((x0 + x1) / 2, y1 - 25, name, INK, small=True, max_w=484)
+                self.text_center((x0 + x1) / 2, y1 + 15, name, INK, small=True, max_w=484)
         if self.compact:
             return
         self.text(280, 825, f"보드 {len(self.game.board['nodes'])}칸  ·  특수칸 {len(self.game.plan_now()['tiles'])}개", GOLD)
@@ -4012,6 +3938,22 @@ class App:
                             if input_used:
                                 continue
                             self.finish_card_click(force=True)
+                            board_input = (not self.splash and self.inspect_coin is None
+                                           and self.deck_reveal_started is None and not self.action
+                                           and not self.throw_until and not self.play_pane
+                                           and self._in_board_rect(mx, my, 0))
+                            node_id = hit_test(self._board_geom(), mx, my) if board_input else None
+                            if node_id is not None and self.edit:
+                                input_used = True
+                                self.teleport(node_id)
+                                continue
+                            if node_id is not None and state['phase'] == 'MOVE':
+                                candidate = next((dest for dest in self.vm.route_options(self.game)
+                                                  if (self.preview_route(dest)['arrival'] if dest == 'back' else dest) == node_id), None)
+                                if candidate is not None:
+                                    input_used = True
+                                    self.pick_destination(candidate)
+                                    continue
                             hit = next((b for b in self.buttons
                                         if b[0] <= mx <= b[0] + b[2] and b[1] <= my <= b[1] + b[3]), None)
                             if hit:
@@ -4023,11 +3965,6 @@ class App:
                                 if self._in_board_rect(*self.mouse, 0):
                                     input_used = True
                                     self.toggle_map()
-                            elif self.edit and not self.splash:
-                                nearest = min(self.game.board['nodes'], key=lambda n: math.dist(self.xy(n['id']), self.mouse))
-                                if math.dist(self.xy(nearest['id']), self.mouse) <= 24:
-                                    input_used = True
-                                    self.teleport(nearest['id'])
                         except (ValueError, KeyError) as error:
                             self.message = str(error)
                     elif event.type == p.SDL_KEYDOWN and not input_used:

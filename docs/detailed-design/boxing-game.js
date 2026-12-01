@@ -115,11 +115,24 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
   function syncBoard() {
     const r=core.row();
     const kind=core.isGrid()?'grid:'+r.id:r?.boardVariant?'var:'+r.boardVariant:r?.type==='boss'?'expanded':'standard';
-    if(boardKind!==kind){nodes=Object.fromEntries(core.board().nodes.map(n=>[n.id,{...n}]));boardKind=kind;selection='frame:ui';inspectedPos=null;previewChoice=null;}
+    const source=core.board();
+    if(boardKind!==kind||syncBoard.source!==source){nodes=Object.fromEntries(source.nodes.map(n=>[n.id,{...n}]));boardKind=kind;syncBoard.source=source;selection='frame:ui';inspectedPos=null;previewChoice=null;}
+    const boardObject={...source,nodes:Object.values(nodes)},key=JSON.stringify(boardObject);
+    if(syncBoard.key!==key){
+      const geometry=window.YutoBoardLayout.layout(boardObject,[0,0,920,540]);
+      syncBoard.geometry=geometry;syncBoard.key=key;
+    }
+    return syncBoard.geometry;
   }
   function boardPoint(pos) {
-    const id=pos??'0', node=nodes[nodes[id]?.aliasOf||id];
-    return node?[70+node.x*80,70+node.y*80]:[0,0];
+    const [x,y]=(syncBoard.geometry||syncBoard()).nodes[pos??'0'].center;
+    return [x,540-y];
+  }
+  function boardHit(event) {
+    const svg=event.target.closest('svg[data-board-layout]'),matrix=svg?.getScreenCTM();
+    if(!matrix)return null;
+    const p=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
+    return window.YutoBoardLayout.hit_test(syncBoard(),p.x,540-p.y);
   }
   const bounds=()=>{
     const expanded=core.row()?.type==='boss'&&!core.isGrid(), all=Object.values(nodes||{});
@@ -321,110 +334,110 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     return '<span class="box-eyebrow">ACTIVE PIECE</span><h4>이번에 움직일 말</h4><div class="box-active-traits">'+st.deckTraits.map(t=>icons(core.traitById[t.id])).join('')+'</div>'+(active?'<div class="box-active-piece">'+card(active)+'</div>':'<p>진행할 말이 없습니다.</p>')+'<p class="box-muted">던지면 이 말이 바로 이동합니다.<br>보유점수는 완주할 때 확정됩니다.</p><details data-box-detail="pieces"><summary>던지기 전 다른 말 선택</summary><div class="box-roster">'+core.living().map(g=>'<button type="button" data-action="active" data-value="'+g.id+'" aria-pressed="'+(g.id===active?.id)+'"'+(locked()||!['DRAW','REVEAL','SELECT'].includes(st.phase)?' disabled':'')+'>'+card(g)+'</button>').join('')+'</div></details>'+st.pieces.filter(p=>p.dead).map(p=>'<p class="box-dead">말 '+'ABCD'[p.id]+' 사망</p>').join('');
   }
   function board() {
-    const st=s(),active=core.activeGroup(),ctx=pathContext(),xy=boardPoint,walls=core.obstacles(),grid=core.isGrid(),losses=core.lossNodes();
-    const canPickDest=st.phase==='MOVE'&&!turnStream&&!edit&&!!active;
-    const destByPos=new Map();
-    if(canPickDest)for(const o of core.routeOptions(active)){
-      const targetPos=o.path.at(-1)?.pos;
-      if(targetPos)destByPos.set(core.boardPos(targetPos),o);
+    const geometry=syncBoard(),st=s(),active=core.activeGroup(),ctx=pathContext(),xy=boardPoint,walls=core.obstacles(),losses=core.lossNodes();
+    const canPickDest=st.phase==='MOVE'&&!turnStream&&!edit&&!!active,destByPos=new Map();
+    if(canPickDest)for(const option of core.routeOptions(active)){
+      const pos=option.path.at(-1)?.pos;
+      if(pos&&!destByPos.has(pos))destByPos.set(pos,option);
     }
-    let base='',enemy='',units='',threat='',preview='',specials='',dests='';
-    if(grid){
-      const byCoord=new Map(Object.values(nodes).filter(n=>!n.aliasOf&&!walls.has(n.id)&&!['G','END'].includes(n.id)).map(n=>[n.x+','+n.y,n]));
-      for(const n of byCoord.values()){
-        for(const [dx,dy] of [[1,0],[0,1]]){
-          const nb=byCoord.get((n.x+dx)+','+(n.y+dy));
-          if(nb)base+='<line x1="'+xy(n.id)[0]+'" y1="'+xy(n.id)[1]+'" x2="'+xy(nb.id)[0]+'" y2="'+xy(nb.id)[1]+'" class="box-route box-grid-edge"/>';
-        }
+    const colors={outer:'#A3B3C4',fast:'#D8B66A',detour:'#59AFA5'};
+    const line=(a,b,color,width=2,dash='')=>'<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" style="stroke:'+color+';stroke-width:'+width+';stroke-dasharray:'+dash+';fill:none" pointer-events="none"/>';
+    const circle=(x,y,r,color,width=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" style="fill:none;stroke:'+color+';stroke-width:'+width+'" pointer-events="none"/>';
+    const polygon=(x,y,r,count,color,rotation=0)=>'<polygon points="'+Array.from({length:count},(_,i)=>[x+r*Math.cos(rotation+i*Math.PI*2/count),y+r*Math.sin(rotation+i*Math.PI*2/count)].join(',')).join(' ')+'" style="fill:none;stroke:'+color+';stroke-width:2" pointer-events="none"/>';
+    const arc=(x,y,r,start,end,color)=>{
+      const a=start*Math.PI/180,b=end*Math.PI/180;
+      return '<path d="M'+(x+r*Math.cos(a))+' '+(y+r*Math.sin(a))+' A'+r+' '+r+' 0 0 1 '+(x+r*Math.cos(b))+' '+(y+r*Math.sin(b))+'" style="fill:none;stroke:'+color+';stroke-width:2" pointer-events="none"/>';
+    };
+    const hpPlate=(ratio,enemy=false)=>'<g class="box-hp-bar '+(enemy?'is-enemy':'is-ally')+'" pointer-events="none" transform="translate(0,-11)"><rect x="-17" y="-2" width="34" height="5" rx="1" class="box-hp-track"/><rect x="-16" y="-1" width="'+Math.round(32*ratio)+'" height="3" class="box-hp-fill '+(enemy?'is-enemy':ratio<=.3?'is-low':'is-ally')+'"/></g>';
+    let base='<image href="'+esc(new URL('assets/lacquer/ui-board-frame.png',assetBase).href)+'" x="0" y="0" width="920" height="540" preserveAspectRatio="none" pointer-events="none"/>',enemy='',units='',threat='',preview='',specials='',dests='',rings='';
+    const occupied=new Set([...st.guards.map(g=>g.pos),...st.groups.filter(g=>g.pos!=null||g.id===active?.id).map(g=>g.pos??'0')]);
+    for(const edge of geometry.edges){
+      const a=xy(edge.source),b=xy(edge.target),color=colors[edge.route],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+      const dx=(b[0]-a[0])/length,dy=(b[1]-a[1])/length;
+      base+=line(a,b,color,4,edge.route==='detour'?'8 4':'none');
+      if(edge.route==='fast')for(const offset of [-3,3]){
+        const x=(a[0]+b[0])/2+offset*dx,y=(a[1]+b[1])/2+offset*dy;
+        base+=line([x-5*dy,y+5*dx],[x+5*dy,y-5*dx],color);
       }
-      base+='<polyline points="'+['J','G','END'].map(p=>xy(p).join(',')).join(' ')+'" class="box-route"/>';
-    }else{
-      for(const [id,route] of Object.entries(core.board().drawPaths)){
-        const style=['east','west'].includes(id)?' box-route-'+id:'';
-        base+='<polyline points="'+route.map(p=>xy(p).join(',')).join(' ')+'" class="box-route'+style+'"/>';
+      if(edge.source==='END'||edge.target==='END'){
+        const end=xy('END'),other=edge.source==='END'?b:a,l=Math.hypot(end[0]-other[0],end[1]-other[1]);
+        const ux=(end[0]-other[0])/l,uy=(end[1]-other[1])/l,tip=[end[0]-22*ux,end[1]-22*uy];
+        for(const side of [-1,1])base+=line(tip,[tip[0]-6*ux-side*3*uy,tip[1]-6*uy+side*3*ux],'var(--yuto-jade,#b4dfbb)');
       }
     }
-    for(const n of Object.values(nodes).filter(n=>!n.aliasOf)){
-      const [x,y]=xy(n.id);
-      if(walls.has(n.id)){
-        base+='<g class="box-obstacle" aria-label="장애물 · 통과 불가"><title>장애물 · 통과 불가</title><rect x="'+(x-26)+'" y="'+(y-26)+'" width="52" height="52" rx="6"/><path d="M'+(x-14)+' '+(y-14)+'L'+(x+14)+' '+(y+14)+'M'+(x+14)+' '+(y-14)+'L'+(x-14)+' '+(y+14)+'"/></g>';
-        continue;
+    for(const [id,marker] of Object.entries(geometry.nodes)){
+      const [x,y]=xy(id),r=marker.radius,k=marker.kind,color=k==='start'?'var(--yuto-jade,#b4dfbb)':['gate','finish','special'].includes(k)?'var(--gold)':colors.outer;
+      const info=labelPos(id)+' · '+spaceInfo(id)+(marker.branch?' · 갈림길':''),blocked=walls.has(id);
+      const tile=blocked?'blocked':k==='gate'?'gate':k==='finish'?'finish':id==='C'?'center':k==='special'||k==='start'?'special':k==='extra'?(marker.routes.includes('fast')?'shortcut':'favored'):'normal';
+      base+='<g class="box-map-space '+(inspectedPos===id?'inspected':'')+'" role="button" tabindex="'+(compact()?-1:0)+'" data-action="inspect-space" data-value="'+esc(id)+'" data-edit-kind="node" data-edit-id="'+esc(id)+'" aria-label="'+esc(info)+'"><title>'+esc(info)+'</title><circle cx="'+x+'" cy="'+y+'" r="'+r+'" style="fill:transparent;stroke:none"/><image href="'+esc(new URL('assets/lacquer/tile-'+tile+'-v2.png',assetBase).href)+'" x="'+(x-14)+'" y="'+(y-14)+'" width="28" height="28" pointer-events="none"/>'+circle(x,y,r-1,color,2);
+      if(k==='start')base+=line([x-6,y+3],[x-6,y-10],'var(--yuto-jade,#b4dfbb)')+polygon(x-1,y-6,5,3,'var(--yuto-jade,#b4dfbb)');
+      else if(k==='gate')base+='<path d="M'+(x-7)+' '+(y+2)+'v-13h14v13m-11 0v-9h8v9" style="fill:none;stroke:var(--gold);stroke-width:2" pointer-events="none"/>'+circle(x,y,r-4,color);
+      else if(k==='finish')base+=circle(x,y,r-5,color)+line([x-7,y-3],[x-2,y+1],'var(--yuto-jade,#b4dfbb)')+line([x-2,y+1],[x+7,y-8],'var(--yuto-jade,#b4dfbb)');
+      else if(k==='special')base+=polygon(x,y-3,10,4,'var(--gold)',Math.PI/2);
+      else if(k==='extra')base+=polygon(x,y,r-4,6,marker.routes.includes('fast')?colors.fast:colors.detour);
+      if(marker.branch)base+=circle(x,y,r-4,'var(--gold)')+line([x,y-7],[x,y-11],'var(--gold)')+line([x,y-11],[x-4,y-14],'var(--gold)')+line([x,y-11],[x+4,y-14],'var(--gold)');
+      if(occupied.has(id)){
+        rings+=circle(x,y,r-1,color,2);
+        if(marker.branch)rings+=circle(x,y,r-4,'var(--gold)')+line([x,y-7],[x,y-11],'var(--gold)')+line([x,y-11],[x-4,y-14],'var(--gold)')+line([x,y-11],[x+4,y-14],'var(--gold)');
       }
-      const info=labelPos(n.id)+' · '+spaceInfo(n.id);
-      const nodeLabel=n.id==='G'?'완주 관문':n.id==='0'?(grid?'출발':'출발 0 · 귀환 J'):n.id==='J'?'귀환':n.id==='END'?'완주':n.id;
-      base+='<g class="box-map-space '+(inspectedPos===n.id?'inspected':'')+'" role="button" tabindex="'+(compact()?-1:0)+'" data-action="inspect-space" data-value="'+esc(n.id)+'" aria-label="'+esc(info)+'"><title>'+esc(info)+'</title><circle data-edit-kind="node" data-edit-id="'+esc(n.id)+'" cx="'+x+'" cy="'+y+'" r="'+(n.tag?17:11)+'" class="box-node"/><g transform="translate('+x+','+y+')" pointer-events="none">'+boardSprite('node','idle',n.tag?35:25)+'</g><text x="'+x+'" y="'+(y+30)+'" class="box-node-label">'+esc(nodeLabel)+'</text></g>';
-      if(losses.includes(n.id)){
-        base+='<text class="box-loss-marker" x="'+(x+14)+'" y="'+(y-7)+'">'+esc(D.normalTiles.loss)+'</text>';
-      }
-      const dest=destByPos.get(n.id);
+      base+='<text x="'+x+'" y="'+(k==='normal'?y+3:y+11)+'" class="box-node-id" style="font:10px monospace;text-anchor:middle;fill:var(--yuto-ink,#f4e7ca);pointer-events:none">'+esc(id)+'</text>';
+      if(losses.includes(id))base+=line([x+5,y-7],[x+12,y-7],'var(--red)');
+      if(blocked)base+=line([x-10,y-10],[x+10,y+10],'var(--red)',3)+line([x-10,y+10],[x+10,y-10],'var(--red)',3);
+      base+='</g>';
+      const dest=destByPos.get(id);
       if(dest){
         const key=st.pending.hand.id+':'+dest.id,selected=previewChoice?.key===key;
-        dests+='<g class="box-dest'+(selected?' is-selected':'')+'" role="button" tabindex="0" data-action="pick-dest" data-value="'+esc(dest.id)+'" data-preview-group="'+active.id+'" data-preview-key="'+esc(key)+'" aria-label="'+esc(labelPos(n.id)+' · '+dest.path.length+'칸 이동 후보')+'"><title>'+esc(labelPos(n.id)+' ('+dest.path.length+'칸) · 클릭해 경로 확인/이동')+'</title><circle cx="'+x+'" cy="'+y+'" r="23"/></g>';
+        dests+='<g class="box-dest'+(selected?' is-selected':'')+'" role="button" tabindex="0" data-action="pick-dest" data-value="'+esc(dest.id)+'" data-board-pos="'+esc(id)+'" data-preview-group="'+active.id+'" data-preview-key="'+esc(key)+'" aria-label="'+esc(labelPos(id)+' · '+dest.path.length+'칸 이동 후보')+'"><title>'+esc(labelPos(id)+' ('+dest.path.length+'칸) · 클릭해 경로 확인/이동')+'</title><circle cx="'+x+'" cy="'+y+'" r="'+r+'" style="fill:transparent;stroke:none"/>';
+        for(const angle of [0,90,180,270])dests+=arc(x,y,r-2,angle+12,angle+58,'var(--yuto-jade,#b4dfbb)');
+        dests+=circle(x,y-r+4,1,'var(--yuto-jade,#b4dfbb)',2);
+        if(selected)dests+=circle(x,y,r-5,'var(--gold)')+circle(x,y,r-7,'var(--gold)');
+        dests+='</g>';
       }
     }
-    const [sx,sy]=xy('0');
-    for(const tile of core.currentPlan()?.tiles||[]){const [x,y]=xy(tile.pos),t=D.specialTiles.find(t=>t.id===tile.type);specials+='<g transform="translate('+x+','+y+')" class="box-special" role="button" tabindex="'+(compact()?-1:0)+'" data-action="inspect-space" data-value="'+tile.pos+'" aria-label="'+esc(labelPos(tile.pos)+' · '+t.name+' · '+t.effect)+'" data-edit-kind="tile" data-edit-id="'+tile.pos+'"><title>'+esc(t.name+' · '+t.effect)+'</title>'+boardSprite(tile.type,activeFx?.type==='tile'&&activeFx.pos===tile.pos?'activate':'idle',45)+'</g>';}
+    for(const tile of core.currentPlan()?.tiles||[]){
+      const [x,y]=xy(tile.pos),t=D.specialTiles.find(t=>t.id===tile.type);
+      specials+='<g transform="translate('+x+','+y+')" class="box-special" role="button" tabindex="'+(compact()?-1:0)+'" data-action="inspect-space" data-value="'+esc(tile.pos)+'" aria-label="'+esc(labelPos(tile.pos)+' · '+t.name+' · '+t.effect)+'" data-edit-kind="tile" data-edit-id="'+esc(tile.pos)+'"><title>'+esc(t.name+' · '+t.effect)+'</title>'+polygon(0,0,13,4,'var(--gold)',Math.PI/2)+boardSprite(tile.type,activeFx?.type==='tile'&&activeFx.pos===tile.pos?'activate':'idle',22)+'</g>';
+    }
     for(const g of st.guards){
       const finalHit=activeFx?.type==='strike'&&activeFx.side==='player'&&activeFx.id===g.id&&activeFx.after===0;
       if(g.hp===0&&!edit&&!finalHit)continue;
-      const enemyStepping=activeFx?.type==='step'&&activeFx.enemy&&activeFx.id===g.id;
-      const [x,y]=enemyStepping?xy(activeFx.origin):xy(g.pos);if(g.hp>0)threat+='<circle cx="'+x+'" cy="'+y+'" r="27" class="box-danger"/>';
-      const gMax=Math.max(1,core.stats(g).maxHp),gRatio=Math.max(0,Math.min(1,g.hp/gMax));
-      const gPlate='<g class="box-hp-bar is-enemy" pointer-events="none" transform="translate(0,-32)">'+
-        '<rect x="-17" y="-3" width="34" height="5" rx="1" class="box-hp-track"/>'+
-        '<rect x="-17" y="-3" width="'+Math.round(34*gRatio)+'" height="5" rx="1" class="box-hp-fill is-enemy"/>'+
-        '</g>';
-      enemy+='<g transform="translate('+x+','+y+')" data-edit-kind="boss" data-edit-id="'+g.id+'" role="button" tabindex="'+(compact()?-1:0)+'" data-action="inspect-space" data-value="'+g.pos+'" aria-label="'+esc(g.name+' · '+spaceInfo(g.pos))+'" class="box-guard '+(g.hp===0&&!finalHit?'fallen':'')+'"><title>'+esc(g.name)+' · HP '+num(g.hp)+'/'+num(gMax)+' · 공 '+num(core.stats(g).attack)+' · '+esc(gimmickText(g))+'</title><rect x="-18" y="-18" width="36" height="36" rx="3"/><text y="5">'+(g.role==='gate'?'門':'鬼')+'</text>'+boardSprite(g.kind,finalHit?'defeat':enemyStepping?moveClip(g.kind):activeFx?.type==='strike'&&activeFx.pos===g.pos?(activeFx.side==='player'?'hit':'attack'):'idle',56)+gPlate+'</g>';
+      const stepping=activeFx?.type==='step'&&activeFx.enemy&&activeFx.id===g.id,[x,y]=xy(stepping?activeFx.origin:g.pos);
+      if(g.hp>0)threat+=circle(x,y,geometry.nodes[g.pos].radius-3,'var(--red)',2);
+      const maximum=Math.max(1,core.stats(g).maxHp),ratio=Math.max(0,Math.min(1,g.hp/maximum));
+      enemy+='<g transform="translate('+x+','+y+')" data-edit-kind="boss" data-edit-id="'+g.id+'" role="button" tabindex="'+(compact()?-1:0)+'" data-action="inspect-space" data-value="'+esc(g.pos)+'" aria-label="'+esc(g.name+' · '+spaceInfo(g.pos))+'" class="box-guard '+(g.hp===0&&!finalHit?'fallen':'')+'"><title>'+esc(g.name)+' · HP '+num(g.hp)+'/'+num(maximum)+' · 공 '+num(core.stats(g).attack)+' · '+esc(gimmickText(g))+'</title>'+boardSprite(g.kind,finalHit?'defeat':stepping?moveClip(g.kind):activeFx?.type==='strike'&&activeFx.pos===g.pos?(activeFx.side==='player'?'hit':'attack'):'idle',28)+hpPlate(ratio,true)+'</g>';
     }
-    // Shared physical squares use one marker; the active group owns its interaction.
+    // Display ids stay separate; waiting pieces remain in the external roster.
     const markers=new Map();
     for(const g of st.groups.filter(g=>g.pos!=='END'||activeFx?.type==='step'&&!activeFx.enemy&&activeFx.id===g.id)){
-      const moving=activeFx?.type==='step'&&!activeFx.enemy&&activeFx.id===g.id;
-      const pos=moving?activeFx.origin:g.pos;
-      const waiting=!moving&&pos==null&&g.id!==active?.id,key=moving?'move-'+g.id:waiting?'wait-'+g.id:core.boardPos(pos||'0');
-      const entry=markers.get(key);
+      const moving=activeFx?.type==='step'&&!activeFx.enemy&&activeFx.id===g.id,pos=moving?activeFx.origin:g.pos;
+      if(!moving&&pos==null&&g.id!==active?.id)continue;
+      const key=moving?'move-'+g.id:pos??'0',entry=markers.get(key);
       if(entry){entry.groups.push(g);if(g.id===active?.id)entry.g=g;}
-      else markers.set(key,{g,groups:[g],point:waiting?[sx-170+g.ids[0]*42,sy+82]:xy(pos)});
+      else markers.set(key,{g,groups:[g],point:xy(pos)});
     }
     if(activeFx?.type==='strike'&&activeFx.side==='enemy'&&activeFx.defeated?.length){
-      const [x,y]=xy(activeFx.pos);
-      units+='<g transform="translate('+x+','+y+')">'+boardSprite('pawn','defeat',49)+'</g>';
+      const [x,y]=xy(activeFx.pos);units+='<g transform="translate('+x+','+y+')">'+boardSprite('pawn','defeat',28)+'</g>';
     }
     for(const {g,groups,point:[x,y]} of markers.values()){
-      const shape=D.presentation.pieceIcons[core.carrier(g)],description=groups.map(unit=>'말 '+core.name(unit)+' · '+labelPos(unit.pos)).join(' / ');
-      const label=core.name(g)+(groups.length>1?'+'+(groups.length-1):'');
-      const pHp=g.ids.reduce((n,id)=>n+st.pieces[id].hp,0),pMax=Math.max(1,g.ids.reduce((n,id)=>n+core.stats(st.pieces[id]).maxHp,0));
-      const pRatio=Math.max(0,Math.min(1,pHp/pMax)),lowHp=pRatio<=0.3;
-      const pPlate='<g class="box-hp-bar is-ally'+(g.id===active?.id?' is-active':'')+'" pointer-events="none" transform="translate(0,-30)">'+
-        '<rect x="-17" y="-3" width="34" height="5" rx="1" class="box-hp-track"/>'+
-        '<rect x="-17" y="-3" width="'+Math.round(34*pRatio)+'" height="5" rx="1" class="box-hp-fill '+(lowHp?'is-low':'is-ally')+'"/>'+
-        '</g>';
-      units+='<g transform="translate('+x+','+y+')" class="box-piece '+(g.id===active?.id?'active':'')+'" role="button" tabindex="'+(compact()?-1:0)+'" data-action="active" data-value="'+g.id+'" data-edit-kind="unit" data-edit-id="'+core.carrier(g)+'" aria-label="'+esc(description)+'"><title>'+esc(description)+' · HP '+num(pHp)+'/'+num(pMax)+' · 보유 '+num(core.weight(g))+'</title><circle r="20"/>'+boardSprite('pawn',activeFx?.type==='step'&&activeFx.id===g.id&&!activeFx.enemy?moveClip('pawn'):activeFx?.type==='strike'&&core.samePos(activeFx.pos,g.pos)?(activeFx.side==='player'?'attack':'hit'):'idle',49)+'<text y="23">'+esc(label)+'</text>'+pPlate+'</g>';
+      const description=groups.map(unit=>'말 '+core.name(unit)+' · '+labelPos(unit.pos)).join(' / '),label=groups.flatMap(unit=>unit.ids.map(id=>'ABCD'[id])).join('');
+      const hp=g.ids.reduce((n,id)=>n+st.pieces[id].hp,0),maximum=Math.max(1,g.ids.reduce((n,id)=>n+core.stats(st.pieces[id]).maxHp,0));
+      units+='<g transform="translate('+x+','+y+')" class="box-piece '+(g.id===active?.id?'active':'')+'" role="button" tabindex="'+(compact()?-1:0)+'" data-action="active" data-value="'+g.id+'" data-board-pos="'+esc(g.pos??'0')+'" data-edit-kind="unit" data-edit-id="'+core.carrier(g)+'" aria-label="'+esc(description)+'"><title>'+esc(description)+' · HP '+num(hp)+'/'+num(maximum)+' · 보유 '+num(core.weight(g))+'</title><circle r="14"/>'+boardSprite('pawn',activeFx?.type==='step'&&activeFx.id===g.id&&!activeFx.enemy?moveClip('pawn'):activeFx?.type==='strike'&&core.samePos(activeFx.pos,g.pos)?(activeFx.side==='player'?'attack':'hit'):'idle',28)+'<text y="11" style="font-size:10px">'+esc(label)+'</text>'+hpPlate(Math.max(0,Math.min(1,hp/maximum)))+'</g>';
     }
-    // A single hovered/explicitly requested candidate gets one path and one terminal arrow.
-    const r=!turnStream&&ctx?.row;
-    if(r&&!r.skipped&&r.path.length){
-      const points=[xy(r.origin||'0'),...r.path.map(step=>xy(step.pos||'0'))];
+    const route=!turnStream&&ctx?.row;
+    if(route&&!route.skipped&&route.path.length){
+      const ids=[route.origin??'0',...route.path.map(step=>step.pos??'0')];
+      const points=window.YutoBoardLayout.path_points(geometry,ids).map(([x,y])=>[x,540-y]);
       const first=points[0],second=points[1],last=points.at(-1),previous=points.at(-2);
       const startLength=Math.hypot(second[0]-first[0],second[1]-first[1]),endLength=Math.hypot(last[0]-previous[0],last[1]-previous[1]);
       if(startLength>0&&endLength>0){
-        points[0]=[first[0]+(second[0]-first[0])*22/startLength,first[1]+(second[1]-first[1])*22/startLength];
-        points[points.length-1]=[last[0]-(last[0]-previous[0])*24/endLength,last[1]-(last[1]-previous[1])*24/endLength];
-        preview='<polyline points="'+points.map(point=>point.join(',')).join(' ')+'" class="box-hover-route" marker-end="url(#boxArrow)"/>';
+        const startRadius=geometry.nodes[ids[0]].radius,endRadius=geometry.nodes[ids.at(-1)].radius;
+        points[0]=[first[0]+(second[0]-first[0])*startRadius/startLength,first[1]+(second[1]-first[1])*startRadius/startLength];
+        points[points.length-1]=[last[0]-(last[0]-previous[0])*endRadius/endLength,last[1]-(last[1]-previous[1])*endRadius/endLength];
+        preview='<polyline points="'+points.map(point=>point.join(',')).join(' ')+'" class="box-hover-route" style="stroke-width:2;stroke-dasharray:4 5" marker-end="url(#boxArrow)"/>';
       }
     }
-    const fullW=Math.ceil(bounds().x*80+90),fullH=Math.ceil(bounds().y*80+90);
-    let viewBox='0 0 '+fullW+' '+fullH;
-    if(compact()&&!edit&&!mapOverview){
-      const focusPos=activeFx?.type==='step'&&!activeFx.enemy?activeFx.pos:active?.pos??'0';
-      const [fx,fy]=xy(focusPos);
-      const vw=Math.min(fullW,390),vh=Math.min(fullH,370);
-      const vx=Math.max(0,Math.min(fullW-vw,Math.round(fx-vw/2)));
-      const vy=Math.max(0,Math.min(fullH-vh,Math.round(fy-vh/2)));
-      viewBox=vx+' '+vy+' '+vw+' '+vh;
-    }
     const layer=(id,body)=>'<g data-layer="'+id+'"'+(!layers[id]?' style="display:none"':'')+'>'+body+'</g>';
-    return '<svg viewBox="'+viewBox+'" role="group" aria-label="경로 미리보기 보드. 칸을 선택해 효과 확인. 기물이 현재 칸을 덮으며, 선택지 미리보기의 화살촉은 최종 도착점에만 표시합니다."><defs><marker id="boxArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="m0 0 10 5-10 5Z" fill="var(--blue)"/></marker></defs><g data-layer="board">'+base+'</g>'+layer('specials',specials)+layer('threat',threat)+'<g class="box-move-overlay">'+preview+'</g>'+layer('guardians',enemy)+layer('pieces',units)+'<g class="box-dest-layer">'+dests+'</g>'+layer('frame','<path d="M15 48V15H48 M492 15H525V48 M525 662V695H492 M48 695H15V662" class="box-frame-line"/><text x="270" y="30" class="box-frame-title">출발 · 귀환 · 완주</text>')+'</svg>';
+    return '<svg data-board-layout="true" viewBox="0 0 920 540" role="group" aria-label="경로 미리보기 보드. 칸을 선택해 효과 확인. 최종 도착점에 화살촉을 표시합니다."><defs><marker id="boxArrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="m0 0 10 5-10 5Z" fill="var(--blue)"/></marker></defs><g data-layer="board">'+base+'</g>'+layer('specials',specials)+layer('threat',threat)+'<g class="box-move-overlay" pointer-events="none">'+preview+'</g>'+layer('guardians',enemy)+layer('pieces',units)+'<g pointer-events="none">'+rings+'</g><g class="box-dest-layer">'+dests+'</g>'+layer('frame','<path d="M15 48V15H48 M872 15H905V48 M905 492V525H872 M48 525H15V492" class="box-frame-line"/><text x="460" y="25" class="box-frame-title">외곽길 · 빠른길 ║ · 우회길 ┄</text>')+'</svg>';
   }
   function gimmickText(g){return [({supportResonance:'단독 선공 ×0.6 / 업기 선공 ×1.25',gateArmor:'받는 피해 ×0.75 / 절반 HP 반격 ×1.5',lastStand:'HP 절반 이하 반격 ×1.5',chipShield:'선공 피해 10 경감',heavyStrike:'강한 공격 계수'}[g.gimmick]||''),({lastStand:'픽: 절반 이하 반격 강화',loneHunter:'픽: 단독 말 상대 반격 ×1.25',calm:'픽: HP·공격 완화'}[g.pickGimmick]||'')].filter(Boolean).join(' / ');}
   function intel() {
@@ -1826,11 +1839,16 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     const next=i&&D.stickUpgrade.levels.find(l=>l.level===i.level+1);el.textContent=next?'다음 강화 '+core.price(next.cost)+'냥 / 성공 '+(next.success*100).toFixed(0)+'% / 실패 '+(next.onFail==='keep'?'유지':'하락'):'최대 단계입니다.';
   }
   root.addEventListener('click',event=>{
+    const svg=event.target.closest('svg[data-board-layout]');
+    const nodeId=svg&&event.detail!==0?boardHit(event):null;
+    if(svg&&event.detail!==0&&nodeId===null)return;
     const object=event.target.closest('[data-edit-kind]');if(edit&&object){selection=object.dataset.editKind+':'+object.dataset.editId;render();return;}
-    const target=event.target.closest('[data-action]');
-    if(compact()&&event.target.closest('.yuto-main-board .box-map-viewport')&&
-       (!target||!['pick-dest','active'].includes(target.dataset.action)||s().phase!=='MOVE')&&!locked()){
-      mapOverview=!mapOverview;render();return;
+    let target=event.target.closest('[data-action]');
+    if(svg&&event.detail!==0){
+      const candidates=[...svg.querySelectorAll('.box-dest[data-board-pos]')];
+      const destination=!locked()&&s().phase==='MOVE'?candidates.find(el=>el.dataset.boardPos===nodeId):null;
+      const piece=target?.dataset.action==='active'&&target.dataset.boardPos===nodeId?target:null;
+      target=destination||piece||[...svg.querySelectorAll('[data-action="inspect-space"]')].find(el=>el.dataset.value===nodeId);
     }
     if(!target||target.disabled)return;const action=target.dataset.action,value=target.dataset.value;
     if(action!=='card')lastHandClick=null;
@@ -1999,8 +2017,11 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     if(s().phase==='DRAW'&&['quickstart','start-real','practice','practice-scene','start','swap','scenario'].includes(action))root.querySelector('[data-action="draw-hand"]')?.focus();
   });
   root.addEventListener('pointerover',event=>{
-    if(compact()||event.pointerType==='touch')return;
+    if(event.pointerType==='touch')return;
     const el=event.target.closest('[data-preview-key]');
+    if(el?.closest('svg[data-board-layout]')){
+      if(boardHit(event)!==el.dataset.boardPos)return;
+    }else if(compact())return;
     if(el?.dataset.previewKey&&!el.disabled)showPathPreview(+el.dataset.previewGroup,el.dataset.previewKey);
   });
   root.addEventListener('pointerout',event=>{
@@ -2125,27 +2146,42 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
   });
   root.addEventListener('pointerdown',event=>{
     if(!edit||event.button!==0||turnStream)return;const target=event.target.closest('[data-edit-kind]');if(!target)return;
+    if(target.closest('svg[data-board-layout]')&&boardHit(event)===null)return;
     event.preventDefault();
     const kind=target.dataset.editKind,id=target.dataset.editId;
     try{if(kind!=='unit')syncDraft();}
     catch(error){message=error.message;render();return;}
     selection=kind+':'+id;drag={kind,id,pointer:event.pointerId,moved:false};
+    if(kind==='node'){
+      const svg=target.closest('svg[data-board-layout]'),matrix=svg?.getScreenCTM();if(!matrix){drag=null;return;}
+      const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
+      const anchors=Object.values(nodes).filter(n=>n.id!=='0'&&!n.aliasOf&&!/^[ew]\d+$/.test(n.id));
+      let distance=0,scale=1;
+      for(const a of anchors)for(const b of anchors){
+        const logical=Math.hypot(b.x-a.x,b.y-a.y);
+        if(logical>distance){const ap=boardPoint(a.id),bp=boardPoint(b.id);distance=logical;scale=Math.hypot(bp[0]-ap[0],bp[1]-ap[1])/logical;}
+      }
+      drag.start={point,node:{...nodes[id]},scale};
+    }
     root.setPointerCapture(event.pointerId);
   });
   root.addEventListener('pointermove',event=>{
-    if(!drag||event.pointerId!==drag.pointer)return;const svg=root.querySelector('.box-board svg'),matrix=svg?.getScreenCTM();if(!matrix)return;
-    const p=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse()),x=Math.max(0,Math.min(bounds().x,(p.x-70)/80)),y=Math.max(0,Math.min(bounds().y,(p.y-70)/80));
+    if(!drag||event.pointerId!==drag.pointer)return;const svg=root.querySelector('svg[data-board-layout]'),matrix=svg?.getScreenCTM();if(!matrix)return;
+    const p=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
     try{
       if(drag.kind==='node'){
+        const start=drag.start;
+        const x=Math.max(0,Math.min(bounds().x,start.node.x+(p.x-start.point.x)/start.scale));
+        const y=Math.max(0,Math.min(bounds().y,start.node.y+(p.y-start.point.y)/start.scale));
         const next={x:Math.round(x*100)/100,y:Math.round(y*100)/100};
+        window.YutoBoardLayout.layout({...core.board(),nodes:Object.values(nodes).map(n=>n.id===drag.id?{...n,...next}:n)},[0,0,920,540]);
         storeNode(drag.id,next.x,next.y);Object.assign(nodes[drag.id],next);
       }else{
-        let nearest=Object.values(nodes).filter(n=>n.id!=='END'&&!n.aliasOf&&
-          (drag.kind==='unit'||portablePosition(n.id,drag.kind))).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]?.id;
-        if(!nearest)return;
+        const nearest=window.YutoBoardLayout.hit_test(syncBoard(),p.x,540-p.y);
+        if(nearest===null||nearest==='END'||(drag.kind!=='unit'&&!portablePosition(nearest,drag.kind)))return;
         if(drag.kind==='unit'){
           const g=s().groups.find(g=>g.ids.includes(+drag.id));
-          if(g)warp(g,nearest==='0'&&g.pos!=null?'J':nearest);
+          if(g)warp(g,nearest);
         }else if(drag.kind==='tile'){
           const tiles=core.currentPlan().tiles,tile=tiles.find(t=>t.pos===drag.id);
           if(!tile||tiles.some(t=>t!==tile&&t.pos===nearest))return;
