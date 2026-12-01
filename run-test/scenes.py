@@ -61,6 +61,7 @@ def load_scene(game: Game, key='stack', seed=None):
     if key == 'finish':
         game.place(g, 'J'); gate = next(b for b in s['guards'] if b['role'] == 'gate')
         game.grow(s['pieces'][0], max(s['target'] + game.config['overflowStep'], math.ceil(game.stats(gate)['maxHp'] / (game.config['pieceAttackWeightCoeff'] * game.config['gateDamageX'])) * 2))
+        s['score'] = max(0, s['target'] - 100)
     if key == 'failure':
         s['tosses'] = 1
         s['guards'] = [guard for guard in s['guards'] if guard['role'] != 'monster']

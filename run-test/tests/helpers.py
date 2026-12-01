@@ -13,4 +13,5 @@ def ready(game, hand='do'):
     ordered = sorted(game.state['hand'], key=lambda uid: not game.sticks[game.item(uid)['type']].get('marked', False))
     for uid in ordered[:4]: game.select(uid)
     game.toss(hand)
+    game.confirm_toss()
     return game
