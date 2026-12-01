@@ -1,0 +1,51 @@
+﻿# 윷토체스 아트 명세 v2 — 하나로 통일한 2D 픽셀 아트 (2026-12-01)
+
+목표: 3라운드 루프가 **제대로 된 2D 픽셀 게임**처럼 보이게 한다. 번쩍이는 도박 사이트 느낌(네온, 과한 불꽃, 금색 남발, 그라데이션)을 없앤다.
+담당: 리소스·이펙트 생성은 Codex(`gpt-6.1-sol`, 추론 high)가 `imagegen` 스킬과 `sprite-animation-routing` 스킬로 만든다. Claude는 명세와 점검만 한다.
+
+## 1. 고정 규칙 (모든 리소스 공통)
+
+- **스타일 기준**: `run-test/assets/yut-card-back.png`(청록 바탕, 금색 매듭, 주황 윷가락). 모든 리소스는 이 그림과 같은 게임에서 나온 것처럼 보여야 한다.
+- **픽셀 배율**: 화면 1280×900에서 원본 1픽셀 = 화면 **3픽셀**. 원본 해상도는 이 표의 크기이며, 게임은 보간 없이(nearest) 3배로 그린다. 원본에 반투명 가장자리·중간색·안티에일리어싱 금지.
+- **팔레트**: 16색 고정(`docs/detailed-design/assets/pixel-v2/palette.json`, 아래 값). 이 밖의 색 금지.
+  - 어둠: `#0E101A` `#181E2E` `#22304A`
+  - 청록: `#014346` `#02464A` `#215950` `#447058`
+  - 민트·크림: `#82BB9D` `#ABE2B9` `#F6EEDC`
+  - 금·주황: `#7A5A2A` `#CFA24C` `#FDC749` `#E85C34`
+  - 강조: `#962828` `#787F96`
+- **외곽선**: 캐릭터·아이콘은 1픽셀 `#0E101A` 외곽선. 틀·패널은 외곽선 없이 2톤 경계.
+- **광원**: 왼쪽 위. 밝은 면 1단, 그림자 1단만. 디더링 금지.
+- **글자 없음**: 리소스에 글자·숫자를 넣지 않는다(게임이 TTF로 쓴다).
+
+## 2. 리소스 목록 (원본 픽셀 크기)
+
+| 분류 | 파일 | 원본 크기 | 비고 |
+|---|---|---|---|
+| 배경 | `bg-play.png`, `bg-menu.png` | 427×300 | 낮은 대비 무늬, 중앙은 비움 |
+| 윷판 | `board-cell.png`, `board-cell-wall.png`, `board-cell-corner.png`, `board-cell-center.png`, `board-cell-start.png` | 16×16 | 6×6 격자 칸 |
+| 윷판 길 | `path-h.png`, `path-v.png`, `path-diag.png` | 16×16 | 칸 사이 길 조각 |
+| 특수칸 아이콘 | `special-treasure.png`, `special-trap.png`, `special-bonus.png`, `special-gate.png` | 12×12 | 칸 위에 얹음 |
+| 말 | `piece-a..d.png` | 16×16 ×4프레임(대기) | 4색: 금·민트·청록·주황 |
+| 적 | `enemy-scout.png`, `enemy-elite.png`, `enemy-boss.png`, `enemy-gatekeeper.png` | 24×24 ×4프레임(대기) | 도깨비·호랑이·저승사자 모티프 |
+| 윷가락 | `stick-front.png`, `stick-back.png`, `stick-marked.png` | 8×32 | 던지기 화면용 |
+| 손패 카드 | `card-face.png`, `card-back.png`(기준 그림을 원본 크기로 정리) | 32×48 | 9분할 모서리 6px |
+| 패널·틀 | `panel.png`, `panel-dark.png`, `frame-round.png`, `frame-risk.png`, `frame-shop.png` | 48×48 | 9분할 모서리 8px, 안쪽 단색 |
+| 버튼 | `btn.png`, `btn-hot.png`, `btn-disabled.png`, `btn-primary.png` | 48×16 | 9분할 모서리 4px |
+| 점수 상자 | `score-yut.png`(윷 배율), `score-cell.png`(칸 결과) | 48×24 | 9분할, 차분한 색 |
+| 멍석 트레이 | `tray.png` | 96×48 | 정면, 9분할 모서리 8px |
+| 이펙트 | `fx-hit.png`(6프레임), `fx-coin.png`(6), `fx-sparkle.png`(6), `fx-dust.png`(6), `fx-score-pop.png`(6) | 32×32/프레임 | 가로 시트, 루프 아님 |
+| 아이콘 | `icon-lock.png`, `icon-coin.png`, `icon-reroll.png`, `icon-target.png` | 12×12 | |
+
+## 3. 제작 절차 (Codex)
+
+1. `imagegen`으로 기준 그림을 참고해 크게 생성한다.
+2. 픽셀 격자·팔레트 정리: `run-test/pixelize.py`(또는 환경에 있으면 PixelOE)로 표의 원본 크기와 16색 팔레트에 맞춘다. 생성 설정과 변환 값(격자, 팔레트)을 `docs/detailed-design/assets/pixel-v2/manifest.json`에 리소스마다 기록한다.
+3. 애니메이션은 `sprite-animation-routing` 절차를 따른다: 프레임마다 셀 경계·발 위치·투명 가장자리 검사, 마지막→첫 프레임 연결 확인.
+4. 검수 시트: 모든 리소스를 3배 nearest로 확대해 한 장에 모은 `docs/art-review/pixel-v2-sheet.png`를 만든다.
+
+## 4. 검수 기준 (Claude 점검)
+
+- 팔레트 밖 색 0, 반투명 픽셀 0(완전 투명/불투명만).
+- 잔선·노이즈·기울어짐 없음. 9분할 리소스는 모서리 크기가 명세와 같다.
+- 같은 화면에 놓았을 때 픽셀 크기가 모두 같다(3배).
+- 게임 스크린샷에서: 정보가 한눈에 읽히고, 도박 사이트 같은 번쩍임이 없다.
