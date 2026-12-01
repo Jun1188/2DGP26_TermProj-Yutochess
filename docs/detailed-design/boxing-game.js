@@ -37,8 +37,6 @@
   const developerKey='developer';
   const locked=()=>edit||drawing||!!throwing||!!turnStream||!!loading;
   let developerOpen=false,playPane='',playIndex=0,playContext='',selectedEffect=null,wagerIndex=0,notice=null,noticeTimer,mapOverview=true,deckReveal=false,freshDrawUids=new Set(),freshDrawTimer=null,battleView=null;
-  const seenActs=new Set([1]);
-  let shopReceipts=new WeakMap();
   const compact=()=>!edit&&!s().practice&&!developerOpen;
   const alerts=()=>D.presentation.alerts||{};
   function pane(next=''){
@@ -93,51 +91,6 @@
       Array.from({length:spec.frames},(_,i)=>i*cell+' '+spec.row*cell+' '+cell+' '+cell).join(';')+'"/>':'';
     return '<svg class="yuto-board-sprite" data-sprite-idle="'+!!idle+'" data-sprite-frames="'+spec.frames+'" data-sprite-row="'+spec.row+'" x="'+(-size/2)+'" y="'+(-size/2)+'" width="'+size+'" height="'+size+'" viewBox="0 '+spec.row*cell+' '+cell+' '+cell+'" aria-hidden="true"><image href="'+esc(new URL(object.file,assetBase).href)+'" width="'+columns*cell+'" height="'+Object.keys(object.clips).length*cell+'"/>'+idle+'</svg>';
   }
-  const lacquerArt=new Map();
-  let lacquerLoad;
-  function loadLacquerArt(){
-    if(lacquerLoad)return lacquerLoad;
-    const files=['pieces-disc-v2.png','fx-piece-hover.png','fx-piece-selected.png','tile-candidate-ring-v2.png','fx-dest-ring.png',
-      ...['goblin','tiger','reaper'].flatMap(kind=>['enemy-'+kind+'-idle.png','enemy-'+kind+'-portrait.png']),
-      ...['outer','fast','detour'].map(route=>'route-'+route+'-segments.png'),
-      ...['normal','corner','blocked','bridge','shortcut','special','event','center','gate','finish','hazard','favored','start','extra','branch'].map(kind=>'tile-'+kind+'-v2.png'),
-      ...['blue','red'].flatMap(color=>['ui-score-'+color+'.png',...[1,2,3].map(tier=>'flame-box-'+color+'-'+tier+'.png')])];
-    lacquerLoad=Promise.all(files.map(file=>new Promise(resolve=>{
-      const image=new Image();
-      image.onload=()=>{if(image.naturalWidth&&image.naturalHeight)lacquerArt.set(file,image);resolve();};
-      image.onerror=()=>resolve();
-      image.src=new URL('assets/lacquer/'+file,assetBase).href;
-    })));
-    return lacquerLoad;
-  }
-  function lacquerFrame(file,column=0,row=0,columns=1,rows=1,width=28,height=width,idle=false){
-    const image=lacquerArt.get(file);if(!image)return '';
-    const cw=Math.floor(image.naturalWidth/columns),ch=Math.floor(image.naturalHeight/rows);
-    if(!cw||!ch)return '';
-    const animation=idle&&!reduced()?'<animate attributeName="viewBox" dur="1s" calcMode="discrete" repeatCount="indefinite" values="0 0 '+cw+' '+ch+';'+cw+' 0 '+cw+' '+ch+'"/>':'';
-    return '<svg class="yuto-board-sprite yuto-lacquer-frame" x="'+(-width/2)+'" y="'+(-height/2)+'" width="'+width+'" height="'+height+'" viewBox="'+column*cw+' '+row*ch+' '+cw+' '+ch+'" preserveAspectRatio="none" aria-hidden="true"><image href="'+esc(image.src)+'" width="'+image.naturalWidth+'" height="'+image.naturalHeight+'"/>'+animation+'</svg>';
-  }
-  function enemyBoardSprite(kind,clip,size=28){
-    return (clip==='idle'?lacquerFrame('enemy-'+kind+'-idle.png',0,0,2,1,size,size,true):'')||boardSprite(kind,clip,size);
-  }
-  function enemyPortrait(kind,clip='idle',size=68){
-    const image=lacquerArt.get('enemy-'+kind+'-portrait.png');
-    return image?'<img class="yuto-enemy-portrait" src="'+esc(image.src)+'" width="'+size+'" height="'+size+'" alt="" aria-hidden="true">':graphic(kind,clip,size);
-  }
-  function boardPiece(group,count,clip){
-    const row=[1,2,0,3][core.carrier(group)%4],selected=group.id===core.activeGroup()?.id;
-    const column=count>1?Math.min(5,count+1):selected?2:0;
-    const base=lacquerFrame('pieces-disc-v2.png',column,row,6,4);
-    if(!base)return boardSprite(['pawn','scout','trailScout','pawn'][core.carrier(group)%4],clip,28);
-    const highlight=selected?lacquerFrame('fx-piece-selected.png'):'';
-    const hot=lacquerFrame('pieces-disc-v2.png',count>1?column:1,row,6,4)+lacquerFrame('fx-piece-hover.png');
-    return '<g class="yuto-disc'+(selected?' is-selected':'')+'"><g class="yuto-disc-base">'+base+highlight+'</g><g class="yuto-disc-hover">'+hot+'</g></g>';
-  }
-  function routeSegment(route,a,b){
-    const dx=b[0]-a[0],dy=b[1]-a[1],column=!dy?0:!dx?1:dx*dy>0?2:3;
-    const art=lacquerFrame('route-'+route+'-segments.png',column,0,4,1,Math.max(8,Math.abs(dx)),Math.max(8,Math.abs(dy)));
-    return art?'<g transform="translate('+((a[0]+b[0])/2)+','+((a[1]+b[1])/2)+')" pointer-events="none">'+art+'</g>':'';
-  }
   const moveClip=key=>D.presentation.sprites.objects[key]?.clips.move?'move':'walk';
   function coinArt(uid,clip,size=48){
     const coin=core.stickById[core.item(uid).type];
@@ -162,24 +115,11 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
   function syncBoard() {
     const r=core.row();
     const kind=core.isGrid()?'grid:'+r.id:r?.boardVariant?'var:'+r.boardVariant:r?.type==='boss'?'expanded':'standard';
-    const source=core.board();
-    if(boardKind!==kind||syncBoard.source!==source){nodes=Object.fromEntries(source.nodes.map(n=>[n.id,{...n}]));boardKind=kind;syncBoard.source=source;selection='frame:ui';inspectedPos=null;previewChoice=null;}
-    const boardObject={...source,nodes:Object.values(nodes)},key=JSON.stringify(boardObject);
-    if(syncBoard.key!==key){
-      const geometry=window.YutoBoardLayout.layout(boardObject,[0,0,920,540]);
-      syncBoard.geometry=geometry;syncBoard.key=key;
-    }
-    return syncBoard.geometry;
+    if(boardKind!==kind){nodes=Object.fromEntries(core.board().nodes.map(n=>[n.id,{...n}]));boardKind=kind;selection='frame:ui';inspectedPos=null;previewChoice=null;}
   }
   function boardPoint(pos) {
-    const [x,y]=(syncBoard.geometry||syncBoard()).nodes[pos??'0'].center;
-    return [x,540-y];
-  }
-  function boardHit(event) {
-    const svg=event.target.closest('svg[data-board-layout]'),matrix=svg?.getScreenCTM();
-    if(!matrix)return null;
-    const p=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
-    return window.YutoBoardLayout.hit_test(syncBoard(),p.x,540-p.y);
+    const id=pos??'0', node=nodes[nodes[id]?.aliasOf||id];
+    return node?[70+node.x*80,70+node.y*80]:[0,0];
   }
   const bounds=()=>{
     const expanded=core.row()?.type==='boss'&&!core.isGrid(), all=Object.values(nodes||{});
@@ -266,7 +206,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
   }
   function mapTools() {
 
-    return '<div class="box-map-toolbar"><b>보드 살펴보기</b>'+'<span class="box-muted">전체 지도</span> '+button(nextPreviewOpen?'다음 칸 닫기':'다음 칸 보기','toggle-next','',locked()).replace(' data-action=', ' aria-expanded="'+nextPreviewOpen+'" aria-controls="boxNextPanel" data-action=')+' '+button('미리보기 지우기','clear-preview')+(s().master?'<small>마스터 갱신 '+(s().master.cycle-s().turn%s().master.cycle)+'턴 뒤</small>':'')+'<details data-box-detail="map-help"><summary>칸 범례 · 조작</summary><p>● 내 말　■ 보스　◇ 특수칸</p><p>기물: 현재 칸　선택지에 커서를 올릴 때만 경로 표시　화살촉: 최종 도착점</p><p>칸을 누르면 효과를 확인합니다. Tab으로 초점 이동, 경로 보기에서 Enter로 미리보기, 이동 버튼으로 선택, Esc로 미리보기 지우기. 손패에서 Space로 선택한 코인을 던집니다. 보드는 항상 전체 지도를 표시합니다.</p><p>적이 있는 칸에 들어가면 강제 전투가 시작됩니다. 같은 칸의 특수칸은 전투 뒤 발동합니다. 보스는 제자리를 지키고 몬스터는 시야 안 가장 가까운 말에 한 칸 접근합니다.</p></details></div>';
+    return '<div class="box-map-toolbar"><b>보드 살펴보기</b>'+button(boardWide?'기본 크기':'보드 크게 보기','map-size')+' '+button(nextPreviewOpen?'다음 칸 닫기':'다음 칸 보기','toggle-next','',locked()).replace(' data-action=', ' aria-expanded="'+nextPreviewOpen+'" aria-controls="boxNextPanel" data-action=')+' '+button('미리보기 지우기','clear-preview')+(s().master?'<small>마스터 갱신 '+(s().master.cycle-s().turn%s().master.cycle)+'턴 뒤</small>':'')+'<details data-box-detail="map-help"><summary>칸 범례 · 조작</summary><p>● 내 말　■ 보스　◇ 특수칸</p><p>기물: 현재 칸　선택지에 커서를 올릴 때만 경로 표시　화살촉: 최종 도착점</p><p>칸을 누르면 효과를 확인합니다. Tab으로 초점 이동, 경로 보기에서 Enter로 미리보기, 이동 버튼으로 선택, Esc로 미리보기 지우기. 손패에서 Space로 선택한 코인을 던집니다. 확대 시 좁은 화면은 좌우로 스크롤하세요.</p><p>적이 있는 칸에 들어가면 강제 전투가 시작됩니다. 같은 칸의 특수칸은 전투 뒤 발동합니다. 보스는 제자리를 지키고 몬스터는 시야 안 가장 가까운 말에 한 칸 접근합니다.</p></details></div>';
   }
   function refreshPathPreview() {
     if(refreshingPreview)return;refreshingPreview=true;
@@ -381,118 +321,110 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     return '<span class="box-eyebrow">ACTIVE PIECE</span><h4>이번에 움직일 말</h4><div class="box-active-traits">'+st.deckTraits.map(t=>icons(core.traitById[t.id])).join('')+'</div>'+(active?'<div class="box-active-piece">'+card(active)+'</div>':'<p>진행할 말이 없습니다.</p>')+'<p class="box-muted">던지면 이 말이 바로 이동합니다.<br>보유점수는 완주할 때 확정됩니다.</p><details data-box-detail="pieces"><summary>던지기 전 다른 말 선택</summary><div class="box-roster">'+core.living().map(g=>'<button type="button" data-action="active" data-value="'+g.id+'" aria-pressed="'+(g.id===active?.id)+'"'+(locked()||!['DRAW','REVEAL','SELECT'].includes(st.phase)?' disabled':'')+'>'+card(g)+'</button>').join('')+'</div></details>'+st.pieces.filter(p=>p.dead).map(p=>'<p class="box-dead">말 '+'ABCD'[p.id]+' 사망</p>').join('');
   }
   function board() {
-    const geometry=syncBoard(),st=s(),active=core.activeGroup(),ctx=pathContext(),xy=boardPoint,walls=core.obstacles(),losses=core.lossNodes();
-    const canPickDest=st.phase==='MOVE'&&!turnStream&&!edit&&!!active,destByPos=new Map();
-    if(canPickDest)for(const option of core.routeOptions(active)){
-      const pos=option.path.at(-1)?.pos;
-      if(pos&&!destByPos.has(pos))destByPos.set(pos,option);
+    const st=s(),active=core.activeGroup(),ctx=pathContext(),xy=boardPoint,walls=core.obstacles(),grid=core.isGrid(),losses=core.lossNodes();
+    const canPickDest=st.phase==='MOVE'&&!turnStream&&!edit&&!!active;
+    const destByPos=new Map();
+    if(canPickDest)for(const o of core.routeOptions(active)){
+      const targetPos=o.path.at(-1)?.pos;
+      if(targetPos)destByPos.set(core.boardPos(targetPos),o);
     }
-    const colors={outer:'#8ec6f5',fast:'#87e0b3',detour:'#f7c46d'};
-    const line=(a,b,color,width=2,dash='')=>'<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" style="stroke:'+color+';stroke-width:'+width+';stroke-dasharray:'+dash+';fill:none" pointer-events="none"/>';
-    const circle=(x,y,r,color,width=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" style="fill:none;stroke:'+color+';stroke-width:'+width+'" pointer-events="none"/>';
-    const polygon=(x,y,r,count,color,rotation=0)=>'<polygon points="'+Array.from({length:count},(_,i)=>[x+r*Math.cos(rotation+i*Math.PI*2/count),y+r*Math.sin(rotation+i*Math.PI*2/count)].join(',')).join(' ')+'" style="fill:none;stroke:'+color+';stroke-width:2" pointer-events="none"/>';
-    const arc=(x,y,r,start,end,color)=>{
-      const a=start*Math.PI/180,b=end*Math.PI/180;
-      return '<path d="M'+(x+r*Math.cos(a))+' '+(y+r*Math.sin(a))+' A'+r+' '+r+' 0 0 1 '+(x+r*Math.cos(b))+' '+(y+r*Math.sin(b))+'" style="fill:none;stroke:'+color+';stroke-width:2" pointer-events="none"/>';
-    };
-    const hpPlate=(ratio,enemy=false)=>'<g class="box-hp-bar '+(enemy?'is-enemy':'is-ally')+'" pointer-events="none" transform="translate(0,-11)"><rect x="-17" y="-2" width="34" height="5" rx="1" class="box-hp-track"/><rect x="-16" y="-1" width="'+Math.round(32*ratio)+'" height="3" class="box-hp-fill '+(enemy?'is-enemy':ratio<=.3?'is-low':'is-ally')+'"/></g>';
-    let base='<image href="'+esc(new URL('assets/lacquer/ui-board-frame.png',assetBase).href)+'" x="0" y="0" width="920" height="540" preserveAspectRatio="none" pointer-events="none"/>',enemy='',units='',threat='',preview='',specials='',dests='',rings='';
-    const occupied=new Set([...st.guards.map(g=>g.pos),...st.groups.filter(g=>g.pos!=null||g.id===active?.id).map(g=>g.pos??'0')]);
-    for(const edge of geometry.edges){
-      const a=xy(edge.source),b=xy(edge.target),color=colors[edge.route],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
-      const dx=(b[0]-a[0])/length,dy=(b[1]-a[1])/length;
-      const routeArt=routeSegment(edge.route,a,b);
-      base+=routeArt||line(a,b,color,4,edge.route==='detour'?'8 4':'none');
-      if(!routeArt&&edge.route==='fast')for(const offset of [-3,3]){
-        const x=(a[0]+b[0])/2+offset*dx,y=(a[1]+b[1])/2+offset*dy;
-        base+=line([x-5*dy,y+5*dx],[x+5*dy,y-5*dx],color);
+    let base='',enemy='',units='',threat='',preview='',specials='',dests='';
+    if(grid){
+      const byCoord=new Map(Object.values(nodes).filter(n=>!n.aliasOf&&!walls.has(n.id)&&!['G','END'].includes(n.id)).map(n=>[n.x+','+n.y,n]));
+      for(const n of byCoord.values()){
+        for(const [dx,dy] of [[1,0],[0,1]]){
+          const nb=byCoord.get((n.x+dx)+','+(n.y+dy));
+          if(nb)base+='<line x1="'+xy(n.id)[0]+'" y1="'+xy(n.id)[1]+'" x2="'+xy(nb.id)[0]+'" y2="'+xy(nb.id)[1]+'" class="box-route box-grid-edge"/>';
+        }
       }
-      if(edge.source==='END'||edge.target==='END'){
-        const end=xy('END'),other=edge.source==='END'?b:a,l=Math.hypot(end[0]-other[0],end[1]-other[1]);
-        const ux=(end[0]-other[0])/l,uy=(end[1]-other[1])/l,tip=[end[0]-22*ux,end[1]-22*uy];
-        for(const side of [-1,1])base+=line(tip,[tip[0]-6*ux-side*3*uy,tip[1]-6*uy+side*3*ux],'var(--yuto-jade,#b4dfbb)');
+      base+='<polyline points="'+['J','G','END'].map(p=>xy(p).join(',')).join(' ')+'" class="box-route"/>';
+    }else{
+      for(const [id,route] of Object.entries(core.board().drawPaths)){
+        const style=['east','west'].includes(id)?' box-route-'+id:'';
+        base+='<polyline points="'+route.map(p=>xy(p).join(',')).join(' ')+'" class="box-route'+style+'"/>';
       }
     }
-    for(const [id,marker] of Object.entries(geometry.nodes)){
-      const [x,y]=xy(id),r=marker.radius,k=marker.kind,color=k==='start'?'var(--yuto-jade,#b4dfbb)':['gate','finish','special'].includes(k)?'var(--gold)':colors.outer;
-      const info=labelPos(id)+' · '+spaceInfo(id)+(marker.branch?' · 갈림길':''),blocked=walls.has(id);
-      const tile=blocked?'blocked':k==='start'?'start':id==='C'?'center':k==='gate'?'gate':k==='finish'?'finish':k==='special'?'event':losses.includes(id)?'hazard':k==='extra'?'extra':marker.branch?'branch':marker.routes.includes('fast')&&marker.routes.includes('detour')?'bridge':marker.routes.includes('fast')?'shortcut':'normal';
-      const tileArt=lacquerFrame('tile-'+tile+'-v2.png');
-      base+='<g class="box-map-space '+(inspectedPos===id?'inspected':'')+'" role="button" tabindex="'+(compact()?-1:0)+'" data-action="inspect-space" data-value="'+esc(id)+'" data-edit-kind="node" data-edit-id="'+esc(id)+'" aria-label="'+esc(info)+'"><title>'+esc(info)+'</title><circle cx="'+x+'" cy="'+y+'" r="'+r+'" style="fill:transparent;stroke:none"/>'+(tileArt?'<g transform="translate('+x+','+y+')">'+tileArt+'</g>':'')+circle(x,y,r-1,color,2);
-      if(!tileArt){
-        if(k==='start')base+=line([x-6,y+3],[x-6,y-10],'var(--yuto-jade,#b4dfbb)')+polygon(x-1,y-6,5,3,'var(--yuto-jade,#b4dfbb)');
-        else if(k==='gate')base+='<path d="M'+(x-7)+' '+(y+2)+'v-13h14v13m-11 0v-9h8v9" style="fill:none;stroke:var(--gold);stroke-width:2" pointer-events="none"/>'+circle(x,y,r-4,color);
-        else if(k==='finish')base+=circle(x,y,r-5,color)+line([x-7,y-3],[x-2,y+1],'var(--yuto-jade,#b4dfbb)')+line([x-2,y+1],[x+7,y-8],'var(--yuto-jade,#b4dfbb)');
-        else if(k==='special')base+=polygon(x,y-3,10,4,'var(--gold)',Math.PI/2);
-        else if(k==='extra')base+=polygon(x,y,r-4,6,marker.routes.includes('fast')?colors.fast:colors.detour);
-        if(marker.branch)base+=circle(x,y,r-4,'var(--gold)')+line([x,y-7],[x,y-11],'var(--gold)')+line([x,y-11],[x-4,y-14],'var(--gold)')+line([x,y-11],[x+4,y-14],'var(--gold)');
+    for(const n of Object.values(nodes).filter(n=>!n.aliasOf)){
+      const [x,y]=xy(n.id);
+      if(walls.has(n.id)){
+        base+='<g class="box-obstacle" aria-label="장애물 · 통과 불가"><title>장애물 · 통과 불가</title><rect x="'+(x-26)+'" y="'+(y-26)+'" width="52" height="52" rx="6"/><path d="M'+(x-14)+' '+(y-14)+'L'+(x+14)+' '+(y+14)+'M'+(x+14)+' '+(y-14)+'L'+(x-14)+' '+(y+14)+'"/></g>';
+        continue;
       }
-      if(occupied.has(id)){
-        rings+=circle(x,y,r-1,color,2);
-        if(marker.branch)rings+=circle(x,y,r-4,'var(--gold)')+line([x,y-7],[x,y-11],'var(--gold)')+line([x,y-11],[x-4,y-14],'var(--gold)')+line([x,y-11],[x+4,y-14],'var(--gold)');
+      const info=labelPos(n.id)+' · '+spaceInfo(n.id);
+      const nodeLabel=n.id==='G'?'완주 관문':n.id==='0'?(grid?'출발':'출발 0 · 귀환 J'):n.id==='J'?'귀환':n.id==='END'?'완주':n.id;
+      base+='<g class="box-map-space '+(inspectedPos===n.id?'inspected':'')+'" role="button" tabindex="'+(compact()?-1:0)+'" data-action="inspect-space" data-value="'+esc(n.id)+'" aria-label="'+esc(info)+'"><title>'+esc(info)+'</title><circle data-edit-kind="node" data-edit-id="'+esc(n.id)+'" cx="'+x+'" cy="'+y+'" r="'+(n.tag?17:11)+'" class="box-node"/><g transform="translate('+x+','+y+')" pointer-events="none">'+boardSprite('node','idle',n.tag?35:25)+'</g><text x="'+x+'" y="'+(y+30)+'" class="box-node-label">'+esc(nodeLabel)+'</text></g>';
+      if(losses.includes(n.id)){
+        base+='<text class="box-loss-marker" x="'+(x+14)+'" y="'+(y-7)+'">'+esc(D.normalTiles.loss)+'</text>';
       }
-      base+='<text x="'+x+'" y="'+(k==='normal'?y+3:y+11)+'" class="box-node-id" style="font:10px monospace;text-anchor:middle;fill:var(--yuto-ink,#f4e7ca);pointer-events:none">'+esc(id)+'</text>';
-      if(losses.includes(id))base+=line([x+5,y-7],[x+12,y-7],'var(--red)');
-      if(blocked)base+=line([x-10,y-10],[x+10,y+10],'var(--red)',3)+line([x-10,y+10],[x+10,y-10],'var(--red)',3);
-      base+='</g>';
-      const dest=destByPos.get(id);
+      const dest=destByPos.get(n.id);
       if(dest){
         const key=st.pending.hand.id+':'+dest.id,selected=previewChoice?.key===key;
-        dests+='<g class="box-dest'+(selected?' is-selected':'')+'" role="button" tabindex="0" data-action="pick-dest" data-value="'+esc(dest.id)+'" data-board-pos="'+esc(id)+'" data-preview-group="'+active.id+'" data-preview-key="'+esc(key)+'" aria-label="'+esc(labelPos(id)+' · '+dest.path.length+'칸 이동 후보')+'"><title>'+esc(labelPos(id)+' ('+dest.path.length+'칸) · 클릭해 경로 확인/이동')+'</title><circle cx="'+x+'" cy="'+y+'" r="'+r+'" style="fill:transparent;stroke:none"/>';
-        const candidate=lacquerFrame('tile-candidate-ring-v2.png',0,0,2,1,2*r+8,2*r+8,true)||lacquerFrame('fx-dest-ring.png',0,0,1,1,2*r);
-        if(candidate)dests+='<g transform="translate('+x+','+y+')">'+candidate+'</g>';
-        else{
-          for(const angle of [0,90,180,270])dests+=arc(x,y,r-2,angle+12,angle+58,'var(--yuto-jade,#b4dfbb)');
-          dests+=circle(x,y-r+4,1,'var(--yuto-jade,#b4dfbb)',2);
-        }
-        if(selected)dests+=circle(x,y,r-5,'var(--gold)')+circle(x,y,r-7,'var(--gold)');
-        dests+='</g>';
+        dests+='<g class="box-dest'+(selected?' is-selected':'')+'" role="button" tabindex="0" data-action="pick-dest" data-value="'+esc(dest.id)+'" data-preview-group="'+active.id+'" data-preview-key="'+esc(key)+'" aria-label="'+esc(labelPos(n.id)+' · '+dest.path.length+'칸 이동 후보')+'"><title>'+esc(labelPos(n.id)+' ('+dest.path.length+'칸) · 클릭해 경로 확인/이동')+'</title><circle cx="'+x+'" cy="'+y+'" r="23"/></g>';
       }
     }
-    for(const tile of core.currentPlan()?.tiles||[]){
-      const [x,y]=xy(tile.pos),t=D.specialTiles.find(t=>t.id===tile.type);
-      specials+='<g transform="translate('+x+','+y+')" class="box-special" role="button" tabindex="'+(compact()?-1:0)+'" data-action="inspect-space" data-value="'+esc(tile.pos)+'" aria-label="'+esc(labelPos(tile.pos)+' · '+t.name+' · '+t.effect)+'" data-edit-kind="tile" data-edit-id="'+esc(tile.pos)+'"><title>'+esc(t.name+' · '+t.effect)+'</title>'+polygon(0,0,13,4,'var(--gold)',Math.PI/2)+boardSprite(tile.type,activeFx?.type==='tile'&&activeFx.pos===tile.pos?'activate':'idle',22)+'</g>';
-    }
+    const [sx,sy]=xy('0');
+    for(const tile of core.currentPlan()?.tiles||[]){const [x,y]=xy(tile.pos),t=D.specialTiles.find(t=>t.id===tile.type);specials+='<g transform="translate('+x+','+y+')" class="box-special" role="button" tabindex="'+(compact()?-1:0)+'" data-action="inspect-space" data-value="'+tile.pos+'" aria-label="'+esc(labelPos(tile.pos)+' · '+t.name+' · '+t.effect)+'" data-edit-kind="tile" data-edit-id="'+tile.pos+'"><title>'+esc(t.name+' · '+t.effect)+'</title>'+boardSprite(tile.type,activeFx?.type==='tile'&&activeFx.pos===tile.pos?'activate':'idle',45)+'</g>';}
     for(const g of st.guards){
       const finalHit=activeFx?.type==='strike'&&activeFx.side==='player'&&activeFx.id===g.id&&activeFx.after===0;
       if(g.hp===0&&!edit&&!finalHit)continue;
-      const stepping=activeFx?.type==='step'&&activeFx.enemy&&activeFx.id===g.id,[x,y]=xy(stepping?activeFx.origin:g.pos);
-      if(g.hp>0)threat+=circle(x,y,geometry.nodes[g.pos].radius-3,'var(--red)',2);
-      const maximum=Math.max(1,core.stats(g).maxHp),ratio=Math.max(0,Math.min(1,g.hp/maximum));
-      enemy+='<g transform="translate('+x+','+y+')" data-edit-kind="boss" data-edit-id="'+g.id+'" role="button" tabindex="'+(compact()?-1:0)+'" data-action="inspect-space" data-value="'+esc(g.pos)+'" aria-label="'+esc(g.name+' · '+spaceInfo(g.pos))+'" class="box-guard '+(g.hp===0&&!finalHit?'fallen':'')+'"><title>'+esc(g.name)+' · HP '+num(g.hp)+'/'+num(maximum)+' · 공 '+num(core.stats(g).attack)+' · '+esc(gimmickText(g))+'</title>'+enemyBoardSprite(g.kind,finalHit?'defeat':stepping?moveClip(g.kind):activeFx?.type==='strike'&&activeFx.pos===g.pos?(activeFx.side==='player'?'hit':'attack'):'idle',28)+hpPlate(ratio,true)+'</g>';
+      const enemyStepping=activeFx?.type==='step'&&activeFx.enemy&&activeFx.id===g.id;
+      const [x,y]=enemyStepping?xy(activeFx.origin):xy(g.pos);if(g.hp>0)threat+='<circle cx="'+x+'" cy="'+y+'" r="27" class="box-danger"/>';
+      const gMax=Math.max(1,core.stats(g).maxHp),gRatio=Math.max(0,Math.min(1,g.hp/gMax));
+      const gPlate='<g class="box-hp-bar is-enemy" pointer-events="none" transform="translate(0,-32)">'+
+        '<rect x="-17" y="-3" width="34" height="5" rx="1" class="box-hp-track"/>'+
+        '<rect x="-17" y="-3" width="'+Math.round(34*gRatio)+'" height="5" rx="1" class="box-hp-fill is-enemy"/>'+
+        '</g>';
+      enemy+='<g transform="translate('+x+','+y+')" data-edit-kind="boss" data-edit-id="'+g.id+'" role="button" tabindex="'+(compact()?-1:0)+'" data-action="inspect-space" data-value="'+g.pos+'" aria-label="'+esc(g.name+' · '+spaceInfo(g.pos))+'" class="box-guard '+(g.hp===0&&!finalHit?'fallen':'')+'"><title>'+esc(g.name)+' · HP '+num(g.hp)+'/'+num(gMax)+' · 공 '+num(core.stats(g).attack)+' · '+esc(gimmickText(g))+'</title><rect x="-18" y="-18" width="36" height="36" rx="3"/><text y="5">'+(g.role==='gate'?'門':'鬼')+'</text>'+boardSprite(g.kind,finalHit?'defeat':enemyStepping?moveClip(g.kind):activeFx?.type==='strike'&&activeFx.pos===g.pos?(activeFx.side==='player'?'hit':'attack'):'idle',56)+gPlate+'</g>';
     }
-    // Display ids stay separate; waiting pieces remain in the external roster.
+    // Shared physical squares use one marker; the active group owns its interaction.
     const markers=new Map();
     for(const g of st.groups.filter(g=>g.pos!=='END'||activeFx?.type==='step'&&!activeFx.enemy&&activeFx.id===g.id)){
-      const moving=activeFx?.type==='step'&&!activeFx.enemy&&activeFx.id===g.id,pos=moving?activeFx.origin:g.pos;
-      if(!moving&&pos==null&&g.id!==active?.id)continue;
-      const key=moving?'move-'+g.id:pos??'0',entry=markers.get(key);
+      const moving=activeFx?.type==='step'&&!activeFx.enemy&&activeFx.id===g.id;
+      const pos=moving?activeFx.origin:g.pos;
+      const waiting=!moving&&pos==null&&g.id!==active?.id,key=moving?'move-'+g.id:waiting?'wait-'+g.id:core.boardPos(pos||'0');
+      const entry=markers.get(key);
       if(entry){entry.groups.push(g);if(g.id===active?.id)entry.g=g;}
-      else markers.set(key,{g,groups:[g],point:xy(pos)});
+      else markers.set(key,{g,groups:[g],point:waiting?[sx-170+g.ids[0]*42,sy+82]:xy(pos)});
     }
     if(activeFx?.type==='strike'&&activeFx.side==='enemy'&&activeFx.defeated?.length){
-      const [x,y]=xy(activeFx.pos);units+='<g transform="translate('+x+','+y+')">'+boardSprite('pawn','defeat',28)+'</g>';
+      const [x,y]=xy(activeFx.pos);
+      units+='<g transform="translate('+x+','+y+')">'+boardSprite('pawn','defeat',49)+'</g>';
     }
     for(const {g,groups,point:[x,y]} of markers.values()){
-      const description=groups.map(unit=>'말 '+core.name(unit)+' · '+labelPos(unit.pos)).join(' / '),label=groups.flatMap(unit=>unit.ids.map(id=>'ABCD'[id])).join('');
-      const hp=g.ids.reduce((n,id)=>n+st.pieces[id].hp,0),maximum=Math.max(1,g.ids.reduce((n,id)=>n+core.stats(st.pieces[id]).maxHp,0));
-      units+='<g transform="translate('+x+','+y+')" class="box-piece '+(g.id===active?.id?'active':'')+'" role="button" tabindex="'+(compact()?-1:0)+'" data-action="active" data-value="'+g.id+'" data-board-pos="'+esc(g.pos??'0')+'" data-edit-kind="unit" data-edit-id="'+core.carrier(g)+'" aria-label="'+esc(description)+'"><title>'+esc(description)+' · HP '+num(hp)+'/'+num(maximum)+' · 보유 '+num(core.weight(g))+'</title><circle r="14"/>'+boardPiece(g,groups.reduce((n,unit)=>n+unit.ids.length,0),activeFx?.type==='step'&&activeFx.id===g.id&&!activeFx.enemy?moveClip('pawn'):activeFx?.type==='strike'&&core.samePos(activeFx.pos,g.pos)?(activeFx.side==='player'?'attack':'hit'):'idle')+'<text y="11" style="font-size:10px">'+esc(label)+'</text>'+hpPlate(Math.max(0,Math.min(1,hp/maximum)))+'</g>';
+      const shape=D.presentation.pieceIcons[core.carrier(g)],description=groups.map(unit=>'말 '+core.name(unit)+' · '+labelPos(unit.pos)).join(' / ');
+      const label=core.name(g)+(groups.length>1?'+'+(groups.length-1):'');
+      const pHp=g.ids.reduce((n,id)=>n+st.pieces[id].hp,0),pMax=Math.max(1,g.ids.reduce((n,id)=>n+core.stats(st.pieces[id]).maxHp,0));
+      const pRatio=Math.max(0,Math.min(1,pHp/pMax)),lowHp=pRatio<=0.3;
+      const pPlate='<g class="box-hp-bar is-ally'+(g.id===active?.id?' is-active':'')+'" pointer-events="none" transform="translate(0,-30)">'+
+        '<rect x="-17" y="-3" width="34" height="5" rx="1" class="box-hp-track"/>'+
+        '<rect x="-17" y="-3" width="'+Math.round(34*pRatio)+'" height="5" rx="1" class="box-hp-fill '+(lowHp?'is-low':'is-ally')+'"/>'+
+        '</g>';
+      units+='<g transform="translate('+x+','+y+')" class="box-piece '+(g.id===active?.id?'active':'')+'" role="button" tabindex="'+(compact()?-1:0)+'" data-action="active" data-value="'+g.id+'" data-edit-kind="unit" data-edit-id="'+core.carrier(g)+'" aria-label="'+esc(description)+'"><title>'+esc(description)+' · HP '+num(pHp)+'/'+num(pMax)+' · 보유 '+num(core.weight(g))+'</title><circle r="20"/>'+boardSprite('pawn',activeFx?.type==='step'&&activeFx.id===g.id&&!activeFx.enemy?moveClip('pawn'):activeFx?.type==='strike'&&core.samePos(activeFx.pos,g.pos)?(activeFx.side==='player'?'attack':'hit'):'idle',49)+'<text y="23">'+esc(label)+'</text>'+pPlate+'</g>';
     }
-    const route=!turnStream&&ctx?.row;
-    if(route&&!route.skipped&&route.path.length){
-      const ids=[route.origin??'0',...route.path.map(step=>step.pos??'0')];
-      const points=window.YutoBoardLayout.path_points(geometry,ids).map(([x,y])=>[x,540-y]);
+    // A single hovered/explicitly requested candidate gets one path and one terminal arrow.
+    const r=!turnStream&&ctx?.row;
+    if(r&&!r.skipped&&r.path.length){
+      const points=[xy(r.origin||'0'),...r.path.map(step=>xy(step.pos||'0'))];
       const first=points[0],second=points[1],last=points.at(-1),previous=points.at(-2);
       const startLength=Math.hypot(second[0]-first[0],second[1]-first[1]),endLength=Math.hypot(last[0]-previous[0],last[1]-previous[1]);
       if(startLength>0&&endLength>0){
-        const startRadius=geometry.nodes[ids[0]].radius,endRadius=geometry.nodes[ids.at(-1)].radius;
-        points[0]=[first[0]+(second[0]-first[0])*startRadius/startLength,first[1]+(second[1]-first[1])*startRadius/startLength];
-        points[points.length-1]=[last[0]-(last[0]-previous[0])*endRadius/endLength,last[1]-(last[1]-previous[1])*endRadius/endLength];
-        preview='<polyline points="'+points.map(point=>point.join(',')).join(' ')+'" class="box-hover-route" style="stroke-width:2;stroke-dasharray:4 5" marker-end="url(#boxArrow)"/>';
+        points[0]=[first[0]+(second[0]-first[0])*22/startLength,first[1]+(second[1]-first[1])*22/startLength];
+        points[points.length-1]=[last[0]-(last[0]-previous[0])*24/endLength,last[1]-(last[1]-previous[1])*24/endLength];
+        preview='<polyline points="'+points.map(point=>point.join(',')).join(' ')+'" class="box-hover-route" marker-end="url(#boxArrow)"/>';
       }
     }
+    const fullW=Math.ceil(bounds().x*80+90),fullH=Math.ceil(bounds().y*80+90);
+    let viewBox='0 0 '+fullW+' '+fullH;
+    if(compact()&&!edit&&!mapOverview){
+      const focusPos=activeFx?.type==='step'&&!activeFx.enemy?activeFx.pos:active?.pos??'0';
+      const [fx,fy]=xy(focusPos);
+      const vw=Math.min(fullW,390),vh=Math.min(fullH,370);
+      const vx=Math.max(0,Math.min(fullW-vw,Math.round(fx-vw/2)));
+      const vy=Math.max(0,Math.min(fullH-vh,Math.round(fy-vh/2)));
+      viewBox=vx+' '+vy+' '+vw+' '+vh;
+    }
     const layer=(id,body)=>'<g data-layer="'+id+'"'+(!layers[id]?' style="display:none"':'')+'>'+body+'</g>';
-    return '<svg data-board-layout="true" viewBox="0 0 920 540" role="group" aria-label="경로 미리보기 보드. 칸을 선택해 효과 확인. 최종 도착점에 화살촉을 표시합니다."><defs><marker id="boxArrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="m0 0 10 5-10 5Z" fill="var(--blue)"/></marker></defs><g data-layer="board">'+base+'</g>'+layer('specials',specials)+layer('threat',threat)+'<g class="box-move-overlay" pointer-events="none">'+preview+'</g>'+layer('guardians',enemy)+layer('pieces',units)+'<g pointer-events="none">'+rings+'</g><g class="box-dest-layer">'+dests+'</g>'+layer('frame','<path d="M15 48V15H48 M872 15H905V48 M905 492V525H872 M48 525H15V492" class="box-frame-line"/><text x="460" y="25" class="box-frame-title">외곽길 · 빠른길 ║ · 우회길 ┄</text>')+'</svg>';
+    return '<svg viewBox="'+viewBox+'" role="group" aria-label="경로 미리보기 보드. 칸을 선택해 효과 확인. 기물이 현재 칸을 덮으며, 선택지 미리보기의 화살촉은 최종 도착점에만 표시합니다."><defs><marker id="boxArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="m0 0 10 5-10 5Z" fill="var(--blue)"/></marker></defs><g data-layer="board">'+base+'</g>'+layer('specials',specials)+layer('threat',threat)+'<g class="box-move-overlay">'+preview+'</g>'+layer('guardians',enemy)+layer('pieces',units)+'<g class="box-dest-layer">'+dests+'</g>'+layer('frame','<path d="M15 48V15H48 M492 15H525V48 M525 662V695H492 M48 695H15V662" class="box-frame-line"/><text x="270" y="30" class="box-frame-title">출발 · 귀환 · 완주</text>')+'</svg>';
   }
   function gimmickText(g){return [({supportResonance:'단독 선공 ×0.6 / 업기 선공 ×1.25',gateArmor:'받는 피해 ×0.75 / 절반 HP 반격 ×1.5',lastStand:'HP 절반 이하 반격 ×1.5',chipShield:'선공 피해 10 경감',heavyStrike:'강한 공격 계수'}[g.gimmick]||''),({lastStand:'픽: 절반 이하 반격 강화',loneHunter:'픽: 단독 말 상대 반격 ×1.25',calm:'픽: HP·공격 완화'}[g.pickGimmick]||'')].filter(Boolean).join(' / ');}
   function intel() {
@@ -736,8 +668,8 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     const syn=core.handSynergy();
     const isSelect=st.phase==='SELECT'&&!throwing&&!turnStream;
     const crownSrc=esc(new URL('assets/slot-header.png',assetBase).href);
-    const blueBoxSrc=lacquerArt.get('ui-score-blue.png')?.src;
-    const redBoxSrc=lacquerArt.get('ui-score-red.png')?.src;
+    const blueBoxSrc=esc(new URL('assets/flame-box-blue.png',assetBase).href);
+    const redBoxSrc=esc(new URL('assets/flame-box-red.png',assetBase).href);
     if(st.pending?.hand)slotHandId=st.pending.hand.id;
     else if(slotHandId==='backdo')slotHandId='do';
     const preview=core.scorePreview(slotHandId);
@@ -788,23 +720,17 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     const pct=Math.min(100,Math.round(preview.targetRatio*100));
     const blueCls='yuto-b-box is-blue'+(blueHot?' is-blazing flame-t'+blueTier:'')+(blueIgnite?' is-surge':'');
     const redCls='yuto-b-box is-red'+(redHot?' is-blazing flame-t'+redTier:'')+(redIgnite?' is-surge':'');
-    const scoreBg=(color,tier,base)=>{
-      const image=tier&&lacquerArt.get('flame-box-'+color+'-'+tier+'.png');
-      if(image){
-        const fw=Math.floor(image.naturalWidth/4),fh=image.naturalHeight;
-        return '<span class="yuto-fb-bg yuto-lacquer-flame" style="background-image:url(&quot;'+esc(image.src)+'&quot;);--flame-width:'+fw+';--flame-height:'+fh+'" aria-hidden="true"></span>';
-      }
-      return base?'<span class="yuto-score-base" style="background-image:url(&quot;'+esc(base)+'&quot;)" aria-hidden="true"></span>':'';
-    };
-    const blueBg=scoreBg('blue',blueTier,blueBoxSrc),redBg=scoreBg('red',redTier,redBoxSrc);
-    const digits=value=>'<b style="--score-digits:'+Math.max(3,String(value).length)+'">'+esc(value)+'</b>';
+    const bSrc=blueTier?esc(new URL('assets/flame-box-blue-'+blueTier+'.png',assetBase).href):blueBoxSrc;
+    const rSrc=redTier?esc(new URL('assets/flame-box-red-'+redTier+'.png',assetBase).href):redBoxSrc;
+    const blueBg=blueHot?'<span class="yuto-fb-bg" style="background-image:url(&quot;'+bSrc+'&quot;)" aria-hidden="true"></span>':'';
+    const redBg=redHot?'<span class="yuto-fb-bg" style="background-image:url(&quot;'+rSrc+'&quot;)" aria-hidden="true"></span>':'';
     const anyBlazing=blueHot||redHot;
     const balatroStage='<div class="yuto-balatro-stage fire-'+fireLevel+(anyBlazing?' has-flame-box':'')+'" aria-label="실시간 점수 계산기">'+
       '<div class="yuto-balatro-head"><span>'+esc(preview.hand.name)+' 기준</span><strong class="yuto-combo-tag tier-'+preview.tier+'">'+esc(comboName)+'</strong></div>'+
       '<div class="yuto-balatro-boxes">'+
-        '<div class="'+blueCls+'">'+blueBg+'<small>기본점수</small>'+digits(num(showN))+'<em>'+esc(liveVal?'확정 합계':nParts)+'</em></div>'+
+        '<div class="'+blueCls+'">'+blueBg+'<small>기본점수</small><b>'+num(showN)+'</b><em>'+esc(liveVal?'확정 합계':nParts)+'</em></div>'+
         '<span class="yuto-b-op" aria-hidden="true">×</span>'+
-        '<div class="'+redCls+'">'+redBg+'<small>배율</small>'+digits(fix(showEff))+'<em>'+esc(mSub)+'</em></div>'+
+        '<div class="'+redCls+'">'+redBg+'<small>배율</small><b>'+fix(showEff)+'</b><em>'+esc(mSub)+'</em></div>'+
       '</div>'+
       '<div class="yuto-balatro-total"><span>'+(liveVal?'확정 획득':'예상 획득')+'</span><strong>+'+num(showGain)+'점</strong><small>목표 '+pct+'%</small></div>'+
       '<div class="yuto-target-bar" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'+
@@ -874,7 +800,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
         }).join('')+'</div><div class="yuto-actions">'+
         (pickedOpt?button(esc(pickedDest)+'(으)로 이동','route',pickedOpt.id,false,'box-primary'):'')+
         (pages>1?button('이전 후보','play-page-prev',pages,page===0)+button('다음 후보 ('+(page+1)+'/'+pages+')','play-page',pages):'')+
-        '<span class="box-muted">전체 지도</span>'+'</div></div>';
+        button(mapOverview?'지도 확대 [M]':'전체 지도 [M]','toggle-map')+'</div></div>';
     }
     if(playPane==='piece'){
       const groups=core.living();
@@ -919,46 +845,6 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       (canSwapPiece?button(pb&&!isReserveActive?'+ 말 '+esc(core.name(pb.reserve))+' 출발':'말 바꾸기 ('+esc(g?core.name(g):'-')+')','play-pane','piece'):'')+
       button('메뉴','play-pane','menu',false,'yuto-cta-sub')+'</div></div></div></div>';
   }
-  function nextRoundRow(){
-    const st=s(),act=core.row().act;
-    return st.selectRounds?core.rounds.find((row,index)=>row.act>=act&&!st.completedRounds.includes(index)&&index!==st.round):core.rounds[st.round+1];
-  }
-  function actCompletion(){
-    const next=nextRoundRow();
-    return core.row().type==='boss'&&next&&next.act>core.row().act
-      ?'<p class="yuto-act-complete">'+core.row().act+'막 완료 · 다음: '+next.act+'막</p>':'';
-  }
-  function servicePreview(cost,target,timing='다음 라운드부터 적용'){
-    const coins=s().coins;
-    return '<p class="yuto-purchase-preview'+(coins<cost?' is-poor':'')+'"><span>대상: '+esc(target)+'</span><span>비용 '+cost+'냥 · '+
-      (coins<cost?'구매 불가 · '+(cost-coins)+'냥 부족':'구매 후 잔액 '+coins+'→'+(coins-cost)+'냥')+'</span><span>'+esc(timing)+'</span></p>';
-  }
-  function shopOfferStatus(o){
-    const st=s(),product=core.product(o),price=shopReceipts.get(o)?.price??core.price(product.price),kind=o.kind;
-    const targets={stick:'새 윷 · 보유함 보관',deckTrait:'덱 전체',pieceTrait:'선택할 말 1마리',charm:'런 전체'};
-    const inDeck=kind==='stick'&&st.deck.includes(shopReceipts.get(o)?.uid);
-    const timing=kind==='stick'?(inDeck?'다음 라운드부터 적용 · 출전 편입 완료':'다음 라운드: 출전 편입 후 적용 · 덱 편집에서 별도 '+core.price(D.economy.equipDeckCost??1)+'냥'):product.discountPerLevel||product.interestCapPerLevel?'할인·이자 지금 적용 · 다음 라운드도 유지':'다음 라운드부터 적용';
-    let reason=o.sold?'판매 완료':st.coins<price?'잔액 부족 · '+(price-st.coins)+'냥 더 필요':'';
-    if(!reason&&kind==='stick'&&st.collection.length>=D.boxing.collectionMax)reason='보유함 가득';
-    if(!reason&&kind==='deckTrait')reason=st.deckTraits.some(t=>t.id===o.ref)?'이미 보유한 덱 특성':st.deckTraits.length>=D.rules.deckTraitSlots?'덱 특성 슬롯 가득':'';
-    if(!reason&&kind==='pieceTrait'&&!st.templates.some(t=>!t.traits.includes(o.ref)&&t.traits.length<D.rules.pieceTraitSlots))reason='적용 가능한 말 없음';
-    if(!reason&&kind==='charm')reason=st.charms.includes(o.ref)?'이미 보유한 부적':st.charms.length>=D.rules.charmSlots?'부적 슬롯 가득':'';
-    return {price,reason,target:shopReceipts.get(o)?.target||targets[kind],timing};
-  }
-  function shopOfferCard(o){
-    const product=core.product(o),status=shopOfferStatus(o);
-    const kindLabel={stick:'윷',deckTrait:'덱 특성',pieceTrait:'말 특성',charm:'부적'}[o.kind];
-    return '<article class="yuto-option-card yuto-shop-offer kind-'+o.kind+(status.reason?' is-unavailable':'')+'">'+
-      '<header><span>'+kindLabel+'</span><b>'+status.price+'냥</b></header><strong>'+esc(product.name)+'</strong><p class="yuto-offer-effect">'+esc(product.effect)+'</p>'+
-      shopPurchasePreview(o)+
-      '<p class="yuto-offer-reason" role="status">'+esc(status.reason)+'</p>'+
-      button(o.sold?'구매 완료':(o.kind==='pieceTrait'?'말 선택':'구매')+' ['+(o.index+1)+']',o.kind==='pieceTrait'?'play-target':'buy',o.index,locked()||!!status.reason,'box-primary')+'</article>';
-  }
-  function shopPurchasePreview(o){
-    const status=shopOfferStatus(o);
-    return o.sold?'<p class="yuto-purchase-preview"><span>대상: '+esc(status.target)+'</span><span>'+
-      (shopReceipts.has(o)?'구매 직후 잔액 '+shopReceipts.get(o).balance:'구매 완료 · 현재 잔액 '+s().coins)+'냥</span><span>'+esc(status.timing)+'</span></p>':servicePreview(status.price,status.target,status.timing);
-  }
   function shopExitButton(label){
     const missing=Math.max(0,D.rules.minDeckSize-s().deck.length);
     return button(missing?'출전 윷 '+missing+'장 부족':label,'next','',locked()||!core.readyForNextRound(),'box-primary');
@@ -970,13 +856,11 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     if(playPane==='target'){
       const o=st.shop.find(row=>row.index===shopTarget);
       if(!o)return '';
-      const product=core.product(o),price=core.price(product.price);
-      return '<div class="yuto-pick yuto-wide"><p class="yuto-crumb">상점 › 말 특성 적용</p><h4>특성을 붙일 말 · '+esc(product.name)+'</h4><p>'+esc(product.effect)+'</p><div class="yuto-grid yuto-grid-4">'+
+      return '<div class="yuto-pick yuto-wide"><p class="yuto-crumb">상점 › 말 특성 적용</p><h4>특성을 붙일 말 · '+esc(core.product(o).name)+'</h4><div class="yuto-grid yuto-grid-4">'+
         st.templates.map(t=>{
-          const reason=o.sold?'판매 완료':st.coins<price?'잔액 부족':t.traits.includes(o.ref)?'이미 보유한 특성':t.traits.length>=D.rules.pieceTraitSlots?'특성 슬롯 가득':'';
+          const off=t.traits.includes(o.ref)||t.traits.length>=D.rules.pieceTraitSlots;
           return '<article class="yuto-option-card"><strong>말 '+('ABCD'[t.id])+'</strong><p>특성 '+t.traits.length+'/'+D.rules.pieceTraitSlots+'</p>'+
-            servicePreview(price,'말 '+'ABCD'[t.id])+'<p class="yuto-offer-reason">'+esc(reason)+'</p>'+
-            button('이 말에 적용 · '+price+'냥','buy',o.index+':'+t.id,locked()||!!reason,'box-primary')+'</article>';
+            button('이 말에 적용','buy',o.index+':'+t.id,off,'box-primary')+'</article>';
         }).join('')+'</div><div class="yuto-actions">'+backTo()+'</div></div>';
     }
     if(playPane==='deck-tree'){
@@ -985,8 +869,8 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       const pieceCost=core.nextPieceCost();
       const fuseStickCost=core.price(D.boxing.fuseStickCost??2),fusePieceCost=core.price(D.boxing.fusePieceCost??3);
       return '<div class="yuto-pick yuto-wide yuto-shop-tree"><p class="yuto-crumb">상점 › 덱 편집</p>'+
-        '<h4>덱 편집 · 출전 '+st.deck.length+'/'+st.capacity+'장 (최소 '+minDeck+'장) · 말 '+st.templates.length+'마리</h4>'+
-        '<div class="yuto-grid yuto-service-list">'+
+        '<h4>덱 편집 · 잔액 '+st.coins+'냥 · 출전 '+st.deck.length+'/'+st.capacity+'장 (최소 '+minDeck+'장) · 말 '+st.templates.length+'마리</h4>'+
+        '<div class="yuto-grid yuto-grid-4">'+
         '<article class="yuto-option-card"><strong>윷 추가 · 출전 편성</strong><p>출전 추가 '+equipCost+'냥 · 강화 · 상한 '+st.capacity+'장</p>'+
           button('보유함 열기','play-pane','inventory',false,'box-primary')+'</article>'+
         '<article class="yuto-option-card"><strong>윷 삭제 (랜덤 4장)</strong><p>'+
@@ -999,7 +883,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
         '</div><div class="yuto-actions">'+
         button('덱 특성 ('+st.deckTraits.length+'/'+D.rules.deckTraitSlots+')','play-pane','traits')+
         button(capFull?'출전 상한 최대':'출전 상한 +1 · '+capPrice+'냥','capacity','',capFull||st.coins<capPrice)+
-        roundRefillButton()+backTo('')+'</div><p class="yuto-note">편성·전투 효과는 다음 라운드부터 적용됩니다. 할인·이자 효과는 지금 반영됩니다.</p></div>';
+        roundRefillButton()+backTo('')+'</div></div>';
     }
     if(playPane==='fuse-hub'){
       const fsCost=core.price(D.boxing.fuseStickCost??2),fpCost=core.price(D.boxing.fusePieceCost??3);
@@ -1035,7 +919,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
             (sameBonus?'<em class="is-bonus">같은 숫자·조커 +20%!</em>':'<em class="is-tip">같은 숫자 재료 시 +20%</em>')+
             '<small>실패 시 대상 윷 유지</small></div>'+
           '<div class="yuto-fuse-slot"><label>재료 윷 (소모)<select data-fuse-select="stick-mat">'+opts(fuseStickMat)+'</select></label>'+(mItem?coinSummary(mItem.uid):'')+'</div>'+
-        '</div>'+servicePreview(fsCost,'윷 #'+fuseStickTarget+' 강화 · 재료 #'+fuseStickMat+' 소모')+'<div class="yuto-actions">'+
+        '</div><div class="yuto-actions">'+
         button('윷 합성 시도 · '+fsCost+'냥 ('+Math.round(chance*100)+'%)','do-fuse-stick','',!canFuse,'box-primary')+
         backTo('fuse-hub')+'</div></div>';
     }
@@ -1057,7 +941,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
             '<em class="is-tip">재료 Lv당 +15%</em><small>실패 시 +12W/+6HP 보전</small></div>'+
           '<div class="yuto-fuse-slot"><label>재료 말 (소모)<select data-fuse-select="piece-mat">'+pOpts(fusePieceMat)+'</select></label>'+
             '<article class="yuto-option-card"><strong>말 '+('ABCD'[mP.id])+' · Lv.'+mP.level+'</strong><p>W '+mP.baseWeight+' / HP '+mP.baseHealth+' / 공 '+mP.baseAttack+'</p><small>합성 후 소모됩니다</small></article></div>'+
-        '</div>'+servicePreview(fpCost,'말 '+'ABCD'[tP.id]+' 강화 · 말 '+'ABCD'[mP.id]+' 소모')+'<div class="yuto-actions">'+
+        '</div><div class="yuto-actions">'+
         button('말 합성 시도 · '+fpCost+'냥 ('+Math.round(chance*100)+'%)','do-fuse-piece','',!canFuse,'box-primary')+
         backTo('fuse-hub')+'</div></div>';
     }
@@ -1071,7 +955,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
           ?'<div class="yuto-hand-grid">'+offers.map(item=>{
             const equipped=st.deck.includes(item.uid);
             return '<div class="yuto-hand-slot"><small class="yuto-badge '+(equipped?'is-in':'is-bag')+'">'+(equipped?'출전 중':'보관 중')+' · Lv.'+item.level+'</small>'+
-              coinSummary(item.uid)+servicePreview(removeCost,'윷 #'+item.uid+' 삭제','지금 보유함에서 삭제 · 다음 라운드 덱에 반영')+button(canRemove?'삭제 · '+removeCost+'냥':'최소 '+minDeck+'장 유지','delete-stick',item.uid,!canRemove||st.coins<removeCost,'box-primary')+'</div>';
+              coinSummary(item.uid)+button(canRemove?'삭제 · '+removeCost+'냥':'최소 '+minDeck+'장 유지','delete-stick',item.uid,!canRemove||st.coins<removeCost,'box-primary')+'</div>';
           }).join('')+'</div>'
           :'<p class="yuto-note">이번 4장 후보를 모두 삭제했습니다. 다시 뽑기로 새 후보를 확인할 수 있습니다.</p>')+
         '<div class="yuto-actions">'+
@@ -1102,8 +986,6 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       const canSell=st.collection.length>minDeck;
       return '<div class="yuto-pick yuto-wide"><p class="yuto-crumb">상점 › 덱 편집 › 윷 관리</p>'+
         '<h4>윷 관리 · '+(equipped?'출전 중':'보관 중')+' · Lv.'+item.level+' · 잔액 '+st.coins+'냥</h4>'+coinSummary(item.uid)+
-        (!equipped?servicePreview(equipCost,'윷 #'+item.uid+' 출전 편입'):'')+
-        (upgrade?'<p>강화 성공 '+percent(upgrade.success)+' · 실패 시 '+(upgrade.onFail==='keep'?'현재 단계 유지':'1단계 하락')+'</p>'+servicePreview(core.price(upgrade.cost),'윷 #'+item.uid+' Lv.'+item.level+'→'+upgrade.level):'')+
         '<div class="yuto-actions">'+
         button(equipped?(canUnequip?'출전에서 빼기':'최소 '+minDeck+'장 유지'):'출전에 넣기 · '+equipCost+'냥','loadout',item.uid,equipped?!canUnequip:!canEquip,'box-primary')+
         button(upgrade?'강화 · '+core.price(upgrade.cost)+'냥 ('+Math.round(upgrade.success*100)+'%)':'최대 강화','upgrade-stick',item.uid,!upgrade||st.coins<core.price(upgrade.cost))+
@@ -1115,8 +997,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       return '<div class="yuto-pick yuto-wide"><p class="yuto-crumb">상점 › 덱 편집 › 덱 특성</p><h4>덱 특성 · 잔액 '+st.coins+'냥</h4>'+(st.deckTraits.length
         ?'<div class="yuto-grid yuto-grid-3">'+st.deckTraits.map((t,index)=>{
           const cost=core.price(D.boxing.traitUpgradeCost*t.level),maxed=t.level>=3;
-          const info=core.traitById[t.id],timing=info.discountPerLevel||info.interestCapPerLevel?'할인·이자 지금 적용 · 다음 라운드도 유지':'다음 라운드부터 적용';
-          return '<article class="yuto-option-card"><strong>'+esc(info.name)+' Lv.'+t.level+'</strong><p>'+esc(info.effect)+'</p>'+(!maxed?servicePreview(cost,'덱 전체 · Lv.'+t.level+'→'+(t.level+1),timing):'<p>최대 단계</p>')+'<div class="yuto-actions">'+
+          return '<article class="yuto-option-card"><strong>'+esc(core.traitById[t.id].name)+' Lv.'+t.level+'</strong><p>'+esc(core.traitById[t.id].effect)+'</p><div class="yuto-actions">'+
             button(maxed?'최대 단계':'특성 강화 · '+cost+'냥','upgrade-trait',index,maxed||st.coins<cost,'box-primary')+
             button('삭제','remove-trait',index)+'</div></article>';
         }).join('')+'</div>'
@@ -1129,7 +1010,6 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
         st.templates.map(t=>{
           const cost=core.price(D.boxing.pieceUpgradeCost*(t.level+1)),maxed=t.level>=6,lim=core.moveLimit(t);
           return '<article class="yuto-option-card"><strong>말 '+('ABCD'[t.id])+' · Lv.'+t.level+'</strong><p>W '+t.baseWeight+' / HP '+t.baseHealth+' / 공격 '+t.baseAttack+'</p>'+
-            (!maxed?'<p>강화: +'+D.boxing.pieceUpgradeWeight+'W / +'+D.boxing.pieceUpgradeHealth+'HP / +'+D.boxing.pieceUpgradeAttack+'공격</p>'+servicePreview(cost,'말 '+'ABCD'[t.id]):'<p>최대 단계</p>')+
             '<div class="yuto-limit-row"><span>이동 상한 '+lim+'칸</span>'+
             button('−','move-limit',t.id+':-1',lim<=1)+button('+','move-limit',t.id+':1',lim>=core.moveRange.max)+'</div>'+
             button(maxed?'최대 단계':'말 강화 · '+cost+'냥','upgrade-piece',t.id,maxed||st.coins<cost,'box-primary')+
@@ -1137,31 +1017,29 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
             '</article>';
         }).join('')+
         (pieceCost!=null?'<article class="yuto-option-card is-recruit"><strong>+ 새 말 영입 (말 '+nextName+')</strong><p>말을 추가해 대기 말 출발 → 앞선 말에 업기(+50%) 전략을 해금하세요.</p>'+
-          servicePreview(pieceCost,'새 말 '+nextName)+
           button('말 '+nextName+' 영입 · '+pieceCost+'냥','buy-piece','',st.coins<pieceCost,'box-primary')+'</article>':'')+
         '</div><div class="yuto-actions">'+
         (st.templates.length>=2?button('말 확률 합성','play-pane','fuse-piece'):'')+
         backTo('deck-tree')+'</div></div>';
     }
     const reload=D.economy.rerollBase+st.rerolls*D.economy.rerollStep;
-    const next=nextRoundRow(),exitLabel=next?(next.act!==core.row().act?next.act+'막 라운드 선택':next.id+' 라운드 선택'):'다음 라운드 선택';
-    return '<div class="yuto-pick yuto-wide yuto-shop-root"><h4>상점 · '+esc(core.row().id)+' 완료</h4><p>예상 이자 +'+core.interest()+'냥</p>'+actCompletion()+'<div class="yuto-grid yuto-grid-3">'+
-      st.shop.map(shopOfferCard).join('')+'</div><p class="yuto-shop-ready">덱 '+st.deck.length+'/'+st.capacity+'장 · 최소 '+minDeck+'장 · 잔액 '+st.coins+'냥</p><div class="yuto-actions yuto-shop-root-actions">'+
+    return '<div class="yuto-pick yuto-wide yuto-shop-root"><h4>상점 · 잔액 '+st.coins+'냥 · 출전 '+st.deck.length+'/'+st.capacity+'장</h4><div class="yuto-grid yuto-grid-3">'+
+      st.shop.map(o=>{
+        const product=core.product(o),price=core.price(product.price);
+        const kindLabel={stick:'윷',deckTrait:'덱 특성',pieceTrait:'말 특성',charm:'부적'}[o.kind];
+        return '<article class="yuto-option-card"><small class="yuto-badge">'+kindLabel+'</small><strong>'+esc(product.name)+'</strong><p>'+esc(product.effect)+'</p>'+
+          button(o.sold?'구매 완료':price+'냥에 구매',o.kind==='pieceTrait'?'play-target':'buy',o.index,o.sold||st.coins<price,'box-primary')+'</article>';
+      }).join('')+'</div><div class="yuto-actions yuto-shop-root-actions">'+
       button('덱 편집','play-pane','deck-tree')+
       button('상품 다시 뽑기 · '+reload+'냥','reroll','',st.coins<reload)+
-      shopExitButton(exitLabel)+'</div><p class="yuto-note">출구를 클릭하거나 Tab 선택 후 Enter로 이동합니다.</p></div>';
+      shopExitButton('다음 라운드 시작')+'</div></div>';
   }
   let shopTarget=0,managedItem=0;
   function roundPicker(){
     const st=s(),cards=core.roundCards(),available=cards.filter(card=>card.available);
-    const act=core.row().act;
-    if(!seenActs.has(act)){
-      seenActs.add(act);
-      announce(act+'막 시작 · 출전 목표 '+num(Math.min(...(available.length?available:cards).map(card=>card.target)))+'점부터 · 판과 위험을 확인하세요');
-    }
     const types={normal:'일반',elite:'정예',boss:'보스'};
     const sprites={normal:'goblin',elite:'tiger',boss:'reaper'};
-    const lockSrc=esc(new URL('assets/lacquer/lock-seal.png',assetBase).href);
+    const lockSrc=esc(new URL('assets/lock-seal.png',assetBase).href);
     const lockOverlay='<span class="yuto-round-lock-overlay" aria-hidden="true"><img src="'+lockSrc+'" alt="" onerror="this.style.display=\'none\'"></span>';
     const lockedInfo=available.length?'':'<p class="yuto-round-empty" role="status">지금 시작할 수 있는 라운드가 없습니다. 선택 초기화로 완료 기록에 맞춰 다시 확인할 수 있습니다.</p>';
     const actTitle=core.row()?core.row().act+'막':'전장';
@@ -1171,25 +1049,20 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     }).join('')+'</ol>':'';
     return '<section class="yuto-pick yuto-wide yuto-round-picker">'+
       '<header class="yuto-stage-head"><div><h4>'+actTitle+' 라운드 선택</h4></div>'+
-      '<div class="yuto-reroll-pill" aria-label="남은 라운드 조건 초기화권"><span>초기화권</span><b>'+st.roundRerolls+'</b>'+(st.roundRerolls?'':'<small>상점 덱 편집에서 충전</small>')+'</div></header>'+
+      '<div class="yuto-reroll-pill" aria-label="남은 라운드 조건 초기화권"><span>초기화권</span><b>'+st.roundRerolls+'</b></div></header>'+
       progress+lockedInfo+'<div class="yuto-grid yuto-grid-3 yuto-blind-grid">'+cards.map(card=>{
       const stateClass=card.done?' is-done':card.available?' is-open':' is-locked';
       const tierClass=' tier-'+card.type;
       const lockedCard=!card.done&&!card.available;
-      const row=core.rounds[card.index],condition=D.run.roundSelection?.conditions[st.roundConditions?.[card.index]??0];
-      const threat=[row.obstacles?.length?'지름길('+row.obstacles.join(',')+') 봉인':'',row.extraBosses?'추가 보스 '+row.extraBosses:'',row.monsters?.length?'몬스터 '+row.monsters.length:'',row.pulseDamage?'갱신 충격 -'+row.pulseDamage+'HP':''].filter(Boolean).join(' · ')||'기본 수문장 교전';
       return '<article class="yuto-blind-card'+tierClass+stateClass+'">'+
         '<div class="yuto-blind-ribbon"><span>'+esc(card.id)+'</span><b>'+esc(types[card.type])+'</b></div>'+
-        '<p class="yuto-round-map">'+esc(row.mapName||'기본 윷판')+'</p>'+
-        '<div class="yuto-blind-hero"><small>완주 목표</small><strong>'+num(card.target)+'<span>점</span></strong></div>'+
-        '<div class="yuto-blind-meta"><span class="yuto-meta-reward">보상 +'+card.reward+'냥</span><b class="yuto-meta-cond">'+esc(card.condition)+'</b></div>'+
-        '<p class="yuto-round-condition">목표 ×'+fix(condition?.targetX??1)+' / 보상 ×'+fix(condition?.rewardX??1)+'</p>'+
-        '<div class="yuto-blind-crest">'+enemyPortrait(sprites[card.type]||'goblin','idle',68)+(lockedCard?lockOverlay:'')+
+        '<div class="yuto-blind-crest">'+graphic(sprites[card.type]||'goblin','idle',68)+(lockedCard?lockOverlay:'')+
         (card.done?'<span class="yuto-round-done-stamp">✓ 완료</span>':'')+'</div>'+
-        '<p class="yuto-round-threat">위험 · '+esc(threat)+'</p>'+
+        '<div class="yuto-blind-hero"><small>완주 목표</small><strong>'+num(card.target)+'<span>점</span></strong></div>'+
+        '<div class="yuto-blind-meta"><span class="yuto-meta-reward">보상 +'+card.reward+'냥</span><span class="yuto-meta-cond">'+esc(card.condition)+'</span></div>'+
         (card.done?'<div class="yuto-blind-state is-done">✓ 클리어 완료</div>':
           lockedCard?'<div class="yuto-blind-state is-locked">'+esc(card.unlock)+'</div>':
-          '<div class="yuto-blind-cta">'+button(card.id+' 출전 ['+(available.indexOf(card)+1)+']','choose-round',card.index,locked(),'box-primary yuto-cta-main')+
+          '<div class="yuto-blind-cta">'+button(card.id+' 출전하기','choose-round',card.index,locked(),'box-primary yuto-cta-main')+
           button('↻ 조건 바꾸기','reroll-round',card.index,locked()||st.roundRerolls<=0,'yuto-cta-sub')+'</div>')+'</article>';
     }).join('')+'</div>'+(!available.length?'<div class="yuto-actions">'+
       button('라운드 선택 초기화','reset-round-selection','',locked(),'box-primary')+
@@ -1207,26 +1080,23 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     const start='<div class="box-battle-scrim yuto-dialog-scrim"><section class="yuto-risk-popup'+(choosing?' yuto-augment-modal':'')+'" role="dialog" aria-modal="true" aria-labelledby="yutoDialogTitle" tabindex="-1">';
     const end='</section></div>';
     if(choosing){
-      const tiers=[{cls:'tier-silver',label:'안전'},{cls:'tier-gold',label:'도전'},{cls:'tier-prism',label:'고위험'}];
+      const tiers=[{cls:'tier-silver',label:'안정'},{cls:'tier-gold',label:'도전'},{cls:'tier-prism',label:'고위험'}];
       return start+'<header class="yuto-augment-head"><h4 id="yutoDialogTitle">'+esc(core.row().id)+' 리스크 선택</h4></header>'+
         '<div class="yuto-grid yuto-grid-3 yuto-augment-grid">'+
         st.riskOffers.map(id=>{
-          const risk=D.riskChoices.find(row=>row.id===id),tier=id==='standard'?{cls:'tier-standard',label:'기본'}:tiers[Math.min(2,risk.risk)];
+          const risk=D.riskChoices.find(row=>row.id===id),tier=tiers[Math.min(2,risk.risk)];
           const goal=Math.round(core.row().target*risk.targetX);
-          const reward=Math.max(1,Math.round(core.row().baseReward*risk.rewardX));
-          const delta=(value,base)=>(value>=base?'+':'')+Math.round((value/base-1)*100)+'%';
           return '<article class="yuto-augment-card '+tier.cls+'">'+
             '<span class="yuto-augment-tier">'+tier.label+'</span>'+
             '<div class="yuto-augment-emblem">'+graphic(['well','tax','thorns'][Math.min(2,risk.risk)],'idle',62)+'</div>'+
             '<strong class="yuto-augment-name">'+esc(risk.name)+'</strong>'+
+            '<div class="yuto-augment-goal">완주 목표 <b>'+num(goal)+'점</b></div>'+
             '<div class="yuto-augment-effects">'+
               '<div class="yuto-aug-row is-gain"><i>▲</i><div><small>얻는 것</small><span>'+esc(risk.upside||'보상 ×'+fix(risk.rewardX))+'</span></div></div>'+
               '<div class="yuto-aug-row is-cost"><i>▼</i><div><small>감수할 것</small><span>'+esc(risk.downside||'목표 ×'+fix(risk.targetX))+'</span></div></div>'+
             '</div>'+
-            '<div class="yuto-augment-goal">완주 목표 <b>'+num(goal)+'점</b><small>기본 '+num(core.row().target)+'점 대비 '+signedScore(goal-core.row().target)+'점 ('+delta(goal,core.row().target)+')</small>'+
-            '보상 <b>+'+reward+'냥</b><small>기본 +'+core.row().baseReward+'냥 대비 '+signedScore(reward-core.row().baseReward)+'냥 ('+delta(reward,core.row().baseReward)+')</small></div>'+
             (playPane==='risk-detail'?'<p class="yuto-augment-detail">'+esc(risk.effect)+'</p>':'')+
-            button(tier.label+' 선택 ['+(st.riskOffers.indexOf(id)+1)+']','risk',id,false,'box-primary yuto-cta-main')+'</article>';
+            button('이 증강 선택','risk',id,false,'box-primary yuto-cta-main')+'</article>';
         }).join('')+'</div><div class="yuto-actions">'+button(playPane==='risk-detail'?'상세 닫기':'효과 상세 보기','play-detail','risk-detail',false,'yuto-cta-sub')+'</div>'+end;
     }
     const deck=D.starterDecks.find(row=>row.id===st.starter);
@@ -1238,7 +1108,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     }
     return start+'<p>'+esc(st.trait.name)+' · 완주 목표 '+num(st.target)+'점</p>'+
       '<h4 id="yutoDialogTitle" class="yuto-deck-name">'+esc(deck?.name||'출전 덱')+'</h4>'+
-      '<p class="yuto-deck-count">출전 윷 <strong>'+st.deck.length+'장</strong></p><p class="yuto-round-threat">감수할 것 · '+esc(st.trait?.downside||st.trait?.effect||'기본 조건')+'</p>'+
+      '<p class="yuto-deck-count">출전 윷 <strong>'+st.deck.length+'장</strong></p>'+
       '<div class="yuto-deck-contents"><div><ul aria-label="숫자별 출전 윷 목록">'+[...contents.values()].map(({coin,level,count})=>
         '<li><b>'+esc(coin.rank??'J')+'</b><span>'+esc(coin.name)+(level?' +'+level:'')+'</span><strong>'+count+'장</strong></li>'
       ).join('')+'</ul></div></div><div class="yuto-actions">'+button('계속','continue-round','',false,'box-primary')+'</div>'+end;
@@ -1282,11 +1152,11 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
           '<p>'+esc(deck.modifier)+'</p><p>'+esc(Object.entries(deck.sticks).filter(([,count])=>count).map(([id,count])=>core.stickById[id].name+' '+count).join(' · '))+'</p></details></article>').join('')+
           '</div>'+button('뒤로','title')+'</section>';
       }
-      const crestSrc=esc(new URL('assets/lacquer/title-crest.png',assetBase).href);
+      const crestSrc=esc(new URL('assets/title-crest.png',assetBase).href);
       return '<section class="yuto-title yuto-hero-stage"><div class="yuto-title-card">'+
         '<div class="yuto-hero-emblem">'+graphic('coin1','front',52)+'<div class="yuto-crest-ring"><img src="'+crestSrc+'" alt="윷토체스 문장"></div>'+graphic('joker','front',52)+'</div>'+
         '<h4>윷토체스</h4><p>윷패를 조합하고 말을 업어 전장을 돌파하세요.</p>'+
-        '<div class="yuto-hero-actions">'+button('게임 시작 [Enter]','choose-starter','',false,'box-primary yuto-cta-hero')+'</div><p>Enter 또는 Space</p></div></section>';
+        '<div class="yuto-hero-actions">'+button('게임 시작','choose-starter','',false,'box-primary yuto-cta-hero')+'</div></div></section>';
     }
     if(phase==='ROUND')return roundPicker();
     if(phase==='TRAIT'&&st.selectRounds)return '';
@@ -1302,11 +1172,10 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       const finalRound=st.selectRounds?st.completedRounds.length+1===core.rounds.length:st.round===core.rounds.length-1;
       const primary=finalRound?'보상 받고 런 결과 보기':st.selectRounds?'보상 받고 상점으로':'보상 +'+r.sum+'냥 받기';
       const actions=button(primary,'reward',st.selectRounds?'shop':'',locked(),'box-primary')+
-        (st.selectRounds&&!finalRound?button('상점 없이 이자 +'+core.interest({...st,coins:st.coins+r.sum})+'냥','reward','skip',locked()||!core.readyForNextRound(),'yuto-cta-sub yuto-skip-shop'):'');
-      const basis=['라운드 '+core.row().baseReward+' × 리스크 '+fix(st.trait.rewardX),'투척 '+st.tosses+' × '+D.economy.perRemainingToss+'냥',D.economy.interestPer+'냥당 1냥 · 최대 '+core.interest({...st,coins:Number.MAX_SAFE_INTEGER})+'냥','초과 '+D.boxing.overflowStep+'점당 '+D.boxing.overflowCoins+'냥',''];
-      return '<section class="box-round-result yuto-between-center"><small>ROUND CLEAR · '+esc(core.row().id)+'</small><h4>라운드 결과</h4>'+actCompletion()+'<div class="box-memory-grid"><div>완주 정산<b>'+num(st.score)+' / '+num(st.target)+'</b></div><div>초과 점수<b>+'+num(r.overflow)+'</b></div></div><dl class="box-rewards">'+[['기본',r.base],['남은 투척',r.remaining],['이번 이자',r.interest],['초과 보너스',r.bonus],['받을 합계',r.sum]].map(([n,v],i)=>'<dt>'+n+' <small>'+basis[i]+'</small></dt><dd>'+v+'냥</dd>').join('')+'</dl><p>잔액 '+st.coins+'→'+(st.coins+r.sum)+'냥</p><div class="yuto-actions">'+actions+'</div>'+(!finalRound&&st.selectRounds?'<p class="yuto-note">상점을 포기하면 보상 수령 후 잔액 기준 이자를 한 번 더 받습니다.</p>':'')+'</section>';
+        (st.selectRounds&&!finalRound?button('상점 건너뛰기 · +'+core.interest({...st,coins:st.coins+r.sum})+'냥','reward','skip',locked()||!core.readyForNextRound()):'');
+      return '<section class="box-round-result"><small>ROUND CLEAR · '+esc(core.row().id)+'</small><h4>라운드 결과</h4><div class="box-memory-grid"><div>완주 정산<b>'+num(st.score)+' / '+num(st.target)+'</b></div><div>초과 점수<b>+'+num(r.overflow)+'</b></div></div><dl class="box-rewards">'+[['기본',r.base],['남은 투척',r.remaining],['이번 이자',r.interest],['초과 보너스',r.bonus],['받을 합계',r.sum]].map(([n,v])=>'<dt>'+n+'</dt><dd>'+v+'냥</dd>').join('')+'</dl>'+actions+'</section>';
     }
-    if(phase==='CHOICE')return '<section class="yuto-between-center"><h4>보상 +'+st.reward.sum+'냥 수령 · 잔액 '+st.coins+'냥</h4><p>상점에서 윷·특성 구매와 말 강화를 준비하세요.</p><div class="yuto-actions">'+button('상점으로','enter-shop','',locked(),'box-primary')+button('상점 없이 이자 +'+core.interest()+'냥','skip-shop','',locked()||!core.readyForNextRound(),'yuto-cta-sub yuto-skip-shop')+'</div><p class="yuto-note">상점을 포기하면 현재 잔액 기준 이자를 한 번 더 받습니다.</p></section>';
+    if(phase==='CHOICE')return '<h4>보상 +'+st.reward.sum+'냥 수령 · 잔액 '+st.coins+'냥</h4><div class="box-offers box-between-rounds"><article class="box-shop-card"><b>'+icons({icons:['coin']},'상점')+'상점 입장</b><p>윷·특성 구매와 말 강화를 진행합니다.</p>'+button('상점으로','enter-shop','',locked(),'box-primary')+'</article><article class="box-shop-card"><b>'+icons({icons:['coin','plus']},'추가 이자')+'추가 이자 +'+core.interest()+'냥</b><p>상점을 건너뛰고 다음 라운드로 갑니다. 현재 잔액 기준 이자를 한 번 더 받습니다.</p>'+button('상점 건너뛰기 · +'+core.interest()+'냥','skip-shop','',locked()||!core.readyForNextRound())+'</article></div>';
     if(phase==='SHOP')return shopPanel();
     if(phase==='WIN'||phase==='LOSE'){
       const r=st.record;return '<div class="box-run-memory"><small>YUTOCHESS / REMEMBER THIS BUILD</small><h4>'+(phase==='WIN'?'윷토체스 · 3막 돌파':'윷토체스 · 다음에는 더 크게')+'</h4><p>완주 정산 '+num(st.total)+' · 이번 라운드 '+num(st.score)+'/'+num(st.target)+' · 보스 '+r.bosses+'체</p><div class="box-memory-grid"><div>최고 증가량<b>'+num(r.maxGain)+' W</b></div><div>N × M × X<b>'+num(r.maxN)+' × '+num(r.maxM)+' × '+fix(r.maxX)+'</b><small>각 항목의 개별 최대치</small></div><div>최대 전투 피해<b>'+num(r.maxHit)+'</b></div><div>최대 HP / 공격<b>'+num(r.maxHp)+' / '+num(r.maxAttack)+'</b></div></div><div class="box-traits">'+traitCards()+'</div><p>시드 '+st.seed+' · 가장 크게 터진 조합을 다음 런에서 다시 만들어 보세요.</p>'+button('같은 시드로 새 런','reset','','','box-primary')+' '+button('빌드·사건 기록 저장','save')+'</div>';
@@ -1316,7 +1185,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
   function shopPanel() {
     const st=s(),minDeck=D.rules.minDeckSize,equipCost=core.price(D.economy.equipDeckCost??1),removeCost=core.price(D.economy.removeStickCost),removeRerollCost=core.price(D.economy.removeRerollCost??2);
     const offer=o=>{const d=core.product(o),canBuy=!locked()&&!o.sold&&st.coins>=core.price(d.price);
-      return '<article class="box-shop-card"><small>'+esc({stick:'윷가락',deckTrait:'덱 특성',pieceTrait:'말 특성',charm:'부적'}[o.kind])+'</small><b>'+icons(d)+esc(d.name)+'</b><p>'+esc(d.effect)+'</p>'+shopPurchasePreview(o)+'<p class="yuto-offer-reason">'+esc(shopOfferStatus(o).reason)+'</p>'+(o.kind==='pieceTrait'?'<span>'+core.price(d.price)+'냥 · 붙일 말 선택</span><div class="box-target-pieces">'+st.templates.map(t=>button(pieceIcon(t.id)+' '+('ABCD'[t.id]),'buy',o.index+':'+t.id,!canBuy||t.traits.length>=D.rules.pieceTraitSlots||t.traits.includes(o.ref))).join('')+'</div>':button(o.sold?(o.kind==='stick'?'구매 완료 · 보유함에 추가':'구매 완료'):core.price(d.price)+'냥 구매','buy',o.index,!canBuy))+(o.sold&&o.kind==='pieceTrait'?'<small>구매 완료</small>':'')+'</article>';};
+      return '<article class="box-shop-card"><small>'+esc({stick:'윷가락',deckTrait:'덱 특성',pieceTrait:'말 특성',charm:'부적'}[o.kind])+'</small><b>'+icons(d)+esc(d.name)+'</b><p>'+esc(d.effect)+'</p>'+(o.kind==='pieceTrait'?'<span>'+core.price(d.price)+'냥 · 붙일 말 선택</span><div class="box-target-pieces">'+st.templates.map(t=>button(pieceIcon(t.id)+' '+('ABCD'[t.id]),'buy',o.index+':'+t.id,!canBuy||t.traits.length>=D.rules.pieceTraitSlots||t.traits.includes(o.ref))).join('')+'</div>':button(o.sold?(o.kind==='stick'?'구매 완료 · 보유함에 추가':'구매 완료'):core.price(d.price)+'냥 구매','buy',o.index,!canBuy))+(o.sold&&o.kind==='pieceTrait'?'<small>구매 완료</small>':'')+'</article>';};
     const owned=loadoutButtons();
     const removeOffers=(st.removeOffers||[]).map(uid=>core.item(uid)).filter(Boolean);
     const removeDraftHtml='<div class="box-shop-services"><h4>윷 삭제 (랜덤 4장 · 최소 '+minDeck+'장)</h4>'+
@@ -1423,7 +1292,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
           '<progress'+(eStrike?' data-hp-bar':'')+' value="'+pVal+'" max="'+Math.max(1,bv.playerMaxHp)+'"></progress></div></div>'+
         center+
         '<div class="yuto-fighter is-enemy'+(eStrike?' is-attacking':pStrike?' is-hit':'')+'">'+
-          enemyPortrait(bv.enemyKind,eClip,68)+'<strong>'+esc(bv.enemyName)+'</strong>'+
+          graphic(bv.enemyKind,eClip,68)+'<strong>'+esc(bv.enemyName)+'</strong>'+
           '<div class="yuto-fighter-hp"><span>HP <b'+(pStrike?' data-hp-value':'')+'>'+num(eVal)+'</b> / '+num(bv.enemyMaxHp)+'</span>'+
           '<progress'+(pStrike?' data-hp-bar':'')+' value="'+eVal+'" max="'+Math.max(1,bv.enemyMaxHp)+'"></progress></div></div>'+
       '</div>'+
@@ -1482,8 +1351,6 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
   }
   async function pickStarter(id){
     if(loading||s().phase!=='MENU')return;
-    seenActs.clear();seenActs.add(1);
-    shopReceipts=new WeakMap();
     const owner=core,entries=Object.values(D.presentation.sprites.objects),start=performance.now();
     const current={count:0},minTime=reduced()?0:800;loading=current;render();
     let scan;
@@ -1524,8 +1391,6 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
   }
   function quickRun(){
     clearTimeout(freshDrawTimer);freshDrawUids.clear();battleView=null;
-    seenActs.clear();seenActs.add(1);
-    shopReceipts=new WeakMap();
     core.reset(s().seed);mapOverview=true;deckReveal=false;splash='title';forced='';hover=null;scoreSnapshot=null;feedbackKey='';
   }
   function advanceSpriteFrames(t){
@@ -1899,7 +1764,6 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     const openDetails=new Set([...root.querySelectorAll('details[data-box-detail][open]')].map(el=>el.dataset.boxDetail));
     const focused=document.activeElement?.closest('[data-action]'),focusAction=focused?.dataset.action,focusValue=focused?.dataset.value;
     const st=s(),focus=root.contains(document.activeElement),play=['DRAW','REVEAL','SELECT','MOVE','RESOLVE'].includes(st.phase),showBoard=play||edit;
-    root.dataset.phase=st.phase;
     const showResult=showBoard||st.phase==='LOSE';
     const context=[st.phase,st.round,splash].join(':');
     if(context!==playContext){pane();playContext=context;}
@@ -1912,13 +1776,9 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       const hp=active?active.ids.reduce((sum,id)=>sum+st.pieces[id].hp,0):0;
       const maxHp=active?active.ids.reduce((sum,id)=>sum+core.stats(st.pieces[id]).maxHp,0):0;
       const mapTag=core.row().mapName?' · '+core.row().mapName:'';
-      const stats=st.phase!=='MENU'?'<div class="yuto-main-metrics" aria-label="라운드 현황"><div class="yuto-hud-context"><strong>'+esc(core.row().id+mapTag)+'</strong>'+
-        (play&&active?'<small>말 '+esc(core.name(active))+' · HP <span data-active-hp>'+hp+'</span> / '+maxHp+'</small>':'<small>출전 '+st.deck.length+'/'+st.capacity+'장</small>')+
-        (play?'<small class="yuto-map-btn">전체 지도</small>':'<small>'+esc(phaseNames[st.phase])+'</small>')+'</div>'+
-        '<div class="yuto-hud-goal"><small>완주 점수 / 목표</small><strong><b data-score-metric="settled">'+num(st.score)+'</b> / '+num(st.target)+'</strong><progress max="'+Math.max(1,st.target)+'" value="'+st.score+'" aria-label="완주 목표 진행"></progress></div>'+
-        '<div class="yuto-hud-live"><small>보유점수</small><b data-score-metric="live">'+num(live)+'</b></div>'+
-        '<div class="yuto-hud-toss'+(st.tosses<=2?' is-low':'')+'"><small>남은 투척 / 교체</small><b>'+st.tosses+' / '+st.swaps+'</b></div>'+
-        '<div class="yuto-hud-coins"><small>소지금</small><b>'+st.coins+'냥</b></div></div>':'';
+      const stats=play?'<div class="yuto-main-metrics"><small>'+esc(core.row().id+mapTag)+' · 남은 투척 '+st.tosses+'</small><span>보유점수 <b data-score-metric="live">'+num(live)+'</b></span><span>완주 확정 <b data-score-metric="settled">'+num(st.score)+'</b> / '+num(st.target)+'</span>'+
+        (active?'<small>말 '+esc(core.name(active))+' · HP <span data-active-hp>'+hp+'</span> / '+maxHp+'</small>':'')+
+        button(mapOverview?'전체 지도 · + 확대 [M]':'말 주변 · − 축소 [M]','toggle-map','',false,'yuto-map-btn')+'</div>':'';
       const interactiveMap=st.phase==='MOVE'&&!turnStream;
       const arena=play?'<div class="yuto-arena-grid">'+slotMachinePanel()+'<div class="box-board yuto-main-board">'+animationPanel('dock')+
         '<div class="box-map-viewport"><div'+(interactiveMap?'':' inert')+'>'+board()+'</div>'+animationPanel('board')+'</div></div></div><div class="box-play-controls">'+compactHand()+'</div>':'';
@@ -1966,16 +1826,11 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     const next=i&&D.stickUpgrade.levels.find(l=>l.level===i.level+1);el.textContent=next?'다음 강화 '+core.price(next.cost)+'냥 / 성공 '+(next.success*100).toFixed(0)+'% / 실패 '+(next.onFail==='keep'?'유지':'하락'):'최대 단계입니다.';
   }
   root.addEventListener('click',event=>{
-    const svg=event.target.closest('svg[data-board-layout]');
-    const nodeId=svg&&event.detail!==0?boardHit(event):null;
-    if(svg&&event.detail!==0&&nodeId===null)return;
     const object=event.target.closest('[data-edit-kind]');if(edit&&object){selection=object.dataset.editKind+':'+object.dataset.editId;render();return;}
-    let target=event.target.closest('[data-action]');
-    if(svg&&event.detail!==0){
-      const candidates=[...svg.querySelectorAll('.box-dest[data-board-pos]')];
-      const destination=!locked()&&s().phase==='MOVE'?candidates.find(el=>el.dataset.boardPos===nodeId):null;
-      const piece=target?.dataset.action==='active'&&target.dataset.boardPos===nodeId?target:null;
-      target=destination||piece||[...svg.querySelectorAll('[data-action="inspect-space"]')].find(el=>el.dataset.value===nodeId);
+    const target=event.target.closest('[data-action]');
+    if(compact()&&event.target.closest('.yuto-main-board .box-map-viewport')&&
+       (!target||!['pick-dest','active'].includes(target.dataset.action)||s().phase!=='MOVE')&&!locked()){
+      mapOverview=!mapOverview;render();return;
     }
     if(!target||target.disabled)return;const action=target.dataset.action,value=target.dataset.value;
     if(action!=='card')lastHandClick=null;
@@ -1995,7 +1850,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       if(s().round===0&&D.onboarding.opening)announce('첫 길목 · 도깨비 길잡이',true);
       render();root.querySelector('[data-action="draw-hand"]')?.focus({preventScroll:true});return;
     }
-    if(action==='toggle-map'){mapOverview=true;render();return;}
+    if(action==='toggle-map'){mapOverview=!mapOverview;render();return;}
     if(action==='pick-dest'&&s().phase==='MOVE'&&!turnStream){
       const g=core.activeGroup();if(!g)return;
       const key=s().pending.hand.id+':'+value;
@@ -2032,7 +1887,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     }
     if(action==='save'){saveScene();return;}
     if(action==='toggle-temp-fx'){tempFxEnabled=!tempFxEnabled;render();return;}
-    if(action==='map-size'){boardWide=false;render();return;}
+    if(action==='map-size'){boardWide=!boardWide;render();return;}
     if(action==='toggle-next'){nextPreviewOpen=!nextPreviewOpen;previewChoice=null;inspectedPos=null;render();return;}
     if(action==='previous-next'||action==='next-next'){const rows=movementRows();nextPreviewIndex=Math.max(0,Math.min(rows.length-1,nextPreviewIndex+(action==='next-next'?1:-1)));previewChoice=null;inspectedPos=null;render();return;}
     if(action==='clear-preview'){previewChoice=null;inspectedPos=null;refreshPathPreview();return;}
@@ -2065,7 +1920,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     previewChoice=null;inspectedPos=null;nextPreviewIndex=0;
     const shopRevision=s().phase==='SHOP'?s().revision:null;
     switch(action){
-      case 'reset':seenActs.clear();seenActs.add(1);scoreSnapshot=null;feedbackKey='';mapOverview=true;deckReveal=false;core.reset(Number(root.querySelector('#boxSeed').value)||0);splash='title';edit=false;forced='';hover=null;break;
+      case 'reset':scoreSnapshot=null;feedbackKey='';mapOverview=true;deckReveal=false;core.reset(Number(root.querySelector('#boxSeed').value)||0);splash='title';edit=false;forced='';hover=null;break;
       case 'start-real':quickRun();break;
       case 'enter-shop':core.enterShop();break;
       case 'skip-shop':core.skipShop();hover=null;break;
@@ -2100,14 +1955,8 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       case 'next':core.nextRound();hover=null;break;
       case 'buy':{
         const [index,target=0]=value.split(':').map(Number),offer=s().shop[index],alreadySold=offer?.sold;
-        const price=offer?core.price(core.product(offer).price):0;
         core.buy(index,target,Number(root.querySelector('#boxReplace')?.value)||0);
-        if(!alreadySold&&offer?.sold){
-          const uid=offer.kind==='stick'?s().collection.at(-1).uid:null;
-          const applied=offer.kind==='stick'?'윷 #'+uid+' · '+core.product(offer).name:offer.kind==='pieceTrait'?'말 '+'ABCD'[target]:offer.kind==='deckTrait'?'덱 전체':'런 전체';
-          shopReceipts.set(offer,{target:applied,balance:s().coins,price,uid});
-        }
-        if(compact()&&!alreadySold&&offer?.sold){announce(core.product(offer).name+' 구매 · '+(offer.kind==='stick'?'보유함 보관 · 덱 편집에서 출전 편입':offer.kind==='pieceTrait'?'말 '+'ABCD'[target]+' · 다음 라운드 적용':shopOfferStatus(offer).timing)+' · 잔액 '+s().coins+'냥');if(playPane==='target')pane();}
+        if(compact()&&!alreadySold&&offer?.sold){announce(core.product(offer).name+' 구매 · 남은 '+s().coins+'냥');if(playPane==='target')pane();}
         break;
       }
       case 'reroll':core.reroll();break;
@@ -2150,11 +1999,8 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     if(s().phase==='DRAW'&&['quickstart','start-real','practice','practice-scene','start','swap','scenario'].includes(action))root.querySelector('[data-action="draw-hand"]')?.focus();
   });
   root.addEventListener('pointerover',event=>{
-    if(event.pointerType==='touch')return;
+    if(compact()||event.pointerType==='touch')return;
     const el=event.target.closest('[data-preview-key]');
-    if(el?.closest('svg[data-board-layout]')){
-      if(boardHit(event)!==el.dataset.boardPos)return;
-    }else if(compact())return;
     if(el?.dataset.previewKey&&!el.disabled)showPathPreview(+el.dataset.previewGroup,el.dataset.previewKey);
   });
   root.addEventListener('pointerout',event=>{
@@ -2212,9 +2058,6 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
   });
   root.addEventListener('keydown',event=>{
     if(event.target.closest('.yuto-hand-dialog'))return;
-    if(event.repeat&&['Enter',' '].includes(event.key)&&['MENU','ROUND','TRAIT','REWARD','CHOICE','SHOP'].includes(s().phase)){
-      event.preventDefault();return;
-    }
     if(activeFx?.type==='wager'){
       const buttons=[...root.querySelectorAll('.box-battle-panel button:not(:disabled)')];
       if(event.key==='Tab'&&buttons.length){
@@ -2237,42 +2080,20 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
         const buttons=[...transition.querySelectorAll('button:not(:disabled)')];
         if(buttons.length){event.preventDefault();const index=buttons.indexOf(document.activeElement);
           buttons[(index+(event.shiftKey?-1:1)+buttons.length)%buttons.length].focus();}
-      }else if(!event.repeat&&/^[1-3]$/.test(event.key)&&s().phase==='TRAIT'){
-        event.preventDefault();transition.querySelectorAll('[data-action="risk"]')[Number(event.key)-1]?.click();
-      }else if(event.key==='Escape'&&playPane==='risk-detail'){
-        event.preventDefault();pane();render();
       }
       return;
     }
     if(event.target.matches('input,select,textarea,summary')||locked())return;
-    if(!event.repeat&&!event.ctrlKey&&!event.metaKey&&!event.altKey){
-      if(s().phase==='MENU'&&splash==='title'&&['Enter',' '].includes(event.key)&&!event.target.closest('button')){
-        event.preventDefault();root.querySelector('[data-action="choose-starter"]')?.click();return;
-      }
-      if(/^[1-3]$/.test(event.key)){
-        const index=Number(event.key)-1;
-        const choices=s().phase==='ROUND'?root.querySelectorAll('[data-action="choose-round"]:not(:disabled)'):
-          s().phase==='SHOP'&&!playPane?root.querySelectorAll('.yuto-shop-offer button'):
-          s().phase==='MENU'&&splash==='deck'?root.querySelectorAll('[data-action="deck"]'):null;
-        if(choices){event.preventDefault();if(!choices[index]?.disabled)choices[index]?.click();return;}
-      }
-    }
-    if(s().phase==='SHOP'&&['Enter',' '].includes(event.key)&&!event.target.closest('button')){
-      event.preventDefault();return;
-    }
     if(!event.repeat&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&['DRAW','REVEAL','SELECT','MOVE'].includes(s().phase)){
       if(event.key.toLowerCase()==='j'){event.preventDefault();pane(playPane==='hands'?'':'hands');render();return;}
       if(['h','g'].includes(event.key.toLowerCase())){event.preventDefault();toggleHints();return;}
     }
     if(!event.repeat&&(event.key.toLowerCase()==='m'||event.key==='+')&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&['DRAW','REVEAL','SELECT','MOVE','RESOLVE'].includes(s().phase)){
-      event.preventDefault();mapOverview=true;return;
+      event.preventDefault();mapOverview=!mapOverview;render();return;
     }
     if(event.key==='Escape'){
       event.preventDefault();previewChoice=null;inspectedPos=null;
-      if(compact()&&playPane){
-        const parent={item:'inventory',inventory:'deck-tree','remove-draft':'deck-tree',traits:'deck-tree','shop-pieces':'deck-tree','fuse-hub':'deck-tree','fuse-stick':'fuse-hub','fuse-piece':'fuse-hub'};
-        pane(s().phase==='SHOP'?(parent[playPane]||''):'');render();
-      }
+      if(compact()&&playPane){pane();render();}
       else if(compact()&&s().phase==='MENU'&&splash==='deck'){splash='title';render();}
       else if(compact())render();
       else refreshPathPreview();
@@ -2304,42 +2125,27 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
   });
   root.addEventListener('pointerdown',event=>{
     if(!edit||event.button!==0||turnStream)return;const target=event.target.closest('[data-edit-kind]');if(!target)return;
-    if(target.closest('svg[data-board-layout]')&&boardHit(event)===null)return;
     event.preventDefault();
     const kind=target.dataset.editKind,id=target.dataset.editId;
     try{if(kind!=='unit')syncDraft();}
     catch(error){message=error.message;render();return;}
     selection=kind+':'+id;drag={kind,id,pointer:event.pointerId,moved:false};
-    if(kind==='node'){
-      const svg=target.closest('svg[data-board-layout]'),matrix=svg?.getScreenCTM();if(!matrix){drag=null;return;}
-      const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
-      const anchors=Object.values(nodes).filter(n=>n.id!=='0'&&!n.aliasOf&&!/^[ew]\d+$/.test(n.id));
-      let distance=0,scale=1;
-      for(const a of anchors)for(const b of anchors){
-        const logical=Math.hypot(b.x-a.x,b.y-a.y);
-        if(logical>distance){const ap=boardPoint(a.id),bp=boardPoint(b.id);distance=logical;scale=Math.hypot(bp[0]-ap[0],bp[1]-ap[1])/logical;}
-      }
-      drag.start={point,node:{...nodes[id]},scale};
-    }
     root.setPointerCapture(event.pointerId);
   });
   root.addEventListener('pointermove',event=>{
-    if(!drag||event.pointerId!==drag.pointer)return;const svg=root.querySelector('svg[data-board-layout]'),matrix=svg?.getScreenCTM();if(!matrix)return;
-    const p=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
+    if(!drag||event.pointerId!==drag.pointer)return;const svg=root.querySelector('.box-board svg'),matrix=svg?.getScreenCTM();if(!matrix)return;
+    const p=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse()),x=Math.max(0,Math.min(bounds().x,(p.x-70)/80)),y=Math.max(0,Math.min(bounds().y,(p.y-70)/80));
     try{
       if(drag.kind==='node'){
-        const start=drag.start;
-        const x=Math.max(0,Math.min(bounds().x,start.node.x+(p.x-start.point.x)/start.scale));
-        const y=Math.max(0,Math.min(bounds().y,start.node.y+(p.y-start.point.y)/start.scale));
         const next={x:Math.round(x*100)/100,y:Math.round(y*100)/100};
-        window.YutoBoardLayout.layout({...core.board(),nodes:Object.values(nodes).map(n=>n.id===drag.id?{...n,...next}:n)},[0,0,920,540]);
         storeNode(drag.id,next.x,next.y);Object.assign(nodes[drag.id],next);
       }else{
-        const nearest=window.YutoBoardLayout.hit_test(syncBoard(),p.x,540-p.y);
-        if(nearest===null||nearest==='END'||(drag.kind!=='unit'&&!portablePosition(nearest,drag.kind)))return;
+        let nearest=Object.values(nodes).filter(n=>n.id!=='END'&&!n.aliasOf&&
+          (drag.kind==='unit'||portablePosition(n.id,drag.kind))).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]?.id;
+        if(!nearest)return;
         if(drag.kind==='unit'){
           const g=s().groups.find(g=>g.ids.includes(+drag.id));
-          if(g)warp(g,nearest);
+          if(g)warp(g,nearest==='0'&&g.pos!=null?'J':nearest);
         }else if(drag.kind==='tile'){
           const tiles=core.currentPlan().tiles,tile=tiles.find(t=>t.pos===drag.id);
           if(!tile||tiles.some(t=>t!==tile&&t.pos===nearest))return;
@@ -2357,7 +2163,6 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
   root.addEventListener('pointerup',endDrag);root.addEventListener('pointercancel',endDrag);
   window.YutoBoxing={icons,mount(data){
     window.YutoEditor.validate(data);
-    loadLacquerArt().then(()=>{if(D===data)render();});
     clearTimeout(noticeTimer);
     notice=null;developerOpen=false;mapOverview=true;deckReveal=false;playContext='';pane();
     selectedEffect=null;managedItem=0;shopTarget=0;wagerIndex=0;
