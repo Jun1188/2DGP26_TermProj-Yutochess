@@ -566,8 +566,9 @@ class App:
             return
         entry = self._cached_text_image(font, txt, color)
         if entry is not None:
-            img, w_px, _ = entry
-            img.draw(round(x + w_px / 2), round(y))
+            img, w_px, h_px = entry
+            # 홀수 크기를 가운데 기준으로 그리면 0.5px 어긋나 번지므로 정수 좌하단에 맞춘다.
+            img.draw_to_origin(round(x), round(y - h_px / 2), w_px, h_px)
         else:
             font.draw(round(x), round(y), txt, color)
 
@@ -590,9 +591,9 @@ class App:
         except Exception:
             pass
         if w_px <= 0:
-            unit = 18.0 if hero else 14.5 if big else 9.0 if small else 9.8
+            unit = 22.5 if hero else 16.6 if big else 10.1 if small else 10.9
             w_px = round(sum(unit * (1.55 if ord(c) > 127 else 0.72) for c in txt))
-            h_px = 32 if hero else 28 if big else 16 if small else 18
+            h_px = 40 if hero else 32 if big else 18 if small else 20
         if len(cache) > 4096:
             cache.clear()
         cache[key] = (w_px, h_px)
@@ -645,6 +646,17 @@ class App:
             self.p.draw_rectangle(0, 0, W, H, 10, 21, 27, 166, filled=True)
         finally:
             canvas.SDL_SetRenderDrawBlendMode(canvas.renderer, canvas.SDL_BLENDMODE_NONE)
+
+    def rounded_box(self, x, y, w, h, r, color, top_only=False):
+        """모서리가 둥근 단색 상자(외곽선 없음)."""
+        r = max(0, min(r, w // 2, h // 2))
+        body_y = y if top_only else y + r
+        self.box(x, body_y, w, h - r - (body_y - y), color)
+        for i in range(r):
+            inset = r - int(math.sqrt(max(0.0, r * r - (r - i - .5) ** 2)))
+            self.box(x + inset, y + h - 1 - i, w - inset * 2, 1, color)
+            if not top_only:
+                self.box(x + inset, y + i, w - inset * 2, 1, color)
 
     def draw_frame9(self, filename, x, y, w, h, corner=.24):
         """장식 카드 틀을 9분할로 그린다: 모서리는 비율 유지, 변과 가운데만 늘린다."""
@@ -1280,7 +1292,7 @@ class App:
         rect = self._board_rect()
         if rect is not None:
             x0, y0, x1, y1 = rect
-            self.draw_ui_img('ui-board-frame.png', x0, y0, x1 - x0, y1 - y0)
+            self.draw_frame9('ui-board-frame.png', x0, y0, x1 - x0, y1 - y0, corner=.16)
         def motion_position(ident, enemy, x, y):
             if action.get('type') != 'step' or action['id'] != ident or action['enemy'] != enemy:
                 return x, y, 'idle'
@@ -2129,7 +2141,7 @@ class App:
                 border = (107, 196, 245)
             elif hot:
                 border = GOLD
-            if not is_joker and self.draw_ui_img('ui-yut-card.png', x, cy_card, width, height):
+            if not is_joker and self.draw_frame9('ui-round-ready.png', x, cy_card, width, height, corner=.2):
                 self.box(x, cy_card, width, height, border, False)
             else:
                 self.box(x, cy_card, width, height, fill)
@@ -2672,7 +2684,7 @@ class App:
             title, color = tiers[tier]
             x = 60 + idx * 416
             hot = x <= self.mouse[0] <= x + 352 and 252 <= self.mouse[1] <= 725
-            self.draw_frame9('ui-risk-card.png', x - 30, 226, 412, 532)
+            self.draw_frame9('ui-risk-card.png', x - 30, 226, 412, 532, corner=.18)
             self.text(x + 28, 689, title, color, bold=True)
             self.sprite_frame(('well', 'tax', 'thorns')[tier], 'idle', x + 296, 668, 48)
             self.text(x + 28, 639, risk['name'], INK, big=True, max_w=260)
@@ -3452,18 +3464,27 @@ class App:
         m_sub = (f"{show_m:g} ×{show_x:g}" if show_x != 1 else '확정 배율') if live_val else (m_parts + (f" ×{pv['total_x']:g}" if pv['total_x'] != 1 else ''))
         bx, by, bw, bh = 24, 612, 128, 74
         rx, ry, rw, rh = 180, 612, 128, 74
-        heights = (0, 40, 62, 88)
-        for x0, y0, fill, rim, tier_now, ramp, seed in ((bx, by, (34, 86, 168), (122, 186, 250), blue_tier, FLAME_BLUE, 0.0),
-                                                       (rx, ry, (170, 46, 52), (255, 150, 132), red_tier, FLAME_RED, 1.7)):
-            if tier_now:
-                self.draw_box_flames(x0, y0, bw, bh, heights[tier_now], ramp, now_t, seed)
-            self.box(x0 - 2, y0 - 2, bw + 4, bh + 4, ramp[1] if tier_now else DARK_INK)
-            self.box(x0, y0, bw, bh, fill)
-            self.box(x0, y0 + bh - 6, bw, 6, ramp[3] if tier_now >= 2 else rim)
-            self.box(x0, y0, bw, 4, tuple(max(0, c - 40) for c in fill))
-        self.text_center(bx + bw / 2, by + bh / 2, f"{show_n:,}", (255, 255, 255), hero=True, max_w=bw - 10)
+        heights = (0, 34, 54, 76)
+        lift = {}
+        for key, x0, y0, fill, sheet, tier_now, seed in (('b', bx, by, (22, 128, 116), 'flame-blob-blue.png', blue_tier, 0.0),
+                                                         ('r', rx, ry, (218, 112, 34), 'flame-blob-red.png', red_tier, 3.0)):
+            bob = 0 if (self.reduced or not tier_now) else round(math.sin(now_t * (6 + tier_now * 2) + seed) * tier_now)
+            lift[key] = bob
+            y0 += bob
+            strip = self.load_ui_asset(sheet) if tier_now else None
+            if strip is not None and hasattr(strip, 'clip_draw'):
+                # 불꽃 아랫부분이 상자 윗변 뒤로 들어가 상자와 한 덩어리로 이어진다.
+                fw, fh = strip.w // 8, strip.h
+                frame = 0 if self.reduced else int(now_t * 11 + seed) % 8
+                fhgt = heights[tier_now] + 18
+                strip.clip_draw(frame * fw, 0, fw, fh, round(x0 + bw / 2), round(y0 + bh - 18 + fhgt / 2), bw + 20, fhgt)
+            self.rounded_box(x0, y0, bw, bh, 10, fill)
+            hi = tuple(min(255, c + 34) for c in fill)
+            self.rounded_box(x0, y0 + bh - 10, bw, 10, 10, hi, top_only=True)
+        by_n, ry_n = by + lift['b'], ry + lift['r']
+        self.text_center(bx + bw / 2, by_n + bh / 2 - 6, f"{show_n:,}", (255, 255, 255), hero=True, max_w=bw - 10)
         self.text_center(166, by + bh / 2, '×', INK, big=True)
-        self.text_center(rx + rw / 2, ry + rh / 2, f"{show_eff:g}", (255, 255, 255), hero=True, max_w=rw - 10)
+        self.text_center(rx + rw / 2, ry_n + rh / 2 - 6, f"{show_eff:g}", (255, 255, 255), hero=True, max_w=rw - 10)
         c_ink = (255, 166, 170) if pv['tier'] >= 4 else (255, 214, 136) if pv['tier'] == 3 else GOLD if cb else MUTED
         self.text_center(166, 590, f"{pv['hand']['name']} · {c_name}", c_ink, big=True, max_w=290)
         pct = min(100, round(pv['target_ratio'] * 100))
@@ -3528,7 +3549,7 @@ class App:
             frame = 0 if self.reduced else int((t * 9 + seed + 1.5 + k) % 4)
             strip.clip_composite_draw(frame * fw, 0, fw, fh, rad, '', round(cx), round(y + h / 2 + 4), h + 10, side)
 
-    def draw_rising_flames(self, x, base_y, width, max_h, ramp, t, seed):
+    def draw_rising_flames(self, x, base_y, width, max_h, ramp, t, seed, trim=0):
         """상자 윗변에서 솟는 불꽃. Meshy 불꽃 시트(가로 4프레임)가 있으면 그것을 쓴다."""
         if max_h <= 0:
             return
@@ -3537,7 +3558,8 @@ class App:
             fw, fh = strip.w // 4, strip.h
             frame = 0 if self.reduced else int((t * 9 + seed) % 4)
             dh = max(8, round(max_h * 1.25))
-            strip.clip_draw(frame * fw, 0, fw, fh, round(x + width / 2), round(base_y + dh / 2), round(width), dh)
+            cut = round(fh * trim)  # 앞쪽 불꽃은 시트 바닥선을 잘라 상자 위에서 띠가 보이지 않게 한다
+            strip.clip_draw(frame * fw, cut, fw, fh - cut, round(x + width / 2), round(base_y + dh / 2), round(width), dh)
             return
         if self.reduced:
             t = 0.0
@@ -3629,7 +3651,7 @@ class App:
             from pico2d import pico2d as canvas
             canvas.SDL_SetRenderDrawBlendMode(canvas.renderer, canvas.SDL_BLENDMODE_BLEND)
             try:
-                self.p.draw_rectangle(0, 0, W, H, 12, 15, 24, 150, filled=True)
+                self.p.draw_rectangle(0, 0, W, H, 10, 13, 22, 196, filled=True)
             finally:
                 canvas.SDL_SetRenderDrawBlendMode(canvas.renderer, canvas.SDL_BLENDMODE_NONE)
         now = time.monotonic()
@@ -3896,11 +3918,11 @@ class App:
         self.p = p; p.open_canvas(W, H, sync=False)
         try:
             reg_path, bold_path = self.find_font()
-            self.small = p.load_font(bold_path, 16)
-            self.font = p.load_font(reg_path, 18)
-            self.bold = p.load_font(bold_path, 18)
-            self.large = p.load_font(bold_path, 28)
-            self.hero = p.load_font(bold_path, 32)
+            self.small = p.load_font(bold_path, 18)
+            self.font = p.load_font(reg_path, 20)
+            self.bold = p.load_font(bold_path, 20)
+            self.large = p.load_font(bold_path, 32)
+            self.hero = p.load_font(bold_path, 40)
             self.wordmark = p.load_font(bold_path, 76)
             self._build_glyph_map(self.font)
             if self.testing:
