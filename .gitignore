@@ -218,3 +218,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Meshy 원본 생성물(로컬 콘셉트 자료)
+meshy_output/
