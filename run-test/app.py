@@ -10,7 +10,10 @@ from view_model import FrameViewModel, LAYER_NAMES, snapshot_layers, visible_lay
 
 W, H = 1280, 900
 DEAL_FLIGHT, DEAL_STAGGER = .38, .065
-INK, MUTED, GOLD, RED, GREEN = (246, 243, 234), (186, 198, 200), (248, 208, 118), (255, 134, 128), (132, 236, 188)
+INK, MUTED, GOLD, RED, GREEN = (246, 248, 253), (190, 205, 228), (250, 207, 127), (255, 151, 143), (125, 227, 199)
+NAVY, PANEL, EDGE = (23, 35, 58), (36, 52, 79), (89, 112, 146)
+BLUE, CORAL, DARK_INK = (106, 174, 255), (255, 151, 143), (17, 35, 46)
+PIXEL_ASSETS = SHARED / 'assets' / 'pixel'
 
 # Optional Meshy-generated v2 assets are preferred when present on disk; originals remain intact for fallback/HTML parity.
 _UI_V2_PREFERRED = {
@@ -62,6 +65,7 @@ class App:
         self.notice_text = ''
         self.notice_until = 0
         self.deck_reveal_started = None
+        self.deck_summary_open = False
         self.inspect_coin = None
         self.battle_view = None
         self.fresh_reveal = (set(), 0.0)
@@ -191,15 +195,17 @@ class App:
             return None
         preferred = _UI_V2_PREFERRED.get(filename)
         names = (preferred, filename) if preferred else (filename,)
-        for name in names:
-            for path in (ROOT / 'assets' / name, SHARED / 'assets' / name):
-                if path.is_file():
-                    try:
-                        image = self.p.load_image(str(path))
-                        self.ui_art[filename] = image
-                        return image
-                    except (OSError, RuntimeError):
-                        pass
+        paths = (PIXEL_ASSETS / filename,) + tuple(
+            directory / name for name in names for directory in (ROOT / 'assets', SHARED / 'assets')
+        )
+        for path in paths:
+            if path.is_file():
+                try:
+                    image = self.p.load_image(str(path))
+                    self.ui_art[filename] = image
+                    return image
+                except (OSError, RuntimeError):
+                    pass
         self.ui_art[filename] = None
         return None
 
@@ -300,7 +306,7 @@ class App:
                 crest.draw(640, 600, 134, 134)
             else:
                 self.sprite_frame('pawn', 'idle', 640, 600, 112)
-            self.text_center(640, 488, '윷토체스', (252, 232, 178), hero=True)
+            self.text_center(640, 488, '윷토체스', INK, hero=True)
             self.text_center(640, 444, '윷패를 조합하고 말을 업어 전장을 돌파하세요.', INK, max_w=500)
             self.button(486, 352, 308, 54, '게임 시작  [Enter]', lambda: setattr(self, 'splash', 'deck'), primary=True)
             motion = '켜짐' if self.reduced else '꺼짐'
@@ -426,6 +432,7 @@ class App:
             self.reset_score_feedback()
             self.map_overview = True
             self.deck_reveal_started = time.monotonic()
+            self.deck_summary_open = False
 
     def continue_round(self):
         self.deck_reveal_started = None
@@ -630,48 +637,26 @@ class App:
         finally:
             canvas.SDL_SetRenderDrawBlendMode(canvas.renderer, canvas.SDL_BLENDMODE_NONE)
 
-    def panel_box(self, x, y, w, h, fill=(22, 40, 38), border=GOLD, inner=(78, 108, 98)):
-        self.box(x + 4, y - 5, w, h, (8, 16, 17))
-        asset = 'ui-card-surface.png' if h > w * 1.15 else 'ui-panel-frame.png'
-        if self.draw_ui_img(asset, x, y, w, h):
-            return
-        self.box(x, y, w, h, fill)
-        self.box(x, y, w, h, border, False)
-        if w > 12 and h > 12:
-            self.box(x + 4, y + 4, w - 8, h - 8, inner, False)
+    def panel_box(self, x, y, w, h, fill=PANEL, border=EDGE, inner=EDGE):
+        self.box(x + 2, y - 2, w, h, (13, 22, 39))
+        self.box(x, y, w, h, PANEL)
+        self.box(x, y, w, h, EDGE, False)
 
     def button(self, x, y, w, h, title, callback, enabled=True, primary=False):
         hot = enabled and x <= self.mouse[0] <= x + w and y <= self.mouse[1] <= y + h
-        self.box(x + 2, y - 3, w, h, (9, 17, 18))
-        use_img = w >= 54 and h >= 24
         if not enabled:
-            ink = (152, 164, 170)
-            if not (use_img and self.draw_ui_img('ui-btn-disabled.png', x, y, w, h)):
-                self.box(x, y, w, h, (26, 36, 39))
-                self.box(x, y, w, h, (66, 80, 84), False)
-        elif use_img and self.draw_ui_img('ui-btn-primary.png' if primary else 'ui-btn-secondary.png', x, y, w, h):
-            ink = (255, 250, 240) if primary else INK
-            if hot:
-                self.box(x - 1, y - 1, w + 2, h + 2, (255, 228, 155) if primary else GOLD, False)
-                self.box(x, y, w, h, GOLD, False)
+            fill, border, ink = (34, 45, 65), EDGE, MUTED
+        elif primary:
+            fill, border, ink = ((158, 242, 220) if hot else GREEN), GREEN, DARK_INK
         else:
-            if primary:
-                fill = (196, 82, 58) if hot else (164, 62, 42)
-                border = (255, 224, 155) if hot else GOLD
-                ink = (255, 250, 240)
-            else:
-                fill = (46, 78, 70) if hot else (30, 52, 48)
-                border = GOLD if hot else (106, 134, 122)
-                ink = INK
-            self.box(x, y, w, h, fill)
-            self.box(x, y, w, h, border, False)
-            if h >= 24:
-                self.box(x + 2, y + h - 2, w - 4, 1, (255, 232, 196) if primary else (120, 154, 142))
+            fill, border, ink = ((57, 76, 107) if hot else NAVY), (BLUE if hot else EDGE), INK
+        self.box(x, y, w, h, fill)
+        self.box(x, y, w, h, border, False)
         compact_btn = h < 28 or w < 54
-        self.text_in_box(x, y, w, h, title, ink, bold=primary or not compact_btn, small=compact_btn, pad=4 if compact_btn else 8)
+        self.text_in_box(x, y, w, h, title, ink, bold=primary or not compact_btn,
+                         small=compact_btn, pad=4 if compact_btn else 8)
         if enabled:
             self.buttons.append((x, y, w, h, callback))
-        return hot
 
     def _wrap_lines(self, text, max_w, bold=False, small=False):
         out = []
@@ -2066,17 +2051,17 @@ class App:
             # Luminous ambient card glow for combo cards (matching HTML Balatro glow)
             if (selected and tier >= 2) or rec:
                 self.draw_ui_img('fx-card-glow.png', x - 10, cy_card - 10, width + 20, height + 20)
-            # Hanji / lacquer tactile card body
+            # Keep the number and name readable over the same quiet surface.
             self.box(x + 4, cy_card - 4, width, height, (8, 18, 19))
             if is_joker:
-                fill, inner, border, name_ink, sub_ink = (26, 62, 66), (74, 128, 126), GOLD, (255, 242, 208), GOLD
-                tag_bg, tag_ink = GOLD, (20, 42, 46)
+                fill, inner, border, name_ink, sub_ink = (45, 53, 90), EDGE, GOLD, INK, GOLD
+                tag_bg, tag_ink = GOLD, DARK_INK
             elif is_marked:
-                fill, inner, border, name_ink, sub_ink = (250, 232, 218), (218, 152, 132), (200, 75, 57), (54, 28, 22), (146, 54, 42)
-                tag_bg, tag_ink = (184, 55, 38), (255, 244, 236)
+                fill, inner, border, name_ink, sub_ink = PANEL, EDGE, CORAL, INK, MUTED
+                tag_bg, tag_ink = CORAL, DARK_INK
             else:
-                fill, inner, border, name_ink, sub_ink = (246, 234, 208), (214, 194, 154), (178, 152, 102), (46, 38, 28), (104, 86, 62)
-                tag_bg, tag_ink = (46, 38, 28), (248, 228, 182)
+                fill, inner, border, name_ink, sub_ink = PANEL, EDGE, BLUE, INK, MUTED
+                tag_bg, tag_ink = NAVY, MUTED
             outer_rim = None
             if selected:
                 if tier >= 4:
@@ -2414,13 +2399,13 @@ class App:
             if not self.draw_ui_img('ui-hand-tray.png', 24, 16, 1232, 256):
                 self.panel_box(24, 16, 1232, 256, (16, 31, 30), (74, 108, 98), (38, 64, 58))
             self.draw_deck_cover(46, 90, 94, 130, clickable=True, count=len(s['draw']))
-            self.text(46, 254, '손패 보충 · 왼쪽 덱 또는 아래 버튼으로 윷 뽑기', GOLD, bold=True)
+            self.text(46, 248, '다음 행동 · 윷 뽑기', GREEN, big=True)
             if s['hand']:
                 self.hand_cards(now)
             else:
                 cue = '조커가 든 첫 손패를 뽑아 길을 여세요.' if (s['round'] == 0 and s['turn'] == 0 and g.data['onboarding'].get('opening')) else '왼쪽 덱이나 아래 버튼으로 부족한 윷을 뽑으세요.'
                 self.text(204, 174, cue, INK, True)
-                self.text(204, 138, 'M 키로 전체 지도와 말 주변 시야를 전환할 수 있습니다.', MUTED)
+                self.text(204, 138, '윷 네 개를 채운 다음, 지도에서 도착할 칸을 고르세요.', MUTED)
             self.quick_actions([
                 ('윷 뽑기 [Space]', self.primary, True),
                 ('족보 보기 [H]', lambda: self.open_hands_help(''), True),
@@ -2529,7 +2514,7 @@ class App:
         accents = dict(normal=(92, 181, 154), elite=(234, 183, 79), boss=(223, 91, 76))
         self.panel_box(58, 244, 1164, 604, (14, 27, 29), (148, 126, 82), (46, 74, 68))
         # Header bar + unlock feedback + Reroll box
-        self.text(94, 796, f"{g.row['act']}막 라운드 선택", (250, 240, 216), True)
+        self.text(94, 796, f"{g.row['act']}막 라운드 선택", INK, big=True)
         done_ids = [c['id'] for c in cards if c['done']]
         avail_ids = [c['id'] for c in available]
         if done_ids and avail_ids:
@@ -2568,7 +2553,7 @@ class App:
                 self.box(x + 2, 298, 352, 400, GOLD, False)
             # Top Blind ribbon (cleanly inset inside rounded card frame)
             self.box(x + 12, 648, 332, 42, (18, 25, 29) if locked_card else (14, 28, 30))
-            self.box(x + 12, 648, 332, 2, (84, 96, 104) if locked_card else accent)
+            self.box(x + 12, 648, 332, 2, EDGE if locked_card else GREEN)
             self.text(x + 24, 669, card['id'] + ' · ' + card['map_name'], MUTED if locked_card else (250, 240, 216), bold=True, max_w=236)
             self.box(x + 266, 657, 68, 24, (24, 32, 36) if locked_card else (14, 26, 28))
             self.box(x + 266, 657, 68, 24, (98, 110, 118) if locked_card else accent, False)
@@ -2576,8 +2561,8 @@ class App:
             # Enemy medallion
             self.sprite_frame(sprites[card['type']], 'idle', x + 178, 600, 68)
             # Hero Target Score + inline Reward / Condition pills
-            self.text_center(x + 178, 546, '완주 목표', MUTED, small=True)
-            self.text_center(x + 178, 516, f"{card['target']:,}점", MUTED if locked_card else (255, 232, 162), hero=True, max_w=320)
+            self.text_center(x + 178, 546, '완주 목표', MUTED if locked_card else INK)
+            self.text_center(x + 178, 516, f"{card['target']:,}점", MUTED if locked_card else BLUE, hero=True, max_w=320)
             if not self.draw_ui_img('ui-banner-goal.png', x + 16, 456, 158, 36):
                 self.box(x + 16, 456, 158, 36, (24, 30, 34) if locked_card else (48, 38, 20))
                 self.box(x + 16, 456, 158, 36, (82, 94, 102) if locked_card else GOLD, False)
@@ -2648,31 +2633,31 @@ class App:
         g, s = self.game, self.game.state
         self.buttons.clear()
         self.dim_background()
-        self.panel_box(143, 198, 994, 528, (20, 38, 38), GOLD, (72, 102, 94))
-        self.text(176, 682, f"{s['risk']['name']} · 완주 목표 {s['target']:,}점", GOLD, bold=True)
+        bottom = 198 if self.deck_summary_open else 300
+        self.panel_box(190, bottom, 900, 700 - bottom)
+        self.text(224, 653, f"{g.row['id']} 라운드 시작", INK, big=True)
+        self.text(224, 603, f"완주 목표 {s['target']:,}점", BLUE, hero=True)
         deck = next((row for row in g.data['starterDecks'] if row['id'] == self.starter), None)
-        self.text(176, 636, deck['name'] if deck else '출전 덱', INK, big=True)
-        age = 3 if self.reduced else now - self.deck_reveal_started
-        if age >= .22:
-            self.text(176, 590, f"출전 윷 {len(s['deck'])}장", GREEN, bold=True)
-        contents = {}
-        for uid in s['deck']:
-            kind = g.item(uid)['type']
-            contents[kind] = contents.get(kind, 0) + 1
-        shown = max(0, int((age - .4) / .07) + 1) if age >= .4 else 0
-        for idx, (kind, count) in enumerate(list(contents.items())[:shown]):
-            coin = g.sticks[kind]
-            x, y = 176 + idx % 4 * 234, 520 - idx // 4 * 44
-            self.box(x, y - 6, 222, 34, (30, 52, 48))
-            self.box(x, y - 6, 222, 34, (78, 108, 98), False)
-            self.text_in_box(x, y - 6, 222, 34, f"{coin['rank'] or 'J'}  {coin['name']} · {count}장", INK, pad=8)
-        self.button(880, 222, 224, 46, '계속 [Space]', self.continue_round, primary=True)
+        self.text(224, 550, f"{deck['name'] if deck else '출전 덱'} · 윷 {len(s['deck'])}장", MUTED)
+        self.text(224, 516, s['risk']['name'], MUTED, small=True)
+        if self.deck_summary_open:
+            contents = {}
+            for uid in s['deck']:
+                kind = g.item(uid)['type']
+                contents[kind] = contents.get(kind, 0) + 1
+            for idx, (kind, count) in enumerate(contents.items()):
+                coin = g.sticks[kind]
+                x, y = 224 + idx % 4 * 210, 480 - idx // 4 * 36
+                self.text(x, y, f"{coin['name']} · {count}장", INK, small=True, max_w=198)
+        self.button(224, bottom + 30, 206, 46, '덱 구성 닫기' if self.deck_summary_open else '출전 덱 보기',
+                    lambda: setattr(self, 'deck_summary_open', not self.deck_summary_open))
+        self.button(816, bottom + 30, 240, 46, '판으로 이동 [Space]', self.continue_round, primary=True)
 
     def compact_risk(self):
         g, s = self.game, self.game.state
         self.buttons.clear()
         self.panel_box(48, 200, 1184, 642, (16, 23, 27), (168, 138, 86), (56, 68, 72))
-        self.text(84, 800, f"{g.row['act']}막 · {g.row['id']} 리스크 선택", (252, 234, 180), big=True)
+        self.text(84, 800, f"{g.row['id']} · 리스크 선택", INK, big=True)
         self.text_right(1196, 800, '얻는 것과 감수할 것을 비교해 증강 1개를 고르세요.', MUTED, max_w=540)
         self.box(84, 772, 1112, 1, (64, 84, 82))
         tiers = [('안정', (157, 199, 190)), ('도전', (242, 190, 84)), ('고위험', (245, 118, 98))]
@@ -2682,9 +2667,10 @@ class App:
             x = 84 + idx * 376
             hot = x <= self.mouse[0] <= x + 360 and 286 <= self.mouse[1] <= 754
             self.box(x + 4, 281, 360, 468, (7, 11, 13))
-            if not self.draw_ui_img('ui-card-surface.png', x, 286, 360, 468):
+            if not self.draw_ui_img('ui-risk-card.png', x, 286, 360, 468):
                 self.box(x, 286, 360, 468, (22, 31, 36))
                 self.box(x, 286, 360, 468, accent if hot else (96, 112, 118), False)
+            self.box(x + 4, 300, 3, 438, accent)
             if hot:
                 self.box(x + 2, 288, 356, 464, accent, False)
             # Top tier pill
@@ -2693,14 +2679,15 @@ class App:
                 self.box(x + 112, 712, 136, 28, accent, False)
             self.text_in_box(x + 112, 712, 136, 28, tier_label, accent, bold=True, pad=6)
             # Unboxed emblem
-            self.sprite_frame(('well', 'tax', 'thorns')[min(2, risk['risk'])], 'idle', x + 180, 662, 72)
+            self.sprite_frame(('well', 'tax', 'thorns')[min(2, risk['risk'])], 'idle', x + 180, 662, 48)
             # Name + Target Banner
             self.text_center(x + 180, 600, f"{idx + 1}. {risk['name']}", (255, 246, 222), big=True, max_w=328)
             goal = math.floor(g.row['target'] * risk['targetX'] + .5)
+            reward = max(1, math.floor(g.row['baseReward'] * risk['rewardX'] + .5))
             if not self.draw_ui_img('ui-banner-goal.png', x + 18, 548, 324, 38):
                 self.box(x + 18, 548, 324, 38, (44, 36, 20))
                 self.box(x + 18, 548, 324, 38, (156, 128, 68), False)
-            self.text_in_box(x + 18, 548, 324, 38, f"완주 목표  {goal:,}점", (255, 234, 156), bold=True, pad=14)
+            self.text_in_box(x + 18, 548, 324, 38, f"목표 {goal:,}점 · 보상 {reward:,}냥", INK, bold=True, pad=8)
             # Benefit & Risk strips with wrapped multi-line support (never clipped with '..')
             if not self.draw_ui_img('ui-banner-gain.png', x + 18, 468, 324, 70):
                 self.box(x + 18, 468, 324, 70, (12, 36, 28))
@@ -3339,10 +3326,21 @@ class App:
             self.text_in_box(cx, y, w_s, 22, lbl, fg, small=True, pad=4)
             cx += w_s + 8
 
-    def _draw_flame_box(self, color_kind, tier, bx, by, bw, bh, now_t, fps_list, phase_offset=0.0):
+    def _draw_flame_box(self, color_kind, tier, bx, by, bw, bh, now_t, fps_list, phase_offset=0.0, flare=0):
         """Render tier 0 static score box or tier 1..3 full-box 4-frame animated flame loop."""
         base_file = f'ui-score-{color_kind}.png'
         if tier > 0:
+            overlay = self.load_ui_asset(f'flame-overlay-{color_kind}-{tier}.png')
+            if overlay is not None and hasattr(overlay, 'clip_draw'):
+                edge = BLUE if color_kind == 'blue' else CORAL
+                self.box(bx, by, bw, bh, NAVY)
+                self.box(bx, by, bw, bh, edge, False)
+                width, height = overlay.w // 4, overlay.h
+                frame = 0 if self.reduced else int((now_t * fps_list[tier] + phase_offset) % 4)
+                pad = 6 + 2 * tier + flare
+                overlay.clip_draw(frame * width, 0, width, height, round(bx + bw / 2),
+                                  round(by + bh / 2), round(bw + 2 * pad), round(bh + 2 * pad))
+                return
             v2_name = f'flame-full-{color_kind}-{tier}-v2.png'
             flame_v2 = self.load_ui_asset(v2_name)
             if flame_v2 is not None and hasattr(flame_v2, 'clip_draw'):
@@ -3500,10 +3498,10 @@ class App:
         b_pop = round(math.sin(b_prog * math.pi) * 3) if b_surge else 0
         r_pop = round(math.sin(r_prog * math.pi) * 4) if r_surge else 0
         # Draw both flame/base score boxes FIRST so rising flames never obscure labels, x symbol, or combo pill
-        bx, by, bw, bh = 44 - b_pop, 572 - b_pop, 104 + b_pop * 2, 54 + b_pop * 2
-        rx, ry, rw, rh = 194 - r_pop, 572 - r_pop, 104 + r_pop * 2, 54 + r_pop * 2
-        self._draw_flame_box('blue', blue_tier, bx, by, bw, bh, now_t, fps_list, 0.0)
-        self._draw_flame_box('red', red_tier, rx, ry, rw, rh, now_t, fps_list, 1.5)
+        bx, by, bw, bh = 44, 572, 104, 54
+        rx, ry, rw, rh = 194, 572, 104, 54
+        self._draw_flame_box('blue', blue_tier, bx, by, bw, bh, now_t, fps_list, flare=b_pop)
+        self._draw_flame_box('red', red_tier, rx, ry, rw, rh, now_t, fps_list, 1.5, r_pop)
         # Header label + combo pill drawn above flame headroom
         self.text(44, 684, f"{pv['hand']['name']} 기준", INK, bold=True, small=True)
         if not self.draw_ui_img('ui-chip-pill.png', 184, 673, 118, 22):
@@ -3765,8 +3763,7 @@ class App:
             if self.notice_until > now:
                 self.draw_notice(self.notice_text, self.notice_until-now)
             elif s['round'] == 0 and s['turn'] == 0 and self.opening_cue_until > now:
-                self.draw_compact_effect(dict(type='telegraph',title='첫 길목 · 도깨비 길잡이',detail='1번 칸의 길을 막고 있습니다.'),
-                                         1-(self.opening_cue_until-now)/2.2)
+                self._draw_board_pill(570, 794, '첫 길목 · 1번 칸에 도깨비 길잡이', INK, NAVY, EDGE)
 
     def render(self):
         if self.metric_round != self.game.state['round']: self.reset_score_feedback()
@@ -3778,7 +3775,7 @@ class App:
                     else 'ui-bg-shop.png' if phase == 'SHOP'
                     else 'ui-bg-main.png')
         if not self.draw_ui_img(bg_asset, 0, 0, W, H):
-            self.box(0, 0, W, H, (14, 24, 26))
+            self.box(0, 0, W, H, NAVY)
         now = time.monotonic()
         context = (self.splash, self.game.state['round'], self.game.state['phase'])
         if context != self.play_context:
@@ -4037,10 +4034,10 @@ class App:
         try:
             reg_path, bold_path = self.find_font()
             self.small = p.load_font(bold_path, 14)
-            self.font = p.load_font(reg_path, 17)
-            self.bold = p.load_font(bold_path, 17)
-            self.large = p.load_font(bold_path, 25)
-            self.hero = p.load_font(bold_path, 31)
+            self.font = p.load_font(reg_path, 18)
+            self.bold = p.load_font(bold_path, 18)
+            self.large = p.load_font(bold_path, 28)
+            self.hero = p.load_font(bold_path, 32)
             self._build_glyph_map(self.font)
             if self.testing:
                 self.begin_loading()
