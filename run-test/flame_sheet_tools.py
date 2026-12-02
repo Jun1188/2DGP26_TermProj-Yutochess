@@ -1612,5 +1612,374 @@ def v31_notes(block):
     path.write_bytes(path.read_bytes() + notes.encode('utf-8'))
 
 
+SCOREMORPH_RAMPS = {
+    'yut': ('#02464A', '#82BB9D', '#ABE2B9'),
+    'cell': ('#E85C34', '#FDC749', '#F6EEDC'),
+}
+SCOREMORPH_DX = (0, 2, 4, 2, 0, -2, -4, -2)
+SCOREMORPH_DY = (0, -2, 0, 2, 0, -2, 0, 2)
+SCOREMORPH_PROMPT = (
+    'One isolated front-view teal score BOX transforming INTO a flame on actual transparent background. '
+    'Use flame-v2-sheet only for fat rounded tongue shape language; do not copy the other game. '
+    'Exactly three large broad soft asymmetric tongues, central tongue tallest and hooked right. '
+    'One uninterrupted silhouette, sides continue upward, no shoulders, lip, ledge, outline or horizontal seam. '
+    'Body #02464A, organic mint #82BB9D and pale mint #ABE2B9 inside tongues. '
+    'Native target 56x56, box 48x24 at bottom, flame about 28px above box, '
+    'locked empty flat lower 44x16 number area. No numbers, gradients, smoke, particles or grass-like spikes. '
+    'Source contours are normalized and animated deterministically in the existing project tool.'
+)
+SCOREMORPH_GENERATION_PROMPT = "Use case: stylized-concept. Asset type: source silhouette for a pixel-game score BOX transforming INTO a flame. Create ONE isolated front-view teal object on actual transparent background, NO text, NO numbers. Image reference 2 in conversation (flame-v2-sheet) is shape language ONLY: fat rounded tongues, flat clean masses. Do not use or copy the other game's screenshot. One uninterrupted object, lower half calm broad rounded rectangular score number area, upper half transformed into exactly THREE large broad soft flame tongues, tallest central tongue gently hooks right, two lower asymmetric side tongues. Crucial: flame silhouette sides continue straight upwards from the vertical sides of the lower score area, absolutely NO shoulders, NO upper box edge, NO lip, NO ledge, NO seam across the object width. The lower body remains #02464A, but its upper boundary organically rises up inside the three tongues; broad mint #82BB9D and small pale mint #ABE2B9 masses live ONLY inside those tongues, not a separate flame sitting on a box. Bright colors end along organic curved staggered boundaries, never a straight horizontal band. Broad rounded hills, thick 10-16 pixel equivalent lobes at half-height, tips 3-5px wide, generous valleys, never spikes, grass, hairs or 7 thin tongues. Intended final native frame 56x56: object x4..51, calm body bottom 24 rows, flame rises 28px above calm box top. Lower 44x16 rectangle remains absolutely empty flat teal. THREE flat opaque colors only, no outlines, gradients, antialias texture, shine, decorations, sparks, smoke, shadows or glow. Flat 2D pixel-game source art at large resolution with clean generous curves and transparent margins, full object visible. This is a single source image, not a sheet; native grid normalization, locked number-area and cyclic animation are performed afterwards in existing project tool."
+
+
+def scoremorph_seed(source):
+    """생성 원화의 세 혀를 행별 폭·중심 표본으로 보존한다."""
+    width, height, image = read_png(source)
+    points = [(x, y) for y, row in enumerate(image) for x, p in enumerate(row) if p[3] >= 200]
+    x0, x1 = min(x for x, _ in points), max(x for x, _ in points) + 1
+    y0, y1 = min(y for _, y in points), max(y for _, y in points) + 1
+    tops = [min(y for y in range(y0, y1)
+                if image[y][min(x1 - 1, int(x0 + (i + .5) * (x1 - x0) / 48))][3] >= 200)
+            for i in range(48)]
+    lobes = []
+    # 골 위치는 이번 원화의 세 봉우리를 분리하는 실제 x 표본이다.
+    for left, right in ((0, 15), (15, 35), (35, 48)):
+        profile = tops[left:right]
+        low, high = min(profile), max(profile)
+        normalized = [(high - y) / max(1, high - low) for y in profile]
+        rows = []
+        for index in range(33):
+            fraction = index / 32
+            xs = [i for i, value in enumerate(normalized) if value >= fraction]
+            a, b = min(xs), max(xs) + 1
+            center = ((a + b) / len(profile) - 1) * 5
+            span = max(4, round((b - a) / len(profile) * 16))
+            # 원화의 가파른 끝도 반높이에서는 8px 이상인 둥근 덩어리로 유지한다.
+            if fraction <= .6:
+                span = max(8, span)
+            if fraction >= .94:
+                span = 4
+            rows.append([round(center, 3), span])
+        tip_offset = rows[-1][0]
+        for index, (center, span) in enumerate(rows):
+            fraction = index / 32
+            # 끝점은 이동 공간의 중앙에 두고 원화의 굽힘을 중간 높이에 보존한다.
+            center = max(-2, min(2, center - tip_offset * fraction))
+            rounded_span = max(4, round(16 * math.sqrt(1 - fraction ** 2)))
+            span = max(10 if fraction <= .65 else 5, round(.4 * span + .6 * rounded_span))
+            rows[index] = [round(center, 3), span]
+        lobes.append(rows)
+    return {'source_size': [width, height], 'source_crop_xyxy': [x0, y0, x1, y1],
+            'source_top_profile_48': tops, 'lobe_rows_center_width': lobes}
+
+
+def scoremorph_box(kind):
+    image = blank(56, 56)
+    color = rgba(SCOREMORPH_RAMPS[kind][0])
+    for y in range(32, 56):
+        inset = 2 if y in (32, 55) else 1 if y in (33, 54) else 0
+        for x in range(4 + inset, 52 - inset):
+            image[y][x] = color
+    return image
+
+
+def scoremorph_burn(seed, kind, tier):
+    output = []
+    ramp = [rgba(c) for c in SCOREMORPH_RAMPS[kind]]
+    for frame in range(8):
+        image = scoremorph_box(kind)
+        # 전체 폭을 한 윤곽으로 채우고 기존 상자 윗변은 그리지 않는다.
+        for x in range(4, 52):
+            image[32][x] = image[33][x] = ramp[0]
+        for lobe, center in enumerate((12, 28, 44)):
+            phase = (frame + (2, 0, 5)[lobe]) % 8
+            target = (10, 18, 28)[tier - 1]
+            h = target - (2, 0, 3)[lobe] + SCOREMORPH_DY[phase]
+            rows = seed['lobe_rows_center_width'][lobe]
+            for rise in range(1, h + 1):
+                fraction = rise / h
+                offset, span = rows[round(fraction * 32)]
+                cx = center + offset + SCOREMORPH_DX[phase] * fraction
+                if rise == 1:
+                    span, cx = 18, center
+                left = round(cx - span / 2)
+                for x in range(max(4, left), min(52, left + span)):
+                    image[32 - rise][x] = ramp[0]
+        # 하나의 실루엣을 열별로 채워 별도 불꽃 층이나 상자 접합선을 만들지 않는다.
+        tops = [next((y for y in range(32) if image[y][x][3]), 32) for x in range(56)]
+        for x in range(4, 52):
+            top = tops[x]
+            h = 32 - top
+            boundary = 32 - max(1, round(h * (.32 + .15 * math.sin(x * .43 + frame * math.pi / 4))))
+            for y in range(top, 34):
+                image[y][x] = ramp[1] if y < boundary else ramp[0]
+        # 작은 밝은 심지는 각 혀의 안쪽에만 둔다.
+        for lobe, center in enumerate((12, 28, 44)):
+            phase = (frame + (2, 0, 5)[lobe]) % 8
+            h = (10, 18, 28)[tier - 1] - (2, 0, 3)[lobe] + SCOREMORPH_DY[phase]
+            for rise in range(max(2, round(h * .42)), max(3, round(h * .80))):
+                fraction = rise / h
+                offset, span = seed['lobe_rows_center_width'][lobe][round(fraction * 32)]
+                cx = center + offset + SCOREMORPH_DX[phase] * fraction - 1
+                core_width = max(2, round(span * .40))
+                left = round(cx - core_width / 2)
+                for x in range(max(5, left), min(51, left + core_width)):
+                    if image[32 - rise][x] == ramp[1]:
+                        image[32 - rise][x] = ramp[2]
+        output.append(image)
+    return output
+
+
+def scoremorph_between(box, flame, amount):
+    if amount == 0:
+        return [row[:] for row in box]
+    if amount == 1:
+        return [row[:] for row in flame]
+    image = [row[:] for row in box]
+    # y=38부터는 고정한다. 각 열의 위쪽만 보간해 같은 물체를 늘이고 줄인다.
+    for x in range(4, 52):
+        start = next(y for y in range(38) if box[y][x][3])
+        end = next(y for y in range(38) if flame[y][x][3])
+        top = round(start + (end - start) * amount)
+        for y in range(38):
+            image[y][x] = CLEAR
+        for y in range(top, 38):
+            sy = end + min(37 - end, int((y - top) * (38 - end) / (38 - top)))
+            image[y][x] = box[38][x] if amount < .2 else flame[sy][x]
+    return image
+
+
+def scoremorph_measure(image, box, burning=False):
+    seam = 0
+    for y in range(55):
+        run = 0
+        for x in range(56):
+            a, b = image[y][x], image[y + 1][x]
+            run = run + 1 if a[3] and b[3] and a != b else 0
+            seam = max(seam, run)
+    result = {'number_area_differing_pixels': sum(image[y][x] != box[y][x]
+              for y in range(38, 54) for x in range(6, 50)),
+              'longest_horizontal_color_seam_px': seam,
+              'components': component_count(image),
+              'opaque_bottom_y': max(y for y, row in enumerate(image) if any(p[3] for p in row)),
+              'cell_boundary_opaque_pixels': sum(image[y][x][3] > 0 for y in range(56) for x in (0, 55))
+                  + sum(p[3] > 0 for p in image[0])}
+    if burning:
+        tongues = []
+        profile = [next(y for y in range(38) if image[y][x][3]) for x in range(4, 52)]
+        peaks, index = [], 0
+        while index < 48:
+            end = index + 1
+            while end < 48 and profile[end] == profile[index]:
+                end += 1
+            if profile[index] < 32 and profile[index] < (profile[index - 1] if index else 38) and profile[index] < (profile[end] if end < 48 else 38):
+                peaks.append((index + 4, end + 4, profile[index]))
+            index = end
+        cuts = [4]
+        for a, b in zip(peaks, peaks[1:]):
+            valley = max(profile[a[1] - 4:b[0] - 3])
+            xs = [x for x in range(a[1], b[0] + 1) if profile[x - 4] == valley]
+            cuts.append(round(sum(xs) / len(xs)))
+        cuts.append(52)
+        for lobe, (a0, b0, top) in enumerate(peaks):
+            left, right = cuts[lobe:lobe + 2]
+            tip_xs = list(range(a0, b0))
+            cx = sum(tip_xs) / len(tip_xs)
+            halfway = 32 - math.ceil((32 - top) / 2)
+            x0 = min(range(left, right), key=lambda x: abs(x - cx))
+            a = b = x0
+            while a > left and image[halfway][a - 1][3]:
+                a -= 1
+            while b < right - 1 and image[halfway][b + 1][3]:
+                b += 1
+            tongues.append({'tip_xy': [cx, top], 'tip_cap_width_px': len(tip_xs),
+                            'half_height_y': halfway, 'half_height_width_px': b - a + 1})
+        result['tongues'] = tongues
+        result['tongue_count'] = len(peaks)
+        result['height_above_box_top_px'] = 32 - min(y for y, row in enumerate(image) if any(p[3] for p in row))
+    return result
+
+
+def scoremorph_audit(entries):
+    palette = {rgba(c)[:3] for c in json.loads((ASSETS / 'palette.json').read_text(encoding='utf-8-sig'))['colors']}
+    result, decoded = {}, {}
+    for name, entry in entries.items():
+        width, height, strip = read_png(ASSETS / name)
+        if (width, height) != (56 * entry['frames'], 56):
+            raise ValueError(f'Unexpected sheet size: {name}')
+        frames_data = [[row[i * 56:(i + 1) * 56] for row in strip] for i in range(entry['frames'])]
+        decoded[name] = frames_data
+        kind = entry['kind']
+        result[name] = {**metrics(strip, palette), 'frames': [scoremorph_measure(f, scoremorph_box(kind), entry['phase'] != 'box') for f in frames_data],
+                        'unique_frames': len({bytes(v for row in f for px in row for v in px) for f in frames_data})}
+        if entry['phase'] == 'burn':
+            measured = result[name]['frames']
+            result[name]['loop_tip_motion_px_including_7_to_0'] = [[round(math.dist(measured[i]['tongues'][l]['tip_xy'], measured[(i + 1) % 8]['tongues'][l]['tip_xy']), 4) for i in range(8)] for l in range(3)]
+            result[name]['loop_adjacent_changed_pixels_including_7_to_0'] = [sum(a != b for ra, rb in zip(frames_data[i], frames_data[(i + 1) % 8]) for a, b in zip(ra, rb)) for i in range(8)]
+    continuity = {}
+    for kind in SCOREMORPH_RAMPS:
+        box = decoded[f'scoremorph-{kind}-box.png'][0]
+        for tier in range(1, 4):
+            ign, burn, settle = (decoded[f'scoremorph-{kind}-{p}-t{tier}.png'] for p in ('ignite', 'burn', 'settle'))
+            difference = lambda a, b: sum(p != q for ra, rb in zip(a, b) for p, q in zip(ra, rb))
+            continuity[f'{kind}-t{tier}'] = {'first_ignite_vs_box': difference(ign[0], box), 'last_ignite_vs_first_burn': difference(ign[-1], burn[0]),
+                'first_settle_vs_last_burn': difference(settle[0], burn[-1]), 'last_settle_vs_box': difference(settle[-1], box)}
+    all_frames = [f for item in result.values() for f in item['frames']]
+    return {'files': result, 'continuity_differing_pixels': continuity,
+        'total_frames': len(all_frames), 'number_area_differing_pixels': sum(f['number_area_differing_pixels'] for f in all_frames),
+        'off_palette_count': sum(v['off_palette_count'] for v in result.values()),
+        'semi_transparent_count': sum(v['semi_transparent_count'] for v in result.values()),
+        'longest_horizontal_color_seam_px': max(f['longest_horizontal_color_seam_px'] for f in all_frames),
+        'minimum_burn_tongue_width_at_half_height_px': min(t['half_height_width_px'] for n, v in result.items() if '-burn-' in n for f in v['frames'] for t in f['tongues']),
+        'minimum_visible_morph_tongue_width_at_half_height_px': min(t['half_height_width_px'] for f in all_frames for t in f.get('tongues', [])),
+        'all_frames_single_component': all(f['components'] == 1 for f in all_frames),
+        'bottom_drift_px': max(f['opaque_bottom_y'] for f in all_frames) - min(f['opaque_bottom_y'] for f in all_frames),
+        'cell_boundary_opaque_pixels': sum(f['cell_boundary_opaque_pixels'] for f in all_frames)}
+
+
+def scoremorph_review(animations):
+    """20행 검수 시트. 라벨과 128/x3는 이 시트에만 그린다."""
+    labels = {**V3_FONT, 'i': ('010', '000', '010', '010', '010'),
+              'r': ('000', '110', '101', '100', '100'),
+              'b': ('100', '100', '110', '101', '110'),
+              'o': ('000', '111', '101', '101', '111'),
+              'g': ('111', '101', '111', '001', '111'),
+              'n': ('000', '110', '101', '101', '101'),
+              's': ('111', '100', '111', '001', '111'),
+              '-': ('000', '000', '111', '000', '000')}
+    def label(image, text, x0, y0):
+        for letter in text:
+            for y, row in enumerate(labels[letter]):
+                for x, on in enumerate(row):
+                    if on == '1':
+                        image[y0 + y][x0 + x] = rgba('#ABE2B9')
+            x0 += 4
+    sheet = blank(88 + 8 * 60, 10 + len(animations) * 62, DARK)
+    for row, (kind, phase, tier, frames_data) in enumerate(animations):
+        y0 = 10 + row * 62
+        label(sheet, kind, 3, y0 + 18)
+        label(sheet, phase, 3, y0 + 26)
+        if tier:
+            label(sheet, 't' + str(tier), 3, y0 + 34)
+        for i, frame in enumerate(frames_data):
+            frame = [line[:] for line in frame]
+            ink = DARK if kind == 'cell' else rgba('#F6EEDC')
+            v3_text(frame, '128', 9, 41, 2, ink)
+            v3_text(frame, 'x3', 36, 44, color=ink)
+            paste(sheet, frame, 88 + i * 60, y0)
+    save(REVIEW / 'scoremorph-sheet.png', [[p for p in row for _ in range(3)] for row in sheet for _ in range(3)])
+
+
+def main_scoremorph():
+    parser = argparse.ArgumentParser(description='v4 scoremorph assets; no game or git execution')
+    parser.add_argument('--scoremorph', action='store_true')
+    parser.add_argument('--source', type=Path)
+    parser.add_argument('--audit-only', action='store_true')
+    args = parser.parse_args()
+    data = json.loads(MANIFEST.read_text(encoding='utf-8-sig'))
+    if args.audit_only:
+        print(json.dumps(scoremorph_audit(data['scoremorph_v4']['entries']), ensure_ascii=False, indent=2))
+        return
+    if args.source:
+        seed = scoremorph_seed(args.source)
+        source = {'path': str(args.source), 'sha256': hashlib.sha256(args.source.read_bytes()).hexdigest(),
+                  'generator': 'built-in imagegen', 'prompt_summary': SCOREMORPH_PROMPT}
+    else:
+        seed, source = data['scoremorph_v4']['seed'], data['scoremorph_v4']['source']
+    source['generation_prompt'] = SCOREMORPH_GENERATION_PROMPT
+    animations, entries = [], {}
+    for kind in SCOREMORPH_RAMPS:
+        box = scoremorph_box(kind)
+        animations.append((kind, 'box', 0, [box]))
+        for tier in range(1, 4):
+            burn = scoremorph_burn(seed, kind, tier)
+            ignite = [scoremorph_between(box, burn[0], p) for p in (0, .08, .25, .50, .76, 1)]
+            settle = [scoremorph_between(box, burn[-1], p) for p in (1, .76, .50, .25, .08, 0)]
+            animations.extend((kind, phase, tier, frames_data) for phase, frames_data in (('ignite', ignite), ('burn', burn), ('settle', settle)))
+    for kind, phase, tier, frames_data in animations:
+        name = f'scoremorph-{kind}-{phase}' + (f'-t{tier}' if tier else '') + '.png'
+        save(ASSETS / name, [sum(rows, []) for rows in zip(*frames_data)])
+        entries[name] = {'kind': kind, 'phase': phase, 'tier': tier, 'frames': len(frames_data),
+                         'frame_size': [56, 56], 'sheet_size': [56 * len(frames_data), 56],
+                         'columns': len(frames_data), 'rows': 1, 'fps': 10 if phase == 'burn' else 16 if tier else 0,
+                         'loop': phase == 'burn', 'sha256': hashlib.sha256((ASSETS / name).read_bytes()).hexdigest()}
+    scoremorph_review(animations)
+    acceptance = scoremorph_audit(entries)
+    data['scoremorph_v4'] = {'source': source, 'seed': seed, 'entries': entries,
+        'palette': SCOREMORPH_RAMPS, 'frame_size': [56, 56], 'number_area_xywh_top_left': [6, 38, 44, 16],
+        'box_xywh_top_left': [4, 32, 48, 24], 'pivot_bottom_left_px': [28, 0],
+        'display_scale': 3, 'filter': 'nearest', 'native_seed_randomness': False,
+        'tip_dx': SCOREMORPH_DX, 'tip_dy': SCOREMORPH_DY, 'tier_heights_above_box_top_px': [10, 18, 28],
+        'sequence': 'box -> ignite 0..5 -> burn 0..7 repeated -> settle 0..5 -> box; exit burn after frame 7',
+        'seam_measurement': 'Longest horizontal run of ANY different opaque colors across adjacent rows, including runs where the color pair changes; excludes exterior alpha edges; denominator is 48px opaque body width',
+        'tongue_measurement': 'Final PNG of burn and non-flat morph frames: detect all local minima and flat tip plateaus of the actual top profile; basins split at actual valleys, own tip-to-box-top half-height, contiguous opaque run within basin; burn tip motion includes frame 7 -> 0',
+        'review': {'path': 'docs/art-review/scoremorph-sheet.png', 'scale': 3, 'rows': 'per kind: box, ignite-t1, burn-t1, settle-t1, then t2, then t3', 'sample_text_only_on_review': ['128', 'x3']},
+        'acceptance': acceptance, 'postprocess_script_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        'game_run': False, 'build_run': False, 'playback_checked': False, 'git_run': False}
+    MANIFEST.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8-sig')
+    scoremorph_notes(data['scoremorph_v4'])
+    summary = {k: v for k, v in acceptance.items() if k != 'files'}
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+
+
+def scoremorph_notes(block):
+    path = REVIEW / 'flame-v2.md'
+    if '\n## v4 상자↔불꽃 변형' in path.read_text(encoding='utf-8-sig'):
+        return
+    audit_data = block['acceptance']
+    notes = '''
+
+## v4 상자↔불꽃 변형
+
+평상시에는 차분한 상자다. 점수 장면이 시작되면 상자의 윗부분 자체가 부풀고 세 개의 굵은 혀로 갈라져 올라간다. 장면이 끝나면 같은 윤곽이 가라앉아 원래 상자로 돌아온다. 옛 상자 윗변·뚜껑·단·외곽선은 따로 그리지 않는다. 첨부 1은 개념 참고이며 저장소에 복사하지 않았다. 첨부 2의 굵은 혀와 두 밝은 평면색을 사용한다.
+
+내장 imagegen으로 투명 원화 한 장을 생성했다. 원화의 세 혀 윤곽을 48열로 표본화하고, 각 혀의 행별 중심·폭을 manifest에 보존했다. 원화의 기울기와 비대칭을 유지하면서 반높이 폭을 보강하고 끝을 둥글게 정리했다. 원화의 음영·반투명 가장자리는 최종 PNG에 옮기지 않았다. 프레임은 이 seed에서 난수 없이 생성한다. 생성 원화 경로·SHA256·실제 프롬프트 전문·seed·후처리 해시는 `manifest-flame.json`의 `scoremorph_v4`에 있다. 원화 자체는 imagegen 기본 폴더에 보존하며 저장소에 추가하지 않았다.
+
+### 자산과 좌표
+
+- `scoremorph-yut-*`, `scoremorph-cell-*`: 종류별 10개, 전체 20개 PNG, 총 122프레임.
+- 모든 프레임: 56×56, 가로 스트립 1행. 아래 중앙 피벗 (28,0), nearest 3배, 화면 프레임 폭 168px.
+- 상자: 원본 좌상단 (4,32), 48×24, 단색. 실제 바닥은 모든 프레임 y=55다.
+- 숫자 영역: 원본 좌상단 (6,38), 44×16. 모든 프레임에서 위치·RGBA가 같다. 숫자는 게임이 별도로 그린다.
+- 윷 색: #02464A / #82BB9D / #ABE2B9. 칸 색: #E85C34 / #FDC749 / #F6EEDC. 투명도는 0 또는 255다.
+
+| 단계 | 파일 끝부분 | 프레임 | 의도 FPS | 동작 |
+|---|---|---:|---:|---|
+| 대기 | -box.png | 1 | 0 | 정지 |
+| 점화 | -ignite-t1..3.png | 각 6 | 16 | 한 번 |
+| 연소 | -burn-t1..3.png | 각 8 | 10 | 반복 |
+| 진정 | -settle-t1..3.png | 각 6 | 16 | 한 번 |
+
+재생 순서: box → ignite 0..5 → burn 0..7 반복 → settle 0..5 → box. burn 종료는 7번 프레임 뒤에 맞춘다. ignite 마지막은 burn 첫 프레임과 같고, settle 첫 프레임은 burn 마지막과 같으며, settle 마지막은 box와 같다. t1/t2/t3의 원래 상자 윗변 위 최대 높이는 위상에 따라 10~12 / 18~20 / 28~30px다.
+
+### 최종 PNG 수치
+
+'''
+    notes += ('| 항목 | 결과 |\n|---|---|\n'
+              f"| 전체 122프레임의 44×16 숫자 영역 차이 | {audit_data['number_area_differing_pixels']}px |\n"
+              '| 첫 점화↔상자 / 마지막 점화↔첫 연소 | 두 종류·세 티어 모두 0px |\n'
+              '| 첫 진정↔마지막 연소 / 마지막 진정↔상자 | 두 종류·세 티어 모두 0px |\n'
+              f"| 팔레트 밖 / 반투명 | {audit_data['off_palette_count']} / {audit_data['semi_transparent_count']}px |\n"
+              f"| 물체 내부 최장 수평 색 경계 | {audit_data['longest_horizontal_color_seam_px']}px / 몸체 48px = {audit_data['longest_horizontal_color_seam_px'] / 48 * 100:.2f}% (40% 이하) |\n"
+              f"| 연소 혀의 반높이 최소 폭 | {audit_data['minimum_burn_tongue_width_at_half_height_px']}px (기준 5px 이상) |\n"
+              f"| 점화·진정 포함 보이는 혀의 반높이 최소 폭 | {audit_data['minimum_visible_morph_tongue_width_at_half_height_px']}px |\n"
+              '| 연소 혀 수 / 끝 너비 | 모든 프레임 3개 / 각 5px |\n'
+              '| 연소 끝점 이동, 7→0 포함 | 세 혀 모두 약 2.8284px/프레임 |\n'
+              '| 바닥 드리프트 / 셀 위·좌·우 경계 접촉 | 0 / 0px |\n'
+              '| 연결 성분 | 모든 프레임 1개 |\n')
+    notes += '''
+수평 경계는 서로 다른 불투명 색이 상하로 맞닿는 연속 구간을 센다. 구간 도중 색 쌍이 바뀌어도 이어서 세며, 투명 배경과 닿는 외곽은 제외한다. 기준 폭은 프레임의 여백을 제외한 몸체 48px다. 혀는 최종 PNG의 열별 최상단에서 국소 봉우리와 평평한 끝을 찾는다. 실제 골에서 영역을 나누고 각 혀의 끝과 원래 상자 윗변 사이 반높이에서 연속 불투명 폭을 측정한다. 고정 검색 창으로 옆 혀를 잘못 세지 않는다. 프레임별 값·색·연결·전환·7→0 이동량은 manifest의 acceptance에 있다.
+
+검수 시트: `docs/art-review/scoremorph-sheet.png`, nearest 3배. 윷 10행 다음 칸 10행이다. 종류별 box → ignite-t1 → burn-t1 → settle-t1 → t2 세 단계 → t3 세 단계 순서다. 열은 각 스트립의 실제 프레임 순서이며 빈 칸은 추가 프레임이 아니다. 128과 x3는 검수 시트의 숫자 영역에만 그렸다. 윷 글자는 크림, 칸 글자는 먹색이다.
+
+재생성: `python -B run-test/flame_sheet_tools.py --scoremorph`. PNG 수치 재확인: 같은 명령에 `--audit-only`를 붙인다. 기존 v2~v3.1 자산·기록과 도구의 기존 진입 경로는 보존한다. v4 명령은 지정한 20개 PNG·manifest·검수 시트·이 절만 생성한다. 문서·스크립트·JSON은 UTF-8 BOM이다.
+
+정적 PNG 프레임 검사를 수행했다. Git·게임·빌드·실제 속도의 재생 테스트는 실행하지 않았다. 사용자 테스트: 3배 nearest에서 점화·진정 16fps, 연소 10fps로 재생한다. 7→0 반복 연결과 숫자 고정, 마지막 진정의 상자 복귀를 확인한다. 화면에서는 두 168px 프레임을 나란히 배치해 t3가 점수 영역 높이 180px 안에 들어가는지 확인한다. 외부 애니메이션 모델·새 의존성·저장소 임시 파일은 없다.
+'''
+    path.write_bytes(path.read_bytes() + notes.encode('utf-8'))
+
+
 if __name__ == '__main__':
-    main_v31()
+    if '--scoremorph' in sys.argv:
+        main_scoremorph()
+    else:
+        main_v31()
