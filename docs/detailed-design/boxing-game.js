@@ -32,6 +32,7 @@
   const layers={frame:true,pieces:true,guardians:true,threat:true,specials:true};
   const phaseNames={MENU:'메뉴·덱 특성',ROUND:'라운드 선택',TRAIT:'리스크 선택',PREP:'출전 윷 편집',DRAW:'윷 드로우',REVEAL:'손패 공개 대기',SELECT:'던질 윷 선택',MOVE:'갈림길·이동',RESOLVE:'이동·전투',REWARD:'라운드 결과',CHOICE:'상점 / 추가 이자',SHOP:'상점·성장',WIN:'런 완주',LOSE:'런 종료'};
   const s=()=>core.state;
+  Object.assign(phaseNames,{RETHROW:'고정·다시 던지기',DEMO_END:'데모 종료'});
   let splash='title',loading=null,throwing=null,turnStream=null,activeFx=null,animationFrame=0;
   let configDraft=null,configText=null,configSection='board';
   const developerKey='developer';
@@ -114,7 +115,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
   }
   function syncBoard() {
     const r=core.row();
-    const kind=core.isGrid()?'grid:'+r.id:r?.boardVariant?'var:'+r.boardVariant:r?.type==='boss'?'expanded':'standard';
+    const kind=core.rulesV2?'v2:'+r.id:core.isGrid()?'grid:'+r.id:r?.boardVariant?'var:'+r.boardVariant:r?.type==='boss'?'expanded':'standard';
     if(boardKind!==kind){nodes=Object.fromEntries(core.board().nodes.map(n=>[n.id,{...n}]));boardKind=kind;selection='frame:ui';inspectedPos=null;previewChoice=null;}
   }
   function boardPoint(pos) {
@@ -646,6 +647,10 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     dialog.showModal();
   }
   function helpPanel(){
+    if(core.rulesV2)return '<section class="yuto-pick yuto-wide"><h3>윷토체스 규칙</h3><p>윷 4개 선택 → 투척 → 고정과 다시 던지기 → 확정 → 이동</p>'+
+      '<p>점수 = 윷 족보 배율 × 도착 칸 결과. 숫자 족보는 점수에 더하지 않고 앞면 확률을 높입니다.</p>'+
+      '<p>'+D.coinRules.poker.map(c=>esc(c.name)+' +'+Math.round((c.probBonus||0)*100)+'%p').join(' · ')+'</p>'+
+      '<p>전투에서 지면 말은 출발 대기로 돌아갑니다. 목표 달성 또는 투척 소진으로 라운드가 끝납니다.</p>'+button('돌아가기','play-pane','',false,'box-primary')+'</section>';
     const pokerRows=core.comboTable();
     const moveChips=D.hands.map(hand=>'<div class="yuto-move-chip"><b>'+esc(hand.name)+'</b><span>'+(hand.move<0?'뒤로 1칸':hand.move+'칸')+'</span><small>+'+hand.chips+' · ×'+hand.mult+'</small></div>').join('');
     const previous=s().lastTurn;
@@ -665,6 +670,17 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
   }
   function slotMachinePanel(){
     const st=s(),filled=st.rolled.length,count=st.selected.length;
+    if(core.rulesV2){
+      const value=activeFx?.value||core.scorePreview(slotHandId),probabilities=core.displayDistribution();
+      const values=[['윷 배율',value.yut_mult??value.effectiveMult,'yut'],['칸 결과',value.cell_value??value.totalN,'cell']];
+      return '<section class="yuto-slot-machine" aria-label="윷 배율 곱하기 칸 결과"><h4>점수 = 윷 배율 × 칸 결과</h4>'+
+        '<div style="display:flex;align-items:center;gap:16px">'+values.map(([label,number,kind])=>
+          '<div style="position:relative;width:168px;height:168px;image-rendering:pixelated;background:center/168px 168px no-repeat url('+esc(new URL('assets/pixel-v2/scoremorph-v5-'+kind+'-box.png',assetBase).href)+')">'+
+          '<span style="position:absolute;top:8px;left:0;right:0;text-align:center">'+label+'</span>'+
+          '<b style="position:absolute;bottom:12px;left:12px;right:12px;text-align:center;font-size:32px;color:'+(kind==='yut'?'#F6EEDC':'#0E101A')+'">'+(kind==='yut'?'×':'')+fix(number)+'</b></div>').join('<b>×</b>')+'</div>'+
+        '<p>'+D.hands.filter(h=>!h.markedOnly).map(h=>h.name+' '+percent(probabilities[h.id]||0)).join(' · ')+'</p>'+
+        '<p>숫자 족보는 앞면 확률을 높입니다. 도에는 빽도가 포함됩니다.</p></section>';
+    }
     const syn=core.handSynergy();
     const isSelect=st.phase==='SELECT'&&!throwing&&!turnStream;
     const crownSrc=esc(new URL('assets/slot-header.png',assetBase).href);
@@ -767,6 +783,10 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
   }
   function compactHand(){
     const st=s(),g=core.activeGroup();
+    if(st.phase==='RETHROW')return '<section class="yuto-pick yuto-wide"><h4>남길 윷을 고정하세요 · 다시 던지기 '+st.rethrowsLeft+'회</h4><div class="yuto-actions">'+
+      st.rolled.map((uid,i)=>button(coinArt(uid,st.rollFaces[i]==='flat'?'front':'back',48)+' '+(st.locked[i]?'고정됨':'고정')+' ['+(i+1)+']','lock-v2',i,false,st.locked[i]?'box-primary':'')).join('')+
+      '</div><div class="yuto-actions">'+button('확정 [Enter]','confirm-v2','',false,'box-primary')+
+      button('다시 던지기 [Space]','rethrow-v2','',st.rethrowsLeft<=0||st.locked.every(Boolean))+'</div></section>';
     if(playPane==='hands'||playPane==='points')return helpPanel();
     if(turnStream)return '';
     if(throwing)return '<div class="yuto-pick yuto-status-bar" aria-live="polite">윷이 굴러가는 중…</div>';
@@ -833,8 +853,8 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
           button('+ 말 '+esc(core.name(pb.reserve))+' 출발 (업기 준비)','active',pb.reserve.id,false,'yuto-pb-btn is-launch')+'</div>';
       }
     }
-    let hint='같은 숫자를 모으면 숫자 족보 점수가 올라갑니다.';
-    if(syn.total===4)hint='4장 준비 완료 · 왼쪽 슬롯에서 윷 족보별 점수를 확인하고 던지세요.';
+    let hint=core.rulesV2?'같은 숫자를 모으면 앞면 확률이 올라갑니다.':'같은 숫자를 모으면 숫자 족보 점수가 올라갑니다.';
+    if(syn.total===4)hint=core.rulesV2?'4장 준비 완료 · 던진 뒤 남길 윷을 고정하세요.':'4장 준비 완료 · 왼쪽 슬롯에서 윷 족보별 점수를 확인하고 던지세요.';
     else if(syn.recommended.size>0)hint='파란 표시 패를 추가하면 숫자 족보가 승격됩니다.';
     else if(syn.total===0&&syn.openingHint)hint=(syn.openingHint.name||'숫자 '+syn.openingHint.rank)+' 후보가 있습니다.';
     return '<div class="yuto-pick yuto-wide yuto-hand-tray"><div class="yuto-deck-hand-row">'+deckPanel(false)+'<div class="yuto-hand-col">'+
@@ -1115,6 +1135,10 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
   }
   function compactStage(){
     const st=s();
+    if(st.phase==='DEMO_END')return '<section class="yuto-pick yuto-wide"><h3>데모 종료</h3><p>1막 세 라운드를 완주했습니다.</p><p>누적 '+num(st.total)+'점 · 잔액 '+num(st.coins)+'냥</p><div class="yuto-actions">'+
+      button('계속하기 · 무한 모드','infinite-v2','',false,'box-primary')+button('타이틀로','title')+'</div></section>';
+    if(core.rulesV2&&st.phase==='LOSE')return '<section class="yuto-pick yuto-wide"><h3>'+(st.demoCycle?'무한 모드 '+st.demoCycle+'회차 종료':'라운드 종료')+
+      '</h3><p>'+esc(core.row().id)+' · '+num(st.score)+' / '+num(st.target)+'점 · 누적 '+num(st.total)+'점</p>'+button('타이틀로','title','',false,'box-primary')+'</section>';
     if(st.phase==='MENU'&&splash==='deck'&&!loading){
       const pages=Math.max(1,Math.ceil(D.starterDecks.length/3)),page=playIndex%pages;
       const visible=D.starterDecks.slice(page*3,page*3+3);
@@ -1763,7 +1787,7 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     captureScoreEvents();syncBoard();
     const openDetails=new Set([...root.querySelectorAll('details[data-box-detail][open]')].map(el=>el.dataset.boxDetail));
     const focused=document.activeElement?.closest('[data-action]'),focusAction=focused?.dataset.action,focusValue=focused?.dataset.value;
-    const st=s(),focus=root.contains(document.activeElement),play=['DRAW','REVEAL','SELECT','MOVE','RESOLVE'].includes(st.phase),showBoard=play||edit;
+    const st=s(),focus=root.contains(document.activeElement),play=['DRAW','REVEAL','SELECT','RETHROW','MOVE','RESOLVE'].includes(st.phase),showBoard=play||edit;
     const showResult=showBoard||st.phase==='LOSE';
     const context=[st.phase,st.round,splash].join(':');
     if(context!==playContext){pane();playContext=context;}
@@ -1920,6 +1944,10 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     previewChoice=null;inspectedPos=null;nextPreviewIndex=0;
     const shopRevision=s().phase==='SHOP'?s().revision:null;
     switch(action){
+      case 'lock-v2':core.toggleLock(Number(value));break;
+      case 'rethrow-v2':core.rethrow();break;
+      case 'confirm-v2':if(core.confirmToss()){resolveRoll();return;}break;
+      case 'infinite-v2':core.continueInfinite();break;
       case 'reset':scoreSnapshot=null;feedbackKey='';mapOverview=true;deckReveal=false;core.reset(Number(root.querySelector('#boxSeed').value)||0);splash='title';edit=false;forced='';hover=null;break;
       case 'start-real':quickRun();break;
       case 'enter-shop':core.enterShop();break;
@@ -2084,6 +2112,11 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
       return;
     }
     if(event.target.matches('input,select,textarea,summary')||locked())return;
+    if(core.rulesV2&&s().phase==='RETHROW'&&!playPane&&!event.repeat){
+      if(/^[1-4]$/.test(event.key)){event.preventDefault();core.toggleLock(Number(event.key)-1);render();return;}
+      if(event.key==='Enter'){event.preventDefault();if(core.confirmToss())resolveRoll();return;}
+      if(event.key===' '){event.preventDefault();core.rethrow();render();return;}
+    }
     if(!event.repeat&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&['DRAW','REVEAL','SELECT','MOVE'].includes(s().phase)){
       if(event.key.toLowerCase()==='j'){event.preventDefault();pane(playPane==='hands'?'':'hands');render();return;}
       if(['h','g'].includes(event.key.toLowerCase())){event.preventDefault();toggleHints();return;}

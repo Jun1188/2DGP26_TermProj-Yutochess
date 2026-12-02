@@ -25,7 +25,8 @@ if(request.mode==='parity'){
   });
   process.stdout.write(JSON.stringify(results));
 }else{
-  const items=[1,2,3,4].map(add),chances=[.1,.3,.7,.9];
+  // 스트레이트 보너스(+0.12)를 더해도 1을 넘지 않는 값으로 둔다. 1이 되면 빽도 확률이 0이 된다.
+  const items=[1,2,3,4].map(add),chances=[.1,.3,.7,.85];
   // Getters prove all prediction and toss paths read the same per-stick source.
   const reads=[];
   items.forEach((uid,i)=>Object.defineProperty(core.stickById[core.item(uid).type],'pFlat',{
@@ -34,17 +35,20 @@ if(request.mode==='parity'){
   Object.assign(st,{phase:'SELECT',hand:items,selected:[...items],tosses:5,trait:{id:'standard'}});
   const raw=core.outcomes(items),conditional=core.conditionalOutcomes().probabilities,display=core.displayDistribution(items);
   assert.deepEqual(reads,[...items,...items,...items]);
-  assert(Math.abs(display.yut-chances.reduce((a,b)=>a*b,1))<1e-12);
-  assert(Math.abs(display.mo-chances.reduce((a,b)=>a*(1-b),1))<1e-12);
+  // 규칙 v2: 숫자 족보는 점수가 아니라 각 윷의 앞면 확률에 보너스를 더한다(Python과 동일).
+  const bonusOf=ids=>data.coinRules.poker.find(r=>r.id===core.poker(ids,st,true)?.id)?.probBonus||0;
+  const boosted=chances.map(p=>Math.max(0,Math.min(1,p+bonusOf(items))));
+  assert(Math.abs(display.yut-boosted.reduce((a,b)=>a*b,1))<1e-12);
+  assert(Math.abs(display.mo-boosted.reduce((a,b)=>a*(1-b),1))<1e-12);
   assert(Math.abs(Object.values(display).reduce((a,b)=>a+b,0)-1)<1e-12);
   raw.rows.forEach(row=>assert(Math.abs(row.p-conditional[row.hand.id])<1e-12));
   const combo=core.poker(items);
   assert.equal(combo.id,'straight');
   assert.equal(core.scorePreview().combo.id,combo.id);
-  assert.equal(core.calculate({items,faces:[],hand:data.hands[0]}).poker.id,combo.id);
+  assert.equal(core.calculate({items,faces:[],hand:data.hands[0]}).poker,null);
   const beforeRng=st.rng;
   let next=beforeRng;
-  const expectedFaces=chances.map(p=>{next=(Math.imul(next,1664525)+1013904223)>>>0;return next/4294967296<p?'flat':'back';});
+  const expectedFaces=boosted.map(p=>{next=(Math.imul(next,1664525)+1013904223)>>>0;return next/4294967296<p?'flat':'back';});
   reads.length=0;
   assert(core.toss());
   assert.deepEqual(reads,items);
@@ -56,8 +60,11 @@ if(request.mode==='parity'){
   assert(detail.backdo>0);
   assert(Math.abs(merged.do-detail.do-detail.backdo)<1e-12);
   assert.deepEqual(Object.keys(merged),['do','gae','geol','yut','mo']);
-  Object.assign(st,{rolled:[marked],rollFaces:['flat'],selected:items.slice(1)});
-  assert(Math.abs(core.conditionalOutcomes().probabilities.backdo-(1-.3)*(1-.7)*(1-.9))<1e-12);
+  // v2 부분 다시 던지기: 고정한 표시 윷(앞면)은 그대로, 나머지만 다시 던진다.
+  const rethrown=[marked,...items.slice(1)],rb=bonusOf(rethrown);
+  Object.assign(st,{phase:'RETHROW',rolled:rethrown,rollFaces:['flat','back','back','back'],locked:[true,false,false,false],selected:[]});
+  assert(Math.abs(core.conditionalOutcomes().probabilities.backdo-chances.slice(1).reduce((a,p)=>a*(1-Math.min(1,p+rb)),1))<1e-12);
+  st.phase='SELECT';st.locked=[];
   st.pending={hand:data.hands.find(h=>h.id==='backdo'),items:[marked,...items.slice(1)]};
   assert.deepEqual(core.displayDistribution(),{do:1,gae:0,geol:0,yut:0,mo:0});
 

@@ -329,26 +329,48 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
     "sticksPerToss": 4,
     "tossesPerRound": 12,
     "swapsPerRound": 3,
+    "rethrowsPerTurn": 2,
     "maxSwapCards": 4,
     "extraTossOn": [
       "yut",
       "mo"
     ],
     "captureExtraToss": 1,
-    "finishChipsPerPiece": 150,
     "charmSlots": 5,
     "endRoundOnTarget": true,
     "scoring": {
-      "mode": "finish_weight_only",
-      "initialPieceWeight": 100,
-      "growth": "(윷 칩 + 포커 보너스 + 기타 칩) × (윷 배수 + 추가 배수) × 곱배수",
-      "stackSupportBonus": 0.5,
-      "mergeBurst": "highest_weight_carrier * stackSupportBonus * newly_added_supports",
-      "gainOwner": "carrier",
-      "settleEachPieceOnce": true,
-      "preserveOverflowScoreAndBonus": true,
-      "death": "HP 0 or weight 0: dead for this round; unsettled weight becomes 0",
-      "comment": "업기는 합류한 지원 말마다 주말의 현재 weight를 증폭한다. 분리할 수 없어 같은 합류의 반복 증폭은 없다. 미정산 weight는 HP와 별도이며 HP/공격력 계수에 연결된다."
+      "normalPerStep": 10,
+      "finishReward": 100,
+      "fastFinishPerToss": 0.1,
+      "bonusHands": {
+        "oneShot": {
+          "name": "한 번에",
+          "mult": 1.5
+        },
+        "streak": {
+          "name": "연타",
+          "mult": 1.5
+        },
+        "piggyback": {
+          "name": "업기",
+          "mult": 1.5
+        },
+        "shortcut": {
+          "name": "지름길",
+          "mult": 1.5
+        }
+      },
+      "enemyRewards": {
+        "scout": 40,
+        "trailScout": 80,
+        "goblin": 100,
+        "tiger": 120,
+        "reaper": 150,
+        "shortcutKeeper": 100,
+        "finishKeeper": 120
+      },
+      "defaultEnemyReward": 40,
+      "defaultBossReward": 100
     },
     "guardianCombat": {
       "mode": "stationary_bosses_mobile_monsters",
@@ -373,11 +395,12 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
         "DRAW",
         "REVEAL",
         "SELECT",
+        "RETHROW",
         "MOVE"
       ],
       "autoSelect": false,
-      "refill": "기존 손패를 유지하고 정해진 수까지 뽑습니다. 앞뒤가 나온 코인을 보고 남은 슬롯을 채우세요.",
-      "usedReturn": "투척과 전투에 쓴 윷코인은 턴이 끝날 때 함께 덱에 반환합니다."
+      "refill": "기존 손패를 유지하고 정해진 수까지 뽑습니다.",
+      "usedReturn": "투척에 쓴 윷은 턴이 끝날 때 덱에 반환합니다."
     }
   },
   "boxing": {
@@ -391,10 +414,10 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
     "pieceBaseAttack": 8,
     "pieceHealthWeightCoeff": 0.25,
     "pieceAttackWeightCoeff": 0.18,
-    "bossBaseHealth": 45,
-    "bossBaseAttack": 14,
-    "bossHealthWeightCoeff": 0.22,
-    "bossAttackWeightCoeff": 0.09,
+    "bossBaseHealth": 22,
+    "bossBaseAttack": 8,
+    "bossHealthWeightCoeff": 0.03,
+    "bossAttackWeightCoeff": 0.008,
     "riskHealthStep": 0.25,
     "riskAttackStep": 0.18,
     "bossVictoryX": 1.5,
@@ -432,12 +455,7 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "flats": 1,
       "markedOnly": true,
       "move": -1,
-      "chips": 5,
-      "mult": 1,
-      "perLevel": {
-        "chips": 5,
-        "mult": 1
-      },
+      "mult": 2,
       "attackX": 0.9,
       "healthX": 1.0
     },
@@ -446,12 +464,7 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "name": "도",
       "flats": 1,
       "move": 1,
-      "chips": 10,
       "mult": 1,
-      "perLevel": {
-        "chips": 10,
-        "mult": 1
-      },
       "attackX": 1.0,
       "healthX": 1.0
     },
@@ -460,12 +473,7 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "name": "개",
       "flats": 2,
       "move": 2,
-      "chips": 20,
-      "mult": 1,
-      "perLevel": {
-        "chips": 15,
-        "mult": 1
-      },
+      "mult": 1.5,
       "attackX": 1.05,
       "healthX": 1.0
     },
@@ -474,12 +482,7 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "name": "걸",
       "flats": 3,
       "move": 3,
-      "chips": 30,
       "mult": 2,
-      "perLevel": {
-        "chips": 20,
-        "mult": 1
-      },
       "attackX": 1.15,
       "healthX": 1.1
     },
@@ -488,12 +491,7 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "name": "윷",
       "flats": 4,
       "move": 4,
-      "chips": 60,
       "mult": 3,
-      "perLevel": {
-        "chips": 30,
-        "mult": 2
-      },
       "attackX": 1.4,
       "healthX": 1.25
     },
@@ -502,12 +500,7 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "name": "모",
       "flats": 0,
       "move": 5,
-      "chips": 100,
       "mult": 4,
-      "perLevel": {
-        "chips": 40,
-        "mult": 2
-      },
       "attackX": 1.6,
       "healthX": 1.4
     }
@@ -1257,9 +1250,10 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "move": "random_yut",
       "direction": "pursue_first_detected",
       "weight": 500,
+      "scoreReward": 100,
       "attackX": 1.15,
       "healthX": 1.15,
-      "effect": "추가 일반 보스. 선공 피해 10 감소(최소 1). 시야 기본 3칸, 발견 뒤 랜덤 윷으로 고정 대상을 추적하고 접촉 시 선공한다.",
+      "effect": "보스. 승리 시 칸 결과 100.",
       "gimmick": "chipShield",
       "visionRange": 3
     },
@@ -1271,9 +1265,10 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "move": "random_yut",
       "direction": "pursue_first_detected",
       "weight": 700,
+      "scoreReward": 120,
       "attackX": 1.45,
       "healthX": 1.2,
-      "effect": "추가 일반 보스. 강한 기본 공격 계수. 시야 기본 3칸, 발견 뒤 랜덤 윷으로 고정 대상을 추적하고 접촉 시 선공한다.",
+      "effect": "보스. 승리 시 칸 결과 120.",
       "gimmick": "heavyStrike",
       "visionRange": 3
     },
@@ -1285,9 +1280,10 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "move": "random_yut",
       "direction": "pursue_first_detected",
       "weight": 850,
+      "scoreReward": 150,
       "attackX": 1.3,
       "healthX": 1.3,
-      "effect": "추가 일반 보스. HP 절반 이하에서 반격 ×1.5. 시야 기본 3칸, 발견 뒤 랜덤 윷으로 고정 대상을 추적하고 접촉 시 선공한다.",
+      "effect": "보스. 승리 시 칸 결과 150.",
       "gimmick": "lastStand",
       "visionRange": 3
     },
@@ -1301,10 +1297,11 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       ],
       "direction": "none",
       "weight": 450,
+      "scoreReward": 100,
       "attackX": 1.05,
       "healthX": 1.1,
       "gimmick": "supportResonance",
-      "effect": "단독 말의 선공 피해 ×0.6. 2개 이상 업힌 묶음은 선공 ×1.25. 도착 칸에서 교전."
+      "effect": "수문장. 승리 시 칸 결과 100."
     },
     {
       "id": "finishKeeper",
@@ -1316,10 +1313,11 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       ],
       "direction": "none",
       "weight": 950,
+      "scoreReward": 120,
       "attackX": 1.1,
       "healthX": 1.15,
       "gimmick": "gateArmor",
-      "effect": "받는 선공 피해 ×0.75. 피격 후 HP 절반 이하면 반격 ×1.5. 관문에 정지하고 처치 후 완주 정산."
+      "effect": "수문장. 승리 시 칸 결과 120."
     },
     {
       "id": "scout",
@@ -1332,12 +1330,13 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "start": "2",
       "direction": "nearest_visible",
       "weight": 140,
+      "scoreReward": 40,
       "healthX": 1,
       "attackX": 1,
-      "baseHealth": 115,
-      "baseAttack": 32,
+      "baseHealth": 48,
+      "baseAttack": 12,
       "visionRange": 3,
-      "effect": "시야에 들어온 가장 가까운 말을 향해 한 칸 접근합니다."
+      "effect": "정찰 적. 승리 시 칸 결과 40."
     },
     {
       "id": "trailScout",
@@ -1350,12 +1349,13 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "start": "7",
       "direction": "nearest_visible",
       "weight": 180,
+      "scoreReward": 80,
       "healthX": 1,
       "attackX": 1,
-      "baseHealth": 145,
-      "baseAttack": 40,
+      "baseHealth": 68,
+      "baseAttack": 16,
       "visionRange": 3,
-      "effect": "시야에 들어온 가장 가까운 말을 향해 한 칸 접근합니다."
+      "effect": "정예 적. 승리 시 칸 결과 80."
     }
   ],
   "run": {
@@ -1464,7 +1464,8 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
           {
             "id": "1-2",
             "type": "elite",
-            "target": 1300,
+            "target": 1000,
+            "turnLimit": 14,
             "baseReward": 3,
             "bosses": [
               {
@@ -1480,7 +1481,7 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
             ],
             "bossScale": 1.25,
             "baseRisk": 0,
-            "extraBosses": 1,
+            "extraBosses": 0,
             "extraBossPosts": [
               "10",
               "15",
@@ -1533,7 +1534,8 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
           {
             "id": "1-3",
             "type": "boss",
-            "target": 1900,
+            "target": 1200,
+            "turnLimit": 16,
             "baseReward": 4,
             "bosses": [
               {
@@ -1549,7 +1551,7 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
             ],
             "bossScale": 1.55,
             "baseRisk": 1,
-            "extraBosses": 2,
+            "extraBosses": 0,
             "extraBossPosts": [
               "7",
               "14",
@@ -1638,7 +1640,7 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
             ],
             "bossScale": 1.9,
             "baseRisk": 1,
-            "extraBosses": 1,
+            "extraBosses": 0,
             "extraBossPosts": [
               "12",
               "18",
@@ -1712,7 +1714,7 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
             ],
             "bossScale": 2.3,
             "baseRisk": 1,
-            "extraBosses": 2,
+            "extraBosses": 0,
             "extraBossPosts": [
               "6",
               "18",
@@ -1797,7 +1799,7 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
             ],
             "bossScale": 2.8,
             "baseRisk": 2,
-            "extraBosses": 2,
+            "extraBosses": 0,
             "extraBossPosts": [
               "7",
               "14",
@@ -1891,7 +1893,7 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
             ],
             "bossScale": 3.4,
             "baseRisk": 2,
-            "extraBosses": 2,
+            "extraBosses": 0,
             "extraBossPosts": [
               "8",
               "15",
@@ -1972,7 +1974,7 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
             ],
             "bossScale": 4.1,
             "baseRisk": 2,
-            "extraBosses": 2,
+            "extraBosses": 0,
             "extraBossPosts": [
               "6",
               "12",
@@ -2058,7 +2060,7 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
             ],
             "bossScale": 5.0,
             "baseRisk": 3,
-            "extraBosses": 3,
+            "extraBosses": 0,
             "extraBossPosts": [
               "7",
               "14",
@@ -3831,14 +3833,14 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "risk": 0,
       "targetX": 1.0,
       "rewardX": 1.0,
-      "effect": "변형 없음. 보스 추가 0체.",
+      "effect": "목표 ×1.0, 보상 ×1.0.",
       "extraBosses": 0,
       "bossGimmick": "none",
       "icons": [
         "circle"
       ],
-      "upside": "기본 목표와 보상",
-      "downside": "특별 조건 없음"
+      "upside": "보상 ×1.0",
+      "downside": "목표 ×1.0"
     },
     {
       "id": "safe",
@@ -3846,9 +3848,9 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "risk": 0,
       "targetX": 0.9,
       "rewardX": 0.5,
-      "effect": "보스 위험도 증가 없음. 목표 ×0.9, 보상 ×0.5. 보스 추가 0체.",
+      "effect": "목표 ×0.9, 보상 ×0.5.",
       "extraBosses": 0,
-      "bossGimmick": "calm",
+      "bossGimmick": "none",
       "icons": [
         "shield"
       ],
@@ -3857,18 +3859,18 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
     },
     {
       "id": "shortcut",
-      "name": "지름길 봉쇄",
+      "name": "지름길 도전",
       "risk": 1,
-      "targetX": 1.0,
+      "targetX": 1.1,
       "rewardX": 1.5,
-      "effect": "대각선 지름길을 쓸 수 없다. 보스 2체 배치는 유지. 보스 추가 1체.",
-      "extraBosses": 1,
+      "effect": "목표 ×1.1, 보상 ×1.5.",
+      "extraBosses": 0,
       "bossGimmick": "none",
       "icons": [
         "gate"
       ],
       "upside": "보상 ×1.5",
-      "downside": "지름길 이용 불가"
+      "downside": "목표 ×1.1"
     },
     {
       "id": "piggyback",
@@ -3876,46 +3878,46 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "risk": 1,
       "targetX": 1.1,
       "rewardX": 1.5,
-      "effect": "업기 지원 계수 +0.25. 보스 위험도 1. 보스 추가 1체.",
-      "extraBosses": 1,
-      "bossGimmick": "loneHunter",
+      "effect": "목표 ×1.1, 보상 ×1.5.",
+      "extraBosses": 0,
+      "bossGimmick": "none",
       "icons": [
         "stack"
       ],
-      "upside": "업기 보너스 증가",
-      "downside": "보스 강화"
+      "upside": "보상 ×1.5",
+      "downside": "목표 ×1.1"
     },
     {
       "id": "hunt",
       "name": "사냥 시즌",
       "risk": 1,
-      "targetX": 1.1,
+      "targetX": 1.15,
       "rewardX": 1.5,
-      "effect": "보스 처치 시 weight 배율 +0.5. 보스 HP·공격 배율은 위험도에 따라 각 1회 증가. 보스 추가 1체.",
-      "extraBosses": 1,
-      "bossGimmick": "lastStand",
+      "effect": "목표 ×1.15, 보상 ×1.5.",
+      "extraBosses": 0,
+      "bossGimmick": "none",
       "icons": [
         "sword",
         "star"
       ],
-      "upside": "보스 격파 배율 증가",
-      "downside": "보스 강화"
+      "upside": "보상 ×1.5",
+      "downside": "목표 ×1.15"
     },
     {
       "id": "backdoFest",
-      "name": "빽도 잔치",
+      "name": "역전 한 판",
       "risk": 1,
-      "targetX": 1.0,
+      "targetX": 1.15,
       "rewardX": 1.5,
-      "effect": "빽도 N ×5. 빽도로 보스 칸에 도착해도 전투 가능. 보스 추가 1체.",
-      "extraBosses": 1,
+      "effect": "목표 ×1.15, 보상 ×1.5.",
+      "extraBosses": 0,
       "bossGimmick": "none",
       "icons": [
         "reverse",
         "multiply"
       ],
-      "upside": "빽도 기본점수 ×5",
-      "downside": "보스 추가"
+      "upside": "보상 ×1.5",
+      "downside": "목표 ×1.15"
     },
     {
       "id": "rush",
@@ -3923,76 +3925,76 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "risk": 1,
       "targetX": 1.25,
       "rewardX": 1.5,
-      "effect": "완주 Chips ×2. 보스 추가 1체.",
-      "extraBosses": 1,
+      "effect": "목표 ×1.25, 보상 ×1.5.",
+      "extraBosses": 0,
       "bossGimmick": "none",
       "icons": [
         "speed"
       ],
-      "upside": "완주 기본점수 ×2",
+      "upside": "보상 ×1.5",
       "downside": "목표 ×1.25"
     },
     {
       "id": "fall",
-      "name": "낙 주의",
+      "name": "고위험 도전",
       "risk": 2,
-      "targetX": 1.0,
+      "targetX": 1.3,
       "rewardX": 2.0,
-      "effect": "투척마다 10% 확률로 낙(결과 무효, 투척 소모). 보스 추가 1체.",
-      "extraBosses": 1,
-      "bossGimmick": "loneHunter",
+      "effect": "목표 ×1.3, 보상 ×2.0.",
+      "extraBosses": 0,
+      "bossGimmick": "none",
       "icons": [
         "reverse"
       ],
-      "upside": "보상 ×2",
-      "downside": "투척 무효 확률 10%"
+      "upside": "보상 ×2.0",
+      "downside": "목표 ×1.3"
     },
     {
       "id": "allOrNothing",
       "name": "모 아니면 도",
       "risk": 2,
-      "targetX": 1.2,
+      "targetX": 1.35,
       "rewardX": 2.0,
-      "effect": "개·걸의 weight 증가량 0. 도·윷·모 weight ×2. 보스 추가 2체.",
-      "extraBosses": 2,
-      "bossGimmick": "lastStand",
+      "effect": "목표 ×1.35, 보상 ×2.0.",
+      "extraBosses": 0,
+      "bossGimmick": "none",
       "icons": [
         "plus",
         "reverse"
       ],
-      "upside": "도·윷·모 점수 ×2",
-      "downside": "개·걸 점수 없음"
+      "upside": "보상 ×2.0",
+      "downside": "목표 ×1.35"
     },
     {
       "id": "lastStand",
       "name": "벼랑 끝",
       "risk": 2,
-      "targetX": 0.8,
+      "targetX": 1.3,
       "rewardX": 2.0,
-      "effect": "투척 -3. 교체 0. 보스 추가 2체.",
-      "extraBosses": 2,
+      "effect": "목표 ×1.3, 보상 ×2.0.",
+      "extraBosses": 0,
       "bossGimmick": "none",
       "icons": [
         "heart",
         "sword"
       ],
-      "upside": "목표 ×0.8",
-      "downside": "투척 3회 감소"
+      "upside": "보상 ×2.0",
+      "downside": "목표 ×1.3"
     },
     {
       "id": "tightHand",
-      "name": "손이 모자라",
+      "name": "좁은 승부",
       "risk": 2,
-      "targetX": 1.0,
+      "targetX": 1.35,
       "rewardX": 2.0,
-      "effect": "손패 4개. 고를 윷의 선택 폭이 줄어든다. 보스 추가 1체.",
-      "extraBosses": 1,
+      "effect": "목표 ×1.35, 보상 ×2.0.",
+      "extraBosses": 0,
       "bossGimmick": "none",
       "icons": [
         "square"
       ],
-      "upside": "보상 ×2",
-      "downside": "손패 4장"
+      "upside": "보상 ×2.0",
+      "downside": "목표 ×1.35"
     },
     {
       "id": "feast",
@@ -4000,14 +4002,14 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "risk": 2,
       "targetX": 1.5,
       "rewardX": 2.5,
-      "effect": "모든 +Mult +2. 목표 ×1.5. 보스 추가 2체.",
-      "extraBosses": 2,
-      "bossGimmick": "lastStand",
+      "effect": "목표 ×1.5, 보상 ×2.5.",
+      "extraBosses": 0,
+      "bossGimmick": "none",
       "icons": [
         "plus",
         "star"
       ],
-      "upside": "기본 배율 +2",
+      "upside": "보상 ×2.5",
       "downside": "목표 ×1.5"
     }
   ],
@@ -4066,39 +4068,40 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
     {
       "id": "fortune",
       "name": "축복",
-      "symbol": "+W",
-      "weight": 80,
-      "effect": "도착한 주말 weight +80."
+      "symbol": "+60",
+      "scoreValue": 60,
+      "effect": "칸 결과 +60."
     },
     {
       "id": "tax",
-      "name": "통행세",
-      "symbol": "-W",
-      "weight": -40,
-      "effect": "도착한 주말 weight -40."
+      "name": "함정",
+      "symbol": "-30",
+      "scoreValue": -30,
+      "effect": "칸 결과 -30."
     },
     {
       "id": "well",
       "name": "샘",
       "symbol": "+HP",
+      "scoreValue": 20,
       "heal": 25,
-      "effect": "도착한 주말 HP +25 (최대 HP 이내)."
+      "effect": "칸 결과 +20, HP +25."
     },
     {
       "id": "haste",
-      "name": "질주 계약",
+      "name": "질주",
       "symbol": "+속",
-      "weight": -10,
+      "scoreValue": 10,
       "speed": 1,
-      "effect": "주말 weight -10, 라운드 이동 보너스 +1."
+      "effect": "칸 결과 +10, 이동 +1."
     },
     {
       "id": "thorns",
       "name": "가시 보물",
       "symbol": "HP↓",
-      "weight": 50,
+      "scoreValue": 50,
       "damage": 20,
-      "effect": "주말 weight +50, HP -20."
+      "effect": "칸 결과 +50, HP -20."
     }
   ],
   "gameMaster": {
@@ -5518,44 +5521,34 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
         "id": "four",
         "condition": "같은 숫자 4개",
         "name": "포카드",
-        "n": 90,
-        "m": 3,
-        "x": 1.8,
-        "label": "같은 숫자 4개"
+        "probBonus": 0.2,
+        "label": "포카드"
       },
       {
         "id": "straight",
         "condition": "서로 다른 숫자 4연속",
-        "name": "4연속",
-        "n": 40,
-        "m": 0,
-        "x": 1.4
+        "name": "스트레이트",
+        "probBonus": 0.12
       },
       {
         "id": "three",
         "condition": "같은 숫자 3개",
         "name": "트리플",
-        "n": 55,
-        "m": 2,
-        "x": 1.25,
-        "label": "같은 숫자 3개"
+        "probBonus": 0.12,
+        "label": "트리플"
       },
       {
         "id": "twoPair",
         "condition": "서로 다른 숫자 쌍 2개",
         "name": "투페어",
-        "n": 40,
-        "m": 1,
-        "x": 1
+        "probBonus": 0.08
       },
       {
         "id": "pair",
         "condition": "같은 숫자 2개",
-        "name": "원페어",
-        "n": 25,
-        "m": 1,
-        "x": 1,
-        "label": "같은 숫자 2개"
+        "name": "페어",
+        "probBonus": 0.05,
+        "label": "페어"
       }
     ],
     "battle": {
@@ -5614,8 +5607,8 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "roundTitle": "라운드 선택",
       "riskTitle": "리스크 선택",
       "slotTitle": "투척 슬롯",
-      "chipsLabel": "기본점수",
-      "multLabel": "배율",
+      "chipsLabel": "윷 배율",
+      "multLabel": "칸 결과",
       "expectedGain": "예상 획득",
       "finalGain": "확정 획득",
       "flowSteps": [
@@ -5695,6 +5688,633 @@ select, input[type=number] { font: inherit; font-size: 13.5px; padding: 4px 6px;
       "ui-ribbon-bar.png",
       "fx-card-glow.png"
     ]
+  },
+  "demo": {
+    "lastRound": "1-3",
+    "infinite": {
+      "targetX": 1.5,
+      "enemyX": 1.25,
+      "rewardX": 1.2
+    }
+  },
+  "mapsV2": {
+    "1-1": {
+      "id": "1-1",
+      "name": "기본 윷판",
+      "size": 6,
+      "start": [
+        5,
+        5
+      ],
+      "paths": "yut",
+      "cell": [
+        {
+          "pos": [
+            5,
+            3
+          ],
+          "kind": "enemy",
+          "enemy": "scout"
+        }
+      ]
+    },
+    "1-2": {
+      "id": "1-2",
+      "name": "정예 길목",
+      "size": 6,
+      "start": [
+        5,
+        5
+      ],
+      "paths": "yut",
+      "cell": [
+        {
+          "pos": [
+            2,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            0,
+            3
+          ],
+          "kind": "special",
+          "special": "treasure"
+        },
+        {
+          "pos": [
+            4,
+            1
+          ],
+          "kind": "special",
+          "special": "well"
+        },
+        {
+          "pos": [
+            3,
+            3
+          ],
+          "kind": "enemy",
+          "enemy": "scout"
+        },
+        {
+          "pos": [
+            0,
+            0
+          ],
+          "kind": "gatekeeper",
+          "enemy": "tiger"
+        }
+      ]
+    },
+    "1-3": {
+      "id": "1-3",
+      "name": "첫째 막 성문",
+      "size": 6,
+      "start": [
+        5,
+        5
+      ],
+      "paths": "yut",
+      "cell": [
+        {
+          "pos": [
+            1,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            5,
+            1
+          ],
+          "kind": "special",
+          "special": "fortune"
+        },
+        {
+          "pos": [
+            0,
+            2
+          ],
+          "kind": "special",
+          "special": "well"
+        },
+        {
+          "pos": [
+            2,
+            5
+          ],
+          "kind": "special",
+          "special": "tax"
+        },
+        {
+          "pos": [
+            5,
+            2
+          ],
+          "kind": "enemy",
+          "enemy": "scout"
+        },
+        {
+          "pos": "C",
+          "kind": "boss",
+          "enemy": "goblin"
+        },
+        {
+          "pos": [
+            4,
+            5
+          ],
+          "kind": "gatekeeper",
+          "enemy": "finishKeeper"
+        }
+      ]
+    },
+    "2-1": {
+      "id": "2-1",
+      "name": "갈림길 고개",
+      "size": 6,
+      "start": [
+        5,
+        5
+      ],
+      "paths": "yut",
+      "cell": [
+        {
+          "pos": [
+            0,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            4,
+            0
+          ],
+          "kind": "special",
+          "special": "haste"
+        },
+        {
+          "pos": [
+            1,
+            4
+          ],
+          "kind": "special",
+          "special": "well"
+        },
+        {
+          "pos": [
+            2,
+            5
+          ],
+          "kind": "special",
+          "special": "fortune"
+        },
+        {
+          "pos": [
+            5,
+            3
+          ],
+          "kind": "enemy",
+          "enemy": "elite"
+        },
+        {
+          "pos": [
+            3,
+            0
+          ],
+          "kind": "enemy",
+          "enemy": "scout"
+        }
+      ]
+    },
+    "2-2": {
+      "id": "2-2",
+      "name": "가시 봉인길",
+      "size": 6,
+      "start": [
+        5,
+        5
+      ],
+      "paths": "yut",
+      "cell": [
+        {
+          "pos": [
+            3,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            4,
+            0
+          ],
+          "kind": "special",
+          "special": "well"
+        },
+        {
+          "pos": [
+            1,
+            1
+          ],
+          "kind": "special",
+          "special": "fortune"
+        },
+        {
+          "pos": [
+            0,
+            3
+          ],
+          "kind": "special",
+          "special": "thorns"
+        },
+        {
+          "pos": [
+            5,
+            3
+          ],
+          "kind": "enemy",
+          "enemy": "scout"
+        },
+        {
+          "pos": [
+            0,
+            1
+          ],
+          "kind": "enemy",
+          "enemy": "elite"
+        },
+        {
+          "pos": [
+            0,
+            0
+          ],
+          "kind": "gatekeeper",
+          "enemy": "tiger"
+        }
+      ]
+    },
+    "2-3": {
+      "id": "2-3",
+      "name": "호랑이 요새",
+      "size": 6,
+      "start": [
+        5,
+        5
+      ],
+      "paths": "yut",
+      "cell": [
+        {
+          "pos": [
+            4,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            2,
+            3
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            5,
+            1
+          ],
+          "kind": "special",
+          "special": "fortune"
+        },
+        {
+          "pos": [
+            2,
+            0
+          ],
+          "kind": "special",
+          "special": "well"
+        },
+        {
+          "pos": [
+            0,
+            4
+          ],
+          "kind": "special",
+          "special": "haste"
+        },
+        {
+          "pos": [
+            3,
+            5
+          ],
+          "kind": "special",
+          "special": "thorns"
+        },
+        {
+          "pos": [
+            5,
+            2
+          ],
+          "kind": "enemy",
+          "enemy": "elite"
+        },
+        {
+          "pos": [
+            0,
+            2
+          ],
+          "kind": "enemy",
+          "enemy": "scout"
+        },
+        {
+          "pos": "C",
+          "kind": "boss",
+          "enemy": "tiger"
+        },
+        {
+          "pos": [
+            4,
+            4
+          ],
+          "kind": "gatekeeper",
+          "enemy": "finishKeeper"
+        }
+      ]
+    },
+    "3-1": {
+      "id": "3-1",
+      "name": "봉인된 회랑",
+      "size": 6,
+      "start": [
+        5,
+        5
+      ],
+      "paths": "yut",
+      "cell": [
+        {
+          "pos": [
+            1,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            2,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            4,
+            1
+          ],
+          "kind": "special",
+          "special": "fortune"
+        },
+        {
+          "pos": [
+            2,
+            3
+          ],
+          "kind": "special",
+          "special": "well"
+        },
+        {
+          "pos": [
+            1,
+            5
+          ],
+          "kind": "special",
+          "special": "haste"
+        },
+        {
+          "pos": [
+            3,
+            5
+          ],
+          "kind": "special",
+          "special": "tax"
+        },
+        {
+          "pos": [
+            5,
+            3
+          ],
+          "kind": "enemy",
+          "enemy": "elite"
+        },
+        {
+          "pos": [
+            3,
+            3
+          ],
+          "kind": "enemy",
+          "enemy": "scout"
+        },
+        {
+          "pos": [
+            0,
+            5
+          ],
+          "kind": "gatekeeper",
+          "enemy": "goblin"
+        }
+      ]
+    },
+    "3-2": {
+      "id": "3-2",
+      "name": "쌍갈림 전장",
+      "size": 6,
+      "start": [
+        5,
+        5
+      ],
+      "paths": "yut",
+      "cell": [
+        {
+          "pos": [
+            0,
+            3
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            4,
+            4
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            5,
+            1
+          ],
+          "kind": "special",
+          "special": "haste"
+        },
+        {
+          "pos": [
+            3,
+            0
+          ],
+          "kind": "special",
+          "special": "fortune"
+        },
+        {
+          "pos": [
+            2,
+            2
+          ],
+          "kind": "special",
+          "special": "well"
+        },
+        {
+          "pos": [
+            2,
+            5
+          ],
+          "kind": "special",
+          "special": "thorns"
+        },
+        {
+          "pos": [
+            5,
+            3
+          ],
+          "kind": "enemy",
+          "enemy": "elite"
+        },
+        {
+          "pos": [
+            0,
+            1
+          ],
+          "kind": "enemy",
+          "enemy": "elite"
+        },
+        {
+          "pos": [
+            5,
+            0
+          ],
+          "kind": "gatekeeper",
+          "enemy": "tiger"
+        }
+      ]
+    },
+    "3-3": {
+      "id": "3-3",
+      "name": "저승 성채",
+      "size": 6,
+      "start": [
+        5,
+        5
+      ],
+      "paths": "yut",
+      "cell": [
+        {
+          "pos": [
+            2,
+            3
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            2,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            5,
+            1
+          ],
+          "kind": "special",
+          "special": "fortune"
+        },
+        {
+          "pos": [
+            3,
+            0
+          ],
+          "kind": "special",
+          "special": "well"
+        },
+        {
+          "pos": [
+            0,
+            2
+          ],
+          "kind": "special",
+          "special": "haste"
+        },
+        {
+          "pos": [
+            0,
+            4
+          ],
+          "kind": "special",
+          "special": "tax"
+        },
+        {
+          "pos": [
+            3,
+            5
+          ],
+          "kind": "special",
+          "special": "thorns"
+        },
+        {
+          "pos": [
+            5,
+            2
+          ],
+          "kind": "enemy",
+          "enemy": "elite"
+        },
+        {
+          "pos": [
+            1,
+            0
+          ],
+          "kind": "enemy",
+          "enemy": "elite"
+        },
+        {
+          "pos": "C",
+          "kind": "boss",
+          "enemy": "reaper"
+        },
+        {
+          "pos": [
+            4,
+            5
+          ],
+          "kind": "gatekeeper",
+          "enemy": "finishKeeper"
+        }
+      ]
+    },
+    "default": {
+      "id": "default",
+      "name": "정석 윷판",
+      "size": 6,
+      "start": [
+        5,
+        5
+      ],
+      "paths": "yut"
+    }
   }
 }
 </script>

@@ -5383,5 +5383,624 @@
       "enemyX": 1.25,
       "rewardX": 1.2
     }
+  },
+  "mapsV2": {
+    "1-1": {
+      "id": "1-1",
+      "name": "기본 윷판",
+      "size": 6,
+      "start": [
+        5,
+        5
+      ],
+      "paths": "yut",
+      "cell": [
+        {
+          "pos": [
+            5,
+            3
+          ],
+          "kind": "enemy",
+          "enemy": "scout"
+        }
+      ]
+    },
+    "1-2": {
+      "id": "1-2",
+      "name": "정예 길목",
+      "size": 6,
+      "start": [
+        5,
+        5
+      ],
+      "paths": "yut",
+      "cell": [
+        {
+          "pos": [
+            2,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            0,
+            3
+          ],
+          "kind": "special",
+          "special": "treasure"
+        },
+        {
+          "pos": [
+            4,
+            1
+          ],
+          "kind": "special",
+          "special": "well"
+        },
+        {
+          "pos": [
+            3,
+            3
+          ],
+          "kind": "enemy",
+          "enemy": "scout"
+        },
+        {
+          "pos": [
+            0,
+            0
+          ],
+          "kind": "gatekeeper",
+          "enemy": "tiger"
+        }
+      ]
+    },
+    "1-3": {
+      "id": "1-3",
+      "name": "첫째 막 성문",
+      "size": 6,
+      "start": [
+        5,
+        5
+      ],
+      "paths": "yut",
+      "cell": [
+        {
+          "pos": [
+            1,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            5,
+            1
+          ],
+          "kind": "special",
+          "special": "fortune"
+        },
+        {
+          "pos": [
+            0,
+            2
+          ],
+          "kind": "special",
+          "special": "well"
+        },
+        {
+          "pos": [
+            2,
+            5
+          ],
+          "kind": "special",
+          "special": "tax"
+        },
+        {
+          "pos": [
+            5,
+            2
+          ],
+          "kind": "enemy",
+          "enemy": "scout"
+        },
+        {
+          "pos": "C",
+          "kind": "boss",
+          "enemy": "goblin"
+        },
+        {
+          "pos": [
+            4,
+            5
+          ],
+          "kind": "gatekeeper",
+          "enemy": "finishKeeper"
+        }
+      ]
+    },
+    "2-1": {
+      "id": "2-1",
+      "name": "갈림길 고개",
+      "size": 6,
+      "start": [
+        5,
+        5
+      ],
+      "paths": "yut",
+      "cell": [
+        {
+          "pos": [
+            0,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            4,
+            0
+          ],
+          "kind": "special",
+          "special": "haste"
+        },
+        {
+          "pos": [
+            1,
+            4
+          ],
+          "kind": "special",
+          "special": "well"
+        },
+        {
+          "pos": [
+            2,
+            5
+          ],
+          "kind": "special",
+          "special": "fortune"
+        },
+        {
+          "pos": [
+            5,
+            3
+          ],
+          "kind": "enemy",
+          "enemy": "elite"
+        },
+        {
+          "pos": [
+            3,
+            0
+          ],
+          "kind": "enemy",
+          "enemy": "scout"
+        }
+      ]
+    },
+    "2-2": {
+      "id": "2-2",
+      "name": "가시 봉인길",
+      "size": 6,
+      "start": [
+        5,
+        5
+      ],
+      "paths": "yut",
+      "cell": [
+        {
+          "pos": [
+            3,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            4,
+            0
+          ],
+          "kind": "special",
+          "special": "well"
+        },
+        {
+          "pos": [
+            1,
+            1
+          ],
+          "kind": "special",
+          "special": "fortune"
+        },
+        {
+          "pos": [
+            0,
+            3
+          ],
+          "kind": "special",
+          "special": "thorns"
+        },
+        {
+          "pos": [
+            5,
+            3
+          ],
+          "kind": "enemy",
+          "enemy": "scout"
+        },
+        {
+          "pos": [
+            0,
+            1
+          ],
+          "kind": "enemy",
+          "enemy": "elite"
+        },
+        {
+          "pos": [
+            0,
+            0
+          ],
+          "kind": "gatekeeper",
+          "enemy": "tiger"
+        }
+      ]
+    },
+    "2-3": {
+      "id": "2-3",
+      "name": "호랑이 요새",
+      "size": 6,
+      "start": [
+        5,
+        5
+      ],
+      "paths": "yut",
+      "cell": [
+        {
+          "pos": [
+            4,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            2,
+            3
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            5,
+            1
+          ],
+          "kind": "special",
+          "special": "fortune"
+        },
+        {
+          "pos": [
+            2,
+            0
+          ],
+          "kind": "special",
+          "special": "well"
+        },
+        {
+          "pos": [
+            0,
+            4
+          ],
+          "kind": "special",
+          "special": "haste"
+        },
+        {
+          "pos": [
+            3,
+            5
+          ],
+          "kind": "special",
+          "special": "thorns"
+        },
+        {
+          "pos": [
+            5,
+            2
+          ],
+          "kind": "enemy",
+          "enemy": "elite"
+        },
+        {
+          "pos": [
+            0,
+            2
+          ],
+          "kind": "enemy",
+          "enemy": "scout"
+        },
+        {
+          "pos": "C",
+          "kind": "boss",
+          "enemy": "tiger"
+        },
+        {
+          "pos": [
+            4,
+            4
+          ],
+          "kind": "gatekeeper",
+          "enemy": "finishKeeper"
+        }
+      ]
+    },
+    "3-1": {
+      "id": "3-1",
+      "name": "봉인된 회랑",
+      "size": 6,
+      "start": [
+        5,
+        5
+      ],
+      "paths": "yut",
+      "cell": [
+        {
+          "pos": [
+            1,
+            1
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            2,
+            0
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            4,
+            1
+          ],
+          "kind": "special",
+          "special": "fortune"
+        },
+        {
+          "pos": [
+            2,
+            3
+          ],
+          "kind": "special",
+          "special": "well"
+        },
+        {
+          "pos": [
+            1,
+            5
+          ],
+          "kind": "special",
+          "special": "haste"
+        },
+        {
+          "pos": [
+            3,
+            5
+          ],
+          "kind": "special",
+          "special": "tax"
+        },
+        {
+          "pos": [
+            5,
+            3
+          ],
+          "kind": "enemy",
+          "enemy": "elite"
+        },
+        {
+          "pos": [
+            3,
+            3
+          ],
+          "kind": "enemy",
+          "enemy": "scout"
+        },
+        {
+          "pos": [
+            0,
+            5
+          ],
+          "kind": "gatekeeper",
+          "enemy": "goblin"
+        }
+      ]
+    },
+    "3-2": {
+      "id": "3-2",
+      "name": "쌍갈림 전장",
+      "size": 6,
+      "start": [
+        5,
+        5
+      ],
+      "paths": "yut",
+      "cell": [
+        {
+          "pos": [
+            0,
+            3
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            4,
+            4
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            5,
+            1
+          ],
+          "kind": "special",
+          "special": "haste"
+        },
+        {
+          "pos": [
+            3,
+            0
+          ],
+          "kind": "special",
+          "special": "fortune"
+        },
+        {
+          "pos": [
+            2,
+            2
+          ],
+          "kind": "special",
+          "special": "well"
+        },
+        {
+          "pos": [
+            2,
+            5
+          ],
+          "kind": "special",
+          "special": "thorns"
+        },
+        {
+          "pos": [
+            5,
+            3
+          ],
+          "kind": "enemy",
+          "enemy": "elite"
+        },
+        {
+          "pos": [
+            0,
+            1
+          ],
+          "kind": "enemy",
+          "enemy": "elite"
+        },
+        {
+          "pos": [
+            5,
+            0
+          ],
+          "kind": "gatekeeper",
+          "enemy": "tiger"
+        }
+      ]
+    },
+    "3-3": {
+      "id": "3-3",
+      "name": "저승 성채",
+      "size": 6,
+      "start": [
+        5,
+        5
+      ],
+      "paths": "yut",
+      "cell": [
+        {
+          "pos": [
+            2,
+            3
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            2,
+            2
+          ],
+          "kind": "wall"
+        },
+        {
+          "pos": [
+            5,
+            1
+          ],
+          "kind": "special",
+          "special": "fortune"
+        },
+        {
+          "pos": [
+            3,
+            0
+          ],
+          "kind": "special",
+          "special": "well"
+        },
+        {
+          "pos": [
+            0,
+            2
+          ],
+          "kind": "special",
+          "special": "haste"
+        },
+        {
+          "pos": [
+            0,
+            4
+          ],
+          "kind": "special",
+          "special": "tax"
+        },
+        {
+          "pos": [
+            3,
+            5
+          ],
+          "kind": "special",
+          "special": "thorns"
+        },
+        {
+          "pos": [
+            5,
+            2
+          ],
+          "kind": "enemy",
+          "enemy": "elite"
+        },
+        {
+          "pos": [
+            1,
+            0
+          ],
+          "kind": "enemy",
+          "enemy": "elite"
+        },
+        {
+          "pos": "C",
+          "kind": "boss",
+          "enemy": "reaper"
+        },
+        {
+          "pos": [
+            4,
+            5
+          ],
+          "kind": "gatekeeper",
+          "enemy": "finishKeeper"
+        }
+      ]
+    },
+    "default": {
+      "id": "default",
+      "name": "정석 윷판",
+      "size": 6,
+      "start": [
+        5,
+        5
+      ],
+      "paths": "yut"
+    }
   }
 }
