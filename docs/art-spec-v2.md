@@ -82,3 +82,25 @@
 | 데모 종료 | `demo-end-panel.png` | 64×48 | 데모 종료 중앙 패널(9분할) |
 | 무한 모드 표식 | `icon-infinite.png` | 12×12 | HUD 회차 표시 앞 |
 | 커서·선택 | `cursor-select.png` | 16×16 ×2프레임 | 칸·카드 선택 강조 테두리 |
+
+## 6. 규칙 v3 리소스 (전투·더하기×곱 점수·말 영입, 2026-12-02)
+
+`docs/rules-v3.md` 4·5절의 전투 화면과 점수 표시에 필요한 것이다. 1절 고정 규칙(16색 팔레트, 3배 nearest, 외곽선, 글자 없음)을 그대로 따른다.
+
+| 분류 | 파일 | 원본 크기 | 쓰임 |
+|---|---|---|---|
+| 전투 판 | `battle-panel.png` | 64×64 | 윷판 영역(화면 744×688) 위에 덮는 전투 판(9분할 모서리 8px, 안쪽 단색) |
+| 전투 무대 | `battle-stage.png` | 120×56 | 전투 판 위쪽 말·적이 마주 선 바닥(낮은 대비) |
+| 적 큰 그림 | `enemy-scout-big.png`, `enemy-elite-big.png`, `enemy-boss-big.png`, `enemy-gatekeeper-big.png` | 48×48 ×4프레임(대기) | 전투 화면 적. 기존 24×24 적과 같은 모티프·색 |
+| 말 큰 그림 | `piece-a-big.png` .. `piece-d-big.png` | 32×32 ×4프레임(대기) | 전투 화면 말 |
+| 적 의도 아이콘 | `intent-attack.png`, `intent-defend.png`, `intent-heavy.png` | 16×16 | 적 머리 위 다음 행동(숫자는 게임이 씀) |
+| 상태 아이콘 | `icon-heart.png`, `icon-sword.png`, `icon-shield.png`, `icon-buff.png` | 12×12 | 체력·공격력·방어·일시 공격력 |
+| 체력 막대 | `bar-hp.png`, `bar-hp-fill.png` | 48×6 | 9분할 2px, 적·말 공통 |
+| 전투 버튼 | `btn-attack.png`, `btn-defend.png` (+ `-hot`, `-disabled`) | 48×16 | 9분할 모서리 4px, 공격=주황 계열, 방어=청록 계열 |
+| 이펙트 | `fx-slash.png`, `fx-guard.png`, `fx-heal.png`, `fx-buff.png` | 32×32 ×6프레임 | 공격 적중·방어·회복·공격력 상승. 루프 아님 |
+| 잭팟 | `fx-jackpot.png` | 64×32 ×8프레임 | 윷 4개가 한 면일 때 트레이 위 한 번. 번쩍임·금색 남발 금지, 매듭·윷가락 모티프 |
+| 곱 배율 상승 | `fx-mult-up.png` | 32×32 ×6프레임 | 곱 배율 상자 위 한 번 |
+| 말 영입 | `shop-recruit.png` | 16×16 | 상점 말 영입 버튼 아이콘 |
+
+- 점수 상자는 기존 scoremorph-v5를 쓴다: 더하기 점수 = `cell` 계열(주황), 곱 배율 = `yut` 계열(청록). 새로 그리지 않는다.
+- 검수 시트 `docs/art-review/v3-battle-sheet.png`에 전투 판을 실제 화면 크기로 조립한 예(판·무대·적·말·의도·막대·버튼)를 함께 넣는다.
