@@ -169,8 +169,21 @@ def capture_boards():
             break
     p.close_canvas()
 
+def capture_v2():
+    from ui_review_scenes import scenes
+    OUT.mkdir(parents=True, exist_ok=True)
+    app = boot()
+    try:
+        for name in scenes(app):
+            shot(app, name)
+    finally:
+        p.close_canvas()
+
+
 if __name__ == '__main__':
-    if '--boards' in sys.argv:
+    if '--v2' in sys.argv:
+        capture_v2()
+    elif '--boards' in sys.argv:
         sys.argv.remove('--boards')
         OUT.mkdir(parents=True, exist_ok=True)
         capture_boards()
