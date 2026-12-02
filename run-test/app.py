@@ -737,6 +737,10 @@ class App:
         return y
 
     def _board_rect(self):
+        if getattr(self, '_v2_frame_active', False):
+            from layout import PLAY
+            r = PLAY['board']
+            return r.x, r.y, r.x + r.w, r.y + r.h
         return (336, 318, 1256, 858) if (self.compact and not self.edit) else None
 
     def _in_board_rect(self, x, y, pad=18):
@@ -791,6 +795,12 @@ class App:
     def _board_geom(self):
         board = self.game.board
         nodes = board['nodes']
+        if getattr(self, '_v2_frame_active', False):
+            from layout import board_geometry
+            centers, transform = board_geometry(board)
+            self._board_grid_transform = transform
+            self._board_min_px = 48
+            return centers, 1.0
         if self.compact and not self.edit and not self.map_overview:
             fx, fy = self._focus_logical()
             key = (id(board), True, False, False, round(fx, 2), round(fy, 2))
@@ -857,6 +867,14 @@ class App:
         return tile_scale
 
     def piece_xy(self, unit):
+        if getattr(self, '_v2_frame_active', False) and unit['pos'] is None:
+            active = self.game.active()
+            if active and active['id'] == unit['id']:
+                return self.xy('0')
+            reserves = [g for g in self.game.living() if g['pos'] is None and
+                        (not active or g['id'] != active['id'])]
+            slot = next((i for i, g in enumerate(reserves) if g['id'] == unit['id']), 0)
+            return 52, 280 + slot * 64
         if unit['pos'] is None:
             if self.compact and not self.edit:
                 x0, y0 = self.xy('0')
@@ -1119,6 +1137,8 @@ class App:
             elif fx['type'] == 'tile' and not fx.get('value'):
                 milliseconds = min(520, milliseconds)
         fx['duration'] = milliseconds / 1000
+        if fx.get('value') and self.compact and not self.reduced:
+            fx['duration'] = .75 + max(1, math.ceil((fx['duration'] - .75) / .8 - 1e-9)) * .8
         if fx['type'] == 'battleEnd' and not fx.get('win'):
             self.announce('잡힘! 출발로')
         if fx['type'] in ('score', 'tile', 'battleEnd', 'strike'):
@@ -3792,6 +3812,11 @@ class App:
 
     def render(self):
         if self.metric_round != self.game.state['round']: self.reset_score_feedback()
+        self._v2_frame_active = False
+        if self.compact:
+            from ui_v2 import render as render_v2
+            if render_v2(self, time.monotonic()):
+                return
         self.buttons = []; self.card_hitboxes = []; self.hover_path = None
         self.p.clear_canvas()
         phase = self.game.state['phase']
