@@ -1,0 +1,2885 @@
+﻿{
+  "version": 2,
+  "section": 5,
+  "style_reference": "run-test/assets/yut-card-back.png",
+  "palette": "palette.json",
+  "native_pixel_display_scale": 3,
+  "filter": "nearest",
+  "text_in_assets": false,
+  "alpha": [
+    0,
+    255
+  ],
+  "animation_routing": {
+    "skill": "sprite-animation-routing",
+    "source": "built-in imagegen full horizontal sheets",
+    "available_provider": "image_gen.imagegen",
+    "sprite_gen": "not configured in project",
+    "pixelfx": "not configured in project",
+    "ffmpeg": "not on PATH",
+    "external_motion_model_used": false,
+    "seed": null
+  },
+  "layout_round_band_height_note_ko": "레이아웃에 띠 높이가 없어 원본 12px의 3배인 36px 사용.",
+  "assets": {
+    "logo.png": {
+      "native_size": [
+        160,
+        64
+      ],
+      "frame_size": [
+        160,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        80.0,
+        32.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. Single wide pictorial coat of arms WITHOUT ANY LETTERING, aspect 160:64 full canvas. A central mint Yut horse pawn in a dark teal diamond medallion, behind it crossed ochre wooden Yut sticks, angular Korean knot flourishes extend horizontally left and right in subdued gold with mint curls. Symmetric strong silhouette, transparent outer background, leave 3 native pixels padding. No banner scroll and no text. Design as 160x64 native pixels, not a detailed painting.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-03a59f32-4cd4-4ec5-a5d1-921a776e1adc.png",
+        "source_sha256": "8a34056c8c701cec033a1109cbce09f7a9caf8a76f118f329877e926e84308ba",
+        "source_size": [
+          1983,
+          793
+        ],
+        "transparent_background": true,
+        "attempts": []
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          160,
+          64
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": "alpha bbox (cached native reduction)",
+        "fixes": [
+          "투명 bbox 기준 비율 유지 축소와 공통 여백",
+          "3px 미만 독립 잡티 제거"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          160,
+          64
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            8,
+            3,
+            152,
+            61
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          0
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run"
+      },
+      "sha256": "8873f37f5607be2ac87abe95f4ccde9b7010fe07d98ac110f51cfc5210f7a185"
+    },
+    "emblem-normal.png": {
+      "native_size": [
+        48,
+        48
+      ],
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        24.0,
+        24.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. ONE centered round badge, 48x48 native pixels, 3px transparent padding. A friendly mint-and-teal Korean dokkaebi scout mask with small horns inside an angular diamond Korean knot border. Match existing enemy-scout/piece art. Bold dark ink 1px outline. Keep simple readable forms, NOT realistic; same-game token. Muted mint dominant, restrained gold knot.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-03543991-f09f-42d9-a9b6-f60afa320e71.png",
+        "source_sha256": "6a940120f28f3415893ac032ee4ff8af1288d7d945f7718c7a96eb805ea6fd2e",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "transparent_background": true,
+        "attempts": []
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          48,
+          48
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": "alpha bbox (cached native reduction)",
+        "fixes": [
+          "투명 bbox 기준 비율 유지 축소와 공통 여백",
+          "3px 미만 독립 잡티 제거",
+          "투명 경계에 부족한 1px 먹색 외곽선 보강"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          48,
+          48
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            3,
+            3,
+            45,
+            45
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          0
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run"
+      },
+      "sha256": "7ba8e2ba1209cc606a2d1e50d5bca9f7c9b8348b654b297e6e303de20e919b84"
+    },
+    "emblem-elite.png": {
+      "native_size": [
+        48,
+        48
+      ],
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        24.0,
+        24.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. ONE centered round badge, 48x48 native pixels, 3px transparent padding. A frontal ochre-gold Korean tiger mask with two cream cheek tufts and bold ink stripes inside an angular diamond Korean knot border. Bold dark ink 1px outline, simple readable chunky forms, restrained gold dominant, teal shadow. Same silhouette size as a 42px medallion.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-5576bf81-f900-4786-948a-94b63d05da11.png",
+        "source_sha256": "295f664b0a024ec9c4822908b0d4d1132d9dac44b06d46b5ad63c8dd794aa8c2",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "transparent_background": true,
+        "attempts": []
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          48,
+          48
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": "alpha bbox (cached native reduction)",
+        "fixes": [
+          "투명 bbox 기준 비율 유지 축소와 공통 여백",
+          "3px 미만 독립 잡티 제거",
+          "투명 경계에 부족한 1px 먹색 외곽선 보강"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          48,
+          48
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            2,
+            2,
+            45,
+            46
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          0
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run"
+      },
+      "sha256": "3f8f3481a548769ac1149ead7b23b596c69322d775cc551639eb79bf8b32cc37"
+    },
+    "emblem-boss.png": {
+      "native_size": [
+        48,
+        48
+      ],
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        24.0,
+        24.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. ONE centered round badge, 48x48 native pixels, 3px transparent padding. A mysterious Korean grim-reaper mask under a broad flat traditional gat hat; ink navy face, mint eyes, orange-red knot border with a small ochre top clasp. Angular diamond Korean knot medallion, bold ink 1px outline, simple chunky readable silhouette, restrained orange accent.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-a9c75cd2-b849-49f5-b76d-8eb775aed294.png",
+        "source_sha256": "5a39bf6010fd0a1f8f5d8dfd1eb55d5fa3aa8d99bd041e981f44a301e0fa30ed",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "transparent_background": true,
+        "attempts": []
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          48,
+          48
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": "alpha bbox (cached native reduction)",
+        "fixes": [
+          "투명 bbox 기준 비율 유지 축소와 공통 여백",
+          "3px 미만 독립 잡티 제거",
+          "투명 경계에 부족한 1px 먹색 외곽선 보강"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          48,
+          48
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            3,
+            3,
+            45,
+            46
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          0
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run"
+      },
+      "sha256": "486a4868fb7153e7a1c359fa42ad1042967e90b32414338800daa4266f95b1b9"
+    },
+    "card-band-normal.png": {
+      "native_size": [
+        48,
+        12
+      ],
+      "frame_size": [
+        48,
+        12
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        24.0,
+        6.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": {
+        "left": 4,
+        "top": 4,
+        "right": 4,
+        "bottom": 4,
+        "units": "native pixels",
+        "screen_corner": 12,
+        "center": "stretch flat fill",
+        "edges": "stretch constant profile",
+        "on_screen_size": [
+          296,
+          36
+        ]
+      },
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. Single 4:1 horizontal full-bleed opaque UI header band. Muted teal #215950 flat middle, mint thin top bevel and deep teal lower bevel. Exactly 4 native-pixel angular knot corner endcaps; all ornament inside left/right 4px. Middle perfectly flat with horizontal straight edges. No central icon or decoration. Native 48x12.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-6e12991f-c995-4f1a-a591-d83f0be77b7e.png",
+        "source_sha256": "c5c6dceed0b0fc665dc10690e150163c8372bdb52641b24dc974b3e4446ffeff",
+        "source_size": [
+          2172,
+          724
+        ],
+        "transparent_background": false,
+        "attempts": []
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          48,
+          12
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": null,
+        "fixes": [
+          "생성 모서리 보존, 반복 변의 프로필 고정, 중앙 단색화"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          48,
+          12
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            0,
+            0,
+            48,
+            12
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          116
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run",
+        "flat_center_pixels": 160,
+        "flat_center_color": "#215950"
+      },
+      "sha256": "3a3e7241030dde4487c2db8772bc4ca0336ce7299dccd35b74f7ff09428dc528"
+    },
+    "card-band-elite.png": {
+      "native_size": [
+        48,
+        12
+      ],
+      "frame_size": [
+        48,
+        12
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        24.0,
+        6.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": {
+        "left": 4,
+        "top": 4,
+        "right": 4,
+        "bottom": 4,
+        "units": "native pixels",
+        "screen_corner": 12,
+        "center": "stretch flat fill",
+        "edges": "stretch constant profile",
+        "on_screen_size": [
+          296,
+          36
+        ]
+      },
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. Single 4:1 horizontal full-bleed opaque UI header band. Muted ochre #7A5A2A flat middle, #CFA24C thin top bevel and deep brown lower bevel. Exactly 4 native-pixel angular knot corner endcaps; all ornament inside left/right 4px. Middle perfectly flat, straight horizontal edges. No central icon. Native 48x12.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-ee3af311-e550-44dd-8892-3b522420c7f5.png",
+        "source_sha256": "e26945a90419741189a5efce534a264d578cc40d8316db4a09124facfa7eea2b",
+        "source_size": [
+          2172,
+          724
+        ],
+        "transparent_background": false,
+        "attempts": []
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          48,
+          12
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": null,
+        "fixes": [
+          "생성 모서리 보존, 반복 변의 프로필 고정, 중앙 단색화"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          48,
+          12
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            0,
+            0,
+            48,
+            12
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          116
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run",
+        "flat_center_pixels": 160,
+        "flat_center_color": "#7A5A2A"
+      },
+      "sha256": "1a5554d2d487424e037acd585ed744e1a170f0a87b38c8f9f466243735524221"
+    },
+    "card-band-boss.png": {
+      "native_size": [
+        48,
+        12
+      ],
+      "frame_size": [
+        48,
+        12
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        24.0,
+        6.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": {
+        "left": 4,
+        "top": 4,
+        "right": 4,
+        "bottom": 4,
+        "units": "native pixels",
+        "screen_corner": 12,
+        "center": "stretch flat fill",
+        "edges": "stretch constant profile",
+        "on_screen_size": [
+          296,
+          36
+        ]
+      },
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. Single 4:1 horizontal full-bleed opaque UI header band. Dark vermilion #962828 flat middle, restrained #E85C34 thin top bevel and dark navy lower bevel. Exactly 4 native-pixel angular knot corner endcaps; all ornament inside left/right 4px. Middle perfectly flat, straight horizontal edges. No central icon. Native 48x12.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-ca58e663-44b8-4e12-aafd-b50bf788b32b.png",
+        "source_sha256": "8c53b1a7c00a2ca69f70fc8f5148845ca28e3c56f3465403d37a1eec5f69ca9d",
+        "source_size": [
+          2172,
+          724
+        ],
+        "transparent_background": false,
+        "attempts": []
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          48,
+          12
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": null,
+        "fixes": [
+          "생성 모서리 보존, 반복 변의 프로필 고정, 중앙 단색화"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          48,
+          12
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            0,
+            0,
+            48,
+            12
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          116
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run",
+        "flat_center_pixels": 160,
+        "flat_center_color": "#962828"
+      },
+      "sha256": "d1ab77fe3c79767bbc83cb87c810e08fa909d9172baf8f65fc4c5c406b2e1540"
+    },
+    "sidebar.png": {
+      "native_size": [
+        48,
+        96
+      ],
+      "frame_size": [
+        48,
+        96
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        24.0,
+        48.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": {
+        "left": 8,
+        "top": 8,
+        "right": 8,
+        "bottom": 8,
+        "units": "native pixels",
+        "screen_corner": 24,
+        "center": "stretch flat fill",
+        "edges": "stretch constant profile",
+        "on_screen_size": [
+          272,
+          868
+        ]
+      },
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. Single tall rectangular UI sidebar panel filling entire canvas 1:2 aspect, native 48x96. Dark teal #014346 solid interior, muted #447058 and #215950 thin two-tone frame, mint tiny angular Korean knot corners confined inside 8x8 native pixels. No other ornament. Center flat monochrome. Straight parallel edges, exact bilateral symmetry, NO dark ink outline. Designed for nine slice corners 8 pixels.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-b2045711-5c8e-4ec4-a345-454c3c90da6d.png",
+        "source_sha256": "28338d1f222aba49f2009ae4f8512c0cf62534059d77f5aa5e8accf0d2e7252f",
+        "source_size": [
+          887,
+          1774
+        ],
+        "transparent_background": false,
+        "attempts": []
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          48,
+          96
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": null,
+        "fixes": [
+          "생성 모서리 보존, 반복 변의 프로필 고정, 중앙 단색화"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          48,
+          96
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            0,
+            0,
+            48,
+            96
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          284
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run",
+        "flat_center_pixels": 2560,
+        "flat_center_color": "#014346"
+      },
+      "sha256": "28f5fe99b0b6b7e8f52c6bc5674694bfa6883e38ee6b5ff304d04bea8f420aa0"
+    },
+    "hud-column.png": {
+      "native_size": [
+        48,
+        96
+      ],
+      "frame_size": [
+        48,
+        96
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        24.0,
+        48.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": {
+        "left": 8,
+        "top": 8,
+        "right": 8,
+        "bottom": 8,
+        "units": "native pixels",
+        "screen_corner": 24,
+        "center": "stretch flat fill",
+        "edges": "stretch constant profile",
+        "on_screen_size": [
+          488,
+          868
+        ]
+      },
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. Single tall rectangular UI HUD panel filling entire canvas 1:2 aspect, native 48x96. Dark navy #181E2E solid interior, muted #22304A and #215950 thin two-tone frame, mint tiny angular Korean knot corners confined inside 8x8 native pixels. No internal dividers or other ornament. Center flat monochrome. Straight parallel edges, exact bilateral symmetry, NO dark ink outline. Designed for nine slice corners 8 pixels.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-953f1098-5326-487c-aee5-9d91ed91bc2d.png",
+        "source_sha256": "0abeb681645c91198d6b287f14fa1beeca216c8d6dc4f482295cb79e7149625f",
+        "source_size": [
+          887,
+          1774
+        ],
+        "transparent_background": false,
+        "attempts": []
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          48,
+          96
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": null,
+        "fixes": [
+          "생성 모서리 보존, 반복 변의 프로필 고정, 중앙 단색화"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          48,
+          96
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            0,
+            0,
+            48,
+            96
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          284
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run",
+        "flat_center_pixels": 2560,
+        "flat_center_color": "#181E2E"
+      },
+      "sha256": "2e059a0fca3d5081a08071e21b7d12553f089ce12406cb706850043a56133381"
+    },
+    "chip.png": {
+      "native_size": [
+        24,
+        10
+      ],
+      "frame_size": [
+        24,
+        10
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        12.0,
+        5.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": {
+        "left": 3,
+        "top": 3,
+        "right": 3,
+        "bottom": 3,
+        "units": "native pixels",
+        "screen_corner": 9,
+        "center": "stretch flat fill",
+        "edges": "stretch constant profile",
+        "on_screen_size": [
+          112,
+          30
+        ]
+      },
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. ONE small horizontal UI chip backdrop, full canvas 24:10 ratio. Native 24x10 pixels. Solid dark teal interior, muted mint top bevel and teal bottom bevel. Stepped 3x3 corners suitable for nine slice, center entirely flat, NO ornament, no symbol, no text. Transparent only outside stepped corners. Quiet default state.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-47fa67dd-7337-46fa-98b7-e3f9e37eb71c.png",
+        "source_sha256": "098d3609f84f3c0164758b3440c2c08cb31a9c7604f253fbc44ff409720ee0b6",
+        "source_size": [
+          1942,
+          809
+        ],
+        "transparent_background": true,
+        "attempts": []
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          24,
+          10
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": null,
+        "fixes": [
+          "생성 모서리 보존, 반복 변의 프로필 고정, 중앙 단색화"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          24,
+          10
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            0,
+            0,
+            24,
+            10
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          52
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run",
+        "flat_center_pixels": 72,
+        "flat_center_color": "#215950"
+      },
+      "sha256": "2ec8ad98f318db2ee64901c0a8496e99bf9b7ad8503b0e5db270e6f98080eef2"
+    },
+    "chip-hot.png": {
+      "native_size": [
+        24,
+        10
+      ],
+      "frame_size": [
+        24,
+        10
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        12.0,
+        5.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": {
+        "left": 3,
+        "top": 3,
+        "right": 3,
+        "bottom": 3,
+        "units": "native pixels",
+        "screen_corner": 9,
+        "center": "stretch flat fill",
+        "edges": "stretch constant profile",
+        "on_screen_size": [
+          112,
+          30
+        ]
+      },
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. ONE small horizontal UI chip backdrop, full canvas 24:10 ratio. Native 24x10 pixels. Solid muted gold #CFA24C interior, #FDC749 top bevel and #7A5A2A bottom bevel. Stepped 3x3 corners suitable for nine slice, center entirely flat, NO ornament, no symbol, no text. Transparent only outside stepped corners. Warm selected state.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-0ff3bec7-fecc-46e8-8406-76e854351dbf.png",
+        "source_sha256": "2e0bb06d485a9176883bb3453fe0089b5c224c3c8f818bab1bfd195358f11401",
+        "source_size": [
+          1942,
+          809
+        ],
+        "transparent_background": true,
+        "attempts": []
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          24,
+          10
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": null,
+        "fixes": [
+          "생성 모서리 보존, 반복 변의 프로필 고정, 중앙 단색화"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          24,
+          10
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            1,
+            1,
+            23,
+            9
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          0
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run",
+        "flat_center_pixels": 72,
+        "flat_center_color": "#CFA24C"
+      },
+      "sha256": "8079449c41941174109887708f6dc329613bc121d5408c7d66070531e90dfed8"
+    },
+    "banner-alert.png": {
+      "native_size": [
+        48,
+        12
+      ],
+      "frame_size": [
+        48,
+        12
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        24.0,
+        6.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": {
+        "left": 4,
+        "top": 4,
+        "right": 4,
+        "bottom": 4,
+        "units": "native pixels",
+        "screen_corner": 12,
+        "center": "stretch flat fill",
+        "edges": "stretch constant profile",
+        "on_screen_size": [
+          744,
+          48
+        ]
+      },
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. ONE horizontal rectangular UI notification strip, full canvas 4:1 ratio. Native 48x12 pixels. Solid dark red #962828 interior, orange narrow upper edge, ink navy lower edge. Restrained angular knot endcaps within 4x4 native corner pixels. Center blank flat, no icons or text. Edges perfectly straight and parallel, suitable for nine slice.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-cfb28115-9f37-412c-8d18-333177fb18af.png",
+        "source_sha256": "23fa7a8cf0bb8823e842c4ab24a94ab0a518b4e74f66d03f893eb261b45d5192",
+        "source_size": [
+          2172,
+          724
+        ],
+        "transparent_background": false,
+        "attempts": []
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          48,
+          12
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": null,
+        "fixes": [
+          "생성 모서리 보존, 반복 변의 프로필 고정, 중앙 단색화"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          48,
+          12
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            0,
+            0,
+            48,
+            12
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          116
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run",
+        "flat_center_pixels": 160,
+        "flat_center_color": "#962828"
+      },
+      "sha256": "d69569c6a3e810b09150234f3902d0ba638b624dbc86c099c0cde3a086a133ec"
+    },
+    "banner-info.png": {
+      "native_size": [
+        48,
+        12
+      ],
+      "frame_size": [
+        48,
+        12
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        24.0,
+        6.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": {
+        "left": 4,
+        "top": 4,
+        "right": 4,
+        "bottom": 4,
+        "units": "native pixels",
+        "screen_corner": 12,
+        "center": "stretch flat fill",
+        "edges": "stretch constant profile",
+        "on_screen_size": [
+          744,
+          48
+        ]
+      },
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. ONE horizontal rectangular UI notification strip, full canvas 4:1 ratio. Native 48x12 pixels. Solid dark teal #014346 interior, muted mint narrow upper edge, deep teal lower edge. Restrained angular knot endcaps within 4x4 native corner pixels. Center blank flat, no icons or text. Edges perfectly straight and parallel, suitable for nine slice.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-40092065-65bd-44a1-a3e5-84aa3e16ebd6.png",
+        "source_sha256": "f70b07279af04beccae8a9f698aa9a301478913dbf659b600cc6aa9a8966933f",
+        "source_size": [
+          2172,
+          724
+        ],
+        "transparent_background": false,
+        "attempts": []
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          48,
+          12
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": null,
+        "fixes": [
+          "생성 모서리 보존, 반복 변의 프로필 고정, 중앙 단색화"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          48,
+          12
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            0,
+            0,
+            48,
+            12
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          116
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run",
+        "flat_center_pixels": 160,
+        "flat_center_color": "#014346"
+      },
+      "sha256": "1825d124127ff6e3efdafb96ffb695688ac478d4ee8993c205c368ea1efdbe0f"
+    },
+    "demo-end-panel.png": {
+      "native_size": [
+        64,
+        48
+      ],
+      "frame_size": [
+        64,
+        48
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        32.0,
+        24.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": {
+        "left": 8,
+        "top": 8,
+        "right": 8,
+        "bottom": 8,
+        "units": "native pixels",
+        "screen_corner": 24,
+        "center": "stretch flat fill",
+        "edges": "stretch constant profile",
+        "on_screen_size": [
+          672,
+          600
+        ]
+      },
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. ONE rectangular full-canvas game result panel, native 64x48 pixels, 4:3 ratio. Solid dark teal #014346 blank interior, restrained muted ochre and teal two-tone frame, tiny angular Korean knot ornament in 8x8 native corner squares. Same design language as reference frame-round, NOT a picture or a scroll. Center completely empty monochrome, no ornament along middle edges. Exact parallel edges and 8px nine slice corner zones.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-c6813d06-4048-4523-8f7c-e049ebebda73.png",
+        "source_sha256": "8d669f733d0f7bf28f4fd98f9986737a46ea64b83c27f683bb296aae35743a66",
+        "source_size": [
+          1448,
+          1086
+        ],
+        "transparent_background": false,
+        "attempts": []
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          64,
+          48
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": null,
+        "fixes": [
+          "생성 모서리 보존, 반복 변의 프로필 고정, 중앙 단색화"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          64,
+          48
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            0,
+            0,
+            64,
+            48
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          220
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run",
+        "flat_center_pixels": 1536,
+        "flat_center_color": "#014346"
+      },
+      "sha256": "f105105cfcb24cbd333254028751af36c720b2e857964bbcb705df5fe26a9aec"
+    },
+    "shop-stick.png": {
+      "native_size": [
+        16,
+        16
+      ],
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        8.0,
+        8.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "One transparent-background inventory sprite for a pixel game, native 16x16 pixels. ONLY two thick orange wooden Yut sticks crossing diagonally in an X shape. Each stick has a flat ochre highlight on the upper-left side and a 1-pixel dark ink #0E101A outline. Each stick is 3 native pixels thick. Entire X fits within 14x14 pixels with 1px transparent padding. Four plain rounded rectangular ends. Colors ONLY #0E101A #CFA24C #7A5A2A #E85C34. NO square badge, no background, no dots, no decorative ornament, no texture, no text. Large crisp square pixels.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-26dd8242-9c9f-4e5a-b583-c36cb49b30bf.png",
+        "source_sha256": "3a9002d649e6c347f4ab29c2a84d2dc456ba3d8d806a3fa3fd981f2aec460446",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "transparent_background": true,
+        "attempts": [
+          {
+            "attempt": 1,
+            "selected": false,
+            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-9c27145c-3102-4042-ba15-c9f48a6e9472.png",
+            "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. Single tiny shop category icon: two crossed ochre-orange Yut wooden sticks, simple broad carved wood shapes, ink 1px outline. Native 16x16, centered in 14x14 with 1px transparent padding.",
+            "rejected_reason_ko": "불필요한 카드 바탕과 모서리 점 장식"
+          },
+          {
+            "attempt": 2,
+            "selected": true,
+            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-26dd8242-9c9f-4e5a-b583-c36cb49b30bf.png",
+            "prompt": "One transparent-background inventory sprite for a pixel game, native 16x16 pixels. ONLY two thick orange wooden Yut sticks crossing diagonally in an X shape. Each stick has a flat ochre highlight on the upper-left side and a 1-pixel dark ink #0E101A outline. Each stick is 3 native pixels thick. Entire X fits within 14x14 pixels with 1px transparent padding. Four plain rounded rectangular ends. Colors ONLY #0E101A #CFA24C #7A5A2A #E85C34. NO square badge, no background, no dots, no decorative ornament, no texture, no text. Large crisp square pixels."
+          }
+        ]
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          16,
+          16
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": [
+          136,
+          137,
+          1119,
+          1143
+        ],
+        "fixes": [
+          "투명 bbox 기준 비율 유지 축소와 공통 여백",
+          "3px 미만 독립 잡티 제거",
+          "투명 경계에 부족한 1px 먹색 외곽선 보강"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          16,
+          16
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            0,
+            1,
+            16,
+            15
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          4
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run"
+      },
+      "sha256": "e4301ab40c52ff7dc59ea1927efc493f50b31dbdde74f448aa16e3876385ceb8"
+    },
+    "shop-charm.png": {
+      "native_size": [
+        16,
+        16
+      ],
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        8.0,
+        8.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. Single tiny shop category icon: a traditional Korean angular gold knot pendant with dark teal center and short orange tassel. Native 16x16, ink 1px outline, centered in 14x14 with transparent 1px padding.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-5c875a70-5269-417e-a442-19f0fe63bb07.png",
+        "source_sha256": "c7e5e738233b501526b71887dabe2c0772996467564e4bb82a1089058a6ae816",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "transparent_background": true,
+        "attempts": []
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          16,
+          16
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": [
+          235,
+          52,
+          1019,
+          1215
+        ],
+        "fixes": [
+          "투명 bbox 기준 비율 유지 축소와 공통 여백",
+          "3px 미만 독립 잡티 제거",
+          "투명 경계에 부족한 1px 먹색 외곽선 보강"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          16,
+          16
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            3,
+            1,
+            13,
+            15
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          0
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run"
+      },
+      "sha256": "b9ae95abb7692cb802b2255c3f819e2a6d80606ec44f8713d155526ea764c422"
+    },
+    "shop-trait.png": {
+      "native_size": [
+        16,
+        16
+      ],
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        8.0,
+        8.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. Single tiny shop category icon: a chunky mint eight-point compass-star engraved on dark teal diamond badge, gold center, ink 1px outline. Native 16x16, centered in 14x14 with transparent 1px padding.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-179e844f-730d-43a3-a455-685232a973c8.png",
+        "source_sha256": "e13b8150e96939ae36db1132cdd961fc6d338743c356bb3d555e529efa5dd863",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "transparent_background": true,
+        "attempts": []
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          16,
+          16
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": [
+          76,
+          64,
+          1179,
+          1198
+        ],
+        "fixes": [
+          "투명 bbox 기준 비율 유지 축소와 공통 여백",
+          "3px 미만 독립 잡티 제거",
+          "투명 경계에 부족한 1px 먹색 외곽선 보강"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          16,
+          16
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            0,
+            0,
+            16,
+            16
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          8
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run"
+      },
+      "sha256": "d4593a215a33c8a216a53d72c5e782f1a83f9d184abd62549e8504a9d9df9502"
+    },
+    "shop-piece.png": {
+      "native_size": [
+        16,
+        16
+      ],
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        8.0,
+        8.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. Single tiny shop category icon: a frontal simple Korean horse-shaped board pawn, mint rounded head, teal body and ochre base. Match existing piece tokens. Native 16x16, ink 1px outline, centered in 14x14 transparent padding.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-c38b0276-50fb-4684-859f-19c4710425a8.png",
+        "source_sha256": "edd07ed5db04ff6f1c8ba15466ffa35c668ab97d7b981275ce26461712b60c48",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "transparent_background": true,
+        "attempts": []
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          16,
+          16
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": [
+          313,
+          157,
+          941,
+          1116
+        ],
+        "fixes": [
+          "투명 bbox 기준 비율 유지 축소와 공통 여백",
+          "3px 미만 독립 잡티 제거",
+          "투명 경계에 부족한 1px 먹색 외곽선 보강"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          16,
+          16
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            2,
+            1,
+            13,
+            16
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          3
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run"
+      },
+      "sha256": "1cff9835abdbfaddde84216d844db3108d5ea0bb978585b0d419fa939b659767"
+    },
+    "shop-remove.png": {
+      "native_size": [
+        16,
+        16
+      ],
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        8.0,
+        8.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. Single tiny shop category icon: a short orange Yut stick crossed by a thick red diagonal removal slash, readable wood-and-slash silhouette, no circular badge, no extra marks. Native 16x16, ink 1px outline, centered with 1px transparent padding.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-70372049-3dce-4690-a75e-f44fe32dc871.png",
+        "source_sha256": "ce0b8bc46e5aac0a4c6f1aaa9e53d8e676fb1dd0b7485f0f70fff04e13b42d46",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "transparent_background": true,
+        "attempts": []
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          16,
+          16
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": [
+          216,
+          196,
+          1038,
+          1060
+        ],
+        "fixes": [
+          "투명 bbox 기준 비율 유지 축소와 공통 여백",
+          "3px 미만 독립 잡티 제거",
+          "투명 경계에 부족한 1px 먹색 외곽선 보강"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          16,
+          16
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            0,
+            0,
+            15,
+            16
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          13
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run"
+      },
+      "sha256": "998898154325e6270d25353d2f5768e40e71bd1b2eed4c9fde73583c65609d50"
+    },
+    "gm-icon.png": {
+      "native_size": [
+        16,
+        16
+      ],
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        8.0,
+        8.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. Single tiny Korean game master icon: neutral mysterious dokkaebi dealer mask, dark teal with mint eyes, small ochre horns, gold angular knot at brow. Native 16x16, 1px ink outline and 1px transparent padding. Simple readable chunky clusters.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-17fef5d3-0889-4eb1-8bc3-e279d26df86f.png",
+        "source_sha256": "4c509f560c8867e33a12185e92ed7a330ac17cd4e8ae4f40977c03bdafff4e92",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "transparent_background": true,
+        "attempts": []
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          16,
+          16
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": [
+          92,
+          61,
+          1163,
+          1206
+        ],
+        "fixes": [
+          "투명 bbox 기준 비율 유지 축소와 공통 여백",
+          "3px 미만 독립 잡티 제거",
+          "투명 경계에 부족한 1px 먹색 외곽선 보강"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          16,
+          16
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            0,
+            1,
+            15,
+            16
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          4
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run"
+      },
+      "sha256": "a79f929eac204d23f68e81752fc393f83d9c58fc222de83a10a6e5705ed2e769"
+    },
+    "icon-infinite.png": {
+      "native_size": [
+        12,
+        12
+      ],
+      "frame_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        6.0,
+        6.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "ONE tiny pixel-art infinity symbol on a transparent background. Logical canvas exactly 12x12 pixels, symbol occupies x1..10,y3..8. A thick mint horizontal figure-eight loop with TWO CLEAR OPEN DARK HOLES, the left and right loops equal and joined in the middle. Mint #82BB9D fill, 1-pixel #0E101A outline. ONLY those two colors. Extremely simple 8-bit game icon. No shadows, no glow, no decoration, no texture, no text. Enlarge logical pixels as perfect squares.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-8b9f72d5-2563-4fcc-af63-3e97e5546464.png",
+        "source_sha256": "7ecda68e3fa3f63ae9fa2883f7242fcaa072fdfaa7669e17931b9730257bb8d0",
+        "source_size": [
+          1263,
+          1245
+        ],
+        "transparent_background": true,
+        "attempts": [
+          {
+            "attempt": 1,
+            "selected": false,
+            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-9c451193-e7f4-4cc3-a5c9-a8cb8234b675.png",
+            "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. Single tiny mathematical infinity SYMBOL as a continuous horizontal figure-eight knotted mint cord, dark teal shadow and 1px ink outline. Native 12x12 pixels, fits x1..10 y3..8, transparent background. Two open loops, not digit 8, no lettering.",
+            "rejected_reason_ko": "12px 축소에서 무한 기호의 열린 고리 판독성 보강"
+          },
+          {
+            "attempt": 2,
+            "selected": true,
+            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-8b9f72d5-2563-4fcc-af63-3e97e5546464.png",
+            "prompt": "ONE tiny pixel-art infinity symbol on a transparent background. Logical canvas exactly 12x12 pixels, symbol occupies x1..10,y3..8. A thick mint horizontal figure-eight loop with TWO CLEAR OPEN DARK HOLES, the left and right loops equal and joined in the middle. Mint #82BB9D fill, 1-pixel #0E101A outline. ONLY those two colors. Extremely simple 8-bit game icon. No shadows, no glow, no decoration, no texture, no text. Enlarge logical pixels as perfect squares."
+          }
+        ]
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          12,
+          12
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": [
+          84,
+          316,
+          1061,
+          904
+        ],
+        "fixes": [
+          "투명 bbox 기준 비율 유지 축소와 공통 여백",
+          "3px 미만 독립 잡티 제거",
+          "투명 경계에 부족한 1px 먹색 외곽선 보강"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          12,
+          12
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            0,
+            2,
+            12,
+            10
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          4
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run"
+      },
+      "sha256": "84fc02ce20d727151f343a8e54adfa7fb10f8a601e6411811943b1222d2ab8a4"
+    },
+    "fx-next-step.png": {
+      "native_size": [
+        64,
+        16
+      ],
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8.0,
+        8.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Production flat pixel sprite animation: FOUR equal 16x16 square cells in ONE horizontal row. Transparent background. In every cell the SAME simple chunky upward mint arrow and two small mint footprint blocks below it. Flat solid #82BB9D fill with one-pixel #0E101A outline ONLY; no other colors. Arrow shifts upward by 0,1,2,1 native pixels across the four cells; footprints stay fixed. Exact common anchor and identical sizes. Keep all art within each cell's x2..13,y2..13. NO shading, NO shadows, NO glow, NO cream highlights, NO texture, NO labels. Clean NES-style 16x16 pixel art. Four frames, wide sheet.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-3d4afb5a-57a1-48f5-a453-007662b27524.png",
+        "source_sha256": "b73d81569337497b64254f9237d5f0636237222993b49840668133d0c5ae13f8",
+        "source_size": [
+          2172,
+          724
+        ],
+        "transparent_background": true,
+        "attempts": [
+          {
+            "attempt": 1,
+            "selected": false,
+            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-7e885e53-3a76-4276-8684-f0b7b4c1148e.png",
+            "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. ANIMATION SHEET: exactly FOUR equal square frames in ONE HORIZONTAL ROW, overall 64x16 native pixels. Each frame 16x16, transparent background. A chunky mint upward arrow with two small footprint blocks below. Same center anchor x8,y8 and identical arrow shape across all frames, arrow rises by [0,1,2,1] native pixels only. Four phase loop. Keep each silhouette inside 2px padding, ink 1px outline, no text, no cell borders, no labels. Clearly separate four frames, no overlap.",
+            "rejected_reason_ko": "입체 그림자와 과한 강조"
+          },
+          {
+            "attempt": 2,
+            "selected": true,
+            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-3d4afb5a-57a1-48f5-a453-007662b27524.png",
+            "prompt": "Production flat pixel sprite animation: FOUR equal 16x16 square cells in ONE horizontal row. Transparent background. In every cell the SAME simple chunky upward mint arrow and two small mint footprint blocks below it. Flat solid #82BB9D fill with one-pixel #0E101A outline ONLY; no other colors. Arrow shifts upward by 0,1,2,1 native pixels across the four cells; footprints stay fixed. Exact common anchor and identical sizes. Keep all art within each cell's x2..13,y2..13. NO shading, NO shadows, NO glow, NO cream highlights, NO texture, NO labels. Clean NES-style 16x16 pixel art. Four frames, wide sheet."
+          }
+        ]
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          64,
+          16
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": null,
+        "fixes": [
+          "재생성 시트의 두 번째 화살표·발자국 표본 사용; 화살표만 y=[1,0,-1,0], 발자국 고정, 민트·먹색 2색"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          64,
+          16
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            4,
+            4,
+            12,
+            14
+          ],
+          [
+            4,
+            3,
+            12,
+            14
+          ],
+          [
+            4,
+            2,
+            12,
+            14
+          ],
+          [
+            4,
+            3,
+            12,
+            14
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run",
+        "last_first_changed_pixels": 20,
+        "cell_boundaries_clear": true
+      },
+      "sha256": "d5bbe4c52b3be2d58c06ae764e6ce94d16f371e904603ba18d4f7db9a0322375",
+      "motion": {
+        "source_frame": 1,
+        "arrow_dy_native_px": [
+          1,
+          0,
+          -1,
+          0
+        ],
+        "footprint_anchor_native": [
+          8,
+          13
+        ],
+        "method": "integer translation of imagegen shape, no external motion model"
+      }
+    },
+    "fx-caught.png": {
+      "native_size": [
+        192,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "fps": 10,
+      "loop": false,
+      "pivot": [
+        16.0,
+        16.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. ANIMATION SHEET: exactly SIX equal square frames in ONE HORIZONTAL ROW, overall 192x32 native pixels. Each frame 32x32, transparent background. Nonlooping board-piece capture-return magic: (1) mint angular diamond knot tightly closed at center (2) diamond opens (3) expands into four chunky inward curls (4) curls withdraw towards center (5) tiny mint knot spark (6) completely empty transparent. Anchor x16 y16 identical in all cells. Muted mint and teal, a tiny gold core in first 3 frames, ink 1px outline on clusters. Deliberately clean chunky shapes, no tiny particles, no motion blur, no smoke hairs. Leave >=2 native px padding to every frame edge, no labels or cell borders.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-c40bed83-52d9-41fa-a169-8acf261ad72e.png",
+        "source_sha256": "f972983c6c0477638368cd07974aee4624ca2e5b2bdd9aa026cbee1e3db3ffe2",
+        "source_size": [
+          2172,
+          724
+        ],
+        "transparent_background": true,
+        "attempts": []
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          192,
+          32
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": null,
+        "fixes": [],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          192,
+          32
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            7,
+            7,
+            25,
+            25
+          ],
+          [
+            4,
+            4,
+            28,
+            28
+          ],
+          [
+            2,
+            2,
+            30,
+            30
+          ],
+          [
+            5,
+            5,
+            27,
+            28
+          ],
+          [
+            11,
+            11,
+            21,
+            21
+          ],
+          null
+        ],
+        "frame_edge_opaque_pixels": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run",
+        "last_first_changed_pixels": null,
+        "cell_boundaries_clear": true
+      },
+      "sha256": "d10d393920d536b52c568e9c05b73e7fe456a33e039f0379f329fe54c98e021f"
+    },
+    "cursor-select.png": {
+      "native_size": [
+        32,
+        16
+      ],
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 2,
+      "columns": 2,
+      "rows": 1,
+      "fps": 3,
+      "loop": true,
+      "pivot": [
+        8.0,
+        8.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "A minimal video game selection cursor sprite sheet, exactly TWO frames side by side on a fully transparent background. Each frame is a 16 by 16 pixel square. ONLY FOUR mint L-shaped corner brackets, 2 pixels thick, one bracket at each corner. The entire center and the gaps between brackets are fully transparent. Frame 1 brackets inset 1 pixel, frame 2 inset 2 pixels. Color ONLY #82BB9D, no other colors. This is four simple plain corner brackets, NOT a decorative frame: no border between corners, no ornament, no symbols, no gold, no background fill. Enlarge the 32x16 native pixel grid with nearest neighbor, perfectly flat solid square pixels. No labels or text.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-040d5b96-16a0-4712-b6b5-e71ea05efc7b.png",
+        "source_sha256": "64938b11933ecb3a706eedd8e4972198e2f916c2eda3f0de58d7bfbef58f61d1",
+        "source_size": [
+          1774,
+          887
+        ],
+        "transparent_background": true,
+        "attempts": [
+          {
+            "attempt": 1,
+            "selected": false,
+            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-70e01130-95e4-4d09-a6fc-47342300f8dd.png",
+            "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. ANIMATION SHEET: exactly TWO equal square frames in ONE HORIZONTAL ROW, overall 32x16 native pixels. Each 16x16 square transparent. Selection cursor four disconnected L-shaped brackets in mint, 2px thick. First brackets inset 1px, second inset 2px, center completely transparent. All corners exactly symmetric, no crosshair, no dots, no text. Quiet two-frame loop, same pivot x8,y8.",
+            "rejected_reason_ko": "선택 테두리에 카드 장식과 불투명 바탕이 생성되어 중앙을 가림"
+          },
+          {
+            "attempt": 2,
+            "selected": true,
+            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-040d5b96-16a0-4712-b6b5-e71ea05efc7b.png",
+            "prompt": "A minimal video game selection cursor sprite sheet, exactly TWO frames side by side on a fully transparent background. Each frame is a 16 by 16 pixel square. ONLY FOUR mint L-shaped corner brackets, 2 pixels thick, one bracket at each corner. The entire center and the gaps between brackets are fully transparent. Frame 1 brackets inset 1 pixel, frame 2 inset 2 pixels. Color ONLY #82BB9D, no other colors. This is four simple plain corner brackets, NOT a decorative frame: no border between corners, no ornament, no symbols, no gold, no background fill. Enlarge the 32x16 native pixel grid with nearest neighbor, perfectly flat solid square pixels. No labels or text."
+          }
+        ]
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          32,
+          16
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": null,
+        "fixes": [
+          "생성 좌상단 L 괄호를 민트 단색으로 정리 후 네 모서리 반사; inset 1→2px"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          32,
+          16
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            1,
+            1,
+            15,
+            15
+          ],
+          [
+            2,
+            2,
+            14,
+            14
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          0,
+          0
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run",
+        "last_first_changed_pixels": 44,
+        "cell_boundaries_clear": true
+      },
+      "sha256": "d4699d84f93f4f514cc461f377351100162c65701314afaff78ad99aafcda986",
+      "motion": {
+        "inset_native_px": [
+          1,
+          2
+        ],
+        "center_clear": true,
+        "method": "mirror generated corner mask on exact native grid"
+      }
+    },
+    "stick-num-1.png": {
+      "native_size": [
+        8,
+        32
+      ],
+      "frame_size": [
+        8,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        4.0,
+        16.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Flat production pixel sprite: ONE vertical ochre wooden Yut stick on TRANSPARENT background. It must show exactly 1 dark engraved square pip in a single vertical column. Count is 1. Only ONE square at the exact center; NO other dark markings. Native shape occupies 6 by 30 pixels on an 8 by 32 pixel canvas; enlarge each pixel into a large perfect square. Outline 1 native pixel #0E101A. Flat front #CFA24C, upper-left highlight #FDC749, right shadow #7A5A2A. Palette ONLY those four hex colors. Straight orthographic front, clean chunky pixel art. No textures, no gradients, no antialiasing, no lettering, no digits, no extra objects. Reference is STYLE only, ignore its decorative pattern.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-ba51409f-50bd-49ba-a98e-c96e462397c9.png",
+        "source_sha256": "953f29ef31a532b2dcf62e0f5712e9af82f1e4203829fb3c32d66a19768c5e2e",
+        "source_size": [
+          724,
+          2172
+        ],
+        "transparent_background": true,
+        "attempts": [
+          {
+            "attempt": 1,
+            "selected": false,
+            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-f3a84314-b3fb-4c39-8fb4-1fa96d93d7ad.png",
+            "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. ONE upright wooden Yut stick. Native canvas 8x32 pixels, stick occupies x2..5 and y1..30, 1px ink silhouette outline. Straight vertical narrow orange-ochre wood with flat mint? NO mint wood; warm ochre front, dark ochre right shadow, cream upper-left edge. Exactly 1 dark square engraved pips in ONE vertical column centered down front face. No digits or writing, no wood-grain hairlines. Same geometry as a set of numbered Yut sticks. Transparent background and 1px outer padding.",
+            "rejected_reason_ko": "점 개수 불일치와 가락 폭 차이"
+          },
+          {
+            "attempt": 2,
+            "selected": true,
+            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-ba51409f-50bd-49ba-a98e-c96e462397c9.png",
+            "prompt": "Flat production pixel sprite: ONE vertical ochre wooden Yut stick on TRANSPARENT background. It must show exactly 1 dark engraved square pip in a single vertical column. Count is 1. Only ONE square at the exact center; NO other dark markings. Native shape occupies 6 by 30 pixels on an 8 by 32 pixel canvas; enlarge each pixel into a large perfect square. Outline 1 native pixel #0E101A. Flat front #CFA24C, upper-left highlight #FDC749, right shadow #7A5A2A. Palette ONLY those four hex colors. Straight orthographic front, clean chunky pixel art. No textures, no gradients, no antialiasing, no lettering, no digits, no extra objects. Reference is STYLE only, ignore its decorative pattern."
+          }
+        ]
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          8,
+          32
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": [
+          183,
+          118,
+          541,
+          2096
+        ],
+        "fixes": [
+          "투명 bbox 기준 비율 유지 축소와 공통 여백",
+          "3px 미만 독립 잡티 제거",
+          "생성 실루엣을 6×30으로 표준 축소하고 1px 먹색 외곽선 정리",
+          "원화의 점 개수와 위치를 유지해 2×2px로 보강; 1점 원화는 최빈값 축소로 사라진 중앙 점 복원"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          8,
+          32
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            1,
+            1,
+            7,
+            31
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          0
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run",
+        "visible_pip_components": 1
+      },
+      "sha256": "ee6d64ddcf2ecd4f5cb6699195fcd49e8e9f0fd0b3fcbf0b4d0b292cd22860fb",
+      "pip_count": 1,
+      "pip_rects": [
+        [
+          3,
+          15,
+          5,
+          17
+        ]
+      ]
+    },
+    "stick-num-2.png": {
+      "native_size": [
+        8,
+        32
+      ],
+      "frame_size": [
+        8,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        4.0,
+        16.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Flat production pixel sprite: ONE vertical ochre wooden Yut stick on TRANSPARENT background. It must show exactly 2 dark engraved square pips in a single vertical column. Count is 2. Evenly distribute 2 squares from upper to lower face; no additional marks. Native shape occupies 6 by 30 pixels on an 8 by 32 pixel canvas; enlarge each pixel into a large perfect square. Outline 1 native pixel #0E101A. Flat front #CFA24C, upper-left highlight #FDC749, right shadow #7A5A2A. Palette ONLY those four hex colors. Straight orthographic front, clean chunky pixel art. No textures, no gradients, no antialiasing, no lettering, no digits, no extra objects. Reference is STYLE only, ignore its decorative pattern.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-d7f065a5-b003-453c-9215-eb2958fea3dc.png",
+        "source_sha256": "faa710b8b0b37391a1d2a83cd4db8011f54ee72a780b5bd26b5521ef6284c4bd",
+        "source_size": [
+          992,
+          1586
+        ],
+        "transparent_background": true,
+        "attempts": [
+          {
+            "attempt": 1,
+            "selected": false,
+            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-f6cbb256-7384-4945-a0b4-33a936b11da5.png",
+            "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. ONE upright wooden Yut stick. Native canvas 8x32 pixels, stick occupies x2..5 and y1..30, 1px ink silhouette outline. Straight vertical narrow orange-ochre wood with flat mint? NO mint wood; warm ochre front, dark ochre right shadow, cream upper-left edge. Exactly 2 dark square engraved pips in ONE vertical column centered down front face. No digits or writing, no wood-grain hairlines. Same geometry as a set of numbered Yut sticks. Transparent background and 1px outer padding.",
+            "rejected_reason_ko": "점 개수 불일치와 가락 폭 차이"
+          },
+          {
+            "attempt": 2,
+            "selected": true,
+            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-d7f065a5-b003-453c-9215-eb2958fea3dc.png",
+            "prompt": "Flat production pixel sprite: ONE vertical ochre wooden Yut stick on TRANSPARENT background. It must show exactly 2 dark engraved square pips in a single vertical column. Count is 2. Evenly distribute 2 squares from upper to lower face; no additional marks. Native shape occupies 6 by 30 pixels on an 8 by 32 pixel canvas; enlarge each pixel into a large perfect square. Outline 1 native pixel #0E101A. Flat front #CFA24C, upper-left highlight #FDC749, right shadow #7A5A2A. Palette ONLY those four hex colors. Straight orthographic front, clean chunky pixel art. No textures, no gradients, no antialiasing, no lettering, no digits, no extra objects. Reference is STYLE only, ignore its decorative pattern."
+          }
+        ]
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          8,
+          32
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": [
+          348,
+          65,
+          645,
+          1553
+        ],
+        "fixes": [
+          "투명 bbox 기준 비율 유지 축소와 공통 여백",
+          "3px 미만 독립 잡티 제거",
+          "생성 실루엣을 6×30으로 표준 축소하고 1px 먹색 외곽선 정리",
+          "원화의 점 개수와 위치를 유지해 2×2px로 보강; 1점 원화는 최빈값 축소로 사라진 중앙 점 복원"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          8,
+          32
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            1,
+            1,
+            7,
+            31
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          0
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run",
+        "visible_pip_components": 2
+      },
+      "sha256": "d214fbe5fafc78ddb74438e12c057518d7ca057f386a1ab1f049876d39d22076",
+      "pip_count": 2,
+      "pip_rects": [
+        [
+          3,
+          10,
+          5,
+          12
+        ],
+        [
+          3,
+          20,
+          5,
+          22
+        ]
+      ]
+    },
+    "stick-num-3.png": {
+      "native_size": [
+        8,
+        32
+      ],
+      "frame_size": [
+        8,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        4.0,
+        16.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Flat production pixel sprite: ONE vertical ochre wooden Yut stick on TRANSPARENT background. It must show exactly 3 dark engraved square pips in a single vertical column. Count is 3. Evenly distribute 3 squares from upper to lower face; no additional marks. Native shape occupies 6 by 30 pixels on an 8 by 32 pixel canvas; enlarge each pixel into a large perfect square. Outline 1 native pixel #0E101A. Flat front #CFA24C, upper-left highlight #FDC749, right shadow #7A5A2A. Palette ONLY those four hex colors. Straight orthographic front, clean chunky pixel art. No textures, no gradients, no antialiasing, no lettering, no digits, no extra objects. Reference is STYLE only, ignore its decorative pattern.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-ec32e716-fc67-4cb4-86d3-9435fe884568.png",
+        "source_sha256": "d2310505fa4009aab38519317fa99f505fa538d6f3f086a84d1ec9fbc0bf2c2a",
+        "source_size": [
+          887,
+          1774
+        ],
+        "transparent_background": true,
+        "attempts": [
+          {
+            "attempt": 1,
+            "selected": false,
+            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-b0eba01f-624f-4695-a8aa-aa52f315f5ca.png",
+            "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. ONE upright wooden Yut stick. Native canvas 8x32 pixels, stick occupies x2..5 and y1..30, 1px ink silhouette outline. Straight vertical narrow orange-ochre wood with flat mint? NO mint wood; warm ochre front, dark ochre right shadow, cream upper-left edge. Exactly 3 dark square engraved pips in ONE vertical column centered down front face. No digits or writing, no wood-grain hairlines. Same geometry as a set of numbered Yut sticks. Transparent background and 1px outer padding.",
+            "rejected_reason_ko": "점 개수 불일치와 가락 폭 차이"
+          },
+          {
+            "attempt": 2,
+            "selected": true,
+            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-ec32e716-fc67-4cb4-86d3-9435fe884568.png",
+            "prompt": "Flat production pixel sprite: ONE vertical ochre wooden Yut stick on TRANSPARENT background. It must show exactly 3 dark engraved square pips in a single vertical column. Count is 3. Evenly distribute 3 squares from upper to lower face; no additional marks. Native shape occupies 6 by 30 pixels on an 8 by 32 pixel canvas; enlarge each pixel into a large perfect square. Outline 1 native pixel #0E101A. Flat front #CFA24C, upper-left highlight #FDC749, right shadow #7A5A2A. Palette ONLY those four hex colors. Straight orthographic front, clean chunky pixel art. No textures, no gradients, no antialiasing, no lettering, no digits, no extra objects. Reference is STYLE only, ignore its decorative pattern."
+          }
+        ]
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          8,
+          32
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": [
+          246,
+          61,
+          642,
+          1713
+        ],
+        "fixes": [
+          "투명 bbox 기준 비율 유지 축소와 공통 여백",
+          "3px 미만 독립 잡티 제거",
+          "생성 실루엣을 6×30으로 표준 축소하고 1px 먹색 외곽선 정리",
+          "원화의 점 개수와 위치를 유지해 2×2px로 보강; 1점 원화는 최빈값 축소로 사라진 중앙 점 복원"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          8,
+          32
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            1,
+            1,
+            7,
+            31
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          0
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run",
+        "visible_pip_components": 3
+      },
+      "sha256": "870af0813115250d76349945cc3a689f80da51609a2f4706b2f4378e2c476f22",
+      "pip_count": 3,
+      "pip_rects": [
+        [
+          3,
+          7,
+          5,
+          9
+        ],
+        [
+          3,
+          15,
+          5,
+          17
+        ],
+        [
+          3,
+          24,
+          5,
+          26
+        ]
+      ]
+    },
+    "stick-num-4.png": {
+      "native_size": [
+        8,
+        32
+      ],
+      "frame_size": [
+        8,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        4.0,
+        16.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Flat production pixel sprite: ONE vertical ochre wooden Yut stick on TRANSPARENT background. It must show exactly 4 dark engraved square pips in a single vertical column. Count is 4. Evenly distribute 4 squares from upper to lower face; no additional marks. Native shape occupies 6 by 30 pixels on an 8 by 32 pixel canvas; enlarge each pixel into a large perfect square. Outline 1 native pixel #0E101A. Flat front #CFA24C, upper-left highlight #FDC749, right shadow #7A5A2A. Palette ONLY those four hex colors. Straight orthographic front, clean chunky pixel art. No textures, no gradients, no antialiasing, no lettering, no digits, no extra objects. Reference is STYLE only, ignore its decorative pattern.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-0d790c73-cc1c-41cd-97b3-480def4976b9.png",
+        "source_sha256": "8aa05af67946b3bd5cabd00fdbed44975d27a6c0389fcb544743b6af731cf9ec",
+        "source_size": [
+          887,
+          1774
+        ],
+        "transparent_background": true,
+        "attempts": [
+          {
+            "attempt": 1,
+            "selected": false,
+            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-dea1b1fe-18c9-4f43-be81-f111fbdf9b5b.png",
+            "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. ONE upright wooden Yut stick. Native canvas 8x32 pixels, stick occupies x2..5 and y1..30, 1px ink silhouette outline. Straight vertical narrow orange-ochre wood with flat mint? NO mint wood; warm ochre front, dark ochre right shadow, cream upper-left edge. Exactly 4 dark square engraved pips in ONE vertical column centered down front face. No digits or writing, no wood-grain hairlines. Same geometry as a set of numbered Yut sticks. Transparent background and 1px outer padding.",
+            "rejected_reason_ko": "점 개수 불일치와 가락 폭 차이"
+          },
+          {
+            "attempt": 2,
+            "selected": true,
+            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-0d790c73-cc1c-41cd-97b3-480def4976b9.png",
+            "prompt": "Flat production pixel sprite: ONE vertical ochre wooden Yut stick on TRANSPARENT background. It must show exactly 4 dark engraved square pips in a single vertical column. Count is 4. Evenly distribute 4 squares from upper to lower face; no additional marks. Native shape occupies 6 by 30 pixels on an 8 by 32 pixel canvas; enlarge each pixel into a large perfect square. Outline 1 native pixel #0E101A. Flat front #CFA24C, upper-left highlight #FDC749, right shadow #7A5A2A. Palette ONLY those four hex colors. Straight orthographic front, clean chunky pixel art. No textures, no gradients, no antialiasing, no lettering, no digits, no extra objects. Reference is STYLE only, ignore its decorative pattern."
+          }
+        ]
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          8,
+          32
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": [
+          280,
+          105,
+          607,
+          1705
+        ],
+        "fixes": [
+          "투명 bbox 기준 비율 유지 축소와 공통 여백",
+          "3px 미만 독립 잡티 제거",
+          "생성 실루엣을 6×30으로 표준 축소하고 1px 먹색 외곽선 정리",
+          "원화의 점 개수와 위치를 유지해 2×2px로 보강; 1점 원화는 최빈값 축소로 사라진 중앙 점 복원"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          8,
+          32
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            1,
+            1,
+            7,
+            31
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          0
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run",
+        "visible_pip_components": 4
+      },
+      "sha256": "b31f3694e5dc4e33106d150e77379b49685cbe8b4becb0aeb161b39b21d33f32",
+      "pip_count": 4,
+      "pip_rects": [
+        [
+          3,
+          6,
+          5,
+          8
+        ],
+        [
+          3,
+          12,
+          5,
+          14
+        ],
+        [
+          3,
+          18,
+          5,
+          20
+        ],
+        [
+          3,
+          24,
+          5,
+          26
+        ]
+      ]
+    },
+    "stick-num-5.png": {
+      "native_size": [
+        8,
+        32
+      ],
+      "frame_size": [
+        8,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        4.0,
+        16.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Flat production pixel sprite: ONE vertical ochre wooden Yut stick on TRANSPARENT background. It must show exactly 5 dark engraved square pips in a single vertical column. Count is 5. Evenly distribute 5 squares from upper to lower face; no additional marks. Native shape occupies 6 by 30 pixels on an 8 by 32 pixel canvas; enlarge each pixel into a large perfect square. Outline 1 native pixel #0E101A. Flat front #CFA24C, upper-left highlight #FDC749, right shadow #7A5A2A. Palette ONLY those four hex colors. Straight orthographic front, clean chunky pixel art. No textures, no gradients, no antialiasing, no lettering, no digits, no extra objects. Reference is STYLE only, ignore its decorative pattern.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-30ba782b-5deb-4e6e-83ee-c97681b93c2c.png",
+        "source_sha256": "9f6050af415ea261c6d20a8a5304af967907c2c19d4cbb585119dc34acb662a2",
+        "source_size": [
+          887,
+          1774
+        ],
+        "transparent_background": true,
+        "attempts": [
+          {
+            "attempt": 1,
+            "selected": false,
+            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-789968cf-2541-4ea7-b0cd-94262a3f997b.png",
+            "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. ONE upright wooden Yut stick. Native canvas 8x32 pixels, stick occupies x2..5 and y1..30, 1px ink silhouette outline. Straight vertical narrow orange-ochre wood with flat mint? NO mint wood; warm ochre front, dark ochre right shadow, cream upper-left edge. Exactly 5 dark square engraved pips in ONE vertical column centered down front face. No digits or writing, no wood-grain hairlines. Same geometry as a set of numbered Yut sticks. Transparent background and 1px outer padding.",
+            "rejected_reason_ko": "점 개수 불일치와 가락 폭 차이"
+          },
+          {
+            "attempt": 2,
+            "selected": true,
+            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-30ba782b-5deb-4e6e-83ee-c97681b93c2c.png",
+            "prompt": "Flat production pixel sprite: ONE vertical ochre wooden Yut stick on TRANSPARENT background. It must show exactly 5 dark engraved square pips in a single vertical column. Count is 5. Evenly distribute 5 squares from upper to lower face; no additional marks. Native shape occupies 6 by 30 pixels on an 8 by 32 pixel canvas; enlarge each pixel into a large perfect square. Outline 1 native pixel #0E101A. Flat front #CFA24C, upper-left highlight #FDC749, right shadow #7A5A2A. Palette ONLY those four hex colors. Straight orthographic front, clean chunky pixel art. No textures, no gradients, no antialiasing, no lettering, no digits, no extra objects. Reference is STYLE only, ignore its decorative pattern."
+          }
+        ]
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          8,
+          32
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": [
+          276,
+          88,
+          612,
+          1685
+        ],
+        "fixes": [
+          "투명 bbox 기준 비율 유지 축소와 공통 여백",
+          "3px 미만 독립 잡티 제거",
+          "생성 실루엣을 6×30으로 표준 축소하고 1px 먹색 외곽선 정리",
+          "원화의 점 개수와 위치를 유지해 2×2px로 보강; 1점 원화는 최빈값 축소로 사라진 중앙 점 복원"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          8,
+          32
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            1,
+            1,
+            7,
+            31
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          0
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run",
+        "visible_pip_components": 5
+      },
+      "sha256": "caee265345af5e0df183bb5c313f78808d940b460a404386f9109b9dd3979702",
+      "pip_count": 5,
+      "pip_rects": [
+        [
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          3,
+          10,
+          5,
+          12
+        ],
+        [
+          3,
+          15,
+          5,
+          17
+        ],
+        [
+          3,
+          20,
+          5,
+          22
+        ],
+        [
+          3,
+          26,
+          5,
+          28
+        ]
+      ]
+    },
+    "stick-num-6.png": {
+      "native_size": [
+        8,
+        32
+      ],
+      "frame_size": [
+        8,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        4.0,
+        16.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Flat production pixel sprite: ONE vertical ochre wooden Yut stick on TRANSPARENT background. It must show exactly 6 dark engraved square pips in a single vertical column. Count is 6. Evenly distribute 6 squares from upper to lower face; no additional marks. Native shape occupies 6 by 30 pixels on an 8 by 32 pixel canvas; enlarge each pixel into a large perfect square. Outline 1 native pixel #0E101A. Flat front #CFA24C, upper-left highlight #FDC749, right shadow #7A5A2A. Palette ONLY those four hex colors. Straight orthographic front, clean chunky pixel art. No textures, no gradients, no antialiasing, no lettering, no digits, no extra objects. Reference is STYLE only, ignore its decorative pattern.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-61d7a534-eb1b-480d-a399-74b2f6095113.png",
+        "source_sha256": "fc1e318582f4caf004cd219278dadbf474e7e202eafc4af31cabde7ca9d0b94f",
+        "source_size": [
+          724,
+          2172
+        ],
+        "transparent_background": true,
+        "attempts": [
+          {
+            "attempt": 1,
+            "selected": false,
+            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-b795c3d2-0766-4dcf-885a-01ca4f0891f0.png",
+            "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. ONE upright wooden Yut stick. Native canvas 8x32 pixels, stick occupies x2..5 and y1..30, 1px ink silhouette outline. Straight vertical narrow orange-ochre wood with flat mint? NO mint wood; warm ochre front, dark ochre right shadow, cream upper-left edge. Exactly 6 dark square engraved pips in ONE vertical column centered down front face. No digits or writing, no wood-grain hairlines. Same geometry as a set of numbered Yut sticks. Transparent background and 1px outer padding.",
+            "rejected_reason_ko": "점 개수 불일치와 가락 폭 차이"
+          },
+          {
+            "attempt": 2,
+            "selected": true,
+            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-61d7a534-eb1b-480d-a399-74b2f6095113.png",
+            "prompt": "Flat production pixel sprite: ONE vertical ochre wooden Yut stick on TRANSPARENT background. It must show exactly 6 dark engraved square pips in a single vertical column. Count is 6. Evenly distribute 6 squares from upper to lower face; no additional marks. Native shape occupies 6 by 30 pixels on an 8 by 32 pixel canvas; enlarge each pixel into a large perfect square. Outline 1 native pixel #0E101A. Flat front #CFA24C, upper-left highlight #FDC749, right shadow #7A5A2A. Palette ONLY those four hex colors. Straight orthographic front, clean chunky pixel art. No textures, no gradients, no antialiasing, no lettering, no digits, no extra objects. Reference is STYLE only, ignore its decorative pattern."
+          }
+        ]
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          8,
+          32
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": [
+          151,
+          61,
+          574,
+          2111
+        ],
+        "fixes": [
+          "투명 bbox 기준 비율 유지 축소와 공통 여백",
+          "3px 미만 독립 잡티 제거",
+          "생성 실루엣을 6×30으로 표준 축소하고 1px 먹색 외곽선 정리",
+          "원화의 점 개수와 위치를 유지해 2×2px로 보강; 1점 원화는 최빈값 축소로 사라진 중앙 점 복원"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          8,
+          32
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            1,
+            1,
+            7,
+            31
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          0
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run",
+        "visible_pip_components": 6
+      },
+      "sha256": "460300825ad57d9393ddffb1528b1e287fd44b3d3fc32c07342337e9d12b6a2d",
+      "pip_count": 6,
+      "pip_rects": [
+        [
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          3,
+          8,
+          5,
+          10
+        ],
+        [
+          3,
+          12,
+          5,
+          14
+        ],
+        [
+          3,
+          16,
+          5,
+          18
+        ],
+        [
+          3,
+          20,
+          5,
+          22
+        ],
+        [
+          3,
+          24,
+          5,
+          26
+        ]
+      ]
+    },
+    "stick-joker.png": {
+      "native_size": [
+        8,
+        32
+      ],
+      "frame_size": [
+        8,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        4.0,
+        16.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. ONE upright joker Yut stick. Native canvas 8x32 pixels, stick occupies x2..5 and y1..30, 1px ink silhouette outline. Straight vertical narrow deep teal wood with mint upper-left edge and a SINGLE GOLD diamond-shaped Korean knot in the middle, no pips, no letters or digits. Same straight geometry as other wood sticks. Transparent background and 1px outer padding.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-8cfb3a0c-a663-4459-9c47-1bac1ccc7b5b.png",
+        "source_sha256": "e9933b8425cdcb284753deba8711d619d310f92fa47e2c63aaeb380ea6a7f430",
+        "source_size": [
+          1122,
+          1402
+        ],
+        "transparent_background": true,
+        "attempts": []
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          8,
+          32
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": [
+          455,
+          58,
+          667,
+          1344
+        ],
+        "fixes": [
+          "투명 bbox 기준 비율 유지 축소와 공통 여백",
+          "3px 미만 독립 잡티 제거",
+          "생성 실루엣을 6×30으로 표준 축소하고 1px 먹색 외곽선 정리"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          8,
+          32
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            1,
+            1,
+            7,
+            31
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          0
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run"
+      },
+      "sha256": "26db271102a015389ee8f1c9959606bb814676757c34fc846f2e12ebd037441f"
+    },
+    "stick-wood.png": {
+      "native_size": [
+        8,
+        32
+      ],
+      "frame_size": [
+        8,
+        32
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        4.0,
+        16.0
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel-art asset for Korean Yutochess game. Reference images are STYLE REFERENCES ONLY. Match chunky square-pixel clusters, Korean angular knot ornament, dark teal and mint with restrained ochre and orange. Top-left light: one flat highlight and one flat shadow. No text, letters, digits, gradients, dithering, glow, antialiasing, stray lines or noise. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Render enlarged on a precise coarse pixel grid, each pixel square. ONE upright plain wooden Yut stick. Native canvas 8x32 pixels, stick occupies x2..5 and y1..30, 1px ink silhouette outline. Straight vertical narrow orange-ochre wood with flat ochre highlight on upper-left and dark ochre right shadow. Entire front unmarked and plain, NO pips, no grain hairlines, no lettering. Same straight geometry as numbered Yut sticks. Transparent background and 1px outer padding.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23195-9712-7c61-afb8-eaa2aa1e1204\\exec-91be3d82-9eab-4681-b25c-15ffcf86aede.png",
+        "source_sha256": "73d81cbf868befd1160c2828c281b18eb862b82c70dd1ab4582bb66ff4f68c0b",
+        "source_size": [
+          724,
+          2172
+        ],
+        "transparent_background": true,
+        "attempts": []
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "palette_file": "palette.json",
+        "exact_size": [
+          8,
+          32
+        ],
+        "sampling": "palette-weighted RGB 3:4:2 cell majority; alpha >=128 and coverage >=50%",
+        "source_crop": [
+          209,
+          91,
+          515,
+          2124
+        ],
+        "fixes": [
+          "투명 bbox 기준 비율 유지 축소와 공통 여백",
+          "3px 미만 독립 잡티 제거",
+          "생성 실루엣을 6×30으로 표준 축소하고 1px 먹색 외곽선 정리"
+        ],
+        "display_scale": 3,
+        "filter": "nearest"
+      },
+      "review": {
+        "actual_size": [
+          8,
+          32
+        ],
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "frame_bounds": [
+          [
+            1,
+            1,
+            7,
+            31
+          ]
+        ],
+        "frame_edge_opaque_pixels": [
+          0
+        ],
+        "state": "asset_pixels_reviewed_game_and_runtime_not_run"
+      },
+      "sha256": "9af2100a7ac35c99fa4594cc15bcd15e4cc78a18b930580d3ee77948e15a4689"
+    }
+  },
+  "pixel_cleanup_ko": "생성 원화 축소 후 외곽선·대칭·중심점·얇은 점 표식을 원본 정수 격자에서 정리했다.",
+  "review_totals": {
+    "asset_count": 32,
+    "off_palette_pixels": 0,
+    "semi_transparent_pixels": 0,
+    "game_run": false,
+    "git_run": false,
+    "build_or_tests_run": false
+  }
+}

@@ -2307,100 +2307,115 @@
       "nine_slice": null,
       "generation": {
         "tool": "image_gen.imagegen",
-        "reference": "run-test/assets/yut-card-back.png",
-        "prompt": "Use case: precise-object-edit. Image1 style palette ONLY. Image2 EDIT TARGET. Simplify this SAME FOUR FRAME HORIZONTAL black Korean jeoseung-saja grim reaper boss for actual tiny24x24px cells. Keep broad giant hat brim, large black robe/sleeves covering almost entire cell. REMOVE ALL golden yellow embroidery, ALL hat gold emblem, ALL belt buckle gold, ALL mint sleeve curls, ALL stray light speckles. Hat is plain wide BLACK GAT. Robe is plain navy #181E2E with just ONE broad #22304A shadow/highlight region. Two big obvious mint #ABE2B9 eyes (each2native pixels wide) directly below brim in each frame. Very simple and imposing solid chunky silhouette, black #0E101A outline, broad sleeves, no thin scattered pixels, no decorative lines. Body is roughly20pixels wide by21pixels high within24x24 cell with1px transparent margin. FOUR IDENTICAL anchored silhouettes, no turning, no variation in hat crown, eyes unchanged; only a tiny subtle1pixel collar highlight breathing pulse for idle, smooth last-to-first loop. Strict fixed palette #0E101A #181E2E #22304A #014346 #215950 #82BB9D #ABE2B9 only. Transparent background, no words, numbers, glows or particles. Large image,4 cells in a single row. Strong broad graphic blocks designed to survive reduction.",
+        "revision": "v2.2",
+        "prompt": "Use case: precise-object-edit. Input image is EDIT TARGET: four-frame Korean grim reaper boss tiny pixel sprite sheet, wide black gat and navy robe. Preserve SAME EXACT silhouettes, size, proportions and baseline in all four equal cells24x24. Add a crisp ONE native pixel pale mint #82BB9D rim only on UP-LEFT contour of hat crown, left/top hat brim, left shoulder/sleeve and left robe. Preserve dark #0E101A outer outline except where the light edge itself sits. No all-around glow or right rim. Brighten exposed small face to #82BB9D, two conspicuous eyes #ABE2B9. This must read on dark navy #181E2E gameplay background. No gold or orange ornament, no new props. Keep4 anchored idle frames, only tiny collar breathe highlight, no head bob or moving feet, clean last-to-first idle. Hard chunky square pixel clusters suitable24x24 native, sheet4columns1row, transparent background. ONLY colors #0E101A #181E2E #22304A #014346 #215950 #82BB9D #ABE2B9. No text, noise, dithering, blur or antialias. Render large.",
+        "source_file": "C:/Users/변준영/.codex/generated_images/01a23195-973d-71f2-965b-3e08583efcce/exec-8913152a-19c1-4e80-a81e-7ca4c799994d.png",
         "source_size": [
           2172,
           724
         ],
-        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23163-ca29-7ed3-97ad-2ad7479e570e\\exec-7033ab72-038a-400f-be45-d4fe8b502336.png",
-        "source_sha256": "8ad380999219dfd52b7f3af0b8995533cdc32710ac016cdbea58caab78514caf",
-        "transparent_background": true,
-        "revision": "v2.1",
-        "previous_generation": {
-          "tool": "image_gen.imagegen",
-          "reference": "run-test/assets/yut-card-back.png",
-          "prompt": "Use case: stylized-concept. Production pixel art for Korean Yutnori game. Reference image STYLE ONLY, matching understated Korean teal/mint/gold pixel art. Fixed palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Flat square chunky pixels, left-top lighting, one highlight and one shadow, NO gradient, antialias, dithering, text, numbers, thin stray lines, loose pixels, watermark. Exactly FOUR equal cells HORIZONTALLY one row, four-frame idle sprite sheet transparent backdrop. SAME strongest enemy Korean jeoseung-saja grim reaper. Native cell24x24, imposing BIG BROAD silhouette fills22x22 with1px transparent margin. Extra WIDE BLACK GAT hat nearly full cell width, squat broad flowing BLACK/NAVY ROBE fills lower width, massive sleeves, two glowing MINT EYES under brim (solid mint pixels no blurred glow), no weapon or external effects. Bold simplified flat shapes, not tiny thin scattered pixels. Black #0E101A outline, #181E2E robe with #22304A single highlight, very restrained teal belt. Feet/hem anchored identical y in all4, no lean or turn; only tiny chest highlight pulse and1px sleeve breathing, last connects first. Equal fixed scale all4.",
-          "source_size": [
-            2172,
-            724
-          ],
-          "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23163-ca29-7ed3-97ad-2ad7479e570e\\exec-90252b73-3f23-47f9-87ee-55ad0a3a5ed8.png",
-          "source_sha256": "7020b16275f5319926f0aa97659b79a598c93934d4d70bdacd151ee90cc9b46b",
-          "transparent_background": true,
-          "revision": "v2.1",
-          "previous_generation": {
-            "tool": "image_gen.imagegen",
-            "reference": "run-test/assets/yut-card-back.png",
-            "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. FOUR-FRAME HORIZONTAL idle sheet, 4 equal square cells, one row. SAME Korean grim reaper JEOSUNG SAJA boss, broad black gat hat with flat brim, dark navy long robe, mint pale face and orange small sash. Stout imposing silhouette. Native frame24x24. Four phases neutral/inhale/neutral/exhale, subtle sleeves breath, feet FIXED baseline. Flat chunky pixel clusters, dark1px outline, NO glows or smoke. Transparent margin each frame. No grid, labels or background. Large wide image.",
-            "source_size": [
-              2172,
-              724
-            ],
-            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-a0917b8c-1a88-40c6-90eb-f39b8ffc0b16.png",
-            "source_sha256": "d048dbd59404e5bc9ad9fec37a162edef54c8e4d2814b30d5c89e2591a19ce1c",
-            "transparent_background": true,
-            "identity_reference": null,
-            "attempts": [
-              {
-                "attempt": 1,
-                "selected": true,
-                "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-a0917b8c-1a88-40c6-90eb-f39b8ffc0b16.png",
-                "source_sha256": "d048dbd59404e5bc9ad9fec37a162edef54c8e4d2814b30d5c89e2591a19ce1c",
-                "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. FOUR-FRAME HORIZONTAL idle sheet, 4 equal square cells, one row. SAME Korean grim reaper JEOSUNG SAJA boss, broad black gat hat with flat brim, dark navy long robe, mint pale face and orange small sash. Stout imposing silhouette. Native frame24x24. Four phases neutral/inhale/neutral/exhale, subtle sleeves breath, feet FIXED baseline. Flat chunky pixel clusters, dark1px outline, NO glows or smoke. Transparent margin each frame. No grid, labels or background. Large wide image."
-              }
-            ]
-          }
-        }
+        "source_sha256": "ca5ce13263d553277bd457e23eb0eac1421803e97ec5f24c609741ff11e27b22",
+        "transparent_background": true
       },
       "conversion": {
         "tool": "run-test/pixelize.py",
+        "helper": "run-test/flame_sheet_tools.py imported functions only; no main or flame writes",
         "palette_file": "palette.json",
+        "palette_size": 16,
+        "display_scale": 3,
+        "filter": "nearest",
+        "transparent_rgb": "#0E101A",
+        "sampling": "majority per cell; weighted nearest RGB3:4:2; alpha>=128 with coverage>=50%",
         "exact_size": [
           96,
           24
         ],
-        "sampling": "palette-weighted nearest RGB3:4:2, cell majority; alpha threshold128 coverage>=50%",
-        "source_crops": [
+        "postprocess": "generated first-frame rim/face guide quantized19x22, snapped1px inside original contour; preserve original four silhouettes and collar loop",
+        "source_rim_guide_size": [
+          19,
+          22
+        ],
+        "rim_xy_per_frame": [
           [
-            27,
-            79,
-            516,
-            640
+            9,
+            2
           ],
           [
-            28,
-            79,
-            516,
-            640
+            10,
+            2
           ],
           [
-            28,
-            79,
-            516,
-            640
+            11,
+            2
           ],
           [
-            28,
-            79,
-            516,
-            640
+            9,
+            3
+          ],
+          [
+            9,
+            4
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            7,
+            6
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            6,
+            11
+          ],
+          [
+            4,
+            12
+          ],
+          [
+            4,
+            13
+          ],
+          [
+            3,
+            15
+          ],
+          [
+            3,
+            16
+          ],
+          [
+            3,
+            17
+          ],
+          [
+            4,
+            19
+          ],
+          [
+            4,
+            20
+          ],
+          [
+            3,
+            21
           ]
-        ],
-        "fixes": [
-          "shared scale; centered cells; fixed bottom 22",
-          "1px dark outline; binary alpha; disconnected single-pixel fragments removed",
-          "black gat interior separated into navy planes after palette reduction; original1px dark silhouette outline preserved",
-          "generated mint eyes expanded from1px to2px; fixed silhouette and eyes in4frames; two collar pixels pulse"
-        ],
-        "transparent_rgb": "#0E101A",
-        "palette_size": 16,
-        "display_scale": 3,
-        "filter": "nearest"
+        ]
       },
       "review": {
-        "off_palette_pixels": 0,
-        "semi_transparent_pixels": 0,
+        "revision": "v2.2",
         "actual_size": [
           96,
           24
@@ -2410,11 +2425,11 @@
           24
         ],
         "size_matches": true,
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
         "opaque_pixels": 1320,
-        "color_count_opaque": 4,
-        "state": "producer_native_sheet_review_complete_runtime_pending",
-        "visual_review_ko": "셀을 넓게 채우는 갓과 검은 도포, 민트 눈, 작은 옷깃 호흡",
-        "revision": "v2.1",
+        "color_count_opaque": 5,
+        "state": "static_native_review_runtime_pending",
         "frames": [
           {
             "index": 0,
@@ -2426,7 +2441,9 @@
             ],
             "opaque_bottom_y": 22,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 330
+            "rim_pixels": 19,
+            "bright_face_pixels": 5,
+            "eye_pixels": 4
           },
           {
             "index": 1,
@@ -2438,7 +2455,9 @@
             ],
             "opaque_bottom_y": 22,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 330
+            "rim_pixels": 19,
+            "bright_face_pixels": 5,
+            "eye_pixels": 4
           },
           {
             "index": 2,
@@ -2450,7 +2469,9 @@
             ],
             "opaque_bottom_y": 22,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 330
+            "rim_pixels": 19,
+            "bright_face_pixels": 5,
+            "eye_pixels": 4
           },
           {
             "index": 3,
@@ -2462,9 +2483,12 @@
             ],
             "opaque_bottom_y": 22,
             "edge_touch_pixels": 0,
-            "opaque_pixels": 330
+            "rim_pixels": 19,
+            "bright_face_pixels": 5,
+            "eye_pixels": 4
           }
         ],
+        "unique_frames": 4,
         "adjacent_changed_pixels": [
           1,
           1,
@@ -2472,14 +2496,211 @@
         ],
         "last_to_first_changed_pixels": 1,
         "baseline_drift_pixels": 0,
-        "loop_seam_within_adjacent_max": true,
-        "unique_frames": 4,
-        "loop_check": "3x nearest static 0-1-2-3-0 strip inspected; no live playback;4 columns1row4fps; pivot and nearest unchanged"
+        "loop_check": "static 0-1-2-3-0 strip on actual bg-play; no playback",
+        "rim_width_px": 1,
+        "silhouette_alpha_changed_pixels": 0,
+        "contrast_on_bg_colors": {
+          "#82BB9D": {
+            "#181E2E": 7.5508,
+            "#215950": 3.6575,
+            "#22304A": 6.0038
+          },
+          "#ABE2B9": {
+            "#181E2E": 11.3218,
+            "#215950": 5.4842,
+            "#22304A": 9.0022
+          }
+        }
       },
-      "sha256": "9361ac634dded9556cc98c3dc527664ec7920caaf39e400cc3c6c7abbe56f6a1",
+      "sha256": "f498aade9649db3734f83ba5c58d9c96b41a40a6cc5d56ccc0db0de1e197beb6",
       "prompt_summary_ko": "셀을 넓게 채우는 갓과 검은 도포, 민트 눈, 작은 옷깃 호흡",
       "pivot_origin": "top-left PNG coordinates",
-      "revision": "v2.1"
+      "revision": "v2.1",
+      "revision_history": [
+        {
+          "revision_before_v2_2": true,
+          "field": "generation",
+          "value": {
+            "tool": "image_gen.imagegen",
+            "reference": "run-test/assets/yut-card-back.png",
+            "prompt": "Use case: precise-object-edit. Image1 style palette ONLY. Image2 EDIT TARGET. Simplify this SAME FOUR FRAME HORIZONTAL black Korean jeoseung-saja grim reaper boss for actual tiny24x24px cells. Keep broad giant hat brim, large black robe/sleeves covering almost entire cell. REMOVE ALL golden yellow embroidery, ALL hat gold emblem, ALL belt buckle gold, ALL mint sleeve curls, ALL stray light speckles. Hat is plain wide BLACK GAT. Robe is plain navy #181E2E with just ONE broad #22304A shadow/highlight region. Two big obvious mint #ABE2B9 eyes (each2native pixels wide) directly below brim in each frame. Very simple and imposing solid chunky silhouette, black #0E101A outline, broad sleeves, no thin scattered pixels, no decorative lines. Body is roughly20pixels wide by21pixels high within24x24 cell with1px transparent margin. FOUR IDENTICAL anchored silhouettes, no turning, no variation in hat crown, eyes unchanged; only a tiny subtle1pixel collar highlight breathing pulse for idle, smooth last-to-first loop. Strict fixed palette #0E101A #181E2E #22304A #014346 #215950 #82BB9D #ABE2B9 only. Transparent background, no words, numbers, glows or particles. Large image,4 cells in a single row. Strong broad graphic blocks designed to survive reduction.",
+            "source_size": [
+              2172,
+              724
+            ],
+            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23163-ca29-7ed3-97ad-2ad7479e570e\\exec-7033ab72-038a-400f-be45-d4fe8b502336.png",
+            "source_sha256": "8ad380999219dfd52b7f3af0b8995533cdc32710ac016cdbea58caab78514caf",
+            "transparent_background": true,
+            "revision": "v2.1",
+            "previous_generation": {
+              "tool": "image_gen.imagegen",
+              "reference": "run-test/assets/yut-card-back.png",
+              "prompt": "Use case: stylized-concept. Production pixel art for Korean Yutnori game. Reference image STYLE ONLY, matching understated Korean teal/mint/gold pixel art. Fixed palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Flat square chunky pixels, left-top lighting, one highlight and one shadow, NO gradient, antialias, dithering, text, numbers, thin stray lines, loose pixels, watermark. Exactly FOUR equal cells HORIZONTALLY one row, four-frame idle sprite sheet transparent backdrop. SAME strongest enemy Korean jeoseung-saja grim reaper. Native cell24x24, imposing BIG BROAD silhouette fills22x22 with1px transparent margin. Extra WIDE BLACK GAT hat nearly full cell width, squat broad flowing BLACK/NAVY ROBE fills lower width, massive sleeves, two glowing MINT EYES under brim (solid mint pixels no blurred glow), no weapon or external effects. Bold simplified flat shapes, not tiny thin scattered pixels. Black #0E101A outline, #181E2E robe with #22304A single highlight, very restrained teal belt. Feet/hem anchored identical y in all4, no lean or turn; only tiny chest highlight pulse and1px sleeve breathing, last connects first. Equal fixed scale all4.",
+              "source_size": [
+                2172,
+                724
+              ],
+              "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23163-ca29-7ed3-97ad-2ad7479e570e\\exec-90252b73-3f23-47f9-87ee-55ad0a3a5ed8.png",
+              "source_sha256": "7020b16275f5319926f0aa97659b79a598c93934d4d70bdacd151ee90cc9b46b",
+              "transparent_background": true,
+              "revision": "v2.1",
+              "previous_generation": {
+                "tool": "image_gen.imagegen",
+                "reference": "run-test/assets/yut-card-back.png",
+                "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. FOUR-FRAME HORIZONTAL idle sheet, 4 equal square cells, one row. SAME Korean grim reaper JEOSUNG SAJA boss, broad black gat hat with flat brim, dark navy long robe, mint pale face and orange small sash. Stout imposing silhouette. Native frame24x24. Four phases neutral/inhale/neutral/exhale, subtle sleeves breath, feet FIXED baseline. Flat chunky pixel clusters, dark1px outline, NO glows or smoke. Transparent margin each frame. No grid, labels or background. Large wide image.",
+                "source_size": [
+                  2172,
+                  724
+                ],
+                "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-a0917b8c-1a88-40c6-90eb-f39b8ffc0b16.png",
+                "source_sha256": "d048dbd59404e5bc9ad9fec37a162edef54c8e4d2814b30d5c89e2591a19ce1c",
+                "transparent_background": true,
+                "identity_reference": null,
+                "attempts": [
+                  {
+                    "attempt": 1,
+                    "selected": true,
+                    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-a0917b8c-1a88-40c6-90eb-f39b8ffc0b16.png",
+                    "source_sha256": "d048dbd59404e5bc9ad9fec37a162edef54c8e4d2814b30d5c89e2591a19ce1c",
+                    "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. FOUR-FRAME HORIZONTAL idle sheet, 4 equal square cells, one row. SAME Korean grim reaper JEOSUNG SAJA boss, broad black gat hat with flat brim, dark navy long robe, mint pale face and orange small sash. Stout imposing silhouette. Native frame24x24. Four phases neutral/inhale/neutral/exhale, subtle sleeves breath, feet FIXED baseline. Flat chunky pixel clusters, dark1px outline, NO glows or smoke. Transparent margin each frame. No grid, labels or background. Large wide image."
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "revision_before_v2_2": true,
+          "field": "conversion",
+          "value": {
+            "tool": "run-test/pixelize.py",
+            "palette_file": "palette.json",
+            "exact_size": [
+              96,
+              24
+            ],
+            "sampling": "palette-weighted nearest RGB3:4:2, cell majority; alpha threshold128 coverage>=50%",
+            "source_crops": [
+              [
+                27,
+                79,
+                516,
+                640
+              ],
+              [
+                28,
+                79,
+                516,
+                640
+              ],
+              [
+                28,
+                79,
+                516,
+                640
+              ],
+              [
+                28,
+                79,
+                516,
+                640
+              ]
+            ],
+            "fixes": [
+              "shared scale; centered cells; fixed bottom 22",
+              "1px dark outline; binary alpha; disconnected single-pixel fragments removed",
+              "black gat interior separated into navy planes after palette reduction; original1px dark silhouette outline preserved",
+              "generated mint eyes expanded from1px to2px; fixed silhouette and eyes in4frames; two collar pixels pulse"
+            ],
+            "transparent_rgb": "#0E101A",
+            "palette_size": 16,
+            "display_scale": 3,
+            "filter": "nearest"
+          }
+        },
+        {
+          "revision_before_v2_2": true,
+          "field": "review",
+          "value": {
+            "off_palette_pixels": 0,
+            "semi_transparent_pixels": 0,
+            "actual_size": [
+              96,
+              24
+            ],
+            "expected_size": [
+              96,
+              24
+            ],
+            "size_matches": true,
+            "opaque_pixels": 1320,
+            "color_count_opaque": 4,
+            "state": "producer_native_sheet_review_complete_runtime_pending",
+            "visual_review_ko": "셀을 넓게 채우는 갓과 검은 도포, 민트 눈, 작은 옷깃 호흡",
+            "revision": "v2.1",
+            "frames": [
+              {
+                "index": 0,
+                "bbox_inclusive": [
+                  2,
+                  1,
+                  20,
+                  22
+                ],
+                "opaque_bottom_y": 22,
+                "edge_touch_pixels": 0,
+                "opaque_pixels": 330
+              },
+              {
+                "index": 1,
+                "bbox_inclusive": [
+                  2,
+                  1,
+                  20,
+                  22
+                ],
+                "opaque_bottom_y": 22,
+                "edge_touch_pixels": 0,
+                "opaque_pixels": 330
+              },
+              {
+                "index": 2,
+                "bbox_inclusive": [
+                  2,
+                  1,
+                  20,
+                  22
+                ],
+                "opaque_bottom_y": 22,
+                "edge_touch_pixels": 0,
+                "opaque_pixels": 330
+              },
+              {
+                "index": 3,
+                "bbox_inclusive": [
+                  2,
+                  1,
+                  20,
+                  22
+                ],
+                "opaque_bottom_y": 22,
+                "edge_touch_pixels": 0,
+                "opaque_pixels": 330
+              }
+            ],
+            "adjacent_changed_pixels": [
+              1,
+              1,
+              1
+            ],
+            "last_to_first_changed_pixels": 1,
+            "baseline_drift_pixels": 0,
+            "loop_seam_within_adjacent_max": true,
+            "unique_frames": 4,
+            "loop_check": "3x nearest static 0-1-2-3-0 strip inspected; no live playback;4 columns1row4fps; pivot and nearest unchanged"
+          }
+        }
+      ]
     },
     "enemy-gatekeeper.png": {
       "native_size": [
@@ -3410,61 +3631,330 @@
       },
       "generation": {
         "tool": "image_gen.imagegen",
-        "reference": "run-test/assets/yut-card-back.png",
-        "prompt": "Use case: stylized-concept. Production pixel art for Korean Yutnori game. Reference image STYLE ONLY, matching understated Korean teal/mint/gold pixel art. Fixed palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Flat square chunky pixels, left-top lighting, one highlight and one shadow, NO gradient, antialias, dithering, text, numbers, thin stray lines, loose pixels, watermark. ONE RECTANGULAR WOVEN STRAW MAT Korean meongseok, FRONT ORTHOGRAPHIC view flat horizontal rectangle ratio2:1 native96x48. Entire mat fills canvas, no perspective, no box walls, no tray lip. Muted warm tan straw woven horizontal over-under short bands, simple orderly basket weave using #CFA24C and sparse #7A5A2A (small subdued accents), NO cream. Keep inner weave low contrast to make orange game sticks readable. TEAL textile binding2px along all four edges, small GOLD Korean knot corners confined8x8native squares. Broad empty mat, no objects, no icons, no sticks, no text. Nine-slice 8px corners, uniform straight edge bands, repeatable tidy inner weave, no black border.",
+        "revision": "v2.2",
+        "prompt": "Use case: precise-object-edit. Edit target image is the existing 96x48 Korean yut mat tray. Preserve its EXACT rectangular front-view silhouette, teal binding and gold corner knots, corner region 8 native pixels. Change ONLY woven interior: dominant dark muted tan/brown #7A5A2A, sparse short lighter #CFA24C straw highlights covering no more than 5 percent of interior. Quiet low-contrast basketweave, broad mostly solid brown, never bright yellow background. No dark stripes, noise or dithering. It will sit under orange #E85C34 and gold #FDC749 yut sticks; mat must stay distinctly darker. Native grid96x48, render large crisp pixel blocks. Transparent background outside tray; NO sticks, no text, no shadow, no perspective. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Left-top lighting.",
+        "source_file": "C:/Users/변준영/.codex/generated_images/01a23195-973d-71f2-965b-3e08583efcce/exec-6fa33e01-5e9e-402a-aa00-cca76f5fdbe7.png",
         "source_size": [
           1774,
           887
         ],
-        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23163-ca29-7ed3-97ad-2ad7479e570e\\exec-d3572c6c-8c6f-433a-8ff2-a5f972039ffb.png",
-        "source_sha256": "b2e2ddf7b0c79acf771b95bd13feee35bd3dfc37e59d3bfbec636bd952edeffa",
-        "transparent_background": false,
-        "revision": "v2.1",
-        "previous_generation": {
-          "tool": "image_gen.imagegen",
-          "reference": "run-test/assets/yut-card-back.png",
-          "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. One single rectangular front-facing straw tray UI panel, native96x48 ratio2:1, render large wide. Completely BLANK flat opaque muted #7A5A2A interior. Flat orthographic rectangle, not bowl, no perspective, no tilt. Two-tone muted ochre edge #7A5A2A/#CFA24C with simple woven corner detail confined to8x8 native corners. Straight edges repeat/stretch, no diagonal weave across center. No sticks, words or symbols. Transparent exterior only.",
-          "source_size": [
-            1774,
-            887
-          ],
-          "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-4dbbbe29-6459-47a2-bb84-cd0288d38796.png",
-          "source_sha256": "fb11ab960209c9e80a9cef639e7c664f0e5dceb74f3e4b565c6423e7140fec0a",
-          "transparent_background": true,
-          "identity_reference": null,
-          "attempts": [
-            {
-              "attempt": 1,
-              "selected": true,
-              "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-4dbbbe29-6459-47a2-bb84-cd0288d38796.png",
-              "source_sha256": "fb11ab960209c9e80a9cef639e7c664f0e5dceb74f3e4b565c6423e7140fec0a",
-              "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. One single rectangular front-facing straw tray UI panel, native96x48 ratio2:1, render large wide. Completely BLANK flat opaque muted #7A5A2A interior. Flat orthographic rectangle, not bowl, no perspective, no tilt. Two-tone muted ochre edge #7A5A2A/#CFA24C with simple woven corner detail confined to8x8 native corners. Straight edges repeat/stretch, no diagonal weave across center. No sticks, words or symbols. Transparent exterior only."
-            }
-          ]
-        }
+        "source_sha256": "d4580a86470b198b0c24a0f706471fec2516dc2c82fe90f6ef9242622e6de894",
+        "transparent_background": true
       },
       "conversion": {
         "tool": "run-test/pixelize.py",
+        "helper": "run-test/flame_sheet_tools.py imported functions only; no main or flame writes",
         "palette_file": "palette.json",
+        "palette_size": 16,
+        "display_scale": 3,
+        "filter": "nearest",
+        "transparent_rgb": "#0E101A",
+        "sampling": "majority per cell; weighted nearest RGB3:4:2; alpha>=128 with coverage>=50%",
         "exact_size": [
           96,
           48
         ],
-        "sampling": "palette-weighted nearest RGB3:4:2, cell majority; alpha threshold128 coverage>=50%",
-        "source_crops": [],
-        "fixes": [
-          "generated8x8 gold knot corners retained",
-          "2px teal edge binding; tan #CFA24C ground and #FDC749 short alternating horizontal/vertical straw strands",
-          "8px nine-slice; texture period8x8, inner weave remains opaque; no black box outline"
+        "postprocess": "generated weave quantized96x48; preserve old binding/corner mask, dominant brown with <=5% generated highlights",
+        "source_crop": [
+          17,
+          16,
+          1758,
+          871
         ],
-        "transparent_rgb": "#0E101A",
-        "palette_size": 16,
-        "display_scale": 3,
-        "filter": "nearest"
+        "highlight_selection": "generated crop mapped to96x48; preserve source samples R>=140 in central x8..87,y8..39 as sparse CFA24C highlights; other interior=7A5A2A",
+        "highlight_xy_native": [
+          [
+            49,
+            8
+          ],
+          [
+            50,
+            8
+          ],
+          [
+            12,
+            10
+          ],
+          [
+            13,
+            10
+          ],
+          [
+            14,
+            10
+          ],
+          [
+            15,
+            10
+          ],
+          [
+            62,
+            10
+          ],
+          [
+            63,
+            10
+          ],
+          [
+            64,
+            10
+          ],
+          [
+            65,
+            10
+          ],
+          [
+            35,
+            12
+          ],
+          [
+            35,
+            13
+          ],
+          [
+            80,
+            13
+          ],
+          [
+            81,
+            13
+          ],
+          [
+            82,
+            13
+          ],
+          [
+            83,
+            13
+          ],
+          [
+            35,
+            14
+          ],
+          [
+            80,
+            14
+          ],
+          [
+            81,
+            14
+          ],
+          [
+            82,
+            14
+          ],
+          [
+            83,
+            14
+          ],
+          [
+            35,
+            15
+          ],
+          [
+            10,
+            16
+          ],
+          [
+            10,
+            17
+          ],
+          [
+            27,
+            17
+          ],
+          [
+            28,
+            17
+          ],
+          [
+            29,
+            17
+          ],
+          [
+            55,
+            17
+          ],
+          [
+            56,
+            17
+          ],
+          [
+            57,
+            17
+          ],
+          [
+            58,
+            17
+          ],
+          [
+            10,
+            18
+          ],
+          [
+            10,
+            19
+          ],
+          [
+            37,
+            21
+          ],
+          [
+            38,
+            21
+          ],
+          [
+            39,
+            21
+          ],
+          [
+            40,
+            21
+          ],
+          [
+            70,
+            24
+          ],
+          [
+            71,
+            24
+          ],
+          [
+            72,
+            24
+          ],
+          [
+            70,
+            25
+          ],
+          [
+            71,
+            25
+          ],
+          [
+            72,
+            25
+          ],
+          [
+            28,
+            27
+          ],
+          [
+            28,
+            28
+          ],
+          [
+            52,
+            28
+          ],
+          [
+            53,
+            28
+          ],
+          [
+            54,
+            28
+          ],
+          [
+            28,
+            29
+          ],
+          [
+            17,
+            30
+          ],
+          [
+            17,
+            31
+          ],
+          [
+            17,
+            32
+          ],
+          [
+            84,
+            32
+          ],
+          [
+            85,
+            32
+          ],
+          [
+            86,
+            32
+          ],
+          [
+            87,
+            32
+          ],
+          [
+            17,
+            33
+          ],
+          [
+            45,
+            35
+          ],
+          [
+            46,
+            35
+          ],
+          [
+            47,
+            35
+          ],
+          [
+            12,
+            39
+          ],
+          [
+            13,
+            39
+          ],
+          [
+            14,
+            39
+          ],
+          [
+            15,
+            39
+          ],
+          [
+            62,
+            39
+          ],
+          [
+            63,
+            39
+          ],
+          [
+            64,
+            39
+          ],
+          [
+            65,
+            39
+          ],
+          [
+            77,
+            39
+          ],
+          [
+            78,
+            39
+          ],
+          [
+            79,
+            39
+          ],
+          [
+            80,
+            39
+          ]
+        ]
       },
       "review": {
-        "off_palette_pixels": 0,
-        "semi_transparent_pixels": 0,
+        "revision": "v2.2",
         "actual_size": [
           96,
           48
@@ -3474,16 +3964,232 @@
           48
         ],
         "size_matches": true,
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
         "opaque_pixels": 4608,
-        "color_count_opaque": 4,
-        "state": "producer_native_sheet_review_complete_runtime_pending",
-        "visual_review_ko": "정면 멍석, 낮은 대비의 교차 짜임, 청록 가장자리, 금색 매듭 모서리",
-        "revision": "v2.1"
+        "color_count_opaque": 5,
+        "state": "static_native_review_runtime_pending",
+        "interior_pixels": 3904,
+        "interior_base_pixels": 3832,
+        "interior_highlight_pixels": 72,
+        "interior_highlight_percent": 1.8443,
+        "corner_or_binding_changed_pixels": 0,
+        "stick_to_mat_base_contrast": {
+          "#E85C34": 1.8089,
+          "#CFA24C": 2.6857,
+          "#FDC749": 4.0447,
+          "#0E101A": 3.0003
+        },
+        "highlight_to_base_contrast": 2.6857,
+        "review_composite": {
+          "band_xy_native": [
+            0,
+            1576
+          ],
+          "tray_four_sticks_xy_native": [
+            16,
+            1604
+          ],
+          "stick_files": [
+            "stick-front.png",
+            "stick-back.png",
+            "stick-marked.png",
+            "stick-front.png"
+          ],
+          "stick_xy_in_tray": [
+            [
+              18,
+              8
+            ],
+            [
+              36,
+              8
+            ],
+            [
+              54,
+              8
+            ],
+            [
+              72,
+              8
+            ]
+          ],
+          "boss_on_bg_xy_native": [
+            136,
+            1604
+          ],
+          "boss_sequence": [
+            0,
+            1,
+            2,
+            3,
+            0
+          ],
+          "button_order": [
+            "btn-throw.png",
+            "btn-throw-hot.png",
+            "btn-throw-disabled.png"
+          ],
+          "button_xy_native": [
+            [
+              16,
+              1680
+            ],
+            [
+              96,
+              1680
+            ],
+            [
+              176,
+              1680
+            ]
+          ],
+          "legend": "v2.2; lower labels1 normal,2 hot,3 disabled",
+          "scale": 3,
+          "filter": "nearest"
+        },
+        "four_stick_body_contrast_on_actual_mat": [
+          {
+            "index": 0,
+            "file": "stick-front.png",
+            "xy": [
+              18,
+              8
+            ],
+            "body_pixels": 110,
+            "contrast_min": 1.8089,
+            "contrast_max": 1.8089,
+            "contrast_mean_luminance": 1.8089
+          },
+          {
+            "index": 1,
+            "file": "stick-back.png",
+            "xy": [
+              36,
+              8
+            ],
+            "body_pixels": 112,
+            "contrast_min": 1.0,
+            "contrast_max": 5.4708,
+            "contrast_mean_luminance": 2.579
+          },
+          {
+            "index": 2,
+            "file": "stick-marked.png",
+            "xy": [
+              54,
+              8
+            ],
+            "body_pixels": 108,
+            "contrast_min": 1.2632,
+            "contrast_max": 2.6857,
+            "contrast_mean_luminance": 1.7267
+          },
+          {
+            "index": 3,
+            "file": "stick-front.png",
+            "xy": [
+              72,
+              8
+            ],
+            "body_pixels": 110,
+            "contrast_min": 1.8089,
+            "contrast_max": 1.8089,
+            "contrast_mean_luminance": 1.8089
+          }
+        ],
+        "contrast_method": "sRGB relative luminance .2126R+.7152G+.0722B; (Lmax+.05)/(Lmin+.05); non-outline opaque stick body against underlying mat at same pixel; mean is ratio of mean linear luminances"
       },
-      "sha256": "ff26a807b1cf8f576011394757ffd27b70d3af6441c25a41b0f99c8b7fd7d44c",
+      "sha256": "e017f98542e431ff623c4217da20c223f3f277696dc27cccbc15731835fdb7d2",
       "prompt_summary_ko": "정면 멍석, 낮은 대비의 교차 짜임, 청록 가장자리, 금색 매듭 모서리",
       "pivot_origin": "top-left PNG coordinates",
-      "revision": "v2.1"
+      "revision": "v2.1",
+      "revision_history": [
+        {
+          "revision_before_v2_2": true,
+          "field": "generation",
+          "value": {
+            "tool": "image_gen.imagegen",
+            "reference": "run-test/assets/yut-card-back.png",
+            "prompt": "Use case: stylized-concept. Production pixel art for Korean Yutnori game. Reference image STYLE ONLY, matching understated Korean teal/mint/gold pixel art. Fixed palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Flat square chunky pixels, left-top lighting, one highlight and one shadow, NO gradient, antialias, dithering, text, numbers, thin stray lines, loose pixels, watermark. ONE RECTANGULAR WOVEN STRAW MAT Korean meongseok, FRONT ORTHOGRAPHIC view flat horizontal rectangle ratio2:1 native96x48. Entire mat fills canvas, no perspective, no box walls, no tray lip. Muted warm tan straw woven horizontal over-under short bands, simple orderly basket weave using #CFA24C and sparse #7A5A2A (small subdued accents), NO cream. Keep inner weave low contrast to make orange game sticks readable. TEAL textile binding2px along all four edges, small GOLD Korean knot corners confined8x8native squares. Broad empty mat, no objects, no icons, no sticks, no text. Nine-slice 8px corners, uniform straight edge bands, repeatable tidy inner weave, no black border.",
+            "source_size": [
+              1774,
+              887
+            ],
+            "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23163-ca29-7ed3-97ad-2ad7479e570e\\exec-d3572c6c-8c6f-433a-8ff2-a5f972039ffb.png",
+            "source_sha256": "b2e2ddf7b0c79acf771b95bd13feee35bd3dfc37e59d3bfbec636bd952edeffa",
+            "transparent_background": false,
+            "revision": "v2.1",
+            "previous_generation": {
+              "tool": "image_gen.imagegen",
+              "reference": "run-test/assets/yut-card-back.png",
+              "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. One single rectangular front-facing straw tray UI panel, native96x48 ratio2:1, render large wide. Completely BLANK flat opaque muted #7A5A2A interior. Flat orthographic rectangle, not bowl, no perspective, no tilt. Two-tone muted ochre edge #7A5A2A/#CFA24C with simple woven corner detail confined to8x8 native corners. Straight edges repeat/stretch, no diagonal weave across center. No sticks, words or symbols. Transparent exterior only.",
+              "source_size": [
+                1774,
+                887
+              ],
+              "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-4dbbbe29-6459-47a2-bb84-cd0288d38796.png",
+              "source_sha256": "fb11ab960209c9e80a9cef639e7c664f0e5dceb74f3e4b565c6423e7140fec0a",
+              "transparent_background": true,
+              "identity_reference": null,
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "selected": true,
+                  "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a23130-8508-77a3-b490-9182b2dddccb\\exec-4dbbbe29-6459-47a2-bb84-cd0288d38796.png",
+                  "source_sha256": "fb11ab960209c9e80a9cef639e7c664f0e5dceb74f3e4b565c6423e7140fec0a",
+                  "prompt": "Use case: stylized-concept. Production pixel art for Korean Yut-to-chess Pico2D game. Image 1 is STYLE REFERENCE ONLY: use its understated dark teal, mint curls, muted gold Korean knot geometry, orange wood. Top-left light, exactly one flat highlight and one flat shadow. Clean chunky square pixel clusters. No gradients, dithering, glow, noise, perspective, tilt, letters, numbers, text or watermark. Fixed colors: #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Design for tiny native pixels; render large with uniform square blocks, axis-aligned silhouette. One single rectangular front-facing straw tray UI panel, native96x48 ratio2:1, render large wide. Completely BLANK flat opaque muted #7A5A2A interior. Flat orthographic rectangle, not bowl, no perspective, no tilt. Two-tone muted ochre edge #7A5A2A/#CFA24C with simple woven corner detail confined to8x8 native corners. Straight edges repeat/stretch, no diagonal weave across center. No sticks, words or symbols. Transparent exterior only."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "revision_before_v2_2": true,
+          "field": "conversion",
+          "value": {
+            "tool": "run-test/pixelize.py",
+            "palette_file": "palette.json",
+            "exact_size": [
+              96,
+              48
+            ],
+            "sampling": "palette-weighted nearest RGB3:4:2, cell majority; alpha threshold128 coverage>=50%",
+            "source_crops": [],
+            "fixes": [
+              "generated8x8 gold knot corners retained",
+              "2px teal edge binding; tan #CFA24C ground and #FDC749 short alternating horizontal/vertical straw strands",
+              "8px nine-slice; texture period8x8, inner weave remains opaque; no black box outline"
+            ],
+            "transparent_rgb": "#0E101A",
+            "palette_size": 16,
+            "display_scale": 3,
+            "filter": "nearest"
+          }
+        },
+        {
+          "revision_before_v2_2": true,
+          "field": "review",
+          "value": {
+            "off_palette_pixels": 0,
+            "semi_transparent_pixels": 0,
+            "actual_size": [
+              96,
+              48
+            ],
+            "expected_size": [
+              96,
+              48
+            ],
+            "size_matches": true,
+            "opaque_pixels": 4608,
+            "color_count_opaque": 4,
+            "state": "producer_native_sheet_review_complete_runtime_pending",
+            "visual_review_ko": "정면 멍석, 낮은 대비의 교차 짜임, 청록 가장자리, 금색 매듭 모서리",
+            "revision": "v2.1"
+          }
+        }
+      ]
     },
     "btn.png": {
       "native_size": [
@@ -5816,6 +6522,267 @@
       "prompt_summary_ko": "받침 위의 큰 가시 3개",
       "pivot_origin": "top-left PNG coordinates",
       "revision": "v2.1"
+    },
+    "btn-throw.png": {
+      "native_size": [
+        64,
+        64
+      ],
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        32,
+        32
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "revision": "v2.2",
+        "prompt": "Use case: stylized-concept. One production sprite for Korean yut pixel game. Big ROUND ARCADE PUSH BUTTON seen straight from FRONT: circular warm orange #E85C34 domed cap, restrained upper-left highlight #CFA24C, small lower-right dark red #962828 shadow, GOLD #CFA24C annular ring with #FDC749 upper-left accent, DARK TEAL #014346 substantial outer base ring, near-black #0E101A one-native-pixel silhouette outline. A raised pushbutton, simple concentric frontal disks, perfectly round, no tilt, no elliptical perspective. Native64x64 coarse pixel grid, isolated centered full object in x4..59,y4..59,4px transparent margin; render LARGE clean crisp stepped pixel blocks. ONE flat highlight and shadow each material; no gradient, no noise, no shine speckles, no dithering or blur. No text, lettering, labels, numerals, arrow, glyphs or icons; only blank button dome and rings. Palette only #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Actual transparent background.",
+        "source_file": "C:/Users/변준영/.codex/generated_images/01a23195-973d-71f2-965b-3e08583efcce/exec-0d036de8-8d54-4d84-8031-4cde0b2a4ff2.png",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "source_sha256": "8a40893915e13b5e61efadc86d7d022ee7b95e6b25be1f706331f1d41856b91b",
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "helper": "run-test/flame_sheet_tools.py imported functions only; no main or flame writes",
+        "palette_file": "palette.json",
+        "palette_size": 16,
+        "display_scale": 3,
+        "filter": "nearest",
+        "transparent_rgb": "#0E101A",
+        "sampling": "majority per cell; weighted nearest RGB3:4:2; alpha>=128 with coverage>=50%",
+        "exact_size": [
+          64,
+          64
+        ],
+        "postprocess": "generated opaque bounding crop reduced56x56, placed at4,4 in64x64; normal ring+silhouette locked, dome-only state mapping",
+        "source_crop": [
+          65,
+          66,
+          1189,
+          1193
+        ]
+      },
+      "review": {
+        "revision": "v2.2",
+        "actual_size": [
+          64,
+          64
+        ],
+        "expected_size": [
+          64,
+          64
+        ],
+        "size_matches": true,
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "opaque_pixels": 2436,
+        "color_count_opaque": 6,
+        "state": "static_native_review_runtime_pending",
+        "bbox_inclusive": [
+          4,
+          4,
+          59,
+          59
+        ],
+        "edge_touch_pixels": 0,
+        "alpha_difference_vs_normal": 0,
+        "ring_difference_vs_normal": 0,
+        "dome_color_counts": {
+          "#CFA24C": 77,
+          "#E85C34": 915,
+          "#962828": 177
+        },
+        "changed_pixels_vs_normal": 0
+      },
+      "sha256": "f80db7bae45e32a6cb2864bc39e6a03271c8480a453b69b8b795f3f895fd7164"
+    },
+    "btn-throw-hot.png": {
+      "native_size": [
+        64,
+        64
+      ],
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        32,
+        32
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "revision": "v2.2",
+        "prompt": "Use case: precise-object-edit. Input image EDIT TARGET is NORMAL front-facing round orange arcade pushbutton. Make HOT hover state. Preserve EXACT centered circular silhouette, framing, outline, gold annular ring and dark teal outer base ring, same sizes. Change ONLY dome upper-left highlight from muted gold #CFA24C to brighter #FDC749, slightly larger contiguous highlight. Keep warm orange #E85C34 main dome and dark red #962828 lower-right shadow. Clean coarse pixel art designed for64x64, transparent background, no text/icons/marks, no glow, gradients, particles, dithering, antialias or blur. Fixed 16color palette of reference. ONE button only.",
+        "source_file": "C:/Users/변준영/.codex/generated_images/01a23195-973d-71f2-965b-3e08583efcce/exec-ab607c36-30c7-426b-81cc-52082a77dc57.png",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "source_sha256": "bc2a2f25ca2cbfc04b2d0c0444b8cac29c48025dba59ee305ebb218fbede965a",
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "helper": "run-test/flame_sheet_tools.py imported functions only; no main or flame writes",
+        "palette_file": "palette.json",
+        "palette_size": 16,
+        "display_scale": 3,
+        "filter": "nearest",
+        "transparent_rgb": "#0E101A",
+        "sampling": "majority per cell; weighted nearest RGB3:4:2; alpha>=128 with coverage>=50%",
+        "exact_size": [
+          64,
+          64
+        ],
+        "postprocess": "generated opaque bounding crop reduced56x56, placed at4,4 in64x64; normal ring+silhouette locked, dome-only state mapping",
+        "source_crop": [
+          64,
+          65,
+          1190,
+          1194
+        ]
+      },
+      "review": {
+        "revision": "v2.2",
+        "actual_size": [
+          64,
+          64
+        ],
+        "expected_size": [
+          64,
+          64
+        ],
+        "size_matches": true,
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "opaque_pixels": 2436,
+        "color_count_opaque": 6,
+        "state": "static_native_review_runtime_pending",
+        "bbox_inclusive": [
+          4,
+          4,
+          59,
+          59
+        ],
+        "edge_touch_pixels": 0,
+        "alpha_difference_vs_normal": 0,
+        "ring_difference_vs_normal": 0,
+        "dome_color_counts": {
+          "#FDC749": 88,
+          "#E85C34": 904,
+          "#962828": 177
+        },
+        "changed_pixels_vs_normal": 88
+      },
+      "sha256": "0092f361dd6cfa82e012f53e47274d6cb241f982bd7a2b8868a9cc3a9fb268fb"
+    },
+    "btn-throw-disabled.png": {
+      "native_size": [
+        64,
+        64
+      ],
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        32,
+        32
+      ],
+      "pivot_origin": "top-left PNG coordinates",
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "revision": "v2.2",
+        "prompt": "Use case: precise-object-edit. Image EDIT TARGET normal round orange frontal arcade button. Make DISABLED state preserving EXACT full circular outline, geometry, gold ring and dark teal outer base ring/framing. Change dome ONLY to muted slate #787F96 main face, #22304A lower-right shadow, #82BB9D small subdued upper-left highlight. Remove ALL orange and red from dome. Same chunky native64x64 pixel grid, concentric front-view round disks, no tilt/perspective. Transparent background, no text, symbols, noise, gradient, blur, dithering, glow. One isolated button only. Keep other colors fixed to reference palette.",
+        "source_file": "C:/Users/변준영/.codex/generated_images/01a23195-973d-71f2-965b-3e08583efcce/exec-86baeccf-fa15-434e-adc9-fe40017c9b15.png",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "source_sha256": "a96f5a3ccedd259b07ac56ef048745c6ed01241c5d9f386cacb04bedd22ad12b",
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/pixelize.py",
+        "helper": "run-test/flame_sheet_tools.py imported functions only; no main or flame writes",
+        "palette_file": "palette.json",
+        "palette_size": 16,
+        "display_scale": 3,
+        "filter": "nearest",
+        "transparent_rgb": "#0E101A",
+        "sampling": "majority per cell; weighted nearest RGB3:4:2; alpha>=128 with coverage>=50%",
+        "exact_size": [
+          64,
+          64
+        ],
+        "postprocess": "generated opaque bounding crop reduced56x56, placed at4,4 in64x64; normal ring+silhouette locked, dome-only state mapping",
+        "source_crop": [
+          65,
+          65,
+          1189,
+          1192
+        ]
+      },
+      "review": {
+        "revision": "v2.2",
+        "actual_size": [
+          64,
+          64
+        ],
+        "expected_size": [
+          64,
+          64
+        ],
+        "size_matches": true,
+        "off_palette_pixels": 0,
+        "semi_transparent_pixels": 0,
+        "opaque_pixels": 2436,
+        "color_count_opaque": 7,
+        "state": "static_native_review_runtime_pending",
+        "bbox_inclusive": [
+          4,
+          4,
+          59,
+          59
+        ],
+        "edge_touch_pixels": 0,
+        "alpha_difference_vs_normal": 0,
+        "ring_difference_vs_normal": 0,
+        "dome_color_counts": {
+          "#82BB9D": 77,
+          "#787F96": 915,
+          "#22304A": 177
+        },
+        "changed_pixels_vs_normal": 1169
+      },
+      "sha256": "d9e52499a66ed9abfed7b830bc8d2af9783812ce050edc563d7a9d4ed79374ff"
     }
   },
   "acceptance": {
@@ -5856,12 +6823,12 @@
     "path": "docs/art-review/pixel-v2-sheet.png",
     "size": [
       3300,
-      4728
+      5298
     ],
     "scale": 3,
     "filter": "nearest",
     "background": "#0E101A",
-    "owned_assets": 48,
+    "owned_assets": 51,
     "concurrent_assets_read_only": [
       "flame-cell-t1.png",
       "flame-cell-t2.png",
@@ -6930,7 +7897,74 @@
         "repeat_first_for_loop": false
       }
     ],
-    "sha256": "d12d756303816267dbc86bff80c35b23b01f2cecd7476869d69fa09ed0e17248"
+    "sha256": "43a2d3813cb27c1cebd6810d289c680b863d4aa43e8b0e48e59f5b64ef747911",
+    "v2_2": {
+      "band_xy_native": [
+        0,
+        1576
+      ],
+      "tray_four_sticks_xy_native": [
+        16,
+        1604
+      ],
+      "stick_files": [
+        "stick-front.png",
+        "stick-back.png",
+        "stick-marked.png",
+        "stick-front.png"
+      ],
+      "stick_xy_in_tray": [
+        [
+          18,
+          8
+        ],
+        [
+          36,
+          8
+        ],
+        [
+          54,
+          8
+        ],
+        [
+          72,
+          8
+        ]
+      ],
+      "boss_on_bg_xy_native": [
+        136,
+        1604
+      ],
+      "boss_sequence": [
+        0,
+        1,
+        2,
+        3,
+        0
+      ],
+      "button_order": [
+        "btn-throw.png",
+        "btn-throw-hot.png",
+        "btn-throw-disabled.png"
+      ],
+      "button_xy_native": [
+        [
+          16,
+          1680
+        ],
+        [
+          96,
+          1680
+        ],
+        [
+          176,
+          1680
+        ]
+      ],
+      "legend": "v2.2; lower labels1 normal,2 hot,3 disabled",
+      "scale": 3,
+      "filter": "nearest"
+    }
   },
   "encoding": "UTF-8 with BOM for JSON/Markdown/Python; binary RGBA PNG",
   "work_scope": {

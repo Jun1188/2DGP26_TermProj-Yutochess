@@ -1,0 +1,285 @@
+﻿{
+  "glyph_order": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "×",
+    "+",
+    "-",
+    ",",
+    ".",
+    "만"
+  ],
+  "strip_size": [
+    132,
+    12
+  ],
+  "coordinate_origin": "top-left",
+  "cell_width": 8,
+  "unit_cell_width": 12,
+  "cell_height": 12,
+  "digit_advance": 8,
+  "unit_advance": 12,
+  "baseline_row": 11,
+  "line_height": 12,
+  "stroke_width": 2,
+  "display_scale": 3,
+  "filter": "nearest",
+  "letter_spacing": 0,
+  "sets": {
+    "cream": {
+      "file": "digits-cream.png",
+      "color": "#F6EEDC",
+      "background": "#02464A"
+    },
+    "ink": {
+      "file": "digits-ink.png",
+      "color": "#0E101A",
+      "background": "#E85C34"
+    }
+  },
+  "glyphs": {
+    "0": {
+      "x": 0,
+      "y": 0,
+      "width": 8,
+      "height": 12,
+      "advance": 8,
+      "ink_bounds": [
+        1,
+        2,
+        6,
+        10
+      ]
+    },
+    "1": {
+      "x": 8,
+      "y": 0,
+      "width": 8,
+      "height": 12,
+      "advance": 8,
+      "ink_bounds": [
+        1,
+        2,
+        6,
+        10
+      ]
+    },
+    "2": {
+      "x": 16,
+      "y": 0,
+      "width": 8,
+      "height": 12,
+      "advance": 8,
+      "ink_bounds": [
+        1,
+        2,
+        6,
+        10
+      ]
+    },
+    "3": {
+      "x": 24,
+      "y": 0,
+      "width": 8,
+      "height": 12,
+      "advance": 8,
+      "ink_bounds": [
+        1,
+        2,
+        6,
+        10
+      ]
+    },
+    "4": {
+      "x": 32,
+      "y": 0,
+      "width": 8,
+      "height": 12,
+      "advance": 8,
+      "ink_bounds": [
+        1,
+        2,
+        6,
+        10
+      ]
+    },
+    "5": {
+      "x": 40,
+      "y": 0,
+      "width": 8,
+      "height": 12,
+      "advance": 8,
+      "ink_bounds": [
+        1,
+        2,
+        6,
+        10
+      ]
+    },
+    "6": {
+      "x": 48,
+      "y": 0,
+      "width": 8,
+      "height": 12,
+      "advance": 8,
+      "ink_bounds": [
+        1,
+        2,
+        6,
+        10
+      ]
+    },
+    "7": {
+      "x": 56,
+      "y": 0,
+      "width": 8,
+      "height": 12,
+      "advance": 8,
+      "ink_bounds": [
+        1,
+        2,
+        6,
+        10
+      ]
+    },
+    "8": {
+      "x": 64,
+      "y": 0,
+      "width": 8,
+      "height": 12,
+      "advance": 8,
+      "ink_bounds": [
+        1,
+        2,
+        6,
+        10
+      ]
+    },
+    "9": {
+      "x": 72,
+      "y": 0,
+      "width": 8,
+      "height": 12,
+      "advance": 8,
+      "ink_bounds": [
+        1,
+        2,
+        6,
+        10
+      ]
+    },
+    "×": {
+      "x": 80,
+      "y": 0,
+      "width": 8,
+      "height": 12,
+      "advance": 8,
+      "ink_bounds": [
+        1,
+        4,
+        6,
+        6
+      ]
+    },
+    "+": {
+      "x": 88,
+      "y": 0,
+      "width": 8,
+      "height": 12,
+      "advance": 8,
+      "ink_bounds": [
+        1,
+        4,
+        6,
+        6
+      ]
+    },
+    "-": {
+      "x": 96,
+      "y": 0,
+      "width": 8,
+      "height": 12,
+      "advance": 8,
+      "ink_bounds": [
+        1,
+        6,
+        6,
+        2
+      ]
+    },
+    ",": {
+      "x": 104,
+      "y": 0,
+      "width": 8,
+      "height": 12,
+      "advance": 8,
+      "ink_bounds": [
+        3,
+        8,
+        4,
+        4
+      ]
+    },
+    ".": {
+      "x": 112,
+      "y": 0,
+      "width": 8,
+      "height": 12,
+      "advance": 8,
+      "ink_bounds": [
+        3,
+        10,
+        2,
+        2
+      ]
+    },
+    "만": {
+      "x": 120,
+      "y": 0,
+      "width": 12,
+      "height": 12,
+      "advance": 12,
+      "ink_bounds": [
+        0,
+        0,
+        12,
+        12
+      ]
+    }
+  },
+  "score_area_native": [
+    44,
+    16
+  ],
+  "overflow_rule": "Abbreviate values exceeding five cells or 44 native pixels; never shrink.",
+  "review": {
+    "file": "../../../art-review/digits-sheet.png",
+    "scale": 3,
+    "columns": [
+      "cream on teal",
+      "ink on orange"
+    ],
+    "rows": [
+      "0123456789×+-,.만",
+      "128",
+      "×12.5",
+      "12,345",
+      "1.2만"
+    ],
+    "sample_widths_native": {
+      "128": 24,
+      "×12.5": 40,
+      "12,345": 48,
+      "1.2만": 36
+    },
+    "note": "12,345 is six cells / 48 native pixels: shown unabridged for review only."
+  }
+}
