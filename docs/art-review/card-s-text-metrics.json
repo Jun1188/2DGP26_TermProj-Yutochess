@@ -1,0 +1,58 @@
+﻿[
+    {
+        "file":  "card-face-s.png",
+        "text":  "나무",
+        "font":  "맑은 고딕",
+        "pixel_size":  18,
+        "measured_width":  36,
+        "reserved_width":  72
+    },
+    {
+        "file":  "card-face-s-selected.png",
+        "text":  "대나무",
+        "font":  "맑은 고딕",
+        "pixel_size":  18,
+        "measured_width":  54,
+        "reserved_width":  72
+    },
+    {
+        "file":  "card-face-s-t2.png",
+        "text":  "쌍둥이",
+        "font":  "맑은 고딕",
+        "pixel_size":  18,
+        "measured_width":  54,
+        "reserved_width":  72
+    },
+    {
+        "file":  "card-face-s-t3.png",
+        "text":  "복주머니",
+        "font":  "맑은 고딕",
+        "pixel_size":  18,
+        "measured_width":  72,
+        "reserved_width":  72
+    },
+    {
+        "file":  "card-face-s-t4.png",
+        "text":  "황룡",
+        "font":  "맑은 고딕",
+        "pixel_size":  18,
+        "measured_width":  36,
+        "reserved_width":  72
+    },
+    {
+        "file":  "card-face-s-joker.png",
+        "text":  "조커",
+        "font":  "맑은 고딕",
+        "pixel_size":  18,
+        "measured_width":  36,
+        "reserved_width":  72
+    },
+    {
+        "file":  "card-face-s-marked.png",
+        "text":  "표식",
+        "font":  "맑은 고딕",
+        "pixel_size":  18,
+        "measured_width":  36,
+        "reserved_width":  72
+    }
+]

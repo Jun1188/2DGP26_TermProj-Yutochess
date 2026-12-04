@@ -1,0 +1,731 @@
+﻿{
+  "schema": "yutochess.scoremorph.v6",
+  "generator": "built-in imagegen",
+  "source": "docs\\art-review\\sources\\flame-v6-generated.png",
+  "source_sha256": "9af6f3361d3b569bb3f4b97d9394c15f4dd2d456c9dc77629ae2758c0ba19934",
+  "source_crops": [
+    {
+      "cell": [
+        0,
+        0,
+        443,
+        443
+      ],
+      "body_x": [
+        42,
+        401
+      ],
+      "top": 43,
+      "seam": 230.5,
+      "bottom": 410
+    },
+    {
+      "cell": [
+        443,
+        0,
+        887,
+        443
+      ],
+      "body_x": [
+        43,
+        402
+      ],
+      "top": 28,
+      "seam": 230.5,
+      "bottom": 410
+    },
+    {
+      "cell": [
+        887,
+        0,
+        1330,
+        443
+      ],
+      "body_x": [
+        42,
+        401
+      ],
+      "top": 26,
+      "seam": 230.5,
+      "bottom": 410
+    },
+    {
+      "cell": [
+        1330,
+        0,
+        1774,
+        443
+      ],
+      "body_x": [
+        43,
+        402
+      ],
+      "top": 15,
+      "seam": 230.5,
+      "bottom": 410
+    },
+    {
+      "cell": [
+        0,
+        443,
+        443,
+        887
+      ],
+      "body_x": [
+        42,
+        401
+      ],
+      "top": 23,
+      "seam": 231.5,
+      "bottom": 411
+    },
+    {
+      "cell": [
+        443,
+        443,
+        887,
+        887
+      ],
+      "body_x": [
+        43,
+        402
+      ],
+      "top": 35,
+      "seam": 231.5,
+      "bottom": 411
+    },
+    {
+      "cell": [
+        887,
+        443,
+        1330,
+        887
+      ],
+      "body_x": [
+        42,
+        401
+      ],
+      "top": 43,
+      "seam": 231.5,
+      "bottom": 411
+    },
+    {
+      "cell": [
+        1330,
+        443,
+        1774,
+        887
+      ],
+      "body_x": [
+        43,
+        402
+      ],
+      "top": 43,
+      "seam": 231.5,
+      "bottom": 411
+    }
+  ],
+  "references": [
+    "docs/art-review/flame-v5-preview.png",
+    "docs/art-review/flame-v2-sheet.png",
+    "run-test/assets/yut-card-back.png"
+  ],
+  "entries": {
+    "scoremorph-v6-yut-box.png": {
+      "frame_size": [
+        56,
+        56
+      ],
+      "frames": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        28,
+        0
+      ],
+      "number_area": [
+        6,
+        38,
+        44,
+        16
+      ],
+      "sha256": "e636718335efe77fbd756aa9246d7f250c63616e6ec4f89e85b64365b01d1a51"
+    },
+    "scoremorph-v6-yut-burn-t1.png": {
+      "frame_size": [
+        56,
+        56
+      ],
+      "frames": 8,
+      "fps": 10,
+      "loop": true,
+      "pivot": [
+        28,
+        0
+      ],
+      "number_area": [
+        6,
+        38,
+        44,
+        16
+      ],
+      "sha256": "e326952f2e40d83510e44778a4663e07261346b2f75481bca67bbf4b5af697c3"
+    },
+    "scoremorph-v6-yut-ignite-t1.png": {
+      "frame_size": [
+        56,
+        56
+      ],
+      "frames": 6,
+      "fps": 16,
+      "loop": false,
+      "pivot": [
+        28,
+        0
+      ],
+      "number_area": [
+        6,
+        38,
+        44,
+        16
+      ],
+      "sha256": "2ee6bf17130e287007fe83e60cbc50481593038a7eb6994873e6d612fa1d452c"
+    },
+    "scoremorph-v6-yut-settle-t1.png": {
+      "frame_size": [
+        56,
+        56
+      ],
+      "frames": 6,
+      "fps": 16,
+      "loop": false,
+      "pivot": [
+        28,
+        0
+      ],
+      "number_area": [
+        6,
+        38,
+        44,
+        16
+      ],
+      "sha256": "3f468e6581b7cf9f77de2494cb5cf1109d243a3dea7c4c7ac7a86798245409cd"
+    },
+    "scoremorph-v6-yut-burn-t2.png": {
+      "frame_size": [
+        56,
+        56
+      ],
+      "frames": 8,
+      "fps": 10,
+      "loop": true,
+      "pivot": [
+        28,
+        0
+      ],
+      "number_area": [
+        6,
+        38,
+        44,
+        16
+      ],
+      "sha256": "1dfde2677c329d3fcf7048ced847707152adfb1c29318028f520731d500e8a0e"
+    },
+    "scoremorph-v6-yut-ignite-t2.png": {
+      "frame_size": [
+        56,
+        56
+      ],
+      "frames": 6,
+      "fps": 16,
+      "loop": false,
+      "pivot": [
+        28,
+        0
+      ],
+      "number_area": [
+        6,
+        38,
+        44,
+        16
+      ],
+      "sha256": "85d697ca9069c1a75636dd683cd84ed8be38c70760c6a6a4fae41979c113ed9c"
+    },
+    "scoremorph-v6-yut-settle-t2.png": {
+      "frame_size": [
+        56,
+        56
+      ],
+      "frames": 6,
+      "fps": 16,
+      "loop": false,
+      "pivot": [
+        28,
+        0
+      ],
+      "number_area": [
+        6,
+        38,
+        44,
+        16
+      ],
+      "sha256": "c195065729fe6280a7ad845617f10651f6c8281a0603979b0372426413625ef9"
+    },
+    "scoremorph-v6-yut-burn-t3.png": {
+      "frame_size": [
+        56,
+        56
+      ],
+      "frames": 8,
+      "fps": 10,
+      "loop": true,
+      "pivot": [
+        28,
+        0
+      ],
+      "number_area": [
+        6,
+        38,
+        44,
+        16
+      ],
+      "sha256": "d3876e8742f5a45dedfc1fcec816160539a2ce359aba617c3b6181680f1a3899"
+    },
+    "scoremorph-v6-yut-ignite-t3.png": {
+      "frame_size": [
+        56,
+        56
+      ],
+      "frames": 6,
+      "fps": 16,
+      "loop": false,
+      "pivot": [
+        28,
+        0
+      ],
+      "number_area": [
+        6,
+        38,
+        44,
+        16
+      ],
+      "sha256": "cf07dd7013a7d0b28e9882c0aa339ca5cc18cad7750335cbbad804f0ae7dd221"
+    },
+    "scoremorph-v6-yut-settle-t3.png": {
+      "frame_size": [
+        56,
+        56
+      ],
+      "frames": 6,
+      "fps": 16,
+      "loop": false,
+      "pivot": [
+        28,
+        0
+      ],
+      "number_area": [
+        6,
+        38,
+        44,
+        16
+      ],
+      "sha256": "50494f51a699f97a76c96782d77635f2d9334fc2beaf668c77f3a88976ca5226"
+    },
+    "scoremorph-v6-cell-box.png": {
+      "frame_size": [
+        56,
+        56
+      ],
+      "frames": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        28,
+        0
+      ],
+      "number_area": [
+        6,
+        38,
+        44,
+        16
+      ],
+      "sha256": "3f1d18ef9bf8ccddf0281c453c15f33ebdba0d896e40b8277c8a0b5f292be4f2"
+    },
+    "scoremorph-v6-cell-burn-t1.png": {
+      "frame_size": [
+        56,
+        56
+      ],
+      "frames": 8,
+      "fps": 10,
+      "loop": true,
+      "pivot": [
+        28,
+        0
+      ],
+      "number_area": [
+        6,
+        38,
+        44,
+        16
+      ],
+      "sha256": "9ab210cb186764f011a103e95e130be5cdbd698cc7d0cc38311b0d82bdbacdf2"
+    },
+    "scoremorph-v6-cell-ignite-t1.png": {
+      "frame_size": [
+        56,
+        56
+      ],
+      "frames": 6,
+      "fps": 16,
+      "loop": false,
+      "pivot": [
+        28,
+        0
+      ],
+      "number_area": [
+        6,
+        38,
+        44,
+        16
+      ],
+      "sha256": "ad0e98c47b943f9b9a0900463a4d0d9692ec9ce8d5f928dbf767846224fa6dfe"
+    },
+    "scoremorph-v6-cell-settle-t1.png": {
+      "frame_size": [
+        56,
+        56
+      ],
+      "frames": 6,
+      "fps": 16,
+      "loop": false,
+      "pivot": [
+        28,
+        0
+      ],
+      "number_area": [
+        6,
+        38,
+        44,
+        16
+      ],
+      "sha256": "2c6f09ed20b0cae39ef88b2061274e4fa121808a3320482a7308dedaec236ad3"
+    },
+    "scoremorph-v6-cell-burn-t2.png": {
+      "frame_size": [
+        56,
+        56
+      ],
+      "frames": 8,
+      "fps": 10,
+      "loop": true,
+      "pivot": [
+        28,
+        0
+      ],
+      "number_area": [
+        6,
+        38,
+        44,
+        16
+      ],
+      "sha256": "4298e83cf206454790b0ba3919ff309e714f81f1306d6a2b58e4c2d4c02c5b38"
+    },
+    "scoremorph-v6-cell-ignite-t2.png": {
+      "frame_size": [
+        56,
+        56
+      ],
+      "frames": 6,
+      "fps": 16,
+      "loop": false,
+      "pivot": [
+        28,
+        0
+      ],
+      "number_area": [
+        6,
+        38,
+        44,
+        16
+      ],
+      "sha256": "52267487ae2d1effdeb8f77339d18c1f35b6b56b88ca40a522cef68c483e5911"
+    },
+    "scoremorph-v6-cell-settle-t2.png": {
+      "frame_size": [
+        56,
+        56
+      ],
+      "frames": 6,
+      "fps": 16,
+      "loop": false,
+      "pivot": [
+        28,
+        0
+      ],
+      "number_area": [
+        6,
+        38,
+        44,
+        16
+      ],
+      "sha256": "aae7de53d5a17b469fcfdc95dc81e7878d1eb0619d283a16144114de25a9a93b"
+    },
+    "scoremorph-v6-cell-burn-t3.png": {
+      "frame_size": [
+        56,
+        56
+      ],
+      "frames": 8,
+      "fps": 10,
+      "loop": true,
+      "pivot": [
+        28,
+        0
+      ],
+      "number_area": [
+        6,
+        38,
+        44,
+        16
+      ],
+      "sha256": "f2f9f5d437d05600a36e8d2ad88b9fea92b48a6a0baf3a8c164d78aea5e0497d"
+    },
+    "scoremorph-v6-cell-ignite-t3.png": {
+      "frame_size": [
+        56,
+        56
+      ],
+      "frames": 6,
+      "fps": 16,
+      "loop": false,
+      "pivot": [
+        28,
+        0
+      ],
+      "number_area": [
+        6,
+        38,
+        44,
+        16
+      ],
+      "sha256": "7e53d4f0b13bdc900df2c8ae58c204cde127efca922dc551901e0523f3817cb2"
+    },
+    "scoremorph-v6-cell-settle-t3.png": {
+      "frame_size": [
+        56,
+        56
+      ],
+      "frames": 6,
+      "fps": 16,
+      "loop": false,
+      "pivot": [
+        28,
+        0
+      ],
+      "number_area": [
+        6,
+        38,
+        44,
+        16
+      ],
+      "sha256": "47929f3d3cd957f48fac0cf80b75944f0d75bdc80b4b096e0906377f1394c0e1"
+    }
+  },
+  "display_scale": 3,
+  "filter": "nearest",
+  "sheet_row_order": [
+    [
+      "yut",
+      "ignite",
+      1
+    ],
+    [
+      "yut",
+      "burn",
+      1
+    ],
+    [
+      "yut",
+      "settle",
+      1
+    ],
+    [
+      "yut",
+      "ignite",
+      2
+    ],
+    [
+      "yut",
+      "burn",
+      2
+    ],
+    [
+      "yut",
+      "settle",
+      2
+    ],
+    [
+      "yut",
+      "ignite",
+      3
+    ],
+    [
+      "yut",
+      "burn",
+      3
+    ],
+    [
+      "yut",
+      "settle",
+      3
+    ],
+    [
+      "cell",
+      "ignite",
+      1
+    ],
+    [
+      "cell",
+      "burn",
+      1
+    ],
+    [
+      "cell",
+      "settle",
+      1
+    ],
+    [
+      "cell",
+      "ignite",
+      2
+    ],
+    [
+      "cell",
+      "burn",
+      2
+    ],
+    [
+      "cell",
+      "settle",
+      2
+    ],
+    [
+      "cell",
+      "ignite",
+      3
+    ],
+    [
+      "cell",
+      "burn",
+      3
+    ],
+    [
+      "cell",
+      "settle",
+      3
+    ]
+  ],
+  "number_area_bottom_left": [
+    6,
+    2,
+    44,
+    16
+  ],
+  "number_area_top_left": [
+    6,
+    38,
+    44,
+    16
+  ],
+  "postprocess": "alpha>=192 and palette distance<70; largest connected component; 3x3 modal area downsample; fixed palette; remove alpha spurs; lower-anchor vertical reduction; fixed previous calm box below y38",
+  "animation_origin": "8 burn poses generated by model; ignite/settle are anchored vertical reductions of generated endpoints",
+  "check_scorebox_output": "ignite\nyut t0: 수평경계 최대 0.00, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\nyut t1: 수평경계 최대 0.21, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\nyut t2: 수평경계 최대 0.27, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\nyut t3: 수평경계 최대 0.25, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\ncell t0: 수평경계 최대 0.00, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\ncell t1: 수평경계 최대 0.21, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\ncell t2: 수평경계 최대 0.27, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\ncell t3: 수평경계 최대 0.25, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\n\nburn\nyut t0: 수평경계 최대 0.00, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\nyut t1: 수평경계 최대 0.33, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\nyut t2: 수평경계 최대 0.31, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\nyut t3: 수평경계 최대 0.29, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\ncell t0: 수평경계 최대 0.00, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\ncell t1: 수평경계 최대 0.33, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\ncell t2: 수평경계 최대 0.31, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\ncell t3: 수평경계 최대 0.29, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\n\nsettle\nyut t0: 수평경계 최대 0.00, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\nyut t1: 수평경계 최대 0.23, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\nyut t2: 수평경계 최대 0.27, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\nyut t3: 수평경계 최대 0.23, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\ncell t0: 수평경계 최대 0.00, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\ncell t1: 수평경계 최대 0.23, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\ncell t2: 수평경계 최대 0.27, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\ncell t3: 수평경계 최대 0.23, 어깨 돌출 0, 숫자영역 차이 0 -> 통과\n",
+  "game_run": false,
+  "tests_run": false,
+  "playback_verified": false,
+  "acceptance": {
+    "files": 20,
+    "frames": 122,
+    "max_horizontal_color_change": 0.3333333333333333,
+    "overhang_any_height": 0,
+    "number_area_diff": 0,
+    "number_area_nonbody": 0,
+    "lower45_nonbody": 0,
+    "palette_outside": 0,
+    "partial_alpha": 0,
+    "max_components": 1,
+    "one_neighbor_pixels": 0,
+    "tongue_midheight_min": 6
+  },
+  "continuity": {
+    "yut-t1": {
+      "box_to_ignite": 0,
+      "ignite_to_burn": 0,
+      "burn_to_settle": 0,
+      "settle_to_box": 0
+    },
+    "yut-t2": {
+      "box_to_ignite": 0,
+      "ignite_to_burn": 0,
+      "burn_to_settle": 0,
+      "settle_to_box": 0
+    },
+    "yut-t3": {
+      "box_to_ignite": 0,
+      "ignite_to_burn": 0,
+      "burn_to_settle": 0,
+      "settle_to_box": 0
+    },
+    "cell-t1": {
+      "box_to_ignite": 0,
+      "ignite_to_burn": 0,
+      "burn_to_settle": 0,
+      "settle_to_box": 0
+    },
+    "cell-t2": {
+      "box_to_ignite": 0,
+      "ignite_to_burn": 0,
+      "burn_to_settle": 0,
+      "settle_to_box": 0
+    },
+    "cell-t3": {
+      "box_to_ignite": 0,
+      "ignite_to_burn": 0,
+      "burn_to_settle": 0,
+      "settle_to_box": 0
+    }
+  },
+  "metrics_file": "docs/art-review/flame-v6-metrics.json",
+  "prompt_file": "docs/art-review/flame-v6-prompt.md",
+  "review_file": "docs/art-review/flame-v6.md",
+  "sheet_file": "docs/art-review/flame-v6-sheet.png",
+  "preview_file": "docs/art-review/flame-v6-preview.png",
+  "source_box": "docs/detailed-design/assets/pixel-v2/scoremorph-v5-yut-box.png",
+  "source_box_note": "Calm silhouette retained; cell palette remapped; generated flame sampled above fixed number area.",
+  "burn_height_px": [
+    14,
+    21,
+    28
+  ],
+  "palettes": {
+    "yut": [
+      "#02464A",
+      "#82BB9D",
+      "#ABE2B9"
+    ],
+    "cell": [
+      "#E85C34",
+      "#CFA24C",
+      "#FDC749"
+    ]
+  },
+  "measured_loop_ratios": {
+    "scoremorph-v6-cell-burn-t1.png": 0.6842105263157895,
+    "scoremorph-v6-cell-burn-t2.png": 0.8586956521739131,
+    "scoremorph-v6-cell-burn-t3.png": 0.8809523809523809,
+    "scoremorph-v6-yut-burn-t1.png": 0.6842105263157895,
+    "scoremorph-v6-yut-burn-t2.png": 0.8586956521739131,
+    "scoremorph-v6-yut-burn-t3.png": 0.8809523809523809
+  }
+}

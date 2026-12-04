@@ -1,0 +1,561 @@
+﻿{
+  "card-face-s.png": {
+    "size": [
+      28,
+      42
+    ],
+    "expected_size": [
+      28,
+      42
+    ],
+    "size_ok": true,
+    "alpha_values": [
+      255
+    ],
+    "semi_transparent_pixels": 0,
+    "transparent_pixels": 0,
+    "off_palette_pixels": 0,
+    "opaque_color_count": 3,
+    "bytes": 149,
+    "sha256": "9b0a3b5afbd33a390dd33dbb3b6f5faad019c4b1af64d8a547b274545506047b",
+    "safe_areas": {
+      "name_line_1": {
+        "rect_native_top_left": [
+          2,
+          3,
+          24,
+          7
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      },
+      "name_line_2": {
+        "rect_native_top_left": [
+          2,
+          12,
+          24,
+          7
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      },
+      "icon": {
+        "rect_native_top_left": [
+          10,
+          20,
+          8,
+          10
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      },
+      "trait": {
+        "rect_native_top_left": [
+          2,
+          31,
+          24,
+          7
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      }
+    }
+  },
+  "card-face-s-selected.png": {
+    "size": [
+      28,
+      42
+    ],
+    "expected_size": [
+      28,
+      42
+    ],
+    "size_ok": true,
+    "alpha_values": [
+      255
+    ],
+    "semi_transparent_pixels": 0,
+    "transparent_pixels": 0,
+    "off_palette_pixels": 0,
+    "opaque_color_count": 3,
+    "bytes": 150,
+    "sha256": "856091db2d8d301e75467a3af184dbc7c51ad5de84358e12b7e4ffb97990a6c3",
+    "safe_areas": {
+      "name_line_1": {
+        "rect_native_top_left": [
+          2,
+          3,
+          24,
+          7
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      },
+      "name_line_2": {
+        "rect_native_top_left": [
+          2,
+          12,
+          24,
+          7
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      },
+      "icon": {
+        "rect_native_top_left": [
+          10,
+          20,
+          8,
+          10
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      },
+      "trait": {
+        "rect_native_top_left": [
+          2,
+          31,
+          24,
+          7
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      }
+    }
+  },
+  "card-face-s-t2.png": {
+    "size": [
+      28,
+      42
+    ],
+    "expected_size": [
+      28,
+      42
+    ],
+    "size_ok": true,
+    "alpha_values": [
+      255
+    ],
+    "semi_transparent_pixels": 0,
+    "transparent_pixels": 0,
+    "off_palette_pixels": 0,
+    "opaque_color_count": 2,
+    "bytes": 141,
+    "sha256": "98b00772c237022e7f1bb4531f731747356050875cd5cc127e48bc1a343daed7",
+    "safe_areas": {
+      "name_line_1": {
+        "rect_native_top_left": [
+          2,
+          3,
+          24,
+          7
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      },
+      "name_line_2": {
+        "rect_native_top_left": [
+          2,
+          12,
+          24,
+          7
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      },
+      "icon": {
+        "rect_native_top_left": [
+          10,
+          20,
+          8,
+          10
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      },
+      "trait": {
+        "rect_native_top_left": [
+          2,
+          31,
+          24,
+          7
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      }
+    }
+  },
+  "card-face-s-t3.png": {
+    "size": [
+      28,
+      42
+    ],
+    "expected_size": [
+      28,
+      42
+    ],
+    "size_ok": true,
+    "alpha_values": [
+      255
+    ],
+    "semi_transparent_pixels": 0,
+    "transparent_pixels": 0,
+    "off_palette_pixels": 0,
+    "opaque_color_count": 3,
+    "bytes": 151,
+    "sha256": "86c0468c05f991d57ae06ef99f55123125c9110c598a44f530a161d713b9ae64",
+    "safe_areas": {
+      "name_line_1": {
+        "rect_native_top_left": [
+          2,
+          3,
+          24,
+          7
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      },
+      "name_line_2": {
+        "rect_native_top_left": [
+          2,
+          12,
+          24,
+          7
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      },
+      "icon": {
+        "rect_native_top_left": [
+          10,
+          20,
+          8,
+          10
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      },
+      "trait": {
+        "rect_native_top_left": [
+          2,
+          31,
+          24,
+          7
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      }
+    }
+  },
+  "card-face-s-t4.png": {
+    "size": [
+      28,
+      42
+    ],
+    "expected_size": [
+      28,
+      42
+    ],
+    "size_ok": true,
+    "alpha_values": [
+      255
+    ],
+    "semi_transparent_pixels": 0,
+    "transparent_pixels": 0,
+    "off_palette_pixels": 0,
+    "opaque_color_count": 3,
+    "bytes": 135,
+    "sha256": "6ae2be30a7b3c135b6dd83110f56cadca6a1b6ce5a9238ef043ec9df70081bde",
+    "safe_areas": {
+      "name_line_1": {
+        "rect_native_top_left": [
+          2,
+          3,
+          24,
+          7
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      },
+      "name_line_2": {
+        "rect_native_top_left": [
+          2,
+          12,
+          24,
+          7
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      },
+      "icon": {
+        "rect_native_top_left": [
+          10,
+          20,
+          8,
+          10
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      },
+      "trait": {
+        "rect_native_top_left": [
+          2,
+          31,
+          24,
+          7
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      }
+    }
+  },
+  "card-face-s-joker.png": {
+    "size": [
+      28,
+      42
+    ],
+    "expected_size": [
+      28,
+      42
+    ],
+    "size_ok": true,
+    "alpha_values": [
+      255
+    ],
+    "semi_transparent_pixels": 0,
+    "transparent_pixels": 0,
+    "off_palette_pixels": 0,
+    "opaque_color_count": 3,
+    "bytes": 144,
+    "sha256": "fdea089b6a94d224e331fbd848985f61fd16001cfeaad3a6b9b8463175f48644",
+    "safe_areas": {
+      "name_line_1": {
+        "rect_native_top_left": [
+          2,
+          3,
+          24,
+          7
+        ],
+        "background_colors": [
+          "#7A5A2A"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 5.47
+      },
+      "name_line_2": {
+        "rect_native_top_left": [
+          2,
+          12,
+          24,
+          7
+        ],
+        "background_colors": [
+          "#7A5A2A"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 5.47
+      },
+      "icon": {
+        "rect_native_top_left": [
+          10,
+          20,
+          8,
+          10
+        ],
+        "background_colors": [
+          "#7A5A2A"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 5.47
+      },
+      "trait": {
+        "rect_native_top_left": [
+          2,
+          31,
+          24,
+          7
+        ],
+        "background_colors": [
+          "#7A5A2A"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 5.47
+      }
+    }
+  },
+  "card-face-s-marked.png": {
+    "size": [
+      28,
+      42
+    ],
+    "expected_size": [
+      28,
+      42
+    ],
+    "size_ok": true,
+    "alpha_values": [
+      255
+    ],
+    "semi_transparent_pixels": 0,
+    "transparent_pixels": 0,
+    "off_palette_pixels": 0,
+    "opaque_color_count": 3,
+    "bytes": 149,
+    "sha256": "bfe5d1ed125648a011f43f3459a87c00df00a82f0b885dba6e6520af1273fbe7",
+    "safe_areas": {
+      "name_line_1": {
+        "rect_native_top_left": [
+          2,
+          3,
+          24,
+          7
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      },
+      "name_line_2": {
+        "rect_native_top_left": [
+          2,
+          12,
+          24,
+          7
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      },
+      "icon": {
+        "rect_native_top_left": [
+          10,
+          20,
+          8,
+          10
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      },
+      "trait": {
+        "rect_native_top_left": [
+          2,
+          31,
+          24,
+          7
+        ],
+        "background_colors": [
+          "#181E2E"
+        ],
+        "transparent_pixels": 0,
+        "min_cream_text_contrast": 14.38
+      }
+    }
+  },
+  "card-glow-s.png": {
+    "size": [
+      32,
+      46
+    ],
+    "expected_size": [
+      32,
+      46
+    ],
+    "size_ok": true,
+    "alpha_values": [
+      0,
+      255
+    ],
+    "semi_transparent_pixels": 0,
+    "transparent_pixels": 1246,
+    "off_palette_pixels": 0,
+    "opaque_color_count": 2,
+    "bytes": 152,
+    "sha256": "360bdfdbe0e81ca355de314cd10543ef279a408211645c1d983fbac0caae95a5"
+  },
+  "card-back-s.png": {
+    "size": [
+      28,
+      42
+    ],
+    "expected_size": [
+      28,
+      42
+    ],
+    "size_ok": true,
+    "alpha_values": [
+      255
+    ],
+    "semi_transparent_pixels": 0,
+    "transparent_pixels": 0,
+    "off_palette_pixels": 0,
+    "opaque_color_count": 9,
+    "bytes": 571,
+    "sha256": "26e1168eda0963ffc6a021ac202b169d274a856d76714ef1a5c71f124f573ff2"
+  }
+}

@@ -1,0 +1,792 @@
+﻿{
+  "version": 1,
+  "tool": "image_gen.imagegen (built-in)",
+  "style_reference": "run-test/assets/yut-card-back.png",
+  "palette": "palette.json",
+  "alpha": [
+    0,
+    255
+  ],
+  "display_scale": 3,
+  "filter": "nearest",
+  "text_in_assets": false,
+  "hand_background": "#181E2E",
+  "safe_areas_native_top_left": {
+    "name_line_1": [
+      2,
+      3,
+      24,
+      7
+    ],
+    "name_line_2": [
+      2,
+      12,
+      24,
+      7
+    ],
+    "icon": [
+      10,
+      20,
+      8,
+      10
+    ],
+    "trait": [
+      2,
+      31,
+      24,
+      7
+    ]
+  },
+  "text_colors": {
+    "normal": "#F6EEDC",
+    "joker_all_text": "#F6EEDC",
+    "mint_optional_on_navy_only": "#ABE2B9"
+  },
+  "glow_placement": {
+    "draw_order": "behind card",
+    "native_offset_from_glow_top_left": [
+      2,
+      2
+    ],
+    "display_offset": [
+      6,
+      6
+    ],
+    "display_size": [
+      96,
+      138
+    ]
+  },
+  "sheet_order": [
+    "base",
+    "selected",
+    "t2",
+    "t3",
+    "t4",
+    "joker"
+  ],
+  "processing": "Faces: endpoint-aligned nearest shrink. Back/glow: existing pixelize.py area-mode shrink. Fixed-palette quantization and binary alpha only. No procedural artwork.",
+  "renderer_modified": false,
+  "game_executed": false,
+  "assets": {
+    "card-face-s.png": {
+      "purpose_ko": "기본 앞면; 이름 2줄·8x10 아이콘·특성 1줄의 빈 바탕",
+      "native_size": [
+        28,
+        42
+      ],
+      "display_size": [
+        84,
+        126
+      ],
+      "generation": {
+        "source": "C:\\Users\\변준영\\.codex\\generated_images\\01a23f35-6261-7442-9696-99d56ad8814a\\exec-8027a644-d786-4035-a84c-c1be906ab041.png",
+        "prompt": "Use case: stylized-concept. Production Korean Yutochess game UI bitmap, not a mockup. Reference image is the exact style reference: dark teal, mint, restrained gold angular Korean knot pixel art. Create ONLY one blank FRONT card surface. Logical native resolution exactly 28 columns x42 rows, enlarge square cells faithfully. Full canvas is exactly card aspect 2:3, card fills canvas edge to edge with squared opaque corners. One native pixel dark teal outer rim, restrained ochre short geometric corner details no more than 2 pixels inward; dark navy #181E2E single flat interior. Crucial all interior x=2..25,y=2..39 stays entirely blank calm dark navy, no panels or symbols. Reserve top two text lines y=3..9 and y=12..18, central icon x10..17 y21..30, bottom line y33..39; do not DRAW these placeholders. Empty blank face, no words or numbers or icon. Keep corners discreet and squared, no hairlines, no texture or noise. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Flat pixel clusters, no gradient, no antialias, no sparkle, no casino gloss. Entire card and canvas MUST BE FULLY OPAQUE. No transparency anywhere; full navy interior. No layout margins, no shadow, orthographic front view. Output one single card.",
+        "provider": "image_gen.imagegen",
+        "transparent_background": false
+      },
+      "source_sha256": "bf3bafe62b9d01732f92d3dfcbce36133fd2844213dabfefffa326fc402ed65c",
+      "validation": {
+        "size": [
+          28,
+          42
+        ],
+        "expected_size": [
+          28,
+          42
+        ],
+        "size_ok": true,
+        "alpha_values": [
+          255
+        ],
+        "semi_transparent_pixels": 0,
+        "transparent_pixels": 0,
+        "off_palette_pixels": 0,
+        "opaque_color_count": 3,
+        "bytes": 149,
+        "sha256": "9b0a3b5afbd33a390dd33dbb3b6f5faad019c4b1af64d8a547b274545506047b",
+        "safe_areas": {
+          "name_line_1": {
+            "rect_native_top_left": [
+              2,
+              3,
+              24,
+              7
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          },
+          "name_line_2": {
+            "rect_native_top_left": [
+              2,
+              12,
+              24,
+              7
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          },
+          "icon": {
+            "rect_native_top_left": [
+              10,
+              20,
+              8,
+              10
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          },
+          "trait": {
+            "rect_native_top_left": [
+              2,
+              31,
+              24,
+              7
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          }
+        }
+      }
+    },
+    "card-face-s-selected.png": {
+      "purpose_ko": "선택: 연속 밝은 금색 테두리",
+      "native_size": [
+        28,
+        42
+      ],
+      "display_size": [
+        84,
+        126
+      ],
+      "generation": {
+        "source": "C:\\Users\\변준영\\.codex\\generated_images\\01a23f35-6261-7442-9696-99d56ad8814a\\exec-f22b1322-0c76-46c4-8551-74317041cc7a.png",
+        "prompt": "Use case: precise-object-edit. Edit input blank Korean card: change only narrow teal border to bright uniform gold #FDC749 one logical pixel wide continuously all four sides, cream #F6EEDC tiny2x2 corner blocks. No internal glow or shading. Completely opaque image, NO TRANSPARENCY. Entire interior solid single navy #181E2E unchanged. IMPORTANT uniform flat navy throughout, no vignette. Logical28x42 pixel card enlarged with sharp square cells, full canvas aspect2:3 no padding. Small restrained corner knot silhouette within3 pixels, retain original shape. Empty center for code text. Pixel colors only #181E2E #FDC749 #F6EEDC #CFA24C. No gradients, blurs, noise, text, symbols, ornaments inside or casino effects. One single selected card.",
+        "provider": "image_gen.imagegen",
+        "transparent_background": false
+      },
+      "source_sha256": "c978d09388d5026e6120b0d5762471419d426494dc4cc5d00767676825201a3c",
+      "validation": {
+        "size": [
+          28,
+          42
+        ],
+        "expected_size": [
+          28,
+          42
+        ],
+        "size_ok": true,
+        "alpha_values": [
+          255
+        ],
+        "semi_transparent_pixels": 0,
+        "transparent_pixels": 0,
+        "off_palette_pixels": 0,
+        "opaque_color_count": 3,
+        "bytes": 150,
+        "sha256": "856091db2d8d301e75467a3af184dbc7c51ad5de84358e12b7e4ffb97990a6c3",
+        "safe_areas": {
+          "name_line_1": {
+            "rect_native_top_left": [
+              2,
+              3,
+              24,
+              7
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          },
+          "name_line_2": {
+            "rect_native_top_left": [
+              2,
+              12,
+              24,
+              7
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          },
+          "icon": {
+            "rect_native_top_left": [
+              10,
+              20,
+              8,
+              10
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          },
+          "trait": {
+            "rect_native_top_left": [
+              2,
+              31,
+              24,
+              7
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          }
+        }
+      }
+    },
+    "card-face-s-t2.png": {
+      "purpose_ko": "족보 2단계: 금색",
+      "native_size": [
+        28,
+        42
+      ],
+      "display_size": [
+        84,
+        126
+      ],
+      "generation": {
+        "source": "C:\\Users\\변준영\\.codex\\generated_images\\01a23f35-6261-7442-9696-99d56ad8814a\\exec-cd103076-a0dc-4b3a-a2b2-26f15dbce55d.png",
+        "prompt": "Use case: precise-object-edit. Input is EDIT TARGET blank Korean card. REQUIRED OPAQUE IMAGE every interior pixel opaque. Absolutely no transparency. NOT a luminous frame: no glow, blur or vignette. Tier 2 combo card: outer perimeter muted gold #CFA24C, corner knots #FDC749 with restrained ochre #7A5A2A shadow. Must look different from selected's continuous bright yellow rim: here use muted ochre long edges and bright gold corners only. Interior #181E2E unchanged. Maintain same layout; the inner field MUST be uniformly solid #181E2E. Keep same corner geometry and edge to edge aspect2:3, logical native28x42 square pixel cells. Only outer1 logical pixel rim with corner knots within3 pixels. Entire central x3..24 y3..38 is flat opaque navy #181E2E. Colors only #181E2E #CFA24C #FDC749 #7A5A2A. No text, figures, stars, badges, dots, gradients, noise, effects. One single blank card.",
+        "provider": "image_gen.imagegen",
+        "transparent_background": false
+      },
+      "source_sha256": "7e64f7a077ab215f4256e0655b61f80a5551e34661eb503d92151e3d236f0b6c",
+      "validation": {
+        "size": [
+          28,
+          42
+        ],
+        "expected_size": [
+          28,
+          42
+        ],
+        "size_ok": true,
+        "alpha_values": [
+          255
+        ],
+        "semi_transparent_pixels": 0,
+        "transparent_pixels": 0,
+        "off_palette_pixels": 0,
+        "opaque_color_count": 2,
+        "bytes": 141,
+        "sha256": "98b00772c237022e7f1bb4531f731747356050875cd5cc127e48bc1a343daed7",
+        "safe_areas": {
+          "name_line_1": {
+            "rect_native_top_left": [
+              2,
+              3,
+              24,
+              7
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          },
+          "name_line_2": {
+            "rect_native_top_left": [
+              2,
+              12,
+              24,
+              7
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          },
+          "icon": {
+            "rect_native_top_left": [
+              10,
+              20,
+              8,
+              10
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          },
+          "trait": {
+            "rect_native_top_left": [
+              2,
+              31,
+              24,
+              7
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          }
+        }
+      }
+    },
+    "card-face-s-t3.png": {
+      "purpose_ko": "족보 3단계: 주황",
+      "native_size": [
+        28,
+        42
+      ],
+      "display_size": [
+        84,
+        126
+      ],
+      "generation": {
+        "source": "C:\\Users\\변준영\\.codex\\generated_images\\01a23f35-6261-7442-9696-99d56ad8814a\\exec-a550e52d-b770-401b-993f-96243a4f3d63.png",
+        "prompt": "Use case: precise-object-edit. Input is EDIT TARGET blank Korean card. REQUIRED OPAQUE IMAGE: every interior pixel fully opaque, navy #181E2E solid flat field. Absolutely no transparency anywhere. NOT a luminous frame, no glow or blur. ONLY CHANGE THE RIM COLORS. Tier 3 combo card: long perimeter orange #E85C34, corner knots muted gold #CFA24C. Keep silhouette and interior navy #181E2E unchanged. Orange line must be unbroken and clear. No extra effects. Retain identical edge-to-edge card aspect 2:3, no margins. Logical native28x42 square chunky pixel art. Original interior must remain perfectly flat navy solid with no vignette. Rim within outer1 logical pixel, corner knots within3 logical pixels. Use ONLY flat colors #181E2E #CFA24C #FDC749 #7A5A2A #E85C34 #962828. No text, no symbols inside, no decoration added, no noise, gradients, sparkle or lighting effects. One single opaque blank card.",
+        "provider": "image_gen.imagegen",
+        "transparent_background": false
+      },
+      "source_sha256": "ea062ada7eea8e584a9f99f2964a98c1fd622de2fb9d34332dec6bde9d513527",
+      "validation": {
+        "size": [
+          28,
+          42
+        ],
+        "expected_size": [
+          28,
+          42
+        ],
+        "size_ok": true,
+        "alpha_values": [
+          255
+        ],
+        "semi_transparent_pixels": 0,
+        "transparent_pixels": 0,
+        "off_palette_pixels": 0,
+        "opaque_color_count": 3,
+        "bytes": 151,
+        "sha256": "86c0468c05f991d57ae06ef99f55123125c9110c598a44f530a161d713b9ae64",
+        "safe_areas": {
+          "name_line_1": {
+            "rect_native_top_left": [
+              2,
+              3,
+              24,
+              7
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          },
+          "name_line_2": {
+            "rect_native_top_left": [
+              2,
+              12,
+              24,
+              7
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          },
+          "icon": {
+            "rect_native_top_left": [
+              10,
+              20,
+              8,
+              10
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          },
+          "trait": {
+            "rect_native_top_left": [
+              2,
+              31,
+              24,
+              7
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          }
+        }
+      }
+    },
+    "card-face-s-t4.png": {
+      "purpose_ko": "족보 4단계: 빨강·금 이중 테두리",
+      "native_size": [
+        28,
+        42
+      ],
+      "display_size": [
+        84,
+        126
+      ],
+      "generation": {
+        "source": "C:\\Users\\변준영\\.codex\\generated_images\\01a23f35-6261-7442-9696-99d56ad8814a\\exec-bd20b72f-b098-4003-ae96-ca3e9cae9ce2.png",
+        "prompt": "Use case: precise-object-edit. One single opaque blank Korean card, same as input. Change ONLY BORDER for highest tier4: a visibly TWO-PIXEL-WIDE logical native frame, red outer stripe #962828 and gold inner stripe #FDC749. Crucial gold inner stripe must survive reduction to28x42: make EACH stripe a full native pixel (about36 source pixels if1024 wide), NOT a hairline. Total frame thickness7.2 percent of card width; outer half deep red, inner half gold. The entire perimeter on all four sides must have these two parallel flat bands with small stepped Korean square knot corners inside3 native pixels maximum. Perfectly flat interior #181E2E, completely opaque NO transparency, no shadow/glow/vignette/gradient. Keep reserved text x3..24 y3..38 empty navy. Full canvas aspect2:3 card fills entire image. No text, no symbols, no grain, noise or casino shine. Only three flat colors #962828 #FDC749 #181E2E. Top tier indicated by width and two colors alone. One card only.",
+        "provider": "image_gen.imagegen",
+        "transparent_background": false
+      },
+      "source_sha256": "e62609e81f6526fb48b1a783b2e5c3116284453ef992e8080f96c880c461b165",
+      "validation": {
+        "size": [
+          28,
+          42
+        ],
+        "expected_size": [
+          28,
+          42
+        ],
+        "size_ok": true,
+        "alpha_values": [
+          255
+        ],
+        "semi_transparent_pixels": 0,
+        "transparent_pixels": 0,
+        "off_palette_pixels": 0,
+        "opaque_color_count": 3,
+        "bytes": 135,
+        "sha256": "6ae2be30a7b3c135b6dd83110f56cadca6a1b6ce5a9238ef043ec9df70081bde",
+        "safe_areas": {
+          "name_line_1": {
+            "rect_native_top_left": [
+              2,
+              3,
+              24,
+              7
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          },
+          "name_line_2": {
+            "rect_native_top_left": [
+              2,
+              12,
+              24,
+              7
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          },
+          "icon": {
+            "rect_native_top_left": [
+              10,
+              20,
+              8,
+              10
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          },
+          "trait": {
+            "rect_native_top_left": [
+              2,
+              31,
+              24,
+              7
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          }
+        }
+      }
+    },
+    "card-face-s-joker.png": {
+      "purpose_ko": "조커: 갈색 바탕·황금 계열 테두리",
+      "native_size": [
+        28,
+        42
+      ],
+      "display_size": [
+        84,
+        126
+      ],
+      "generation": {
+        "source": "C:\\Users\\변준영\\.codex\\generated_images\\01a23f35-6261-7442-9696-99d56ad8814a\\exec-d160cac9-81ca-43fa-8ef2-10e668f564b3.png",
+        "prompt": "Use case: precise-object-edit. Input is EDIT TARGET blank Korean card. Create ONE joker variant. COMPLETELY OPAQUE full canvas card, no transparency, no luminous effects. Preserve card proportions2:3 and small Korean square knot corners. Change inside color from navy to solid muted deep warm brown #7A5A2A, a perfectly flat uniform field for light cream code text; not a gradient. Border is muted gold #CFA24C with bright #FDC749 corner knots, no dots, no new motifs or inner marks. Logical28x42 pixel grid enlarged. Outer rim exactly1 native pixel. Small knots confined within3 pixels of corners. Nothing in center. Colors only #7A5A2A #CFA24C #FDC749. No shading, vignette, texture, antialias, blur, noise, letters, digits, icons, stars, rays or casino effects. Single blank card edge-to-edge no margins.",
+        "provider": "image_gen.imagegen",
+        "transparent_background": false
+      },
+      "source_sha256": "ff6d1f7fed9dad2807426a4f2c7ff2de7b30b65e0e250806e5d0f389005bdfc7",
+      "validation": {
+        "size": [
+          28,
+          42
+        ],
+        "expected_size": [
+          28,
+          42
+        ],
+        "size_ok": true,
+        "alpha_values": [
+          255
+        ],
+        "semi_transparent_pixels": 0,
+        "transparent_pixels": 0,
+        "off_palette_pixels": 0,
+        "opaque_color_count": 3,
+        "bytes": 144,
+        "sha256": "fdea089b6a94d224e331fbd848985f61fd16001cfeaad3a6b9b8463175f48644",
+        "safe_areas": {
+          "name_line_1": {
+            "rect_native_top_left": [
+              2,
+              3,
+              24,
+              7
+            ],
+            "background_colors": [
+              "#7A5A2A"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 5.47
+          },
+          "name_line_2": {
+            "rect_native_top_left": [
+              2,
+              12,
+              24,
+              7
+            ],
+            "background_colors": [
+              "#7A5A2A"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 5.47
+          },
+          "icon": {
+            "rect_native_top_left": [
+              10,
+              20,
+              8,
+              10
+            ],
+            "background_colors": [
+              "#7A5A2A"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 5.47
+          },
+          "trait": {
+            "rect_native_top_left": [
+              2,
+              31,
+              24,
+              7
+            ],
+            "background_colors": [
+              "#7A5A2A"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 5.47
+          }
+        }
+      }
+    },
+    "card-face-s-marked.png": {
+      "purpose_ko": "표식/빽도: 산호색·진한 빨강 모서리",
+      "native_size": [
+        28,
+        42
+      ],
+      "display_size": [
+        84,
+        126
+      ],
+      "generation": {
+        "source": "C:\\Users\\변준영\\.codex\\generated_images\\01a23f35-6261-7442-9696-99d56ad8814a\\exec-6750b621-6a35-467f-8389-b0154beffbf8.png",
+        "prompt": "Use case: precise-object-edit. Input is EDIT TARGET blank Korean card. REQUIRED OPAQUE IMAGE: every interior pixel fully opaque, navy #181E2E solid flat field. Absolutely no transparency anywhere. NOT a luminous frame, no glow or blur. ONLY CHANGE THE RIM COLORS. Marked/backward-step type card: perimeter and corner knots coral orange #E85C34 with deep red #962828 secondary corners. Inner blank field #181E2E unchanged. Preserve same corner shapes. Coral identification not additional ornaments. No text, no icon. Retain identical edge-to-edge card aspect 2:3, no margins. Logical native28x42 square chunky pixel art. Original interior must remain perfectly flat navy solid with no vignette. Rim within outer1 logical pixel, corner knots within3 logical pixels. Use ONLY flat colors #181E2E #CFA24C #FDC749 #7A5A2A #E85C34 #962828. No text, no symbols inside, no decoration added, no noise, gradients, sparkle or lighting effects. One single opaque blank card.",
+        "provider": "image_gen.imagegen",
+        "transparent_background": false
+      },
+      "source_sha256": "4ad5385986b363a47f2e3f6ed0759531ee20e9d73a8ac2c4cd68a68e181cb834",
+      "validation": {
+        "size": [
+          28,
+          42
+        ],
+        "expected_size": [
+          28,
+          42
+        ],
+        "size_ok": true,
+        "alpha_values": [
+          255
+        ],
+        "semi_transparent_pixels": 0,
+        "transparent_pixels": 0,
+        "off_palette_pixels": 0,
+        "opaque_color_count": 3,
+        "bytes": 149,
+        "sha256": "bfe5d1ed125648a011f43f3459a87c00df00a82f0b885dba6e6520af1273fbe7",
+        "safe_areas": {
+          "name_line_1": {
+            "rect_native_top_left": [
+              2,
+              3,
+              24,
+              7
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          },
+          "name_line_2": {
+            "rect_native_top_left": [
+              2,
+              12,
+              24,
+              7
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          },
+          "icon": {
+            "rect_native_top_left": [
+              10,
+              20,
+              8,
+              10
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          },
+          "trait": {
+            "rect_native_top_left": [
+              2,
+              31,
+              24,
+              7
+            ],
+            "background_colors": [
+              "#181E2E"
+            ],
+            "transparent_pixels": 0,
+            "min_cream_text_contrast": 14.38
+          }
+        }
+      }
+    },
+    "card-glow-s.png": {
+      "purpose_ko": "추천·족보의 은은한 후광; 카드 뒤 중앙 정렬",
+      "native_size": [
+        32,
+        46
+      ],
+      "display_size": [
+        96,
+        138
+      ],
+      "generation": {
+        "source": "C:\\Users\\변준영\\.codex\\generated_images\\01a23f35-6261-7442-9696-99d56ad8814a\\exec-66aabf10-0d22-4f77-a27a-44d96084d86b.png",
+        "prompt": "Use case: stylized-concept. A SINGLE production pixel art recommendation halo sprite for a Korean Yutochess card. Exact logical grid 32x46 pixels enlarged as square cells, full-canvas 32:46 aspect, orthographic flat. The sprite is ONLY a very restrained hollow rectangular ring, softly stepped tiny corners. Two solid dark green tones ONLY #215950 for outer 1 logical pixel ring and #447058 for inner 1 logical pixel ring. Outside bounds are entire 32x46 canvas. Central hole EXACTLY x2..29 y2..43, 28x42 logical pixels, MUST BE FULLY TRANSPARENT, not dark filled, no background. Ring fills outer two logical pixels only. No actual card, no ornament, no star, spark, rays, particles, blur, gradient, shadow, noise, text or antialias. Not neon. This halo fits behind a 28x42 card centered at offset2,2. Do not include that card. Genuine transparent canvas and central hole. Only two opaque colors and transparency.",
+        "provider": "image_gen.imagegen",
+        "transparent_background": true
+      },
+      "source_sha256": "da711e7c7c21519eb55d7489f44bc9814d37f2e7ad0083231dd8bcb92a4fadf5",
+      "validation": {
+        "size": [
+          32,
+          46
+        ],
+        "expected_size": [
+          32,
+          46
+        ],
+        "size_ok": true,
+        "alpha_values": [
+          0,
+          255
+        ],
+        "semi_transparent_pixels": 0,
+        "transparent_pixels": 1246,
+        "off_palette_pixels": 0,
+        "opaque_color_count": 2,
+        "bytes": 152,
+        "sha256": "360bdfdbe0e81ca355de314cd10543ef279a408211645c1d983fbac0caae95a5"
+      }
+    },
+    "card-back-s.png": {
+      "purpose_ko": "덱 더미·드로우 비행; 기존 뒷면을 그대로 축소",
+      "native_size": [
+        28,
+        42
+      ],
+      "display_size": [
+        84,
+        126
+      ],
+      "generation": {
+        "source": "run-test/assets/yut-card-back.png",
+        "provider": "existing reference; resize and quantization only; no redesign"
+      },
+      "source_sha256": "44a194a0134095b2a87f72f47b881a41b370f607c9f8ebe7341f8e009104ce02",
+      "validation": {
+        "size": [
+          28,
+          42
+        ],
+        "expected_size": [
+          28,
+          42
+        ],
+        "size_ok": true,
+        "alpha_values": [
+          255
+        ],
+        "semi_transparent_pixels": 0,
+        "transparent_pixels": 0,
+        "off_palette_pixels": 0,
+        "opaque_color_count": 9,
+        "bytes": 571,
+        "sha256": "26e1168eda0963ffc6a021ac202b169d274a856d76714ef1a5c71f124f573ff2"
+      }
+    }
+  }
+}
