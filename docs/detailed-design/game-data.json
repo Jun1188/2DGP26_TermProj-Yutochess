@@ -59,6 +59,58 @@
       "defaultEnemyReward": 40,
       "defaultBossReward": 100
     },
+    "scoringV3": {
+      "movePerStep": 10,
+      "numberComboAdd": {
+        "pair": 20,
+        "twoPair": 40,
+        "three": 60,
+        "straight": 80,
+        "four": 120
+      },
+      "numberComboBuff": {
+        "pair": 2,
+        "twoPair": 4,
+        "three": 6,
+        "straight": 8,
+        "four": 12
+      },
+      "healPerBuff": 2,
+      "multGain": {
+        "scout": 0.5,
+        "elite": 1,
+        "boss": 2,
+        "jackpot": 1,
+        "jackpotFour": 2
+      }
+    },
+    "combatV3": {
+      "drawOnStart": 2,
+      "comboBonus": {
+        "pair": 3,
+        "twoPair": 5,
+        "three": 7,
+        "straight": 9,
+        "four": 14
+      },
+      "intents": {
+        "scout": [
+          "attack",
+          "attack",
+          "defend"
+        ],
+        "elite": [
+          "attack",
+          "defend"
+        ],
+        "boss": [
+          "attack",
+          "defend",
+          "heavy"
+        ]
+      },
+      "heavyX": 2
+    },
     "guardianCombat": {
       "mode": "stationary_bosses_mobile_monsters",
       "shortcutPost": "C",
@@ -88,6 +140,41 @@
       "autoSelect": false,
       "refill": "기존 손패를 유지하고 정해진 수까지 뽑습니다.",
       "usedReturn": "투척에 쓴 윷은 턴이 끝날 때 덱에 반환합니다."
+    },
+    "scoringV4": {
+      "comment": "규칙 v4(docs/rules-v4.md). 득점 = A(빨강) × B(파랑). 득점은 말이 들고 있다가 완주 때 확정.",
+      "movePerStep": 10,
+      "numberComboB": {
+        "pair": 20,
+        "twoPair": 40,
+        "three": 60,
+        "straight": 80,
+        "four": 120
+      },
+      "rethrowPenalty": 5,
+      "finishB": 100,
+      "aStart": 1.0,
+      "aMinTurn": 0.5,
+      "aWinX": {
+        "scout": 1.5,
+        "elite": 2,
+        "boss": 3
+      },
+      "aJackpotX": 1.5,
+      "aGrandJackpotX": 2,
+      "regenRatio": 0.1,
+      "regenMin": 2,
+      "winHealRatio": 0.3,
+      "carryAttackDiv": 50,
+      "combatComboBonus": {
+        "pair": 3,
+        "twoPair": 5,
+        "three": 7,
+        "straight": 9,
+        "four": 14
+      },
+      "defendPerPoint": 2,
+      "inventorySlots": 6
     }
   },
   "boxing": {
@@ -3436,6 +3523,54 @@
         "plus",
         "multiply"
       ]
+    },
+    {
+      "id": "oddOnly",
+      "name": "홀수 장단",
+      "price": 5,
+      "condition": "allOdd",
+      "aAdd": 0.5,
+      "effect": "던진 숫자 4개가 모두 홀수면 이번 턴 A +0.5.",
+      "icons": [
+        "star",
+        "plus"
+      ]
+    },
+    {
+      "id": "evenFeast",
+      "name": "짝수 잔치",
+      "price": 6,
+      "condition": "allEven",
+      "aX": 1.5,
+      "effect": "던진 숫자 4개가 모두 짝수면 A ×1.5(라운드 유지).",
+      "icons": [
+        "star",
+        "multiply"
+      ]
+    },
+    {
+      "id": "steadyHand",
+      "name": "한 번에",
+      "price": 4,
+      "condition": "noRethrow",
+      "aAdd": 0.3,
+      "effect": "다시 던지지 않고 확정하면 이번 턴 A +0.3.",
+      "icons": [
+        "feather",
+        "plus"
+      ]
+    },
+    {
+      "id": "straightArt",
+      "name": "줄타기",
+      "price": 6,
+      "condition": "straight",
+      "aX": 1.5,
+      "effect": "숫자 스트레이트 성립 시 A ×1.5(라운드 유지).",
+      "icons": [
+        "star",
+        "multiply"
+      ]
     }
   ],
   "pieceTraits": [
@@ -3491,7 +3626,11 @@
       "merchant",
       "stackArt",
       "hotHand",
-      "spark"
+      "spark",
+      "oddOnly",
+      "evenFeast",
+      "steadyHand",
+      "straightArt"
     ],
     "pieceTraits": [
       "vital",
@@ -3502,6 +3641,13 @@
       "magpie",
       "tortoise",
       "lucky"
+    ],
+    "items": [
+      "potion",
+      "bigPotion",
+      "luck",
+      "power",
+      "guard"
     ]
   },
   "engagement333": {
@@ -3757,14 +3903,16 @@
       "name": "축복",
       "symbol": "+60",
       "scoreValue": 60,
-      "effect": "칸 결과 +60."
+      "effect": "칸 결과 +60.",
+      "aAdd": 0.5
     },
     {
       "id": "tax",
       "name": "함정",
       "symbol": "-30",
       "scoreValue": -30,
-      "effect": "칸 결과 -30."
+      "effect": "칸 결과 -30.",
+      "aAdd": -0.3
     },
     {
       "id": "well",
@@ -3772,7 +3920,8 @@
       "symbol": "+HP",
       "scoreValue": 20,
       "heal": 25,
-      "effect": "칸 결과 +20, HP +25."
+      "effect": "칸 결과 +20, HP +25.",
+      "aAdd": 0.2
     },
     {
       "id": "haste",
@@ -3780,7 +3929,8 @@
       "symbol": "+속",
       "scoreValue": 10,
       "speed": 1,
-      "effect": "칸 결과 +10, 이동 +1."
+      "effect": "칸 결과 +10, 이동 +1.",
+      "aAdd": 0.2
     },
     {
       "id": "thorns",
@@ -3788,7 +3938,8 @@
       "symbol": "HP↓",
       "scoreValue": 50,
       "damage": 20,
-      "effect": "칸 결과 +50, HP -20."
+      "effect": "칸 결과 +50, HP -20.",
+      "aAdd": -0.2
     }
   ],
   "gameMaster": {
@@ -3821,7 +3972,48 @@
     },
     "minTiles": 2,
     "maxTiles": 4,
-    "comment": "라운드별 tileCount·tileKinds·fieldTraits로 계획 생성. 일반 외곽 20칸 / 빅 외곽 28칸. 빅 라운드는 3턴 갱신 때 출전 중인 말마다 pulseDamage HP 피해. 미출발·정산·사망 말 제외."
+    "comment": "라운드별 tileCount·tileKinds·fieldTraits로 계획 생성. 일반 외곽 20칸 / 빅 외곽 28칸. 빅 라운드는 3턴 갱신 때 출전 중인 말마다 pulseDamage HP 피해. 미출발·정산·사망 말 제외.",
+    "eventsV4": {
+      "comment": "규칙 v4 §6. 각 이벤트의 예고·발동 대사. {pos}{name}{combo}{piece}{steps} 치환.",
+      "weights": {
+        "tile": 3,
+        "place": 2,
+        "push": 2,
+        "ban": 2,
+        "seal": 1,
+        "luck": 1
+      },
+      "banTurns": 2,
+      "sealTurns": 2,
+      "luckTurns": 1,
+      "luckDelta": -0.1,
+      "lines": {
+        "tile": {
+          "announce": "다음 턴엔 {pos} 칸을 {name}(으)로 바꿔 두겠소.",
+          "apply": "자, {pos} 칸은 이제 {name}이오!"
+        },
+        "place": {
+          "announce": "심심하니 다음 턴엔 정찰병을 하나 풀어 볼까.",
+          "apply": "{pos} 칸에 정찰병을 놓았소. 조심하시오!"
+        },
+        "push": {
+          "announce": "다음 턴엔 그대 말을 살짝 밀어 보겠소.",
+          "apply": "말 {piece}을(를) {steps}칸 옮겼소. 흐흐."
+        },
+        "ban": {
+          "announce": "다음 턴부터 {combo}은(는) 잠시 쉬어 가시오.",
+          "apply": "이제 {combo} 족보는 쓸 수 없소!"
+        },
+        "seal": {
+          "announce": "다음 턴엔 패 한 장을 봉해 두겠소.",
+          "apply": "이 패는 잠시 내 것이오. 봉인!"
+        },
+        "luck": {
+          "announce": "다음 턴엔 바람이 거꾸로 불 것이오.",
+          "apply": "윷이 무거워졌소. 앞면이 잘 안 나올 게요."
+        }
+      }
+    }
   },
   "onboarding": {
     "firstMoveDemo": "첫 3턴 도→걸→모 체험 외에도 체험 장면 선택으로 모든 특수칸·판 전체 특성·윷 결과·일반 보스 탐지/추적/전투·라운드·상점 상품을 즉시 배치한다. 실제 런과 분리한다.",
@@ -6002,5 +6194,58 @@
       ],
       "paths": "yut"
     }
-  }
+  },
+  "items": [
+    {
+      "id": "potion",
+      "name": "체력 물약",
+      "price": 3,
+      "heal": 0.4,
+      "effect": "활성 말 체력 +40%.",
+      "icons": [
+        "heart"
+      ]
+    },
+    {
+      "id": "bigPotion",
+      "name": "큰 물약",
+      "price": 5,
+      "heal": 1.0,
+      "effect": "활성 말 체력 가득.",
+      "icons": [
+        "heart",
+        "plus"
+      ]
+    },
+    {
+      "id": "luck",
+      "name": "행운 부적",
+      "price": 4,
+      "luck": 0.15,
+      "effect": "이번 턴 모든 윷 앞면 확률 +15%p.",
+      "icons": [
+        "star"
+      ]
+    },
+    {
+      "id": "power",
+      "name": "힘 부적",
+      "price": 4,
+      "power": 5,
+      "effect": "이번 턴(전투 포함) 말 공격력 +5.",
+      "icons": [
+        "sword"
+      ]
+    },
+    {
+      "id": "guard",
+      "name": "방어 부적",
+      "price": 4,
+      "guard": 10,
+      "effect": "이번 전투 방어 +10.",
+      "icons": [
+        "shield"
+      ]
+    }
+  ]
 }
