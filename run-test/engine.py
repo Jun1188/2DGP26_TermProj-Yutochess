@@ -39,6 +39,7 @@ class Game:
             round=0, phase='DRAW', turn=0, score=0, total=0, coins=0, pieces=[], groups=[], guards=[],
             collection=[], deck=[], hand=[], draw=[], selected=[], rolled=[], roll_faces=[], locked=[],
             rethrows_left=0, rethrows_used=0, used=[], pending=None, last_roll=None, roll_detail=None,
+            round_mult=1.0, turn_add=0, turn_buff=0, turn_jackpot=None, combat=None,
             feedback=[], enemies=[], events=[], log=[], master=None, master_next=None, deck_traits=[], charms=[], hints_off=False,
             templates=[], reward=None, shop=[], remove_offers=[], rerolls=0, active=0, serial=0, last_draw=[],
             select_rounds=False, completed_rounds=[], demo_cycle=0, round_conditions={}, round_refill_bought=False,
@@ -364,7 +365,10 @@ class Game:
             rolled=[], roll_faces=[], locked=[], rethrows_left=0, rethrows_used=0, used=[], low_score_warned=False,
             feedback=[], enemies=[], events=[], last_draw=[], last_roll=None, roll_detail=None, reward=None,
             tosses=max(1, self.row.get('turnLimit', self.rules['tossesPerRound']) + delta + ('lucky' in s['charms'])),
-            swaps=self.rules['swapsPerRound'], master=None, master_next=None)
+            swaps=self.rules['swapsPerRound'], master=None, master_next=None,
+            round_mult=self.rules['scoringV4']['aStart'], turn_add=0, turn_buff=0, turn_jackpot=None, combat=None,
+            turn_luck=0.0, turn_power=0, turn_guard=0, gm_ban=None, gm_seal=None, gm_luck=None, gm_last=None)
+        s.setdefault('inventory', [])
         s['draw'] = self.shuffle(s['deck'])
         opening = self.data['onboarding'].get('opening', {})
         if s['round'] == 0 and not s.get('practice'):
@@ -379,7 +383,7 @@ class Game:
         for t in s['templates']:
             p = dict(deepcopy(t), weight=t['baseWeight'] + self.sum_trait('initialWeight'), healthFactor=1, attackFactor=1, hp=1, dead=False, settled=False, moveBonus=0)
             p['hp'] = self.stats(p)['maxHp']; s['pieces'].append(p)
-        s['groups'] = [dict(id=i, ids=[i], pos=None, route='outer', history=[]) for i in range(len(s['pieces']))]
+        s['groups'] = [dict(id=i, ids=[i], pos=None, route='outer', history=[], carry=0) for i in range(len(s['pieces']))]
         board = self.board
         walls = set(self.obstacles)
         valid_nodes = {n['id'] for n in board['nodes'] if 'aliasOf' not in n} - walls
@@ -397,20 +401,9 @@ class Game:
                 kind = self.row['extraBossKinds'][added % len(self.row['extraBossKinds'])]
                 placements.append(dict(role='extra', id=kind, post=pos))
                 added += 1
-        s['guards'] = []; risk = self.row['baseRisk']; calm = 1
-        diff = self.difficulty()
+        s['guards'] = []
         for i, placement in enumerate(placements):
-            b = next(b for b in self.data['guardians'] if b['id'] == placement['id'])
-            base_hf = b['healthX'] * (1 + risk * c['riskHealthStep'])
-            base_af = b['attackX'] * (1 + risk * c['riskAttackStep'])
-            unit = dict(id='boss-' + str(i), kind=b['id'], role=placement['role'], name=b['name'], gimmick=b['gimmick'], pickGimmick='none', pos=placement['post'], next=None, weight=math.floor(b['weight'] * self.row['bossScale'] + .5), baseHealth=c['bossBaseHealth'], baseAttack=c['bossBaseAttack'], healthCoeff=c['bossHealthWeightCoeff'], attackCoeff=c['bossAttackWeightCoeff'], healthScale=1, attackScale=1, baseHealthFactor=base_hf, baseAttackFactor=base_af, healthFactor=1, attackFactor=1, hp=1, traits=[], visionRange=self.rules['guardianCombat']['visionRange'], targetPieceId=None, history=[], lastRoll=None)
-            if b['kind'] == 'monster':
-                m_scale = max(0.0, self.row.get('bossScale', 1) - 1)
-                unit.update(baseHealth=b['baseHealth'], baseAttack=b['baseAttack'], healthCoeff=0, attackCoeff=0,
-                            baseHealthFactor=1 + m_scale * 0.55, baseAttackFactor=1 + m_scale * 0.45, visionRange=b['visionRange'])
-            unit['healthFactor'] = unit['baseHealthFactor'] * diff['enemyHpScale']
-            unit['attackFactor'] = unit['baseAttackFactor'] * diff['enemyAttackScale']
-            unit['hp'] = self.stats(unit)['maxHp']; s['guards'].append(unit)
+            s['guards'].append(self._make_guard(i, placement))
         base_specials = [dict(pos=t['pos'], type=t['type']) for t in board.get('specials', []) if t['pos'] not in walls]
         plans = [dict(tiles=deepcopy(base_specials), roundTraitId='calm')
                  for _ in range(self.data['gameMaster']['planCount'])]
@@ -419,6 +412,21 @@ class Game:
         self.update_enemy_intents()
         self.touch(); self.log(self.row['id'] + ' 출전')
         return True
+
+    def _make_guard(self, i, placement):
+        c, risk, diff = self.config, self.row['baseRisk'], self.difficulty()
+        b = next(b for b in self.data['guardians'] if b['id'] == placement['id'])
+        base_hf = b['healthX'] * (1 + risk * c['riskHealthStep'])
+        base_af = b['attackX'] * (1 + risk * c['riskAttackStep'])
+        unit = dict(id='boss-' + str(i), kind=b['id'], role=placement['role'], name=b['name'], gimmick=b['gimmick'], pickGimmick='none', pos=placement['post'], next=None, weight=math.floor(b['weight'] * self.row['bossScale'] + .5), baseHealth=c['bossBaseHealth'], baseAttack=c['bossBaseAttack'], healthCoeff=c['bossHealthWeightCoeff'], attackCoeff=c['bossAttackWeightCoeff'], healthScale=1, attackScale=1, baseHealthFactor=base_hf, baseAttackFactor=base_af, healthFactor=1, attackFactor=1, hp=1, traits=[], visionRange=self.rules['guardianCombat']['visionRange'], targetPieceId=None, history=[], lastRoll=None)
+        if b['kind'] == 'monster':
+            m_scale = max(0.0, self.row.get('bossScale', 1) - 1)
+            unit.update(baseHealth=b['baseHealth'], baseAttack=b['baseAttack'], healthCoeff=0, attackCoeff=0,
+                        baseHealthFactor=1 + m_scale * 0.55, baseAttackFactor=1 + m_scale * 0.45, visionRange=b['visionRange'])
+        unit['healthFactor'] = unit['baseHealthFactor'] * diff['enemyHpScale']
+        unit['attackFactor'] = unit['baseAttackFactor'] * diff['enemyAttackScale']
+        unit['hp'] = self.stats(unit)['maxHp']
+        return unit
 
     def draw_hand(self):
         s = self.state
@@ -434,7 +442,9 @@ class Game:
 
     def select(self, uid):
         s = self.state
-        if s['phase'] != 'SELECT' or uid not in s['hand']: return
+        if s['phase'] not in ('SELECT', 'COMBAT') or uid not in s['hand']: return
+        if self.is_sealed(uid) and uid not in s['selected']: return
+        if s['phase'] == 'COMBAT' and (s.get('combat') or {}).get('stage', 'select') != 'select': return
         if uid in s['selected']: s['selected'].remove(uid)
         elif len(s['selected']) < self.rules['sticksPerToss']: s['selected'].append(uid)
         self.touch()
@@ -445,7 +455,35 @@ class Game:
         out = list(s['selected']); s['hand'] = [i for i in s['hand'] if i not in out]
         s['draw'] = self.shuffle(s['draw'] + out); s.update(selected=[], last_draw=[], phase='DRAW', swaps=s['swaps'] - 1); self.touch()
 
+    def reroll_card(self, uid):
+        """규칙 v4 §5: 패 한 장을 덱으로 돌려보내고 새 패를 같은 자리에 뽑는다."""
+        s = self.state
+        if s['phase'] != 'SELECT' or uid not in s['hand'] or uid in s['selected'] or s['swaps'] <= 0 or not s['draw']:
+            return None
+        index = s['hand'].index(uid)
+        new = s['draw'].pop()
+        s['draw'] = self.shuffle(s['draw'] + [uid])
+        s['hand'][index] = new
+        s['swaps'] -= 1
+        s['last_draw'] = [new]
+        s['last_reroll'] = dict(old=uid, new=new, index=index)
+        self.touch()
+        return new
+
+    def is_sealed(self, uid):
+        seal = self.state.get('gm_seal')
+        return bool(seal and seal.get('uid') == uid)
+
+    def banned_combo(self):
+        ban = self.state.get('gm_ban')
+        return ban['combo'] if ban else None
+
+    def luck_bonus(self):
+        s = self.state
+        return s.get('turn_luck', 0.0) + ((s.get('gm_luck') or {}).get('delta', 0.0))
+
     def front_probability(self, uid, bonus=0.0):
+        bonus += self.luck_bonus()
         if uid is None:
             return min(1.0, max(0.0, .5 + bonus))
         item = self.item(uid)
@@ -453,11 +491,8 @@ class Game:
         return min(1.0, max(0.0, base + self.sum_trait('pFlatDelta') + bonus))
 
     def combo_prob_bonus(self, items):
-        real = [uid for uid in items if uid is not None]
-        if not real:
-            return 0.0
-        combo = self.poker(real, partial=True)
-        return float(combo.get('probBonus', 0.0)) if combo else 0.0
+        # v2 probBonus stays in the data for legacy consumers; v3 never applies it.
+        return 0.0
 
     def _face_branches(self, items, fixed_faces=None, prob_bonus=0.0):
         if fixed_faces is None:
@@ -513,6 +548,8 @@ class Game:
             elif counts[0] == 2: key = 'pair'
             elif len(values) == 4 and not matches_only and max(values) - min(values) == 3: key = 'straight'
             else: continue
+            if key == self.banned_combo():
+                continue
             priority = order.get(key, len(order))
             if priority < best:
                 best, joker_ranks = priority, replacements
@@ -525,7 +562,9 @@ class Game:
         order = {row['id']: i for i, row in enumerate(poker_rows)}
         matches_only = rules.get('matchCountOnly', False)
         capacity = self.rules['sticksPerToss']
-        chosen = list(s.get('rolled', [])) + list(s.get('selected', []))
+        chosen = list(s.get('selected', []))
+        if s['phase'] != 'COMBAT':
+            chosen = list(s.get('rolled', [])) + chosen
         unselected = [uid for uid in s['hand'] if uid not in s['selected']]
         rank_of = lambda uid: self.sticks[self.item(uid)['type']]['rank']
         counts, jokers = {}, 0
@@ -688,14 +727,19 @@ class Game:
         return math.floor(value + 0.5) if value >= 0 else -math.floor(-value + 0.5)
 
     def yut_multipliers(self, hand, one_shot=False, streak=False, stacked=False, shortcut=False):
-        bonus = self.rules['scoring']['bonusHands']
-        applied = [dict(id=hand['id'], name=hand['name'], mult=float(hand['mult']))]
-        for flag, key in ((one_shot, 'oneShot'), (streak, 'streak'), (stacked, 'piggyback'), (shortcut, 'shortcut')):
-            if flag:
-                entry = bonus[key]
-                applied.append(dict(id=key, name=entry['name'], mult=float(entry['mult'])))
-        total_mult = math.prod(entry['mult'] for entry in applied)
-        return dict(hands=applied, mult=round(total_mult, 4))
+        """Compatibility accessor: yut hands only move in v3."""
+        return dict(hands=[], mult=self.state.get('round_mult', 1.0))
+
+    def _score_chips(self, combo, jackpot=None):
+        chips = []
+        if combo:
+            chips.append(dict(id=combo['id'], name=combo['name'],
+                              add=self.rules['scoringV4']['numberComboB'].get(combo['id'], 0), mult=1.0))
+        if jackpot:
+            v4 = self.rules['scoringV4']
+            chips.append(dict(id=jackpot, name='대잭팟' if jackpot == 'grand' else '잭팟',
+                              mult=v4['aGrandJackpotX'] if jackpot == 'grand' else v4['aJackpotX']))
+        return chips
 
     def enemy_reward(self, guard):
         scoring = self.rules['scoring']
@@ -739,64 +783,91 @@ class Game:
         per_step = int(scoring['normalPerStep'])
         return dict(kind='normal', label=f'일반 칸 ({steps}칸)', value=steps * per_step)
 
-    def calculate(self, pending, piece=None, size=1, steps=0, arrival=None, origin=None, battle=None):
-        hand = pending['hand']
-        one_shot = bool(pending.get('one_shot', pending.get('rethrows_used', 0) == 0))
-        streak = bool(pending.get('streak', False))
-        stacked = size >= 2
-        shortcut = self.is_shortcut_entry(origin, arrival)
-        ym = self.yut_multipliers(hand, one_shot=one_shot, streak=streak, stacked=stacked, shortcut=shortcut)
-        cell = self.cell_result(arrival, steps=steps, battle=battle)
-        gain = self._round_score(ym['mult'] * cell['value'])
-        return dict(
-            yut_mult=ym['mult'],
-            hands=ym['hands'],
-            cell_value=cell['value'],
-            cell_kind=cell['kind'],
-            cell_label=cell['label'],
-            gain=gain,
-        )
+    def trait_hits(self, items, faces=None, rethrows=0, combo=None):
+        """덱 특성 조건(규칙 v4 §1). aAdd는 이번 턴, aX는 라운드 누적."""
+        ranks = [self.sticks[self.item(uid)['type']]['rank'] for uid in items]
+        cid = combo['id'] if combo else None
+        checks = dict(allOdd=all(r is None or r % 2 for r in ranks),
+                      allEven=all(r is None or r % 2 == 0 for r in ranks),
+                      noRethrow=rethrows == 0, straight=cid == 'straight')
+        hits = []
+        for slot in self.state['deck_traits']:
+            trait = self.traits[slot['id']]
+            cond = trait.get('condition')
+            if cond and len(items) == self.rules['sticksPerToss'] and checks.get(cond):
+                hits.append(dict(id=trait['id'], name=trait['name'], aAdd=trait.get('aAdd', 0), aX=trait.get('aX', 1)))
+        return hits
+
+    def score_parts(self, items, steps, rethrows=0, combo=None, arrival=None, reward=0, finish=0,
+                    trait_a_add=0.0, special_a=None, caught=False):
+        """득점 = A(빨강) × B(파랑). 미리보기와 정산이 함께 쓴다."""
+        v4 = self.rules['scoringV4']
+        cid = combo['id'] if combo else None
+        combo_b = v4['numberComboB'].get(cid, 0)
+        move_b = abs(steps) * v4['movePerStep']
+        penalty = rethrows * v4['rethrowPenalty']
+        b_value = 0 if caught else max(0, move_b + combo_b - penalty + reward + finish)
+        tile = None
+        if special_a is None:
+            special = next((t for t in self.plan_now()['tiles']
+                            if steps and arrival not in (None, 'END') and self.same(t['pos'], arrival)), None)
+            tile = next(t for t in self.data['specialTiles'] if t['id'] == special['type']) if special else None
+            special_a = float(tile.get('aAdd', 0)) if tile else 0.0
+        a_value = max(v4['aMinTurn'], self.state.get('round_mult', 1.0) + special_a + trait_a_add)
+        gain = 0 if caught else self._round_score(a_value * b_value)
+        return dict(a_value=round(a_value, 4), b_value=b_value, move_b=move_b, combo_b=combo_b,
+                    rethrow_penalty=penalty, special_a=special_a, trait_a_add=trait_a_add,
+                    tile_name=tile['name'] if tile else None, gain=gain)
+
+    def calculate(self, pending, piece=None, size=1, steps=0, arrival=None, origin=None,
+                  battle=None, earned_rewards=None, caught=False, special_score=None):
+        items = pending.get('items', [])
+        combo = self.poker(items)
+        reward = (battle.get('reward', 0) if battle and battle.get('win') else 0) if earned_rewards is None else earned_rewards
+        finish = size * self.rules['scoringV4']['finishB'] if arrival == 'END' else 0
+        caught = caught or bool(battle and not battle.get('win'))
+        parts = self.score_parts(items, steps, pending.get('rethrows_used', 0), combo, arrival, reward, finish,
+                                 pending.get('trait_a_add', 0.0), special_score, caught)
+        cell = self.cell_result(arrival, steps=abs(steps), battle=None if arrival == 'END' else battle)
+        jackpot = pending.get('jackpot')
+        return dict(parts, add_score=parts['b_value'], cell_value=parts['b_value'], round_mult=parts['a_value'],
+                    yut_mult=parts['a_value'], hands=self._score_chips(combo, jackpot), combo=combo,
+                    combo_add=parts['combo_b'], combo_buff=0, jackpot=jackpot, prob_bonus=0.0,
+                    move_add=parts['move_b'], special_add=parts['special_a'], reward_add=reward, finish_add=finish,
+                    cell_kind=cell['kind'], cell_label=cell['label'], caught=caught,
+                    trait_hits=pending.get('trait_hits', []))
 
     def score_preview(self, hand_id=None):
         s = self.state
         pending = s.get('pending')
-        phase = s['phase']
-        g = self.active()
-        size = len(g['ids']) if g else 1
+        jackpot = None
+        rethrows = 0
+        trait_a_add = 0.0
         if pending and pending.get('hand'):
-            hand = pending['hand']
-            items = list(pending['items'])
-            one_shot = bool(pending.get('one_shot', pending.get('rethrows_used', 0) == 0))
-            streak = bool(pending.get('streak', False))
-        elif phase == 'RETHROW' and s.get('rolled'):
+            hand, items = pending['hand'], list(pending['items'])
+            jackpot = pending.get('jackpot')
+            rethrows = pending.get('rethrows_used', 0)
+            trait_a_add = pending.get('trait_a_add', 0.0)
+        elif s['phase'] in ('RETHROW', 'COMBAT') and s.get('rolled') and s.get('roll_faces'):
             items = list(s['rolled'])
             hand = self.hand_for(items, s['roll_faces'])
-            one_shot = s.get('rethrows_used', 0) == 0
-            streak = s.get('last_roll') is not None and s.get('last_roll') == hand['id']
+            rethrows = s.get('rethrows_used', 0)
         else:
-            syn = self.hand_synergy()
-            items = list(syn['chosen'])
-            hid = hand_id or 'geol'
-            hand = self.hands.get(hid) or self.hands.get('geol') or next(iter(self.hands.values()))
-            one_shot = True
-            streak = s.get('last_roll') is not None and s.get('last_roll') == hand['id']
+            items = list(s['selected'])
+            hand = self.hands.get(hand_id or 'geol') or self.hands['geol']
         combo = self.poker(items, partial=True) if items else None
-        prob_bonus = self.combo_prob_bonus(items)
-        ym = self.yut_multipliers(hand, one_shot=one_shot, streak=streak, stacked=size >= 2, shortcut=False)
+        cid = combo['id'] if combo else None
+        if not (pending and pending.get('hand')) and len(items) == self.rules['sticksPerToss']:
+            trait_a_add = sum(h['aAdd'] for h in self.trait_hits(items, rethrows=rethrows, combo=combo))
         steps = abs(hand['move'])
-        per_step = int(self.rules['scoring']['normalPerStep'])
-        cell_value = steps * per_step
-        cell_label = f'일반 {steps}칸'
-        gain = self._round_score(ym['mult'] * cell_value)
-        remain = max(1, (s.get('target') or 1) - (s.get('score') or 0))
-        target_ratio = gain / remain if s.get('target', 0) > 0 else 0.0
-        tier = 4 if combo and combo['id'] == 'four' else 3 if combo and combo['id'] in ('three', 'straight') else 2 if combo else (1 if items else 0)
-        return dict(
-            hand=hand, combo=combo, prob_bonus=prob_bonus, items=items,
-            yut_mult=ym['mult'], hands=ym['hands'],
-            cell_value=cell_value, cell_label=cell_label,
-            gain=gain, target_ratio=target_ratio, tier=tier,
-        )
+        parts = self.score_parts(items, steps, rethrows, combo, special_a=0.0, trait_a_add=trait_a_add)
+        remain = max(1, s.get('target', 1) - s['score'])
+        tier = 4 if cid == 'four' else 3 if cid in ('three', 'straight') else 2 if combo else (1 if items else 0)
+        return dict(parts, hand=hand, combo=combo, combo_add=parts['combo_b'], combo_buff=0,
+                    jackpot=jackpot, prob_bonus=0.0, items=items, add_score=parts['b_value'], cell_value=parts['b_value'],
+                    round_mult=parts['a_value'], yut_mult=parts['a_value'], hands=self._score_chips(combo, jackpot),
+                    cell_label=f'이동 {steps}칸 + 숫자 족보',
+                    target_ratio=parts['gain'] / remain if s.get('target', 0) > 0 else 0.0, tier=tier)
 
     def _forced_faces(self, items, forced):
         count = len(items)
@@ -811,30 +882,39 @@ class Game:
                 faces[i] = 'flat'
         return faces
 
+    def in_combat_stage(self, stage):
+        combat = self.state.get('combat')
+        return self.state['phase'] == 'COMBAT' and bool(combat) and combat.get('stage', 'select') == stage
+
     def toss(self, forced=None):
         s = self.state
         items = [uid for uid in s['hand'] if uid in s['selected']]
         count = self.rules['sticksPerToss']
-        if s['phase'] != 'SELECT' or len(items) != count or s['tosses'] <= 0:
+        combat = self.in_combat_stage('select')
+        if not (s['phase'] == 'SELECT' or combat) or len(items) != count or (not combat and s['tosses'] <= 0):
             return False
-        bonus = self.combo_prob_bonus(items)
         faces = self._forced_faces(items, forced) if forced else [
-            'flat' if self.random() < self.front_probability(uid, bonus) else 'back' for uid in items
+            'flat' if self.random() < self.front_probability(uid) else 'back' for uid in items
         ]
         s['hand'] = [uid for uid in s['hand'] if uid not in items]
         s['rolled'] = list(items)
         s['roll_faces'] = list(faces)
-        s['locked'] = [False] * count
+        # 규칙 v4 §5: 던진 윷은 모두 잠긴 채 시작하고, 패에서 풀어 다시 던질 윷을 고른다.
+        s['locked'] = [True] * count
         s['rethrows_left'] = max(0, int(self.rules.get('rethrowsPerTurn', 2)))
         s['rethrows_used'] = 0
-        s['used'].extend(items)
-        s.update(selected=[], last_draw=[], roll_batch=dict(items=list(items), faces=list(faces)), phase='RETHROW')
+        s.update(selected=[], last_draw=[], roll_batch=dict(items=list(items), faces=list(faces)))
+        if combat:
+            s['combat']['stage'] = 'rethrow'
+        else:
+            s['used'].extend(items)
+            s['phase'] = 'RETHROW'
         self.touch()
         return True
 
     def toggle_lock(self, index):
         s = self.state
-        if s['phase'] != 'RETHROW' or not (0 <= index < len(s.get('rolled', []))):
+        if not (s['phase'] == 'RETHROW' or self.in_combat_stage('rethrow')) or not (0 <= index < len(s.get('rolled', []))):
             return False
         s['locked'][index] = not s['locked'][index]
         self.touch()
@@ -842,21 +922,21 @@ class Game:
 
     def rethrow(self, forced=None):
         s = self.state
-        if s['phase'] != 'RETHROW' or s.get('rethrows_left', 0) <= 0:
+        if not (s['phase'] == 'RETHROW' or self.in_combat_stage('rethrow')) or s.get('rethrows_left', 0) <= 0:
             return False
         rolled = s.get('rolled', [])
         locked = s.get('locked', [])
         unlocked = [i for i in range(len(rolled)) if not locked[i]]
         if not unlocked:
             return False
-        bonus = self.combo_prob_bonus(rolled)
         if forced:
             forced_faces = self._forced_faces(rolled, forced)
             for i in unlocked:
                 s['roll_faces'][i] = forced_faces[i]
         else:
             for i in unlocked:
-                s['roll_faces'][i] = 'flat' if self.random() < self.front_probability(rolled[i], bonus) else 'back'
+                s['roll_faces'][i] = 'flat' if self.random() < self.front_probability(rolled[i]) else 'back'
+        s['locked'] = [True] * len(rolled)
         s['rethrows_left'] -= 1
         s['rethrows_used'] += 1
         s['roll_batch'] = dict(items=[rolled[i] for i in unlocked], faces=[s['roll_faces'][i] for i in unlocked])
@@ -866,18 +946,39 @@ class Game:
     def confirm_toss(self):
         s = self.state
         count = self.rules['sticksPerToss']
+        if self.in_combat_stage('rethrow'):
+            return self.combat_confirm()
         if s['phase'] != 'RETHROW' or len(s.get('rolled', [])) != count:
             return False
+        v4 = self.rules['scoringV4']
         items, faces = s['rolled'][:], s['roll_faces'][:]
         hand = self.hand_for(items, faces)
         prev_roll = s.get('last_roll')
-        one_shot = s.get('rethrows_used', 0) == 0
+        rethrows = s.get('rethrows_used', 0)
+        one_shot = rethrows == 0
         streak = prev_roll is not None and prev_roll == hand['id']
-        s.update(turn=s['turn'] + 1, tosses=s['tosses'] - 1, feedback=[], enemies=[], events=[])
+        combo = self.poker(items)
+        cid = combo['id'] if combo else None
+        jackpot, factor = None, 1.0
+        if len(faces) == 4 and (all(f == 'flat' for f in faces) or all(f == 'back' for f in faces)):
+            jackpot = 'grand' if cid == 'four' else 'jackpot'
+            factor *= v4['aGrandJackpotX'] if jackpot == 'grand' else v4['aJackpotX']
+        hits = self.trait_hits(items, faces, rethrows, combo)
+        for hit in hits:
+            factor *= hit['aX']
+        if factor != 1.0:
+            s['round_mult'] = round(s.get('round_mult', 1.0) * factor, 4)
+        mult_gain = factor if factor != 1.0 else 0
+        buff = 0
+        s.update(turn=s['turn'] + 1, tosses=s['tosses'] - 1, feedback=[], enemies=[], events=[],
+                 turn_add=0, turn_buff=0, turn_jackpot=jackpot)
         s['pending'] = dict(items=items, faces=faces, hand=hand, route=None,
-                            rethrows_used=s.get('rethrows_used', 0), one_shot=one_shot, streak=streak)
+                            rethrows_used=rethrows, one_shot=one_shot, streak=streak,
+                            combo=combo, buff=0, jackpot=jackpot, mult_gain=mult_gain,
+                            trait_hits=hits, trait_a_add=round(sum(hit['aAdd'] for hit in hits), 4))
         s['last_roll'] = hand['id']
-        s['roll_detail'] = dict(turn=s['turn'], items=items, faces=faces, rethrows_used=s.get('rethrows_used', 0))
+        s['roll_detail'] = dict(turn=s['turn'], items=items, faces=faces, rethrows_used=s.get('rethrows_used', 0),
+                                combo=combo, combo_buff=buff, jackpot=jackpot, mult_gain=mult_gain, heal=0)
         if hand['id'] in self.rules['extraTossOn']:
             s['tosses'] += 1
         can_back = lambda g: g is not None and g['pos'] is not None and bool(g['history'])
@@ -964,7 +1065,7 @@ class Game:
     def _catch_group(self, group):
         """Return a defeated group to off-board waiting state with full HP (rules v2 §7 잡힘)."""
         s = self.state
-        group.update(pos=None, route='outer', history=[])
+        group.update(pos=None, route='outer', history=[], carry=0)
         for i in group['ids']:
             p = s['pieces'][i]
             p['dead'] = False
@@ -1007,71 +1108,298 @@ class Game:
             except StopIteration as finished:
                 return finished.value
 
-    def fight(self, group, boss, boss_first=False):
-        return self.finish_steps(self.fight_steps(group, boss, boss_first))
+    @staticmethod
+    def combat_tier(guard):
+        if guard['kind'] == 'scout':
+            return 'scout'
+        if (guard.get('role') in ('extra', 'gate', 'shortcut', 'gatekeeper')
+                or guard['kind'] in ('reaper', 'shortcutKeeper', 'finishKeeper')):
+            return 'boss'
+        return 'elite'
 
-    def fight_steps(self, group, boss, boss_first=False):
-        s, c = self.state, self.config
-        rules = self.data['coinRules']['battle']
-        group_name, events = self.name(group), []
-        hp = lambda: sum(s['pieces'][i]['hp'] for i in group['ids'])
-        before_hp, before_b = hp(), boss['hp']
+    def _combat_intent(self, boss, turn):
+        cfg = self.rules['combatV3']
+        pattern = cfg['intents'][self.combat_tier(boss)]
+        kind = pattern[turn % len(pattern)]
+        value = self.stats(boss)['attack']
+        if boss.get('gimmick') in ('lastStand', 'gateArmor') and boss['hp'] <= self.stats(boss)['maxHp'] / 2:
+            value = math.floor(value * 1.5)
+        if kind == 'heavy':
+            value *= cfg['heavyX']
+        return dict(kind=kind, value=value)
 
-        def player_attack():
-            standing = [i for i in group['ids'] if s['pieces'][i]['hp'] > 0]
-            attack = sum(self.stats(dict(s['pieces'][i], weight=math.floor(s['pieces'][i]['weight'] * rules['pressure'])))['attack']
-                         for i in standing)
-            if boss['gimmick'] == 'supportResonance':
-                attack = math.floor(attack * (1.25 if len(group['ids']) >= 2 else c['shortcutSoloDamageX']))
-            if boss['gimmick'] == 'gateArmor':
-                attack = math.floor(attack * c['gateDamageX'])
-            if boss['gimmick'] == 'chipShield':
-                attack -= 10
-            return max(1, attack)
+    def start_combat(self, group, guard, boss_first=False, resume=None):
+        s = self.state
+        if s.get('combat') or not group['ids'] or guard['hp'] <= 0:
+            return False
+        before_phase = s['phase']
+        drawn = []
+        for _ in range(self.rules['combatV3']['drawOnStart']):
+            if s['draw']:
+                drawn.append(s['draw'].pop())
+        s['hand'].extend(drawn)
+        s['selected'] = []
+        s['phase'] = 'COMBAT'
+        s['rethrows_left'] = 0
+        s['combat'] = dict(group_id=group['id'], boss_id=guard['id'], boss_name=guard['name'],
+                           boss_kind=guard['kind'], boss_role=guard['role'], boss_tier=self.combat_tier(guard),
+                           pos=guard['pos'], boss_first=boss_first, turn=0, intent=self._combat_intent(guard, 0),
+                           player_block=s.pop('turn_guard', 0) or 0, enemy_block=0, buff=s.get('turn_power', 0), discard=[],
+                           stage='select', roll=None,
+                           last_action=None, resume=deepcopy(resume) if resume is not None else dict(kind='standalone', phase=before_phase),
+                           player_before=sum(s['pieces'][i]['hp'] for i in group['ids']), boss_before=guard['hp'],
+                           events=[], drawn=drawn)
+        # 규칙 v4 §4: 한 합은 평소 던지기와 같으므로 손패를 4장 이상으로 채워 둔다.
+        self._combat_refill()
+        self.touch()
+        return s['combat']
 
-        def enemy_attack():
-            damage = self.stats(boss)['attack']
-            if boss['gimmick'] in ('lastStand', 'gateArmor') and boss['hp'] <= self.stats(boss)['maxHp'] / 2:
-                damage = math.floor(damage * 1.5)
-            return max(1, damage)
+    def combat_hand_eval(self, items):
+        items = list(items)
+        if not 1 <= len(items) <= 4:
+            return dict(card_sum=0, combo=None, combo_bonus=0, ranks=[])
+        ranks = [self.sticks[self.item(uid)['type']]['rank'] for uid in items]
+        rules = self.data['coinRules']
+        rows = {row['id']: row for row in rules['poker']}
+        order = {key: i for i, key in enumerate(rows)}
+        best_key, best = None, None
+        for replacements in product(range(rules['rankMin'], rules['rankMax'] + 1), repeat=ranks.count(None)):
+            choices = iter(replacements)
+            values = [next(choices) if rank is None else rank for rank in ranks]
+            counts = sorted((values.count(rank) for rank in set(values)), reverse=True)
+            if counts[0] == 4: cid = 'four'
+            elif counts[0] == 3: cid = 'three'
+            elif counts == [2, 2]: cid = 'pair' if rules.get('matchCountOnly') else 'twoPair'
+            elif counts[0] == 2: cid = 'pair'
+            elif len(values) == 4 and not rules.get('matchCountOnly') and max(values) - min(values) == 3: cid = 'straight'
+            else: cid = None
+            bonus = self.rules['combatV3']['comboBonus'].get(cid, 0)
+            total = sum(values)
+            key = (total + bonus, -order.get(cid, len(order)), tuple(sorted(values, reverse=True)), replacements)
+            if best_key is None or key > best_key:
+                combo = dict(rows[cid], jokerRanks=list(replacements)) if cid else None
+                best_key, best = key, dict(card_sum=total, combo=combo, combo_bonus=bonus, ranks=values)
+        return best
 
-        player_max_hp = sum(self.stats(s['pieces'][i])['maxHp'] for i in group['ids'])
-        boss_max_hp = self.stats(boss)['maxHp']
-        yield dict(type='telegraph', title=boss['name'], detail='적 선공' if boss_first else '전투 돌입',
-                   pos=boss['pos'])
-        player_turn = not boss_first
-        while hp() > 0 and boss['hp'] > 0:
-            if player_turn:
-                old = boss['hp']
-                damage = min(old, max(1, math.floor(player_attack())))
-                boss['hp'] -= damage
-                event = dict(type='strike', side='player', damage=damage, before=old, after=boss['hp'], maxHp=boss_max_hp, pos=boss['pos'], id=boss['id'], sprite=boss['kind'])
-            else:
-                old = hp()
-                damage = min(old, enemy_attack())
-                self.damage(group, damage)
-                event = dict(type='strike', side='enemy', damage=damage, before=old, after=hp(), maxHp=player_max_hp, pos=boss['pos'], id=group['id'], defeated=list(group['ids']) if hp() <= 0 else [])
-            events.append(event)
-            yield event
-            player_turn = not player_turn
-        won = boss['hp'] == 0 and hp() > 0
-        caught = not won
-        reward = self.enemy_reward(boss) if won else 0
-        player_after = hp()
+    def combat_roll(self, items, faces):
+        """전투 한 합의 윷 조합 점수 = 이동 칸수 + 숫자 족보 전투 보너스."""
+        hand = self.hand_for(items, faces)
+        combo = self.poker(items)
+        bonus = self.rules['scoringV4']['combatComboBonus'].get(combo['id'] if combo else None, 0)
+        steps = max(1, abs(hand['move']))
+        return dict(hand=hand, combo=combo, steps=steps, combo_bonus=bonus, points=steps + bonus,
+                    items=list(items), faces=list(faces))
+
+    def combat_preview(self, items=None):
+        s = self.state
+        v4 = self.rules['scoringV4']
+        combat = s.get('combat')
+        group = next((g for g in s['groups'] if combat and g['id'] == combat['group_id']), None)
+        attack = sum(self.stats(s['pieces'][i])['attack'] for i in group['ids'] if s['pieces'][i]['hp'] > 0) if group else 0
+        carry_bonus = (group.get('carry', 0) // v4['carryAttackDiv']) if group else 0
+        power = combat['buff'] if combat else s.get('turn_power', 0)
+        roll = combat.get('roll') if combat else None
+        if roll is None and combat and combat.get('stage') == 'rethrow' and s.get('rolled'):
+            roll = self.combat_roll(s['rolled'], s['roll_faces'])
+        points = roll['points'] if roll else 0
+        base = attack + power + carry_bonus
+        return dict(group_attack=attack, buff=power + carry_bonus, carry_bonus=carry_bonus, power=power,
+                    base=base, points=points, roll=roll, combo=roll['combo'] if roll else None,
+                    card_sum=points, combo_bonus=roll['combo_bonus'] if roll else 0,
+                    attack_damage=base * points, defend_block=points * v4['defendPerPoint'],
+                    ready=roll is not None and bool(combat) and combat.get('stage') == 'choose')
+
+    def combat_confirm(self):
+        s = self.state
+        combat = s.get('combat')
+        if not self.in_combat_stage('rethrow') or len(s.get('rolled', [])) != self.rules['sticksPerToss']:
+            return False
+        combat['roll'] = self.combat_roll(s['rolled'], s['roll_faces'])
+        combat['stage'] = 'choose'
+        self.touch()
+        return True
+
+    def _combat_refill(self):
+        """다음 합을 위해 손패를 4장 이상으로 채운다. 못 채우면 False."""
+        s, combat = self.state, self.state['combat']
+        need = self.rules['sticksPerToss']
+        # 봉인된 패는 쓸 수 없으므로 세지 않는다.
+        while sum(1 for uid in s['hand'] if not self.is_sealed(uid)) < need:
+            if not s['draw'] and combat['discard']:
+                s['draw'] = self.shuffle(combat['discard'])
+                combat['discard'] = []
+            if not s['draw']:
+                return False
+            s['hand'].append(s['draw'].pop())
+        return True
+
+    def _combat_draw_if_empty(self):
+        s, combat = self.state, self.state['combat']
+        if s['hand']:
+            return True
+        if not s['draw'] and combat['discard']:
+            s['draw'] = self.shuffle(combat['discard'])
+            combat['discard'] = []
+        if s['draw']:
+            s['hand'].append(s['draw'].pop())
+            return True
+        return False
+
+    def _end_combat(self, won, reason=None):
+        s, combat = self.state, self.state['combat']
+        group = next(g for g in s['groups'] if g['id'] == combat['group_id'])
+        boss = next(b for b in s['guards'] if b['id'] == combat['boss_id'])
+        reward, mult_gain = 0, 0
+        player_after = sum(s['pieces'][i]['hp'] for i in group['ids'])
         if won:
+            v4 = self.rules['scoringV4']
+            mult_gain = v4['aWinX'][combat['boss_tier']]
+            s['round_mult'] = round(s.get('round_mult', 1.0) * mult_gain, 4)
+            reward = self.enemy_reward(boss)
             for i in group['ids']:
-                if s['pieces'][i]['hp'] <= 0:
-                    s['pieces'][i]['hp'] = 1
-            player_after = hp()
-            s['tosses'] += self.rules['captureExtraToss']
+                piece = s['pieces'][i]
+                full = self.stats(piece)['maxHp']
+                piece['hp'] = min(full, max(1, piece['hp']) + math.ceil(full * v4['winHealRatio']))
+            player_after = sum(s['pieces'][i]['hp'] for i in group['ids'])
+            s['turn_add'] = s.get('turn_add', 0) + reward
         else:
             self._catch_group(group)
-        result = dict(group=group_name, survivors=self.name(group), boss=boss['name'], boss_first=boss_first,
-                      player_before=before_hp, player_after=player_after, boss_before=before_b, boss_after=boss['hp'],
-                      win=won, caught=caught, reward=reward, events=events)
+            s['turn_add'] = 0
+        s['used'].extend(combat['discard'] + s.get('rolled', []))
+        combat['discard'] = []
+        pending = s.get('pending')
+        if pending:
+            s.update(rolled=list(pending['items']), roll_faces=list(pending['faces']),
+                     locked=[True] * len(pending['items']))
+        else:
+            s.update(rolled=[], roll_faces=[], locked=[])
+        s['selected'] = []
+        result = dict(type='combat', group=self.name(group), group_id=group['id'], survivors=self.name(group),
+                      boss=boss['name'], boss_id=boss['id'], role=boss['role'], tier=combat['boss_tier'],
+                      boss_first=combat['boss_first'], player_before=combat['player_before'], player_after=player_after,
+                      boss_before=combat['boss_before'], boss_after=boss['hp'], win=won, caught=not won,
+                      reward=reward, mult_gain=mult_gain, reason=reason, events=combat['events'],
+                      last_action=combat['last_action'])
         s['events'].append(result)
-        yield dict(type='battleEnd', title=boss['name'], pos=boss['pos'], delta=reward, win=won, caught=caught)
+        s['combat'] = None
+        s['phase'] = 'RESOLVE'
+        self.touch()
+        self._resume_after_combat(combat['resume'], result)
         return result
+
+    def combat_action(self, kind):
+        s = self.state
+        if s['phase'] != 'COMBAT' or not s.get('combat') or kind not in ('attack', 'defend'):
+            return False
+        combat = s['combat']
+        if combat.get('stage') != 'choose' or not combat.get('roll'):
+            return False
+        group = next(g for g in s['groups'] if g['id'] == combat['group_id'])
+        boss = next(b for b in s['guards'] if b['id'] == combat['boss_id'])
+        preview = self.combat_preview()
+        selected = list(s.get('rolled', []))
+        combat['discard'].extend(selected)
+        s.update(rolled=[], roll_faces=[], locked=[], rethrows_left=0, rethrows_used=0)
+        combat['roll'] = None
+        combat['stage'] = 'select'
+        action = dict(kind=kind, preview=preview, items=selected, player_damage=0, enemy_damage=0,
+                      blocked=0, enemy_action=None, pos=combat['pos'])
+        if kind == 'attack':
+            blocked = min(combat['enemy_block'], preview['attack_damage'])
+            combat['enemy_block'] -= blocked
+            damage = preview['attack_damage'] - blocked
+            before = boss['hp']
+            boss['hp'] = max(0, boss['hp'] - damage)
+            action.update(player_damage=before - boss['hp'], blocked=blocked)
+            combat['events'].append(dict(type='strike', side='player', damage=before - boss['hp'],
+                                         before=before, after=boss['hp'], pos=boss['pos']))
+        else:
+            combat['player_block'] += preview['defend_block']
+        combat['last_action'] = action
+        if boss['hp'] <= 0:
+            return self._end_combat(True)
+        # 앞선 적 방어막은 적의 다음 행동이 시작될 때 사라진다.
+        combat['enemy_block'] = 0
+        intent = combat['intent']
+        action['enemy_action'] = dict(intent)
+        if intent['kind'] in ('attack', 'heavy'):
+            before = sum(s['pieces'][i]['hp'] for i in group['ids'])
+            taken = max(0, intent['value'] - combat['player_block'])
+            self.damage(group, taken)
+            after = sum(s['pieces'][i]['hp'] for i in group['ids'])
+            action.update(enemy_damage=before - after, taken=taken, player_block=combat['player_block'])
+            combat['events'].append(dict(type='strike', side='enemy', damage=before - after,
+                                         before=before, after=after, pos=boss['pos']))
+        else:
+            combat['enemy_block'] = intent['value']
+        combat['player_block'] = 0
+        if sum(s['pieces'][i]['hp'] for i in group['ids']) <= 0:
+            return self._end_combat(False, 'hp_depleted')
+        combat['turn'] += 1
+        combat['intent'] = self._combat_intent(boss, combat['turn'])
+        if not self._combat_refill():
+            return self._end_combat(False, 'cards_exhausted')
+        self.touch()
+        return action
+
+    def auto_combat_pick(self):
+        """시뮬레이션용: 숫자가 큰 4장을 고른다."""
+        if self.state['phase'] != 'COMBAT':
+            return []
+        rank = lambda uid: self.sticks[self.item(uid)['type']]['rank'] or 6
+        hand = [uid for uid in self.state['hand'] if not self.is_sealed(uid)]
+        return sorted(hand, key=lambda uid: (-rank(uid), uid))[:self.rules['sticksPerToss']]
+
+    def auto_resolve_combat(self, max_turns=40):
+        for _ in range(max(0, max_turns)):
+            s = self.state
+            if s['phase'] != 'COMBAT':
+                return True
+            combat = s['combat']
+            if combat.get('stage', 'select') == 'select':
+                if not self._combat_refill():
+                    self._end_combat(False, 'cards_exhausted')
+                    continue
+                s['selected'] = self.auto_combat_pick()
+                if not self.toss():
+                    self._end_combat(False, 'cards_exhausted')
+                    continue
+            if combat.get('stage') == 'rethrow':
+                self.combat_confirm()
+            if combat.get('stage') == 'choose':
+                self.combat_action('attack')
+        return self.state['phase'] != 'COMBAT'
+
+    def fight(self, group, boss, boss_first=False):
+        """Legacy entry point now opens interactive v3 combat; it never auto-resolves."""
+        return self.start_combat(group, boss, boss_first)
+
+    def fight_steps(self, group, boss, boss_first=False):
+        combat = self.start_combat(group, boss, boss_first)
+        if combat:
+            yield dict(type='combatStart', title=boss['name'], pos=boss['pos'], boss_first=boss_first)
+        return combat
+
+    def _resume_after_combat(self, resume, result):
+        if resume['kind'] == 'move':
+            resume['had_combat'] = True
+            resume['earned_rewards'] += result['reward']
+            resume['caught'] = resume['caught'] or result['caught']
+            resume['landing_battle'] = dict(boss=result['boss'], role=result['role'], win=result['win'],
+                                           reward=result['reward'], caught=result['caught'])
+            self.finish_steps(self._continue_move(resume))
+        elif resume['kind'] == 'enemy':
+            resume['reports'][-1]['battle'] = result
+            after = resume.get('after')
+            if after and after['kind'] == 'move':
+                after['had_combat'] = True
+                after['earned_rewards'] += result['reward']
+                # 적 턴에 다른 말이 잡혀도 이동한 말의 정산은 잡힘으로 보지 않는다.
+                after['caught'] = after['caught'] or (result['caught'] and result['group_id'] == after['group_id'])
+            self.finish_steps(self._continue_enemies(resume))
+        else:
+            self.state['phase'] = resume.get('phase', 'DRAW')
+            self.update_enemy_intents()
 
     def _scout_plan(self, enemy):
         """Return (target_group, shortest_path) for a live scout avoiding walls/0/J/G, or (None, None)."""
@@ -1104,12 +1432,25 @@ class Game:
     def enemy_phase(self):
         return self.finish_steps(self.enemy_steps())
 
-    def enemy_steps(self):
-        s, reports = self.state, []
-        for enemy in [b for b in s['guards'] if b['kind'] == 'scout' and b['hp'] > 0]:
+    def enemy_steps(self, after=None):
+        if self.state.get('combat'):
+            return None
+        context = dict(kind='enemy', remaining_enemy_ids=[b['id'] for b in self.state['guards']
+                       if b['kind'] == 'scout' and b['hp'] > 0], reports=[], after=deepcopy(after),
+                       return_phase=self.state['phase'])
+        return (yield from self._continue_enemies(context))
+
+    def _continue_enemies(self, context):
+        s = self.state
+        while context['remaining_enemy_ids']:
+            eid = context['remaining_enemy_ids'].pop(0)
+            enemy = next((b for b in s['guards'] if b['id'] == eid and b['hp'] > 0), None)
+            if enemy is None:
+                continue
             target, path = self._scout_plan(enemy)
             report = dict(name=enemy['name'], origin=enemy['pos'], arrival=enemy['pos'], hand=None,
                           path=[], battle=None, target=None)
+            context['reports'].append(report)
             enemy['targetPieceId'] = None
             if target is not None and path:
                 enemy['targetPieceId'] = target['ids'][0]
@@ -1119,13 +1460,31 @@ class Game:
                     report.update(arrival=enemy['pos'], path=[enemy['pos']])
                     yield dict(type='step', id=enemy['id'], origin=start, pos=enemy['pos'], enemy=True,
                                title=f"{enemy['name']} · 말 {self.name(target)} 추적")
-                contact = next((g for g in self.living() if g['pos'] == enemy['pos']), None)
+                contact = next((g for g in self.living() if self.same(g['pos'], enemy['pos'])), None)
                 if contact is not None:
-                    report['battle'] = yield from self.fight_steps(contact, enemy, True)
-            reports.append(report)
-        s['enemies'] = reports
+                    if context.get('after') and context['after']['kind'] == 'move':
+                        context['after']['had_combat'] = True
+                    self.start_combat(contact, enemy, True, context)
+                    s['enemies'] = deepcopy(context['reports'])
+                    yield dict(type='combatStart', title=enemy['name'], pos=enemy['pos'], boss_first=True)
+                    return context['reports']
+        s['enemies'] = context['reports']
         self.update_enemy_intents()
-        return reports
+        after = context.get('after')
+        if after:
+            decision = self.master_phase()
+            if decision:
+                ch = decision['change']
+                s['events'].append(dict(type='master', kind=decision['kind'], event=decision['event'], line=decision['line']))
+                yield dict(type='master', title='게임마스터', kind=decision['kind'], event=decision['event'],
+                           detail=decision['line'], line=decision['line'], pos=ch.get('pos'), delta=0)
+            if after['kind'] == 'move':
+                yield from self._complete_move(after)
+            else:
+                self.finish_turn(run_enemies=False)
+        else:
+            s['phase'] = context['return_phase']
+        return context['reports']
 
     def direct_round(self, config):
         s = self.state
@@ -1243,6 +1602,106 @@ class Game:
         name = next(t['name'] for t in self.data['specialTiles'] if t['id'] == new_type)
         return dict(turn=target_turn, pos=pos, type=new_type, old_type=old_type, name=name)
 
+    def _gm_line(self, kind, when, **fields):
+        text = self.data['gameMaster']['eventsV4']['lines'][kind][when]
+        for key, value in fields.items():
+            text = text.replace('{' + key + '}', str(value))
+        return text
+
+    def _plan_master_event(self, target_turn):
+        """규칙 v4 §6: 칸 조정·말 배치·말 조종·패 간섭 중 하나를 고른다."""
+        s = self.state
+        cfg = self.data['gameMaster']['eventsV4']
+        weights = dict(cfg['weights'])
+        if not [g for g in self.living() if g['pos'] not in (None, 'END') and g['history']]:
+            weights.pop('push', None)
+        kinds = list(weights)
+        roll, pick = self.random() * sum(weights.values()), kinds[-1]
+        for kind in kinds:
+            roll -= weights[kind]
+            if roll <= 0:
+                pick = kind
+                break
+        event = dict(turn=target_turn, event=pick, line_fields={})
+        if pick == 'tile':
+            change = self._plan_master_change(target_turn)
+            if not change:
+                return None
+            event.update(change)
+            event['line_fields'] = dict(pos=change['pos'], name=change['name'])
+        elif pick == 'place':
+            walls = set(self.obstacles)
+            taken = {b['pos'] for b in s['guards'] if b['hp'] > 0} | {g['pos'] for g in self.living()}
+            forbidden = {'0', 'J', 'G', 'END', None} | walls | taken
+            nodes = [n['id'] for n in self.board['nodes'] if 'aliasOf' not in n and n['id'] not in forbidden]
+            if not nodes:
+                return None
+            event['pos'] = nodes[int(self.random() * len(nodes))]
+            event['line_fields'] = dict(pos=event['pos'])
+        elif pick == 'push':
+            event['steps'] = 1 + int(self.random() * 2)
+            event['line_fields'] = dict(steps=event['steps'], piece='')
+        elif pick == 'ban':
+            combos = ['pair', 'twoPair', 'three', 'straight']
+            combo = combos[int(self.random() * len(combos))]
+            name = next(r['name'] for r in self.data['coinRules']['poker'] if r['id'] == combo)
+            event.update(combo=combo, combo_name=name)
+            event['line_fields'] = dict(combo=name)
+        event['announce_line'] = self._gm_line(pick, 'announce', **event['line_fields'])
+        return event
+
+    def _apply_master_event(self, event):
+        s = self.state
+        cfg = self.data['gameMaster']['eventsV4']
+        kind, turn = event['event'], s['turn']
+        fields = dict(event.get('line_fields', {}))
+        if kind == 'tile':
+            tiles = self.plan_now()['tiles']
+            existing = next((t for t in tiles if t['pos'] == event['pos']), None)
+            if existing is not None:
+                existing['type'] = event['type']
+            else:
+                tiles.append(dict(pos=event['pos'], type=event['type']))
+        elif kind == 'place':
+            if self.boss_at(event['pos']) or any(self.same(g['pos'], event['pos']) for g in self.living()):
+                return None
+            guard = self._make_guard(len(s['guards']), dict(role='monster', id='scout', post=event['pos']))
+            guard['id'] = f"gm-{turn}-{len(s['guards'])}"
+            s['guards'].append(guard)
+            event['guard_id'] = guard['id']
+        elif kind == 'push':
+            groups = [g for g in self.living() if g['pos'] not in (None, 'END') and g['history']]
+            if not groups:
+                return None
+            group = groups[int(self.random() * len(groups))]
+            moved = []
+            for _ in range(event['steps']):
+                if not group['history'] or self.boss_at(group['history'][-1]['pos']):
+                    break
+                group.update(group['history'].pop())
+                moved.append(group['pos'])
+            if not moved:
+                return None
+            event.update(group_id=group['id'], path=moved, pos=group['pos'])
+            fields.update(piece=self.name(group), steps=len(moved))
+        elif kind == 'ban':
+            s['gm_ban'] = dict(combo=event['combo'], name=event['combo_name'], until=turn + cfg['banTurns'])
+        elif kind == 'seal':
+            pool = [uid for uid in s['deck'] if uid in s['draw'] or uid in s['hand']]
+            if not pool:
+                return None
+            uid = pool[int(self.random() * len(pool))]
+            if uid in s['selected']:
+                s['selected'].remove(uid)
+            s['gm_seal'] = dict(uid=uid, until=turn + cfg['sealTurns'])
+            event['uid'] = uid
+        elif kind == 'luck':
+            s['gm_luck'] = dict(delta=cfg['luckDelta'], until=turn + cfg['luckTurns'])
+        event['line'] = self._gm_line(kind, 'apply', **fields)
+        s['gm_last'] = dict(event)
+        self.log('마스터: ' + event['line'])
+        return event
+
     def master_phase(self):
         s = self.state
         master = s.get('master')
@@ -1252,24 +1711,18 @@ class Game:
         turn = s['turn']
         if turn > 0 and turn % cycle == 0:
             planned = s.get('master_next')
-            change = planned if (planned and planned.get('turn') == turn) else self._plan_master_change(turn)
+            event = planned if (planned and planned.get('turn') == turn) else self._plan_master_event(turn)
             s['master_next'] = None
-            if not change:
+            applied = self._apply_master_event(event) if event else None
+            if not applied:
                 return None
-            tiles = self.plan_now()['tiles']
-            existing = next((t for t in tiles if t['pos'] == change['pos']), None)
-            if existing is not None:
-                existing['type'] = change['type']
-            else:
-                tiles.append(dict(pos=change['pos'], type=change['type']))
-            self.log(f"마스터: {change['pos']} → {change['name']}")
-            return dict(kind='apply', change=change)
+            return dict(kind='apply', change=applied, line=applied['line'], event=applied['event'])
         if cycle >= 2 and (turn + 1) % cycle == 0:
-            change = self._plan_master_change(turn + 1)
-            s['master_next'] = change
-            if change:
-                self.log(f"마스터 예고({change['turn']}턴): {change['pos']} → {change['name']}")
-                return dict(kind='announce', change=change)
+            event = self._plan_master_event(turn + 1)
+            s['master_next'] = event
+            if event:
+                self.log('마스터 예고: ' + event['announce_line'])
+                return dict(kind='announce', change=event, line=event['announce_line'], event=event['event'])
         return None
 
     def preview(self, route=None):
@@ -1278,7 +1731,10 @@ class Game:
         clone._maps = self._maps
         clone.state = deepcopy(self.state)
         result = clone._move(route)
-        return dict(revision=self.state['revision'], state=clone.state, **result)
+        if clone.state['phase'] == 'COMBAT' and not clone.auto_resolve_combat():
+            return None
+        result = (clone.state.get('roll_detail') or {}).get('result', result)
+        return dict(revision=self.state['revision'], state=clone.state, **result) if result else None
 
     def _move(self, route=None):
         return self.finish_steps(self.move_steps(route))
@@ -1288,93 +1744,138 @@ class Game:
         if s['phase'] != 'MOVE' or g is None:
             return None
         s['phase'] = 'RESOLVE'
-        origin_start = g['pos']
-        initial_size = len(g['ids'])
-        before, before_score, group_name = self.weight(g), s['score'], self.name(g)
         detail = s['roll_detail']
-        planned = [] if detail.get('skipped') else self.movement(g, route)
-        path = []
-        landing_battle = None
-        if detail.get('skipped'):
-            value = self.calculate(s['pending'], size=initial_size, steps=0, arrival=g['pos'], origin=origin_start)
-            self.change('이동 없음', 0, detail['skipped'], 'settled')
-            yield dict(type='score', title=detail['skipped'], value=value, delta=0)
+        context = dict(kind='move', group_id=g['id'], origin_start=g['pos'], initial_size=len(g['ids']),
+                       before=self.weight(g), before_score=s['score'], group_name=self.name(g),
+                       remaining_steps=[] if detail.get('skipped') else self.movement(g, route),
+                       moved_steps=0, path=[], earned_rewards=0, had_combat=False, caught=False,
+                       checked_origin=False, landing_battle=None, stage='walk', skipped=detail.get('skipped'))
+        return (yield from self._continue_move(context))
+
+    def _move_result(self, context):
+        group = next(g for g in self.state['groups'] if g['id'] == context['group_id'])
+        return dict(path=deepcopy(context['path']), arrival=context.get('arrival', group['pos']),
+                    before=context['before'], after=self.weight(group), score_gain=self.state['score'] - context['before_score'],
+                    group=context['group_name'], value=context.get('value'))
+
+    def _settle_move(self, context):
+        s = self.state
+        group = next(g for g in s['groups'] if g['id'] == context['group_id'])
+        value = self.calculate(s['pending'], size=max(context['initial_size'], len(group['ids'])),
+                               steps=context['moved_steps'], arrival=context['arrival'], origin=context['origin_start'],
+                               battle=context['landing_battle'], earned_rewards=context['earned_rewards'], caught=context['caught'],
+                               special_score=context.get('special_add'))
+        context['special_add'] = value['special_add']
+        context['value'] = value
+        s['turn_add'] = value['add_score']
+        # 규칙 v4 §1: 득점은 말이 들고 있다가 완주하면 확정한다.
+        before_carry = context.setdefault('before_carry', group.get('carry', 0))
+        carried = 0 if value['caught'] else max(0, before_carry + value['gain'])
+        if context['arrival'] == 'END' and group['ids'] and not value['caught']:
+            s['score'] = max(0, context['before_score'] + carried)
+            group['carry'] = 0
+            value['banked'] = carried
         else:
-            p = s['pieces'][self.carrier(g)]
-            old_max = self.stats(p)['maxHp']
-            p['attackFactor'], p['healthFactor'] = s['pending']['hand']['attackX'], s['pending']['hand']['healthX']
-            self.grow(p, 0, old_max)
+            s['score'] = context['before_score']
+            group['carry'] = carried
+            value['banked'] = 0
+        value['carry'] = group['carry']
+        return value
+
+    def _continue_move(self, context):
+        s = self.state
+        g = next(g for g in s['groups'] if g['id'] == context['group_id'])
+        if not context['checked_origin']:
+            context['checked_origin'] = True
             boss = self.boss_at(g['pos'])
-            caught = False
             if boss:
-                res = yield from self.fight_steps(g, boss)
-                landing_battle = dict(boss=boss['name'], role=boss['role'], win=res['win'], reward=res['reward'], caught=res.get('caught', False))
-                caught = not res['win']
-            for step in planned:
-                if caught or not g['ids'] or step['pos'] == 'END':
-                    break
-                origin = g['pos']
-                if s['pending']['hand']['move'] < 0:
+                context['had_combat'] = True
+                self.start_combat(g, boss, resume=context)
+                yield dict(type='combatStart', title=boss['name'], pos=boss['pos'], boss_first=False)
+                return self._move_result(context)
+        while context['remaining_steps'] and not context['caught']:
+            step = context['remaining_steps'].pop(0)
+            if not g['ids'] or step['pos'] == 'END':
+                break
+            origin = g['pos']
+            if s['pending']['hand']['move'] < 0:
+                if g['history']:
                     g['history'].pop()
-                else:
-                    g['history'].append(dict(pos=g['pos'], route=g['route']))
-                g.update(step); path.append(step)
-                landing_battle = None
-                yield dict(type='step', id=g['id'], origin=origin, pos=g['pos'], enemy=False)
-                boss = self.boss_at(g['pos'])
-                if boss:
-                    res = yield from self.fight_steps(g, boss)
-                    landing_battle = dict(boss=boss['name'], role=boss['role'], win=res['win'], reward=res['reward'], caught=res.get('caught', False))
-                    if not res['win']:
-                        caught = True
-                        break
+            else:
+                g['history'].append(dict(pos=g['pos'], route=g['route']))
+            g.update(step)
+            context['path'].append(step)
+            context['moved_steps'] += 1
+            context['landing_battle'] = None
+            yield dict(type='step', id=g['id'], origin=origin, pos=g['pos'], enemy=False)
+            boss = self.boss_at(g['pos'])
+            if boss:
+                context['had_combat'] = True
+                self.start_combat(g, boss, resume=context)
+                yield dict(type='combatStart', title=boss['name'], pos=boss['pos'], boss_first=False)
+                return self._move_result(context)
+        if not context['caught']:
             partner = next((x for x in s['groups'] if x is not g and g['pos'] not in (None, 'END')
-                            and self.same(x['pos'], g['pos'])), None) if g['ids'] and path else None
+                            and self.same(x['pos'], g['pos'])), None) if g['ids'] and context['path'] else None
             if partner:
                 g['ids'] = sorted(g['ids'] + partner['ids'])
+                # 이동한 말의 보유 점수를 먼저 기준에 넣은 뒤 업힌 말의 점수를 더한다.
+                context.setdefault('before_carry', g.get('carry', 0))
+                context['before_carry'] += partner.get('carry', 0)
+                g['carry'] = g.get('carry', 0) + partner.get('carry', 0)
                 s['groups'].remove(partner)
                 self.log('업기 ' + self.name(g))
             if g['ids'] and g['pos'] == 'G' and not self.boss_at('G'):
                 yield dict(type='step', id=g['id'], origin='G', pos='END', enemy=False)
                 g['pos'] = 'END'
-                path.append(dict(pos='END', route=g['route']))
-            if path and g['ids'] and g['pos'] != 'END' and landing_battle is None:
+                context['path'].append(dict(pos='END', route=g['route']))
+            if context['path'] and g['ids'] and g['pos'] != 'END':
                 tile_info = self.apply_tile(g)
                 if tile_info and (tile_info['hpAfter'] != tile_info['hpBefore'] or tile_info['speedChanged']):
                     yield dict(type='tile', title=tile_info['tile']['name'], delta=0, detail=tile_info['tile']['effect'],
-                               positive=tile_info['positive'], pos=g['pos'],
-                               hpBefore=tile_info['hpBefore'], hpAfter=tile_info['hpAfter'], maxHp=tile_info['maxHp'])
-            stacked_size = max(initial_size, len(g['ids']))
-            moved_steps = len([st for st in path if st['pos'] != 'END'])
-            value = self.calculate(
-                s['pending'],
-                piece=s['pieces'][self.carrier(g)] if g['ids'] else None,
-                size=stacked_size,
-                steps=moved_steps,
-                arrival=g['pos'],
-                origin=origin_start,
-                battle=landing_battle,
-            )
-            delta = value['gain']
-            s['score'] = max(0, s['score'] + delta)
-            self.change(value['cell_label'], delta, s['pending']['hand']['name'], 'settled')
-            yield dict(type='score', title=f"{s['pending']['hand']['name']} × {value['cell_label']}",
-                       value=value, delta=delta, pos=g['pos'])
-        arrival = g['pos']
-        if not detail.get('skipped') and g['pos'] == 'END' and g['ids']:
+                               positive=tile_info['positive'], pos=g['pos'], hpBefore=tile_info['hpBefore'],
+                               hpAfter=tile_info['hpAfter'], maxHp=tile_info['maxHp'])
+        context['arrival'] = g['pos']
+        value = self._settle_move(context)
+        self.change(value['cell_label'], value['gain'], s['pending']['hand']['name'], 'settled')
+        yield dict(type='score', title='A × B', value=value, delta=value['gain'], pos=g['pos'])
+        context['stage'] = 'finish'
+        if s['score'] < s['target']:
+            yield from self.enemy_steps(after=context)
+        else:
+            yield from self._complete_move(context)
+        return self._move_result(context)
+
+    def _complete_move(self, context):
+        s = self.state
+        g = next(g for g in s['groups'] if g['id'] == context['group_id'])
+        old_gain = context['value']['gain']
+        value = self._settle_move(context)
+        if value['gain'] != old_gain:
+            delta = value['gain'] - old_gain
+            self.change('전투 정산', delta, 'A × B', 'settled')
+            yield dict(type='score', title='전투 정산', value=value, delta=delta, pos=g['pos'])
+        heal = 0
+        if False:  # 규칙 v4: 숫자 족보는 B에만 영향을 준다(회복 없음).
+            amount = s['turn_buff'] * self.rules['scoringV3']['healPerBuff']
+            for i in g['ids']:
+                piece = s['pieces'][i]
+                before = piece['hp']
+                piece['hp'] = min(self.stats(piece)['maxHp'], piece['hp'] + amount)
+                heal += piece['hp'] - before
+            s['events'].append(dict(type='heal', group_id=g['id'], amount=heal, per_piece=amount))
+            self.change('숫자 족보 회복', heal, 'HP', 'hp')
+            yield dict(type='heal', pos=g['pos'], amount=heal)
+        if g['pos'] == 'END' and g['ids']:
             if s['score'] >= s['target']:
                 for i in g['ids']:
                     s['pieces'][i]['settled'] = True
             else:
                 g.update(pos=None, route='outer', history=[])
-        detail.update(arrival=arrival, group=group_name, value=value, steps=len(path),
-                      stationary_fight=not path and any(not e['boss_first'] for e in s['events']))
-        if s['score'] < s['target']:
-            yield from self.enemy_steps()
-            decision = self.master_phase()
-            if decision and decision['kind'] == 'apply':
-                ch = decision['change']
-                yield dict(type='tile', title='게임마스터', detail=f"{ch['pos']} → {ch['name']}", pos=ch['pos'], delta=0)
+        detail = s['roll_detail']
+        detail.update(arrival=context['arrival'], group=context['group_name'], value=value,
+                      steps=context['moved_steps'], heal=heal, had_combat=context['had_combat'],
+                      stationary_fight=not context['path'] and context['had_combat'])
         alerts = self.data['presentation'].get('alerts')
         if (alerts and not s.get('low_score_warned') and s['target'] > 0 and 0 < s['tosses'] <= alerts['lateTosses']
                 and s['score'] <= s['target'] * alerts['lowScoreRatio'] and self.living()):
@@ -1382,8 +1883,8 @@ class Game:
             yield dict(type='alert', title='목표 점수 부족',
                        detail=f"{s['score']:,} / {s['target']:,}점 · 남은 투척 {s['tosses']}회")
         self.finish_turn(run_enemies=False)
-        return dict(path=path, arrival=arrival, before=before, after=self.weight(g),
-                    score_gain=s['score'] - before_score, group=group_name, value=value)
+        detail['result'] = self._move_result(context)
+        return detail['result']
 
     def commit(self, projection):
         if not projection or self.state['phase'] != 'MOVE' or projection['revision'] != self.state['revision']: return False
@@ -1391,13 +1892,20 @@ class Game:
 
     def finish_turn(self, run_enemies=True):
         s = self.state
-        if s['phase'] == 'REWARD':
+        if s['phase'] == 'REWARD' or s.get('combat'):
             return
         if run_enemies and s['score'] < s['target']:
-            self.enemy_phase(); self.master_phase()
+            self.finish_steps(self.enemy_steps(after=dict(kind='finish')))
+            return
         if s.get('used'):
             s['draw'] = self.shuffle(s['draw'] + s['used'])
-        s.update(selected=[], pending=None, rolled=[], roll_faces=[], locked=[], rethrows_left=0, rethrows_used=0, used=[])
+        s.update(selected=[], pending=None, rolled=[], roll_faces=[], locked=[], rethrows_left=0, rethrows_used=0, used=[],
+                 turn_buff=0, turn_jackpot=None, turn_luck=0.0, turn_power=0, turn_guard=0)
+        self.regen_pieces()
+        for key in ('gm_ban', 'gm_seal', 'gm_luck'):
+            effect = s.get(key)
+            if effect and effect.get('until', 0) <= s['turn']:
+                s[key] = None
         if s['score'] >= s['target']:
             scoring = self.rules['scoring']
             base_score = s['score']
@@ -1472,11 +1980,68 @@ class Game:
     def roll_shop(self, opening=False):
         pools = self.data['shopPool']; third = 'pieceTrait' if self.random() < .5 else 'charm'
         kinds = [('stick', pools['sticks']), ('deckTrait', pools['deckTraits']), (third, pools['pieceTraits' if third == 'pieceTrait' else 'charms'])]
-        self.state['shop'] = [dict(kind=kind, ref=pool[int(self.random() * len(pool))], sold=False) for kind, pool in kinds]
+        kinds.append(('item', pools.get('items', [])))
+        self.state['shop'] = [dict(kind=kind, ref=pool[int(self.random() * len(pool))], sold=False) for kind, pool in kinds if pool]
         if opening and self.state['round'] == 0 and self.data['economy'].get('firstShopJoker') and 'joker' in pools['sticks']:
             self.state['shop'][0]['ref'] = 'joker'
 
-    def product(self, offer): return {'stick': self.sticks, 'deckTrait': self.traits, 'pieceTrait': self.piece_traits, 'charm': {x['id']: x for x in self.data['charms']}}[offer['kind']][offer['ref']]
+    def product(self, offer): return {'stick': self.sticks, 'deckTrait': self.traits, 'pieceTrait': self.piece_traits, 'charm': {x['id']: x for x in self.data['charms']}, 'item': self.items}[offer['kind']][offer['ref']]
+
+    @property
+    def items(self):
+        return {x['id']: x for x in self.data.get('items', [])}
+
+    def regen_pieces(self):
+        """규칙 v4 §2: 턴이 지날 때마다 다친 말이 조금씩 회복한다."""
+        v4 = self.rules['scoringV4']
+        healed = 0
+        for g in self.living():
+            for i in g['ids']:
+                piece = self.state['pieces'][i]
+                full = self.stats(piece)['maxHp']
+                if 0 < piece['hp'] < full:
+                    amount = max(v4['regenMin'], math.ceil(full * v4['regenRatio']))
+                    before = piece['hp']
+                    piece['hp'] = min(full, piece['hp'] + amount)
+                    healed += piece['hp'] - before
+        return healed
+
+    def use_item(self, index):
+        """규칙 v4 §3: 소지품의 물약·부적을 쓴다. 쓸 수 없으면 None."""
+        s = self.state
+        inventory = s.get('inventory', [])
+        if not 0 <= index < len(inventory) or s['phase'] not in ('DRAW', 'SELECT', 'RETHROW', 'MOVE', 'COMBAT'):
+            return None
+        item = self.items[inventory[index]]
+        group = None
+        if s.get('combat'):
+            group = next(g for g in s['groups'] if g['id'] == s['combat']['group_id'])
+        elif s.get('groups'):
+            group = self.active()
+        if item.get('heal'):
+            if not group:
+                return None
+            pieces = [s['pieces'][i] for i in group['ids']]
+            if all(p['hp'] >= self.stats(p)['maxHp'] for p in pieces):
+                return None
+            for p in pieces:
+                full = self.stats(p)['maxHp']
+                p['hp'] = min(full, p['hp'] + math.ceil(full * item['heal']))
+        if item.get('luck'):
+            s['turn_luck'] = s.get('turn_luck', 0.0) + item['luck']
+        if item.get('power'):
+            s['turn_power'] = s.get('turn_power', 0) + item['power']
+            if s.get('combat'):
+                s['combat']['buff'] += item['power']
+        if item.get('guard'):
+            if s.get('combat'):
+                s['combat']['player_block'] += item['guard']
+            else:
+                s['turn_guard'] = s.get('turn_guard', 0) + item['guard']
+        inventory.pop(index)
+        self.log('소지품 사용 ' + item['name'])
+        self.touch()
+        return item
 
     def buy(self, index, target=0):
         s = self.state
@@ -1490,6 +2055,10 @@ class Game:
         elif kind == 'deckTrait':
             if len(s['deck_traits']) >= self.rules['deckTraitSlots'] or any(t['id'] == key for t in s['deck_traits']): return False
             s['deck_traits'].append(dict(id=key, level=1))
+        elif kind == 'item':
+            inventory = s.setdefault('inventory', [])
+            if len(inventory) >= self.rules['scoringV4']['inventorySlots']: return False
+            inventory.append(key)
         elif kind == 'pieceTrait':
             traits = s['templates'][target]['traits']
             if len(traits) >= self.rules['pieceTraitSlots'] or key in traits: return False
@@ -1638,7 +2207,7 @@ class Game:
                 for key in ('do', 'gae', 'geol', 'yut', 'mo')}
 
     def conditional_outcomes(self):
-        """Exact yut-hand probabilities with number-combo bonus and locked sticks."""
+        """Exact yut-hand probabilities with locked sticks; v3 number combos do not affect odds."""
         s = self.state
         capacity = self.rules['sticksPerToss']
         pending = s.get('pending')

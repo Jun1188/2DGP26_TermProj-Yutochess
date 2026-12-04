@@ -51,7 +51,13 @@ class FrameViewModel:
             s['revision'], s['round'], s['phase'], s['turn'], s['score'], s.get('target', 0),
             tuple(s['selected']), tuple(s.get('rolled', ())), tuple(s.get('roll_faces', ())),
             tuple(s.get('locked', ())), s.get('rethrows_left', 0), s.get('rethrows_used', 0),
-            s.get('last_roll'), s.get('active', 0), len(s['hand']), pending_hid,
+            s.get('last_roll'), s.get('active', 0), tuple(s['hand']), pending_hid,
+            s.get('round_mult', 1.0), s.get('turn_buff', 0), s.get('turn_jackpot'),
+            bool(s.get('combat')), (s.get('combat') or {}).get('turn', -1),
+            (s.get('combat') or {}).get('enemy_block', 0), (s.get('combat') or {}).get('player_block', 0),
+            (s.get('combat') or {}).get('buff', 0),
+            tuple((b['id'], b['hp']) for b in s.get('guards', [])),
+            tuple((p['id'], p['hp']) for p in s.get('pieces', [])),
         )
 
     def ui_spec(self, game):
