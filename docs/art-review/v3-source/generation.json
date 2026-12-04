@@ -1,0 +1,393 @@
+﻿[
+  {
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset battle-panel.png ONLY. Single square native 64x64 panel. Entire interior native x8..55 y8..55 is flat #014346. Border uses ONLY #014346 and #447058, no dark outline. Restrained angular interlaced knot corners entirely inside 8 pixel nine-slice corner zones. Continuous straight 2-tone edges. Opaque full square front-on panel. No objects, no scene.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "w": 64,
+    "h": 64,
+    "n": 1,
+    "name": "battle-panel",
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-f6eeee76-3dbf-48c4-bbb5-ea805d133656.png"
+  },
+  {
+    "name": "battle-stage",
+    "w": 120,
+    "h": 56,
+    "n": 1,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset battle-stage.png only. One low-contrast front-facing battle floor platform only, wide horizontal squat oval woven teal mat on transparent background, simple #215950 upper-left bevel and #014346 lower-right edge, center flat #02464A. Sparse single corner knot at left and right edge. No characters, shadows, scenery or black outline.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-32855a09-0ed9-4abe-8919-23e120813926.png"
+  },
+  {
+    "name": "enemy-scout-big",
+    "w": 48,
+    "h": 48,
+    "n": 4,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Redraw the reference scout at double native detail, NOT an upscaled copy. Same short teal horned dokkaebi, gold horns, cream fangs, orange waist sash. Full body upright, hands at sides, front-facing looking slightly left, anchored feet. Add clear face planes and folded cloth at true 48px resolution. Output ONLY ONE horizontal sprite sheet 4 equal square cells in ONE ROW, canvas aspect 4:1, no gutters between cells. Native cell 48x48. Exactly 4 subtle idle frames (rest, inhale, rest variant, exhale), same scale and baseline in every cell. Silhouette within x3..44 y3..44 of each cell. Transparent background, no ground shadow. Character silhouette has exactly one native pixel #0E101A outline. Keep head and feet in identical position; breathing moves torso/cloth just one native pixel, not the entire body. Image 1 style reference; image 2 character identity reference.",
+    "refs": [
+      "run-test/assets/yut-card-back.png",
+      "docs/detailed-design/assets/pixel-v2/enemy-scout.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-1d7813f2-a545-4c69-8a18-e4beb3aa5289.png"
+  },
+  {
+    "name": "enemy-elite-big",
+    "w": 48,
+    "h": 48,
+    "n": 4,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Redraw the reference elite at double native detail, NOT an upscaled copy. Same orange tiger warrior, cream muzzle and ears, dark tiger stripes, teal tunic, stocky limbs. Full body upright front-facing looking slightly left, anchored feet. Output ONLY ONE horizontal sprite sheet 4 equal square cells in ONE ROW, canvas aspect 4:1, no gutters between cells. Native cell 48x48. Exactly 4 subtle idle frames (rest, inhale, rest variant, exhale), same scale and baseline in every cell. Silhouette within x3..44 y3..44 of each cell. Transparent background, no ground shadow. Character silhouette has exactly one native pixel #0E101A outline. Keep head and feet in identical position; breathing moves torso/cloth just one native pixel, not the entire body. Image 1 style reference; image 2 character identity reference.",
+    "refs": [
+      "run-test/assets/yut-card-back.png",
+      "docs/detailed-design/assets/pixel-v2/enemy-elite.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-411606d6-f0b6-4e54-bd9d-a2b682a2d1fd.png"
+  },
+  {
+    "name": "enemy-boss-big",
+    "w": 48,
+    "h": 48,
+    "n": 4,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Redraw reference boss at double native detail, NOT an upscaled copy. Same Korean grim reaper in broad black gat hat, dark navy robe, mint face band and pale eyes. Full body upright front-facing looking slightly left. Clearly readable hat silhouette and robe folds. Anchored feet. Output ONLY ONE horizontal sprite sheet 4 equal square cells in ONE ROW, canvas aspect 4:1, no gutters between cells. Native cell 48x48. Exactly 4 subtle idle frames (rest, inhale, rest variant, exhale), same scale and baseline in every cell. Silhouette within x3..44 y3..44 of each cell. Transparent background, no ground shadow. Character silhouette has exactly one native pixel #0E101A outline. Keep head and feet in identical position; breathing moves torso/cloth just one native pixel, not the entire body. Image 1 style reference; image 2 character identity reference.",
+    "refs": [
+      "run-test/assets/yut-card-back.png",
+      "docs/detailed-design/assets/pixel-v2/enemy-boss.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-7f207560-afc8-4b96-a652-7660c45dde8a.png"
+  },
+  {
+    "name": "enemy-gatekeeper-big",
+    "w": 48,
+    "h": 48,
+    "n": 4,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Redraw reference gatekeeper at double native detail, NOT an upscaled copy. Same dark teal armored sentinel, restrained gold segmented helmet, orange horizontal visor, mint eyes and dark teal lower robe. Full body upright front-facing looking slightly left. Anchored feet. Output ONLY ONE horizontal sprite sheet 4 equal square cells in ONE ROW, canvas aspect 4:1, no gutters between cells. Native cell 48x48. Exactly 4 subtle idle frames (rest, inhale, rest variant, exhale), same scale and baseline in every cell. Silhouette within x3..44 y3..44 of each cell. Transparent background, no ground shadow. Character silhouette has exactly one native pixel #0E101A outline. Keep head and feet in identical position; breathing moves torso/cloth just one native pixel, not the entire body. Image 1 style reference; image 2 character identity reference.",
+    "refs": [
+      "run-test/assets/yut-card-back.png",
+      "docs/detailed-design/assets/pixel-v2/enemy-gatekeeper.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-0b005e03-9289-44e4-9504-a9faecf2eb0c.png"
+  },
+  {
+    "name": "piece-a-big",
+    "w": 32,
+    "h": 32,
+    "n": 4,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset piece-a-big.png only. Redraw the reference tiny round yut game token at native 32x32 with genuinely new pixel detail, NOT nearest enlargement. Preserve flat squat oval disk token identity, round bevel, central Korean angular knot cutout and muted gold #CFA24C #FDC749 color identity. Not a horse, not a person, no pedestal. Transparent background, single native pixel #0E101A silhouette outline. One row of exactly 4 equal square cells, canvas 4:1, subtle idle bevel-light movement only. Same centered silhouette and bottom at y28 in every cell. Each token occupies x3..28 y8..28. First image style reference, second image identity reference.",
+    "refs": [
+      "run-test/assets/yut-card-back.png",
+      "docs/detailed-design/assets/pixel-v2/piece-a.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-cb7780d8-f22b-4275-929e-7b5405011d82.png"
+  },
+  {
+    "name": "piece-b-big",
+    "w": 32,
+    "h": 32,
+    "n": 4,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset piece-b-big.png only. Redraw the reference tiny round yut game token at native 32x32 with genuinely new pixel detail, NOT nearest enlargement. Preserve flat squat oval disk token identity, round bevel, central Korean angular knot cutout and mint #82BB9D #ABE2B9 color identity. Not a horse, not a person, no pedestal. Transparent background, single native pixel #0E101A silhouette outline. One row of exactly 4 equal square cells, canvas 4:1, subtle idle bevel-light movement only. Same centered silhouette and bottom at y28 in every cell. Each token occupies x3..28 y8..28. First image style reference, second image identity reference.",
+    "refs": [
+      "run-test/assets/yut-card-back.png",
+      "docs/detailed-design/assets/pixel-v2/piece-b.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-5431b6f8-e692-43c5-a782-6b1176bd4780.png"
+  },
+  {
+    "name": "piece-c-big",
+    "w": 32,
+    "h": 32,
+    "n": 4,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset piece-c-big.png only. Redraw the reference tiny round yut game token at native 32x32 with genuinely new pixel detail, NOT nearest enlargement. Preserve flat squat oval disk token identity, round bevel, central Korean angular knot cutout and teal #215950 #447058 with mint highlight color identity. Not a horse, not a person, no pedestal. Transparent background, single native pixel #0E101A silhouette outline. One row of exactly 4 equal square cells, canvas 4:1, subtle idle bevel-light movement only. Same centered silhouette and bottom at y28 in every cell. Each token occupies x3..28 y8..28. First image style reference, second image identity reference.",
+    "refs": [
+      "run-test/assets/yut-card-back.png",
+      "docs/detailed-design/assets/pixel-v2/piece-c.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-df776090-2f11-4a28-b327-0fd2a4e8eec3.png"
+  },
+  {
+    "name": "piece-d-big",
+    "w": 32,
+    "h": 32,
+    "n": 4,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset piece-d-big.png only. Redraw the reference tiny round yut game token at native 32x32 with genuinely new pixel detail, NOT nearest enlargement. Preserve flat squat oval disk token identity, round bevel, central Korean angular knot cutout and orange #E85C34 #962828 color identity. Not a horse, not a person, no pedestal. Transparent background, single native pixel #0E101A silhouette outline. One row of exactly 4 equal square cells, canvas 4:1, subtle idle bevel-light movement only. Same centered silhouette and bottom at y28 in every cell. Each token occupies x3..28 y8..28. First image style reference, second image identity reference.",
+    "refs": [
+      "run-test/assets/yut-card-back.png",
+      "docs/detailed-design/assets/pixel-v2/piece-d.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-2269fe1f-cd0f-4031-bdfe-21f2c6244a9f.png"
+  },
+  {
+    "name": "intent-attack",
+    "w": 16,
+    "h": 16,
+    "n": 1,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. A single diagonal orange wooden yut club with pale short impact wedge. Enemy normal attack intent. Bold very readable silhouette. ONE isolated icon only centered in a square canvas, native 16x16, leave one native pixel transparent margin on every edge. Exactly 1 native pixel #0E101A outline. No panel, border, other icons or background. Transparent background.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-284a3296-3fe9-4a4d-89d5-bb5e01ae7aec.png"
+  },
+  {
+    "name": "intent-defend",
+    "w": 16,
+    "h": 16,
+    "n": 1,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. A single broad teal shield with mint upper-left face and dark teal lower-right face, restrained central knot notch. Enemy defense intent. ONE isolated icon only centered in a square canvas, native 16x16, leave one native pixel transparent margin on every edge. Exactly 1 native pixel #0E101A outline. No panel, border, other icons or background. Transparent background.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-82cb60da-742a-49c7-9242-542e17bd5308.png"
+  },
+  {
+    "name": "intent-heavy",
+    "w": 16,
+    "h": 16,
+    "n": 1,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Two crossed thick orange wooden yut clubs, compact red impact wedge behind crossing. Enemy heavy attack intent clearly wider than single club. ONE isolated icon only centered in a square canvas, native 16x16, leave one native pixel transparent margin on every edge. Exactly 1 native pixel #0E101A outline. No panel, border, other icons or background. Transparent background.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-57bf2f6a-9ba5-4fb2-af9c-45446a2d564b.png"
+  },
+  {
+    "name": "icon-heart",
+    "w": 12,
+    "h": 12,
+    "n": 1,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. One simple cream and orange heart, dark red shadow at lower-right. HP status. ONE isolated icon only centered in a square canvas, native 12x12, leave one native pixel transparent margin on every edge. Exactly 1 native pixel #0E101A outline. No panel, border, other icons or background. Transparent background.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-c1b77b63-33c1-4cc2-ad14-f3439cd8142c.png"
+  },
+  {
+    "name": "icon-sword",
+    "w": 12,
+    "h": 12,
+    "n": 1,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. One short diagonal cream sword blade with orange wooden handle, small muted gold guard. Attack status. ONE isolated icon only centered in a square canvas, native 12x12, leave one native pixel transparent margin on every edge. Exactly 1 native pixel #0E101A outline. No panel, border, other icons or background. Transparent background.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-2ed29400-df50-4501-9ffa-24509cb2dc87.png"
+  },
+  {
+    "name": "icon-shield",
+    "w": 12,
+    "h": 12,
+    "n": 1,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. One compact teal shield with pale mint upper-left face. Defense status. ONE isolated icon only centered in a square canvas, native 12x12, leave one native pixel transparent margin on every edge. Exactly 1 native pixel #0E101A outline. No panel, border, other icons or background. Transparent background.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-f347eeda-b8dc-4ec0-a169-9593dc3c4b3c.png"
+  },
+  {
+    "name": "icon-buff",
+    "w": 12,
+    "h": 12,
+    "n": 1,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. One upward pointed mint arrow rising from a compact teal Korean diamond knot. Temporary attack buff. ONE isolated icon only centered in a square canvas, native 12x12, leave one native pixel transparent margin on every edge. Exactly 1 native pixel #0E101A outline. No panel, border, other icons or background. Transparent background.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-a8e3a1bb-1bbf-452a-aebb-6ef626c42adf.png"
+  },
+  {
+    "name": "bar-hp",
+    "w": 48,
+    "h": 6,
+    "n": 1,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset bar-hp.png only. One EMPTY horizontal health-bar track. Native 48x6. Full rectangular outer dark teal #215950 track with inner flat #181E2E recess x2..45 y2..3. Two-pixel square endcaps for nine slice. No black outline, no text, no fill, no symbols. Canvas tightly filled 8:1 aspect.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent": false,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-b84eb728-9180-4652-ba6b-e3469ebb548a.png"
+  },
+  {
+    "name": "bar-hp-fill",
+    "w": 48,
+    "h": 6,
+    "n": 1,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset bar-hp-fill.png only. One full horizontal health-bar fill strip. Native 48x6. Only two tones #82BB9D and #447058. Upper two rows highlight mint, lower four rows flat green. Square two pixel endcaps for nine slice. No frame, no symbols, no black outline. Canvas tightly filled 8:1 aspect.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent": false,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-7130b99e-fc91-4736-aa19-61d85ce77b6f.png"
+  },
+  {
+    "name": "btn-attack",
+    "w": 48,
+    "h": 16,
+    "n": 1,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset btn-attack.png only. One empty horizontal attack action button, native 48x16, aspect3:1, four-pixel stepped rounded corner nine-slice zones. ONLY two flat tones #962828 and #E85C34. Left/top bevel light, lower/right dark. Entire center x4..43 y4..11 FLAT SOLID. No black outline, NO icon, NO sword, NO shield, no letters, no knots. Cropped to button, no extra margins.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-5b368506-8cec-4ebc-835c-0337cb3a7e3c.png"
+  },
+  {
+    "name": "btn-attack-hot",
+    "w": 48,
+    "h": 16,
+    "n": 1,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset btn-attack-hot.png only. One empty horizontal attack action button, native 48x16, aspect3:1, four-pixel stepped rounded corner nine-slice zones. ONLY two flat tones #E85C34 and #FDC749. Left/top bevel light, lower/right dark. Entire center x4..43 y4..11 FLAT SOLID. No black outline, NO icon, NO sword, NO shield, no letters, no knots. Cropped to button, no extra margins.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-5385a046-f1f2-4b71-8c79-72b939b33a8c.png"
+  },
+  {
+    "name": "btn-attack-disabled",
+    "w": 48,
+    "h": 16,
+    "n": 1,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset btn-attack-disabled.png only. One empty horizontal attack action button, native 48x16, aspect3:1, four-pixel stepped rounded corner nine-slice zones. ONLY two flat tones #22304A and #787F96. Left/top bevel light, lower/right dark. Entire center x4..43 y4..11 FLAT SOLID. No black outline, NO icon, NO sword, NO shield, no letters, no knots. Cropped to button, no extra margins.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-72711867-d2af-4f0e-8de0-4e669acce92d.png"
+  },
+  {
+    "name": "btn-defend",
+    "w": 48,
+    "h": 16,
+    "n": 1,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset btn-defend.png only. One empty horizontal defend action button, native 48x16, aspect3:1, four-pixel stepped rounded corner nine-slice zones. ONLY two flat tones #014346 and #447058. Left/top bevel light, lower/right dark. Entire center x4..43 y4..11 FLAT SOLID. No black outline, NO icon, NO sword, NO shield, no letters, no knots. Cropped to button, no extra margins.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-c88e737e-6f65-41a2-b6eb-23235bb7e02d.png"
+  },
+  {
+    "name": "btn-defend-hot",
+    "w": 48,
+    "h": 16,
+    "n": 1,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset btn-defend-hot.png only. One empty horizontal defend action button, native 48x16, aspect3:1, four-pixel stepped rounded corner nine-slice zones. ONLY two flat tones #215950 and #ABE2B9. Left/top bevel light, lower/right dark. Entire center x4..43 y4..11 FLAT SOLID. No black outline, NO icon, NO sword, NO shield, no letters, no knots. Cropped to button, no extra margins.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-e67de248-2155-4f35-872e-44fec321be0f.png"
+  },
+  {
+    "name": "btn-defend-disabled",
+    "w": 48,
+    "h": 16,
+    "n": 1,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset btn-defend-disabled.png only. One empty horizontal defend action button, native 48x16, aspect3:1, four-pixel stepped rounded corner nine-slice zones. ONLY two flat tones #22304A and #787F96. Left/top bevel light, lower/right dark. Entire center x4..43 y4..11 FLAT SOLID. No black outline, NO icon, NO sword, NO shield, no letters, no knots. Cropped to button, no extra margins.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-b859e980-9353-426e-8865-6a0c32cb158b.png"
+  },
+  {
+    "name": "fx-slash",
+    "w": 32,
+    "h": 32,
+    "n": 6,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset fx-slash.png only. A short orange wooden-yut strike slash: anticipation small orange wedge, curved cream slash growing, impact broad orange crescent with cream core, recoil smaller crescent, two small fragments, final cell COMPLETELY EMPTY transparent. Controlled flat solid shapes, no black outline. Exactly 6 equal-sized cells in a SINGLE horizontal sprite row, never multiple rows. Frame native 32x32, canvas aspect 192:32. Consistent cell borders, center anchor and visual baseline. Contents never touch any cell boundary: leave 2 native pixel transparent margins. One-shot animation, not a loop; last cell must be fully blank. Transparent background. Frame labels forbidden.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-26155b7e-2a47-432a-9606-0e0765a734b2.png"
+  },
+  {
+    "name": "fx-guard",
+    "w": 32,
+    "h": 32,
+    "n": 6,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset fx-guard.png only. A teal and mint shield-knot appears: small diamond, expanding half shield, broad shield silhouette catching one orange strike, compressed shield, small fading diamond, final cell COMPLETELY EMPTY transparent. Flat solid shapes, no black outline. Exactly 6 equal-sized cells in a SINGLE horizontal sprite row, never multiple rows. Frame native 32x32, canvas aspect 192:32. Consistent cell borders, center anchor and visual baseline. Contents never touch any cell boundary: leave 2 native pixel transparent margins. One-shot animation, not a loop; last cell must be fully blank. Transparent background. Frame labels forbidden.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-f1483ed6-2e1b-4485-89b1-698aaa1bc254.png"
+  },
+  {
+    "name": "fx-heal",
+    "w": 32,
+    "h": 32,
+    "n": 6,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset fx-heal.png only. A mint restorative knot unfolding around a simple heart silhouette: tiny knot, small heart, broad heart with two mint leaves, heart rising slightly, small leaf, final cell COMPLETELY EMPTY transparent. No medical text or cross, no glow. Flat solid shapes, no black outline. Exactly 6 equal-sized cells in a SINGLE horizontal sprite row, never multiple rows. Frame native 32x32, canvas aspect 192:32. Consistent cell borders, center anchor and visual baseline. Contents never touch any cell boundary: leave 2 native pixel transparent margins. One-shot animation, not a loop; last cell must be fully blank. Transparent background. Frame labels forbidden.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-2f5d84b3-3052-4814-a7ce-da1368adb301.png"
+  },
+  {
+    "name": "fx-buff",
+    "w": 32,
+    "h": 32,
+    "n": 6,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset fx-buff.png only. A mint upward attack-energy arrow rising through a teal angular knot: tiny knot, knot opens, thick single upward arrow emerges, arrow raises two native pixels, small arrow-tip fragment, final cell COMPLETELY EMPTY transparent. No numbers, letters, magical circles or glow. Flat solid shapes, no black outline. Exactly 6 equal-sized cells in a SINGLE horizontal sprite row, never multiple rows. Frame native 32x32, canvas aspect 192:32. Consistent cell borders, center anchor and visual baseline. Contents never touch any cell boundary: leave 2 native pixel transparent margins. One-shot animation, not a loop; last cell must be fully blank. Transparent background. Frame labels forbidden.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-ac955f18-12cc-4647-9d02-0c3f18cb6bbc.png"
+  },
+  {
+    "name": "fx-jackpot",
+    "w": 64,
+    "h": 32,
+    "n": 8,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset fx-jackpot.png only. A restrained celebratory YUT JACKPOT with exactly four short orange wooden yut sticks folding around a teal Korean diamond knot. Eight frames: small knot; knot opens; two sticks emerge; four sticks form diamond; four sticks settle around knot; small knot with tucked sticks; tiny knot; final cell COMPLETELY EMPTY transparent. No coins, treasure, casino, rays, gold fireworks, sparkle shower, lettering or numbers. Only teal, mint, orange and small muted-gold tips. Flat solid shapes, no black outline. Exactly 8 equal-sized cells in a SINGLE horizontal sprite row, never multiple rows. Frame native 64x32, canvas aspect 512:32. Consistent cell borders, center anchor and visual baseline. Contents never touch any cell boundary: leave 2 native pixel transparent margins. One-shot animation, not a loop; last cell must be fully blank. Transparent background. Frame labels forbidden.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-99537b92-573a-4684-b335-3b739362655e.png"
+  },
+  {
+    "name": "fx-mult-up",
+    "w": 32,
+    "h": 32,
+    "n": 6,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset fx-mult-up.png only. A restrained teal multiplier-gain motif: small teal diamond knot, unfurling mint knot loops, fully tied angular knot with two short upward mint ribbons, knot settles, tiny knot, final cell COMPLETELY EMPTY transparent. Do NOT draw multiplication sign, text, numbers, money or stars. Flat solid shapes, no black outline. Exactly 6 equal-sized cells in a SINGLE horizontal sprite row, never multiple rows. Frame native 32x32, canvas aspect 192:32. Consistent cell borders, center anchor and visual baseline. Contents never touch any cell boundary: leave 2 native pixel transparent margins. One-shot animation, not a loop; last cell must be fully blank. Transparent background. Frame labels forbidden.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-ca817b7f-2321-4eb3-a7ef-b89e65a74b1a.png"
+  },
+  {
+    "name": "shop-recruit",
+    "w": 16,
+    "h": 16,
+    "n": 1,
+    "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. One squat round mint yut game token with angular central knot and tiny mint plus-shaped enrollment badge at upper right. Match round reference game tokens. No lettering. ONE isolated icon only centered in a square canvas, native 16x16, leave one native pixel transparent margin on every edge. Exactly 1 native pixel #0E101A outline. No panel, border, other icons or background. Transparent background.",
+    "refs": [
+      "run-test/assets/yut-card-back.png"
+    ],
+    "transparent": true,
+    "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-9fe309c9-8a4c-4394-bfad-e902d681f071.png"
+  }
+]
