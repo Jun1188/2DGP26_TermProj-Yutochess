@@ -31,11 +31,18 @@ class Rect:
 
 SCREEN = Rect(0, 0, WIDTH, HEIGHT)
 PLAY = {
-    'board': Rect(16, 196, 744, 688), 'hand': Rect(16, 16, 744, 168),
+    # 손패는 예전 화면처럼 하단 전체 폭 트레이를 쓴다. 행동 버튼도 그 안 아래 줄에 둔다.
+    'board': Rect(16, 284, 744, 600), 'hand': Rect(24, 16, 1232, 256),
     'head': Rect(776, 812, 488, 72), 'score': Rect(776, 740, 488, 60),
     'boxes': Rect(776, 548, 488, 180), 'chips': Rect(776, 508, 488, 32),
-    'tray': Rect(776, 340, 488, 156), 'resources': Rect(776, 260, 488, 68),
-    'action': Rect(776, 16, 488, 232),
+    'tray': Rect(776, 340, 488, 156), 'resources': Rect(776, 284, 488, 44),
+    'action': Rect(168, 20, 1064, 40),
+}
+BATTLE = {
+    'stage': Rect(208, 644, 360, 168),
+    'player_hp': Rect(64, 568, 240, 18), 'enemy_hp': Rect(520, 568, 192, 18),
+    'preview': Rect(40, 420, 696, 52),
+    'attack': Rect(40, 354, 336, 56), 'defend': Rect(400, 354, 336, 56),
 }
 SIDEBAR = Rect(16, 16, 272, 868)
 CARDS = tuple(Rect(304 + i * 332, 96, 296, 620) for i in range(3))
@@ -43,17 +50,32 @@ CARD_AREA = Rect(304, 96, 960, 740)
 MENU_ACTION = Rect(304, 16, 960, 64)
 RESULT = Rect(304, 160, 672, 600)
 RESULT_ACTION = Rect(304, 80, 672, 64)
-NOTICE = Rect(16, 196, 744, 48)
+# 알림은 손패 트레이 윗줄에 띄운다. 선택 카드의 아래 꼬리표(최대 y 229)와 겹치지 않는다.
+NOTICE = Rect(168, 232, 1064, 38)
+
+
+# 하단 트레이 복원으로 보드 높이가 600이 되어 칸 간격을 112에서 100으로 줄인다.
+BOARD_STEP = 100
 
 
 def board_geometry(board):
-    """112px 간격의 6×6 격자. 관문 꼬리도 오른쪽 아래 안에 둔다."""
-    ox, oy, step = 108, 840, 112
+    """보드 영역 가운데에 놓는 6×6 격자. 관문 꼬리도 오른쪽 아래 안에 둔다."""
+    area = PLAY['board']
+    step = BOARD_STEP
+    ox = round(area.cx - 2.5 * step)
+    oy = round(area.cy + 2.5 * step)
     points = {n['id']: (round(ox + n['x'] * step), round(oy - n['y'] * step))
               for n in board['nodes']}
     # 출발과 별개인 관문·완주는 이동 판정은 유지하고 표시 위치만 분리한다.
-    points.update(G=(612, 336), END=(556, 336))
+    points.update(G=(round(ox + 4.5 * step), round(oy - 4.5 * step)),
+                  END=(round(ox + 4 * step), round(oy - 4.5 * step)))
     return points, (ox, oy, 0, 0, step, step)
+
+
+def hand_page(count, requested):
+    pages = max(1, (count + 6) // 7)
+    page = requested % pages
+    return min(page * 7, max(0, count - 7)), page, pages
 
 
 def score_text(value, multiplier=False):
@@ -83,15 +105,16 @@ def score_text(value, multiplier=False):
     return '-999만' if value < 0 else sign + ('999만' if multiplier else '9999만')
 
 
-def morph_frame(elapsed, duration, tier, reduced=False):
+def morph_frame(elapsed, duration, tier, reduced=False, frames=(6, 8, 6), fps=(16, 10, 16)):
+    """점화·연소·잦아듦 프레임. 기본값은 v5(6·8·6프레임), v5x는 8·12·8프레임 12fps."""
     if reduced or elapsed < 0 or elapsed >= duration:
         return 'box', 0
-    ignite, settle = 6 / 16, 6 / 16
-    # burn은 7번까지 재생한 경계에서만 settle로 넘어간다.
-    loops = max(1, round(max(0, duration - ignite - settle) / .8))
-    burn_end = ignite + loops * .8
+    ignite, burn, settle = frames[0] / fps[0], frames[1] / fps[1], frames[2] / fps[2]
+    # burn은 한 바퀴를 마친 경계에서만 settle로 넘어간다.
+    loops = max(1, round(max(0, duration - ignite - settle) / burn))
+    burn_end = ignite + loops * burn
     if elapsed < ignite:
-        return f'ignite-t{tier}', min(5, int(elapsed * 16))
+        return f'ignite-t{tier}', min(frames[0] - 1, int(elapsed * fps[0]))
     if elapsed < burn_end:
-        return f'burn-t{tier}', int((elapsed - ignite) * 10) % 8
-    return f'settle-t{tier}', min(5, int((elapsed - burn_end) * 16))
+        return f'burn-t{tier}', int((elapsed - ignite) * fps[1]) % frames[1]
+    return f'settle-t{tier}', min(frames[2] - 1, int((elapsed - burn_end) * fps[2]))

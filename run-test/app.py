@@ -7,9 +7,13 @@ import time
 import json
 from engine import Game, ROOT, SHARED
 from view_model import FrameViewModel, LAYER_NAMES, snapshot_layers, visible_layers
+from sound import Sound
 
 W, H = 1280, 900
 DEAL_FLIGHT, DEAL_STAGGER = .38, .065
+# 규칙 v4 §5: 리롤한 패가 덱으로 갔다가 새 패가 같은 자리로 돌아오는 시간.
+REROLL_FLIGHT = .5
+DECK_CENTER = (93, 155)
 INK, MUTED, GOLD, RED, GREEN = (245, 233, 206), (187, 196, 212), (247, 196, 109), (251, 154, 135), (135, 224, 179)
 NAVY, PANEL, EDGE = (25, 30, 43), (35, 43, 58), (74, 89, 114)
 BLUE, CORAL, DARK_INK = (142, 198, 245), RED, (18, 21, 33)
@@ -96,6 +100,16 @@ class App:
         self.fuse_piece_target, self.fuse_piece_mat = 0, 1
         self.motion_config = self.game.data['presentation']['motion']
         self.action = self.action_fx = None
+        self.v3_fx = []
+        # 규칙 v4 조작 상태: 패 위 버튼, 리롤 비행, 레버, 소지품 창.
+        self.card_menu = None
+        self.reroll_fx = None
+        self.lever_pulled = 0.0
+        self.inventory_open = False
+        self.item_fx = None
+        self.overlay_buttons = []
+        self.sound = Sound(enabled=not self.testing)
+        self.gm_voice = None  # (대사, 시작 시각, 재생한 글자 수)
         self.throw_until = self.throw_started = 0
         self.route_defer = False
         self.layers = {name: True for name in LAYER_NAMES}
@@ -245,7 +259,8 @@ class App:
             self.buttons.append((x, y - 22, w + 6, h + 22, self.primary))
 
     def toggle_map(self):
-        self.map_overview = not self.map_overview
+        # 규칙 v4: 확대 지도 기능을 없앴다. 항상 전체 보드 화면을 쓴다.
+        self.map_overview = True
 
     def label_pos(self, pos):
         fixed = {None: '출발 대기', '0': '출발', 'J': '귀환', 'C': '중앙 C', 'G': '완주 관문', 'END': '완주', 'back': '직전 칸'}
@@ -301,6 +316,8 @@ class App:
         self.starter = starter
         self.map_overview = True
         self.deck_reveal_started = self.inspect_coin = self.battle_view = None
+        self.v3_fx.clear()
+        self._v2_score_motion = None
         self.notice_until = self.opening_cue_until = 0
         self.message = ''
         self.begin_loading()
@@ -897,6 +914,9 @@ class App:
         self.preview_revision = None
         self.route_previews = {}
         self.roll_start = 0
+        self.v3_fx.clear()
+        self._v2_score_motion = None
+        self._v2_score_value = (0, 1.0)
         self.fx_rows = []; self.metric_round = self.game.state['round']
         self.metric_before = self.metric_after = sum(self.game.weight(g) for g in self.game.living())
         self.settled_before = self.settled_after = self.game.state['score']
@@ -960,7 +980,8 @@ class App:
     def toggle_lock(self, index):
         if self.action or self.throw_until:
             return
-        self.game.toggle_lock(index)
+        if self.game.toggle_lock(index):
+            self.sfx('card-lock' if self.game.state['locked'][index] else 'card-unlock')
 
     def rethrow(self):
         if self.action or self.throw_until:
@@ -973,12 +994,79 @@ class App:
         self.roll_start = self.throw_started
         self.route_defer = False
 
+    def add_v3_fx(self, kind, pos=None, *, tier=None):
+        if self.reduced:
+            return
+        frames = 8 if kind == 'jackpot' else 6
+        self.v3_fx = [fx for fx in self.v3_fx if fx['kind'] != kind]
+        self.v3_fx.append(dict(kind=kind, start=time.monotonic(), duration=frames / 12,
+                               frames=frames, pos=pos, tier=tier))
+
+    def combat_action(self, kind):
+        g, s = self.game, self.game.state
+        if self.action or s['phase'] != 'COMBAT':
+            return
+        combat = s['combat']
+        detail = s.get('roll_detail') or {}
+        before = detail.get('value')
+        result = g.combat_action(kind)
+        if not result:
+            return
+        if result.get('type') != 'combat' or result['last_action']:
+            self.add_v3_fx('slash' if kind == 'attack' else 'guard', combat['pos'])
+            self.sfx('battle-hit' if kind == 'attack' else 'battle-guard')
+        if result.get('type') == 'combat':
+            self.sfx('battle-victory' if result['win'] else 'battle-defeat')
+        if result.get('type') != 'combat':
+            return
+        if result['win']:
+            mult_gain = result['mult_gain']
+            if mult_gain > 0:
+                self.add_v3_fx('mult-up')
+            message = f"전투 승리 · A ×{mult_gain:g}"
+        else:
+            message = '잡힘! 출발로'
+        self.announce(message)
+        if s['phase'] == 'COMBAT':
+            self.combat_ready()
+        else:
+            settled = detail.get('value')
+            if settled is not None and settled is not before:
+                # 엔진이 이미 끝낸 정산을 표시하는 이벤트만 재생한다.
+                event = dict(type='score', title=message, value=settled, pos=combat['pos'],
+                             combat_result=True)
+                self.action = (frame for frame in (event,))
+                self.advance_animation()
+
+    def combat_ready(self):
+        self._v2_hand_page = 0
+        self.key_focus = None
+        combat = self.game.state['combat']
+        if combat['buff']:
+            self.add_v3_fx('buff', combat['pos'])
+        g, s = self.game, self.game.state
+        if g.in_combat_stage('select') and sum(1 for uid in s['hand'] if not g.is_sealed(uid)) < g.rules['sticksPerToss']:
+            # 덱과 버린 패로도 4장을 채우지 못하면 패 소진 패배다.
+            g._end_combat(False, 'cards_exhausted')
+            self.sfx('battle-defeat')
+            self.announce('패가 떨어져 잡힘! 출발로')
+
     def confirm_toss(self):
         if self.action or self.throw_until:
             return
         g = self.game
         if not g.confirm_toss():
             return
+        self.sfx('arrival-confirm')
+        if g.state['phase'] == 'COMBAT':
+            # 전투 한 합의 확정: 공격·방어 선택 단계로 간다.
+            self.card_menu = None
+            return
+        jackpot = g.state.get('turn_jackpot')
+        if jackpot:
+            self.add_v3_fx('jackpot')
+            self.add_v3_fx('mult-up', tier=3)
+            self.announce('대잭팟!' if jackpot == 'grand' else '잭팟!')
         if self.compact:
             self.pane()
         self.key_route = None
@@ -993,6 +1081,7 @@ class App:
         if self.edit or self.action is not None: return
         if s['phase'] == 'DRAW':
             self.game.draw_hand()
+            self.sfx('deck-draw')
             if self.compact:
                 flight, stagger = DEAL_FLIGHT, DEAL_STAGGER
             else:
@@ -1020,6 +1109,7 @@ class App:
             self.drawing_until = 0
             self.roll_start = 0
             self.fx_rows.clear()
+            self.v3_fx.clear()
             self.metric_start = 0
 
     def choose_wager(self, uid=None):
@@ -1108,6 +1198,14 @@ class App:
             self.route_previews.clear()
             return
         fx = self.action_fx
+        if fx['type'] == 'combatStart':
+            self.action = self.action_fx = self.battle_view = None
+            self.combat_ready()
+            return
+        if fx['type'] == 'heal':
+            if fx['amount'] > 0:
+                self.add_v3_fx('heal', fx['pos'])
+            fx['title'] = f"숫자 족보 회복 · HP +{fx['amount']}"
         self.sync_battle_view(fx)
         if fx['type'] == 'wager':
             self.wager_index = 0
@@ -1117,6 +1215,16 @@ class App:
         alerts = self.game.data['presentation'].get('alerts', {})
         if fx['type'] == 'master':
             milliseconds = alerts.get('masterMs', 2200)
+            line = fx.get('line') or fx.get('detail') or ''
+            # 대사가 다 나온 뒤 잠깐 머무를 시간을 더한다.
+            milliseconds = max(milliseconds, 900 + len(line) * 1000 * self.sound.interval)
+            self.gm_voice = dict(line=line, start=time.monotonic() + .25, spoken=0, kind=fx.get('kind'),
+                                 event=fx.get('event'))
+            self.sfx('gm-event-open')
+            if fx.get('event') in ('ban', 'seal', 'luck', 'push'):
+                self.sound.voice('gm-warning')
+            elif fx.get('event') in ('tile', 'place'):
+                self.sound.voice('gm-laugh')
         elif fx['type'] in ('telegraph', 'alert'):
             milliseconds = alerts.get('telegraphMs', 900)
         elif fx.get('value'):
@@ -1150,6 +1258,7 @@ class App:
                 self.fx_rows = [dict(source=fx.get('title', '점수'), delta=fx['delta'], start=fx['start'], metric='settled')]
 
     def tick_motion(self, now):
+        self.v3_fx[:] = [fx for fx in self.v3_fx if now < fx['start'] + fx['duration']]
         if self.throw_until and now >= self.throw_until:
             self.throw_until = 0
             if self.route_defer:
@@ -2212,16 +2321,24 @@ class App:
 
     def compact_pick(self, uid):
         g, s = self.game, self.game.state
+        if s['phase'] == 'COMBAT':
+            g.select(uid)
+            self.sfx('slot-insert' if uid in s['selected'] else 'card-select')
+            return
+        if s['phase'] != 'SELECT':
+            return
         if uid not in s['selected'] and len(s['selected']) + len(s.get('rolled', [])) >= g.rules['sticksPerToss']:
             self.announce('윷 결과 슬롯이 찼습니다. 선택한 패를 다시 눌러 해제할 수 있습니다.')
             return
         g.select(uid)
         self.selection_fx = (uid, time.monotonic()) if uid in s['selected'] else None
+        self.sfx('slot-insert' if uid in s['selected'] else 'card-select')
         if self.selection_fx and len(s['selected']) + len(s.get('rolled', [])) == g.rules['sticksPerToss']:
             self.announce('윷 결과 슬롯 준비 완료')
 
-    def hand_layout(self):
-        count = len(self.game.state['hand'])
+    def hand_layout(self, uids=None):
+        uids = self.game.state['hand'] if uids is None else uids
+        count = len(uids)
         if not count:
             return
         columns = min(count, 8)
@@ -2230,11 +2347,12 @@ class App:
         width = min(128, (1064 - gap * (columns - 1)) // max(1, columns))
         total_w = columns * width + gap * (columns - 1)
         start_x = 168 + max(0, (1064 - total_w) // 2)
-        height = 122 if rows == 1 else (126 - 6 * (rows - 1)) // rows
-        for i, uid in enumerate(self.game.state['hand']):
+        # 두 줄일 때는 줄 사이를 10px 띄워 올린 패·태그가 아랫줄과 겹치지 않게 한다.
+        height = 122 if rows == 1 else (120 - 10 * (rows - 1)) // rows
+        for i, uid in enumerate(uids):
             col, row = i % 8, i // 8
             x = start_x + col * (width + gap)
-            y = 74 if rows == 1 else (206 - height - row * (height + 6))
+            y = 74 if rows == 1 else (200 - height - row * (height + 10))
             yield i, uid, x, y, width, height
 
     def card_quick_tag(self, coin, item):
@@ -2261,12 +2379,31 @@ class App:
             self.box(x, y, round(w), round(h), GOLD, False)
             self.sprite_frame('coin', 'back', cx, cy, round(min(w, h) * .62), angle=angle)
 
-    def hand_cards(self, now, selecting=False, dealing=False):
+    def hand_cards(self, now, selecting=False, dealing=False, uids=None, rolled=None, on_click=None):
+        """rolled: 던진 윷 {uid: (면, 잠금)}. 던진 패는 손패 자리에 올라간 채 남는다(규칙 v4 §5)."""
         g, s = self.game, self.game.state
+        rolled = rolled or {}
         syn = self.vm.hand_synergy(g) if selecting else None
         fresh_uids, fresh_at = self.fresh_reveal
         fresh_age = now - fresh_at if fresh_uids else 1.0
-        for i, uid, x, y, width, height in self.hand_layout():
+        reroll = self.reroll_fx
+        if reroll and now - reroll['start'] >= REROLL_FLIGHT:
+            reroll = self.reroll_fx = None
+        for i, uid, x, y, width, height in self.hand_layout(uids):
+            if reroll and uid == reroll['new'] and not self.reduced:
+                # 앞 절반은 옛 패가 덱으로, 뒤 절반은 새 패가 덱에서 같은 자리로 온다.
+                half = REROLL_FLIGHT / 2
+                age = now - reroll['start']
+                outward = age < half
+                progress = min(1., (age if outward else age - half) / half)
+                eased = 1. - (1. - progress) ** 3
+                sx, sy = x + width / 2, y + height / 2
+                dx, dy = DECK_CENTER
+                t = eased if outward else 1. - eased
+                cx, cy = sx + (dx - sx) * t, sy + (dy - sy) * t + math.sin(progress * math.pi) * 36
+                scale = 1. - .32 * t
+                self.draw_flying_card(cx, cy, width * scale, height * scale, -18 * t)
+                continue
             if dealing and uid in s['last_draw']:
                 count = len(s['last_draw'])
                 order = s['last_draw'].index(uid)
@@ -2283,6 +2420,7 @@ class App:
             item = g.item(uid)
             coin = g.sticks[item['type']]
             selected = uid in s['selected']
+            thrown = rolled.get(uid)
             is_joker = coin['rank'] is None
             is_marked = coin.get('marked', False)
             is_matched = bool(selected and syn and uid in syn['matched_uids'])
@@ -2291,6 +2429,12 @@ class App:
             open_pair = bool(self.show_recommendations and not selected and not rec and syn and syn['total'] == 0 and syn['opening_hint'] and uid in syn['opening_hint']['uids'])
             age = now - self.selection_fx[1] if self.selection_fx and self.selection_fx[0] == uid else 1
             lift = (12 if self.reduced else round(12 * min(1, age / .15))) if selected else 0
+            if thrown:
+                lift = 16
+            elif rolled:
+                lift = 0
+            if height < 96:
+                lift //= 2
             if not self.reduced and uid in fresh_uids and fresh_age < .26:
                 lift += round(math.sin((fresh_age / .26) * math.pi) * 10)
             cy_card = y + lift
@@ -2325,6 +2469,12 @@ class App:
                 border = (107, 196, 245)
             elif hot:
                 border = GOLD
+            if thrown:
+                border, outer_rim = (GOLD, (255, 218, 112)) if thrown[1] else ((107, 196, 245), (42, 138, 214))
+            elif rolled:
+                border = (62, 74, 78)
+            if self.card_menu == uid and not thrown:
+                border, outer_rim = GOLD, (255, 236, 170)
             if not is_joker and self.draw_frame9('ui-round-ready.png', x, cy_card, width, height, corner=.2):
                 self.box(x, cy_card, width, height, border, False)
             else:
@@ -2379,7 +2529,8 @@ class App:
                 self.box(x + width - bw_t - 6, cy_card + height - 28, bw_t, 22, (38, 76, 80) if is_joker else (194, 69, 52) if is_marked else (226, 211, 176))
                 self.text_in_box(x + width - bw_t - 6, cy_card + height - 28, bw_t, 22, badge, (255, 229, 163) if is_joker else (255, 244, 238) if is_marked else (31, 25, 19), small=True, pad=2)
             art_size = 48 if height >= 96 else 24
-            self.sprite_frame(self.coin_art(coin), 'front', x + width // 2, cy_card + height // 2 + 2, art_size)
+            face = 'back' if thrown and thrown[0] == 'back' else 'front'
+            self.sprite_frame(self.coin_art(coin), face, x + width // 2, cy_card + height // 2 + 2, art_size)
             if selected and age < .28 and not self.reduced:
                 self.sprite_frame('select', 'burst', x + width // 2, cy_card + height // 2 + 2, art_size + 10, age / .28)
             level = f"+{item['level']}" if item['level'] else ''
@@ -2388,7 +2539,9 @@ class App:
             if not generic or level:
                 self.text_center(x + 6 + name_w / 2, cy_card + 15, ('' if generic else coin['name']) + level, name_ink, bold=True, small=width < 112, max_w=name_w)
             self.card_hitboxes.append((x, cy_card, width, height, uid))
-            if selecting:
+            if on_click is not None:
+                self.buttons.append((x, cy_card, width, height, lambda u=uid: on_click(u)))
+            elif selecting:
                 self.buttons.append((x, cy_card, width, height, lambda u=uid: self.compact_pick(u)))
 
     def open_coin_detail(self, uid):
@@ -2405,20 +2558,115 @@ class App:
         self.card_click = None
 
     def click_hand_card(self, uid):
+        if self.game.state['phase'] == 'COMBAT':
+            self.compact_pick(uid)
+            return
         now = time.monotonic()
         if self.card_click:
             prev_uid, expiry, context = self.card_click
             if uid == prev_uid and now < expiry and self.play_context == context:
                 self.card_click = None
                 state = self.game.state
-                if state['phase'] == 'SELECT' and uid not in state['selected']:
+                if state['phase'] == 'SELECT' and uid not in state['selected'] and not self.map_overview:
                     self.activate(lambda: self.compact_pick(uid))
+                self.card_menu = None
                 self.open_coin_detail(uid)
                 return
             self.finish_card_click(force=True)
-        if self.game.state['phase'] == 'SELECT':
+        if self.map_overview:
+            # 규칙 v4 §5: 패를 누르면 패 위에 선택/리롤 버튼이 뜬다.
+            self.activate(lambda: self.open_card_menu(uid))
+        elif self.game.state['phase'] == 'SELECT':
             self.activate(lambda: self.compact_pick(uid))
         self.card_click = (uid, now + .35, self.play_context)
+
+    def sfx(self, name):
+        sound = getattr(self, 'sound', None)
+        if sound is not None:
+            sound.play(name)
+
+    def open_card_menu(self, uid):
+        self.card_menu = None if self.card_menu == uid else uid
+        if self.card_menu is not None:
+            self.sfx('button-click')
+
+    def card_menu_options(self, uid):
+        """패 위 버튼 목록: (글자, 종류, 가능 여부). 종류는 select·reroll·lock·unlock."""
+        g, s = self.game, self.game.state
+        if self.action or self.throw_until:
+            return []
+        rolled = s.get('rolled', [])
+        if uid in rolled and (s['phase'] == 'RETHROW' or g.in_combat_stage('rethrow')):
+            locked = s['locked'][rolled.index(uid)]
+            return [('풀기', 'unlock', True)] if locked else [('잠금', 'lock', True)]
+        if uid not in s['hand'] or not (s['phase'] == 'SELECT' or g.in_combat_stage('select')):
+            return []
+        if uid in s['selected']:
+            return [('해제', 'select', True)]
+        full = len(s['selected']) >= g.rules['sticksPerToss']
+        options = [('봉인' if g.is_sealed(uid) else '선택', 'select', not full and not g.is_sealed(uid))]
+        if s['phase'] == 'SELECT':
+            options.append((f"리롤 {s['swaps']}", 'reroll', s['swaps'] > 0 and bool(s['draw'])))
+        return options
+
+    def card_menu_action(self, uid, kind):
+        s = self.game.state
+        self.card_menu = None
+        if kind == 'select':
+            self.compact_pick(uid)
+        elif kind == 'reroll':
+            self.reroll_hand_card(uid)
+        elif kind in ('lock', 'unlock') and uid in s.get('rolled', []):
+            self.toggle_lock(s['rolled'].index(uid))
+
+    def reroll_hand_card(self, uid):
+        if self.action or self.throw_until:
+            return
+        new = self.game.reroll_card(uid)
+        if new is None:
+            return
+        self.reroll_fx = dict(old=uid, new=new, start=time.monotonic())
+        self.sfx('card-reroll')
+        self.announce(f"리롤 · 남은 {self.game.state['swaps']}회")
+
+    def lever_ready(self):
+        g, s = self.game, self.game.state
+        if self.action or self.throw_until:
+            return False
+        if s['phase'] == 'SELECT' or g.in_combat_stage('select'):
+            return (len(s['selected']) == g.rules['sticksPerToss'] and bool(g.active() or s['phase'] == 'COMBAT')
+                    and (s['phase'] == 'COMBAT' or s['tosses'] > 0))
+        if s['phase'] == 'RETHROW' or g.in_combat_stage('rethrow'):
+            return s.get('rethrows_left', 0) > 0 and not all(s.get('locked', []))
+        return False
+
+    def pull_lever(self):
+        """규칙 v4 §5: 슬롯 4칸이 차면 레버로 던지고, 잠금을 푼 윷이 있으면 다시 던진다."""
+        g, s = self.game, self.game.state
+        if not self.lever_ready():
+            return
+        self.card_menu = None
+        self.lever_pulled = time.monotonic()
+        self.sfx('lever-pull')
+        if s['phase'] == 'SELECT' or g.in_combat_stage('select'):
+            self.toss()
+        else:
+            self.rethrow()
+
+    def toggle_inventory(self):
+        self.inventory_open = not self.inventory_open
+
+    def use_inventory_item(self, index):
+        item = self.game.use_item(index)
+        if item is None:
+            self.announce('지금은 쓸 수 없습니다')
+            return
+        kind = 'heal' if item.get('heal') else 'luck' if item.get('luck') else 'attack'
+        self.item_fx = (kind, time.monotonic())
+        self.sfx('potion-use' if item.get('heal') else 'button-click')
+        self.announce(item['name'] + ' 사용')
+        if not self.game.state.get('inventory'):
+            self.inventory_open = False
 
     def coin_detail(self):
         g = self.game
@@ -2494,7 +2742,7 @@ class App:
     def compact_help(self):
         self.panel_box(160, 24, 960, 246, (20, 38, 36), (132, 162, 146), (62, 92, 84))
         if self.play_pane == 'hands':
-            self.text(192, 244, '족보표 · 윷 배율 + 숫자 앞면 확률', GOLD, True)
+            self.text(192, 244, '족보표 · 윷 이동 + 숫자 점수와 버프', GOLD, True)
             self.text_right(1088, 244, 'J 또는 Esc로 닫기', MUTED, small=True)
             hands = self.game.data['hands']
             for idx, h in enumerate(hands[:6]):
@@ -2502,13 +2750,15 @@ class App:
                 self.box(cx, 188, 138, 38, (30, 56, 50))
                 self.box(cx, 188, 138, 38, (86, 120, 108), False)
                 mv = '뒤1' if h['move'] < 0 else f"{h['move']}칸"
-                self.text_in_box(cx, 188, 138, 38, f"{h['name']} ({mv}) ×{h['mult']:g}", INK, small=True, bold=True)
-            bonuses = list(self.game.rules['scoring']['bonusHands'].values())
-            for idx, b in enumerate(bonuses[:4]):
+                self.text_in_box(cx, 188, 138, 38, f"{h['name']} ({mv})", INK, small=True, bold=True)
+            scoring = self.game.rules['scoringV3']
+            gains = scoring['multGain']
+            for idx, (key, name) in enumerate((('scout', '정찰병'), ('elite', '정예'),
+                                                ('boss', '보스·수문장'), ('jackpot', '잭팟'))):
                 cx = 192 + idx * 224
                 self.box(cx, 146, 214, 32, (28, 46, 54))
                 self.box(cx, 146, 214, 32, BLUE, False)
-                self.text_in_box(cx, 146, 214, 32, f"{b['name']} ×{b['mult']:g}", BLUE, small=True, bold=True)
+                self.text_in_box(cx, 146, 214, 32, f"{name} 곱 +{gains[key]:g}", BLUE, small=True, bold=True)
             active = self.game.combo_table()
             n_act = max(1, len(active))
             gap_p = 10
@@ -2518,7 +2768,9 @@ class App:
                 self.box(cx, 88, card_w, 48, (28, 52, 48))
                 self.box(cx, 88, card_w, 48, (96, 132, 118), False)
                 self.text_center(cx + card_w / 2, 120, row['name'], GOLD, bold=True, small=True, max_w=card_w - 12)
-                self.text_center(cx + card_w / 2, 100, f"앞면 +{round(row['probBonus'] * 100)}%p", INK, small=True, max_w=card_w - 12)
+                add = scoring['numberComboAdd'][row['id']]
+                buff = scoring['numberComboBuff'][row['id']]
+                self.text_center(cx + card_w / 2, 100, f"점수 +{add} · 버프 +{buff}", INK, small=True, max_w=card_w - 12)
             self.quick_actions([
                 ('점수 공식 보기', lambda: self.pane('points'), True),
                 ('추천 표시 ' + ('ON [H/G]' if self.show_recommendations else 'OFF [H/G]'), self.toggle_recommendations, True),
@@ -2526,8 +2778,8 @@ class App:
             ], y=36, width=212)
             return
         self.text(192, 236, '점수 공식', GOLD, True)
-        boxes = [('윷 배율', '적용된 윷 족보 모두 곱', (26, 48, 70), BLUE),
-                 ('칸 결과', '도착한 칸 값 하나', (54, 42, 22), GOLD),
+        boxes = [('더하기 점수', '이동 · 숫자 족보 · 칸 보상', (54, 42, 22), GOLD),
+                 ('곱 배율', '전투 승리 · 잭팟으로 상승', (26, 48, 70), BLUE),
                  ('턴 점수', '목표 달성 시 남은 투척 ×0.1', (24, 52, 44), GREEN)]
         for idx, (title, sub, bg, bd) in enumerate(boxes):
             cx = 192 + idx * 308
@@ -2902,6 +3154,10 @@ class App:
         elif kind == 'pieceTrait':
             where = f"말 선택 부여 (보유 {len(s['templates'])}마리 · 슬롯 {g.rules['pieceTraitSlots']})"
             after_note = '구매 시 적용할 말을 선택합니다'
+        elif kind == 'item':
+            slots = g.rules['scoringV4']['inventorySlots']
+            where = f"소지품 ({len(s.get('inventory', []))}/{slots})"
+            after_note = '라운드 중 소지품 버튼으로 사용'
         else:
             where = f"부적 슬롯 즉시 적용 ({len(s['charms'])}/{g.rules['charmSlots']})"
             after_note = '다음 라운드부터 런 동안 상시 발동'
@@ -2920,6 +3176,10 @@ class App:
             eligible = any(key not in t['traits'] and len(t['traits']) < g.rules['pieceTraitSlots'] for t in s['templates'])
             if not eligible:
                 return False, '적용 가능한 말 없음 (중복/슬롯 가득)', where, after_note, cost
+        elif kind == 'item':
+            slots = g.rules['scoringV4']['inventorySlots']
+            if len(s.get('inventory', [])) >= slots:
+                return False, f"소지품 가득 ({slots}/{slots})", where, after_note, cost
         elif kind == 'charm':
             if key in s['charms']:
                 return False, '이미 보유 중인 부적', where, after_note, cost
@@ -2933,6 +3193,7 @@ class App:
         product = g.product(offer)
         equip_cost = g.price(g.data['economy'].get('equipDeckCost', 1))
         if g.buy(index, target):
+            self.sfx('shop-buy')
             if offer['kind'] == 'stick':
                 self.announce(f"{product['name']} 구매 · 보유함 보관 (덱 편집→보유함에서 {equip_cost}냥 편입) · 잔액 {s['coins']}냥")
             elif offer['kind'] == 'pieceTrait':
@@ -2945,6 +3206,17 @@ class App:
             _, reason, _, _, _ = self._shop_offer_status(offer)
             if reason:
                 self.announce(reason)
+
+    def buy_piece(self):
+        g = self.game
+        cost = g.next_piece_cost()
+        if g.buy_piece():
+            s = g.state
+            self.announce(f"말 영입 완료 · 잔액 {s['coins']}냥")
+        elif cost is None:
+            self.announce('보유 말이 최대입니다')
+        elif g.state['phase'] == 'SHOP':
+            self.announce('잔액 부족')
 
     def compact_manage(self, uid):
         self.managed_item = uid
@@ -3768,7 +4040,7 @@ class App:
     def render_compact(self, now):
         g, s = self.game, self.game.state
         phase = s['phase']
-        if phase in ('DRAW', 'REVEAL', 'SELECT', 'RETHROW', 'MOVE', 'RESOLVE'):
+        if phase in ('DRAW', 'REVEAL', 'SELECT', 'RETHROW', 'MOVE', 'RESOLVE', 'COMBAT'):
             if self.deck_reveal_started is None:
                 self.compact_hand(now)
             self.draw_slot_machine()
@@ -3813,11 +4085,11 @@ class App:
     def render(self):
         if self.metric_round != self.game.state['round']: self.reset_score_feedback()
         self._v2_frame_active = False
-        if self.compact:
+        if self.compact or self.game.state['phase'] == 'COMBAT' or (self.action_fx or {}).get('combat_result'):
             from ui_v2 import render as render_v2
             if render_v2(self, time.monotonic()):
                 return
-        self.buttons = []; self.card_hitboxes = []; self.hover_path = None
+        self.buttons = []; self.card_hitboxes = []; self.hover_path = None; self.overlay_buttons = []
         self.p.clear_canvas()
         phase = self.game.state['phase']
         bg_asset = ('ui-bg-title.png' if self.splash in ('title', 'deck')
@@ -3848,7 +4120,7 @@ class App:
                 self.present()
                 return
         self.tick_motion(now)
-        if self.compact:
+        if self.compact or self.game.state['phase'] == 'COMBAT':
             self.render_compact(now)
             self.present()
             return
@@ -3932,10 +4204,7 @@ class App:
             elif confirm:
                 self.activate(self.enter_and_draw)
             return
-        if (key == p.SDLK_m or key in (ord('+'), getattr(p, 'SDLK_KP_PLUS', -1))) and not self.splash and not self.action and not self.throw_until and state['phase'] in ('DRAW', 'REVEAL', 'SELECT', 'RETHROW', 'MOVE', 'RESOLVE'):
-            self.toggle_map()
-            return
-        if not self.splash and not self.action and not self.throw_until and state['phase'] in ('DRAW', 'REVEAL', 'SELECT', 'RETHROW', 'MOVE'):
+        if not self.splash and not self.action and not self.throw_until and state['phase'] in ('DRAW', 'REVEAL', 'SELECT', 'RETHROW', 'MOVE', 'COMBAT'):
             if key == getattr(p, 'SDLK_j', ord('j')):
                 if self.play_pane == 'hands':
                     self.pane(self.help_return)
@@ -3945,9 +4214,28 @@ class App:
             if key in (getattr(p, 'SDLK_h', ord('h')), getattr(p, 'SDLK_g', ord('g'))):
                 self.toggle_recommendations()
                 return
+        if fx and fx.get('combat_result'):
+            return
+        if not self.splash and state['phase'] == 'COMBAT' and not self.play_pane and not self.action:
+            if key == p.SDLK_ESCAPE:
+                self.key_focus = None
+                for uid in list(state['selected']):
+                    game.select(uid)
+            elif index is not None:
+                # 예전 손패 트레이는 모든 패를 한 화면에 보여 주므로 1~8은 앞 8장에 바로 대응한다.
+                if index < len(state['hand']):
+                    self.activate(lambda: self.compact_pick(state['hand'][index]))
+            elif key == p.SDLK_TAB and self.buttons:
+                self.key_focus = 0 if self.key_focus is None else (self.key_focus + 1) % len(self.buttons)
+            elif confirm and self.key_focus is not None and self.key_focus < len(self.buttons):
+                self.activate(self.buttons[self.key_focus][4])
+            elif key in (ord('a'), ord('d')) or (confirm and self.key_focus is None):
+                if 1 <= len(state['selected']) <= 4:
+                    self.activate(lambda: self.combat_action('defend' if key == ord('d') else 'attack'))
+            return
         round_picker = state['phase'] == 'ROUND'
         risk_popup = state['phase'] == 'TRAIT' and state['select_rounds']
-        if (self.compact or round_picker or risk_popup) and not self.splash:
+        if (self.compact or round_picker or risk_popup or state['phase'] == 'COMBAT') and not self.splash:
             if key == p.SDLK_ESCAPE:
                 self.key_focus = None
                 if wager_open:
@@ -4169,6 +4457,12 @@ class App:
                         card = next((c for c in reversed(self.card_hitboxes)
                                      if c[0] <= mx <= c[0] + c[2] and c[1] <= my <= c[1] + c[3]), None) if can_inspect else None
                         try:
+                            over = next((b for b in self.overlay_buttons
+                                         if b[0] <= mx <= b[0] + b[2] and b[1] <= my <= b[1] + b[3]), None)
+                            if over and not input_used:
+                                input_used = True
+                                self.activate(over[4])
+                                continue
                             if card and (not input_used or (self.card_click and self.card_click[0] == card[4])):
                                 input_used = True
                                 self.click_hand_card(card[4])
@@ -4183,10 +4477,6 @@ class App:
                                 self.activate(hit[4])
                             elif self.inspect_coin is not None:
                                 input_used = True
-                            elif self.compact and not self.splash and self.deck_reveal_started is None and not self.action and not self.throw_until and self.game.state['phase'] in ('DRAW', 'REVEAL', 'SELECT', 'RETHROW', 'MOVE'):
-                                if self._in_board_rect(*self.mouse, 0):
-                                    input_used = True
-                                    self.toggle_map()
                             elif self.edit and not self.splash:
                                 nearest = min(self.game.board['nodes'], key=lambda n: math.dist(self.xy(n['id']), self.mouse))
                                 hit_edit = max(24, round(28 * self._board_tile_scale(self.game.board['nodes'])))

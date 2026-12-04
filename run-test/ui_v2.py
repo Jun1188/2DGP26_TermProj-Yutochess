@@ -2,20 +2,53 @@
 import math
 
 from engine import SHARED
-from layout import (Rect, SCREEN, PLAY, SIDEBAR, CARDS, CARD_AREA, MENU_ACTION,
+from layout import (Rect, SCREEN, PLAY, BATTLE, SIDEBAR, CARDS, CARD_AREA, MENU_ACTION,
                     RESULT, RESULT_ACTION, NOTICE, board_geometry, score_text, morph_frame)
 from view_model import snapshot_layers, visible_layers
 
 INK, MUTED, GOLD = (246, 238, 220), (120, 127, 150), (253, 199, 73)
 MINT, TEAL, ORANGE, DARK = (171, 226, 185), (2, 70, 74), (232, 92, 52), (14, 16, 26)
 ASSETS = SHARED / 'assets' / 'pixel-v2'
-PLAY_PHASES = ('DRAW', 'REVEAL', 'SELECT', 'RETHROW', 'MOVE', 'RESOLVE')
+PLAY_PHASES = ('DRAW', 'REVEAL', 'SELECT', 'RETHROW', 'MOVE', 'RESOLVE', 'COMBAT')
+# v3의 더하기와 곱은 단위가 다르므로 단계도 따로 정한다.
+ADD_FLAME_THRESHOLDS = (100, 300)
+MULT_FLAME_THRESHOLDS = (2.0, 4.0)
+HUD_COLUMN = Rect(776, 284, 488, 600)
+# 점수 상자 불꽃 세트. v5x(상자 전체를 감싸는 확장판)가 있으면 쓰고, 없으면 v5를 쓴다.
+FLAME_V5 = dict(prefix='scoremorph-v5', frames=(6, 8, 6), fps=(16, 10, 16), digits_y=554)
+FLAME_V5X = dict(prefix='scoremorph-v5x', frames=(8, 12, 8), fps=(12, 12, 12), digits_y=548)
+ROUTE_KEYS = 'abc'
+DIRECTIONS = ('e', 'ne', 'n', 'nw', 'w', 'sw', 's', 'se')
 
+
+def heading(ax, ay, bx, by):
+    """화면 좌표(y 위쪽)의 진행 방향을 8방위 이름으로 바꾼다."""
+    angle = math.degrees(math.atan2(by - ay, bx - ax)) % 360
+    return DIRECTIONS[int((angle + 22.5) // 45) % 8]
+
+
+def bar_kind(ax, ay, bx, by):
+    if abs(by - ay) < 1:
+        return 'h'
+    if abs(bx - ax) < 1:
+        return 'v'
+    return 'ne' if (bx - ax) * (by - ay) > 0 else 'se'
+
+
+GM_SHEETS = {'tile': ('gm-v4-tile-adjust.png', 6), 'place': ('gm-v4-piece-control.png', 6),
+             'push': ('gm-v4-piece-control.png', 6), 'ban': ('gm-v4-pair-seal.png', 6),
+             'seal': ('gm-v4-pair-seal.png', 6), 'luck': ('gm-v4-warning.png', 4)}
+GM_ICONS = {'tile': 'gm-v4-icon-tile-adjust.png', 'place': 'gm-v4-icon-piece-move.png',
+            'push': 'gm-v4-icon-piece-move.png', 'ban': 'gm-v4-icon-pair-seal.png',
+            'seal': 'gm-v4-icon-pair-seal.png', 'luck': 'gm-v4-icon-probability.png'}
+# 예전 화면의 덱 커버 자리(x, y, w, h). 드로우 비행은 이 중심에서 출발한다.
+DECK_COVER = (46, 90, 94, 130)
 
 class View:
     def __init__(self, app, now):
         self.a, self.g, self.s, self.now = app, app.game, app.game.state, now
-        self.trace = dict(screen=app.splash or self.s['phase'], regions={}, texts=[], elements=[], buttons=[])
+        self.phase = 'RESOLVE' if (app.action_fx or {}).get('combat_result') else self.s['phase']
+        self.trace = dict(screen=app.splash or self.phase, regions={}, texts=[], elements=[], buttons=[])
         app.ui_v2_trace = self.trace
         self.region = 'screen'
         self.trace['regions']['screen'] = SCREEN
@@ -25,7 +58,7 @@ class View:
         self.trace['regions'][name] = rect
 
     def record(self, kind, rect, **fields):
-        self.trace['elements'].append(dict(kind=kind, rect=rect, region=self.region, **fields))
+        self.trace['elements'].append(dict(kind=kind, rect=rect, region=fields.pop('region', self.region), **fields))
 
     def fill(self, rect, color=TEAL):
         self.a.box(rect.x, rect.y, rect.w, rect.h, color)
@@ -34,15 +67,29 @@ class View:
     def asset(self, name):
         return self.a.load_ui_asset('pixel-v2/' + name)
 
-    def image(self, name, x, y, frames=1, frame=0):
+    def image(self, name, x, y, frames=1, frame=0, scale=3):
+        # 맵 부품은 경계를 정리한 map-v5 시안이 있으면 그것을 쓴다(판·테두리는 v4 유지).
+        if name.startswith('map-v4-') and name not in ('map-v4-board.png', 'map-v4-border.png'):
+            v5 = 'map-v5-' + name[len('map-v4-'):]
+            if self.asset(v5) is not None:
+                name = v5
         img = self.asset(name)
         if img is None:
             return False
         w, h = img.w // frames, img.h
         x, y = round(x), round(y)
         img.clip_draw((frame % frames) * w, 0, w, h,
-                      x + w * 3 / 2, y + h * 3 / 2, w * 3, h * 3)
-        self.record('asset', Rect(x, y, w * 3, h * 3), name=name)
+                      x + w * scale / 2, y + h * scale / 2, w * scale, h * scale)
+        self.record('asset', Rect(x, y, round(w * scale), round(h * scale)), name=name)
+        return True
+
+    def stretch(self, name, rect):
+        """작은 원본을 정해진 칸 크기로 늘려 그린다."""
+        img = self.asset(name)
+        if img is None:
+            return False
+        img.draw(round(rect.cx), round(rect.cy), rect.w, rect.h)
+        self.record('asset', rect, name=name)
         return True
 
     def frame(self, name, rect, corner=8):
@@ -64,32 +111,52 @@ class View:
                     img.clip_draw(sx, sy, sw, sh, round(dx + dw / 2), round(dy + dh / 2), round(dw), round(dh))
         self.record('asset', rect, name=name)
 
-    def text(self, x, y, value, width, size=20, color=INK, align='left', role=None):
+    def text(self, x, y, value, width, size=20, color=INK, align='left', role=None, bold=False):
         a = self.a
-        flags = dict(big=size == 32, hero=size == 40, small=size == 18)
+        flags = dict(big=size == 32, hero=size == 40, small=size == 18, bold=bold)
         text = a._fit_text(value, width, **flags)
         tw, th = a._text_size(text, **flags)
         left = round(x - tw / 2 if align == 'center' else x - tw if align == 'right' else x)
         a._draw_text_raw(a._get_font(**flags), left, round(y), text, color)
         entry = dict(rect=Rect(left, round(y - th / 2), tw, th), text=text,
-                     size=size, region=self.region, role=role, max_w=width)
+                     size=size, region=self.region, role=role, max_w=width, bold=bold)
         self.trace['texts'].append(entry)
         self.record('text', entry['rect'])
 
-    def control(self, rect, title, callback, enabled=True, primary=False, round_button=False):
+    def control(self, rect, title, callback, enabled=True, primary=False, round_button=False,
+                skin=None, icon=None, overlay=False):
         a = self.a
         hot = enabled and rect.x <= a.mouse[0] <= rect.x + rect.w and rect.y <= a.mouse[1] <= rect.y + rect.h
         if round_button:
             state = 'disabled' if not enabled else 'hot' if hot else ''
             if not self.image('btn-throw' + ('-' + state if state else '') + '.png', rect.x, rect.y):
                 self.frame('btn-primary.png' if primary else 'btn.png', rect, 4)
+        elif skin:
+            state = '-disabled' if not enabled else '-hot' if hot else ''
+            self.frame(f'{skin}{state}.png', rect, 4)
         else:
             name = 'btn-disabled.png' if not enabled else 'btn-primary.png' if primary else 'btn-hot.png' if hot else 'btn.png'
             self.frame(name, rect, 4)
-        self.text(rect.cx, rect.cy, title, rect.w - 24, 20, DARK if enabled and primary else INK, 'center')
+        if icon:
+            self.image(icon, rect.x + 12, rect.y + (rect.h - 48) // 2)
+        inset = 60 if icon else 0
+        color = DARK if enabled and primary and not skin else INK
+        self.text(rect.cx + inset / 2, rect.cy, title, rect.w - 24 - inset, 20, color, 'center', bold=True)
         self.trace['buttons'].append(dict(rect=rect, text=title, enabled=enabled, primary=primary, region=self.region))
         if enabled:
-            a.buttons.append((rect.x, rect.y, rect.w, rect.h, callback))
+            (a.overlay_buttons if overlay else a.buttons).append((rect.x, rect.y, rect.w, rect.h, callback))
+
+    def mini_button(self, rect, title, art, enabled, callback):
+        """패 위에 뜨는 작은 버튼. 패보다 먼저 클릭을 받는다."""
+        a = self.a
+        hot = enabled and rect.x <= a.mouse[0] <= rect.x + rect.w and rect.y <= a.mouse[1] <= rect.y + rect.h
+        state = '-disabled' if not enabled else '-hot' if hot else ''
+        if not self.stretch(f'v4-hand-btn-{art}{state}.png', rect):
+            self.frame('btn-disabled.png' if not enabled else 'btn-hot.png' if hot else 'btn.png', rect, 4)
+        self.text(rect.cx, rect.cy, title, rect.w - 8, 18, INK if enabled else MUTED, 'center', bold=True)
+        self.trace['buttons'].append(dict(rect=rect, text=title, enabled=enabled, primary=False, region=self.region))
+        if enabled:
+            a.overlay_buttons.append((rect.x, rect.y, rect.w, rect.h, callback))
 
     def background(self, play=False):
         self.region = 'screen'
@@ -105,20 +172,22 @@ class View:
         self.use('sidebar', SIDEBAR)
         self.frame('sidebar.png', SIDEBAR)
         self.image('emblem-' + g.row.get('type', 'normal') + '.png', 80, 632)
-        self.text(40, 832, heading, 224, 32)
+        shop = s['phase'] == 'SHOP'
+        self.text(40, 828 if shop else 832, heading, 224, 32)
         self.text(40, 584, f"{g.row['act']}막 · {g.row['id']}", 224, 32)
-        self.text(40, 516, f"잔액 {s['coins']}냥", 224, 32, GOLD, role='balance')
-        self.text(40, 448, f"출전 {len(s['deck'])}/{s.get('capacity', g.rules['startingDeckMax'])}장", 224)
-        self.text(40, 380, f"보유 {len(s['collection'])}장", 224)
+        self.text(40, 436 if shop else 516, f"잔액 {s['coins']}냥", 224, 32, GOLD, role='balance', bold=True)
+        self.text(40, 376 if shop else 448, f"출전 {len(s['deck'])}/{s.get('capacity', g.rules['startingDeckMax'])}장", 224)
+        self.text(40, 320 if shop else 380, f"보유 {len(s['collection'])}장", 224)
         if s.get('demo_cycle'):
-            self.image('icon-infinite.png', 40, 294)
-            self.text(84, 312, f"무한 {s['demo_cycle']}회차", 180, color=MINT)
-        self.text(40, 226, '점수 = 윷 배율 × 칸 결과', 224, 18)
-        self.text(40, 174, '숫자 족보는 확률을 높임', 224, 18, MUTED)
+            cy = 264 if shop else 312
+            self.image('icon-infinite.png', 40, cy - 18)
+            self.text(84, cy, f"무한 {s['demo_cycle']}회차", 180, color=MINT)
+        self.text(40, 208 if shop else 226, '점수 = A(빨강) × B(파랑)', 224, 18)
+        self.text(40, 148 if shop else 174, '숫자 족보는 B에 더함', 224, 18, MUTED)
 
-    def menu_head(self, text):
+    def menu_head(self, text, width=912):
         self.use('menu-head', Rect(304, 740, 960, 144))
-        self.text(328, 828, text, 912, 32)
+        self.text(328, 828, text, width, 32)
 
     def card(self, index, frame='frame-round.png', kind='normal'):
         rect = CARDS[index]
@@ -135,7 +204,7 @@ class View:
         self.text(104, 580, '윷을 고르고, 길을 고르고,', 510, 32)
         self.text(104, 532, '완주 점수를 쌓으세요.', 510, 32)
         self.text(104, 452, '1막 세 라운드 · 이후 무한 모드', 510)
-        self.control(Rect(104, 304, 440, 64), '게임 시작 [Enter]', lambda: setattr(self.a, 'splash', 'deck'), primary=True)
+        self.control(Rect(104, 304, 440, 64), '게임 시작', lambda: setattr(self.a, 'splash', 'deck'), primary=True)
         self.control(Rect(104, 212, 440, 56), '동작 줄이기 · ' + ('켜짐' if self.a.reduced else '꺼짐'), self.a.toggle_motion)
 
     def decks(self):
@@ -152,9 +221,9 @@ class View:
             self.text(r.cx, 384, deck.get('theme', ''), 248, 20, MINT, 'center')
             self.text(r.cx, 332, deck.get('summary', deck.get('modifier', '')), 248, 18, INK, 'center')
             self.text(r.cx, 272, f"시작 {deck['coins']}냥", 248, 32, GOLD, 'center')
-            self.control(Rect(r.x + 24, 120, 248, 56), f'출발 [{i + 1}]', lambda key=deck['id']: a.pick_starter(key), primary=i == 0)
+            self.control(Rect(r.x + 24, 120, 248, 56), '출발', lambda key=deck['id']: a.pick_starter(key))
         self.use('menu-action', MENU_ACTION)
-        self.control(Rect(304, 24, 300, 48), '타이틀로 [Esc]', a.back_to_title)
+        self.control(Rect(304, 24, 300, 48), '타이틀로', a.back_to_title)
         self.control(Rect(616, 24, 300, 48), '덱 구성 보기', lambda: a.toggle_pane('deck-detail'))
         if pages > 1:
             self.control(Rect(928, 24, 336, 48), '다음 덱 목록', lambda: a.cycle_index(pages))
@@ -174,7 +243,7 @@ class View:
             self.text(r.cx, 300, f"보상 +{card['reward']}냥", 248, 20, GOLD, 'center', role='reward')
             self.text(r.cx, 246, card['condition'] if card['available'] else '완료' if card['done'] else card['unlock'], 248, 18, MUTED, 'center')
             number = ready.index(card) + 1 if card['available'] else i + 1
-            self.control(Rect(r.x + 24, 180, 248, 48), f'출전 [{number}]' if card['available'] else '완료' if card['done'] else '잠김',
+            self.control(Rect(r.x + 24, 180, 248, 48), '출전' if card['available'] else '완료' if card['done'] else '잠김',
                          lambda ix=card['index']: a.choose_round(ix), card['available'], primary=bool(ready and card == ready[0]))
             self.control(Rect(r.x + 24, 120, 248, 48), '조건 변경', lambda ix=card['index']: a.reroll_round_card(ix), card['available'] and s['round_rerolls'] > 0)
         self.use('menu-action', MENU_ACTION)
@@ -198,21 +267,38 @@ class View:
             reward = max(1, math.floor(g.row['baseReward'] * risk['rewardX'] + .5))
             self.text(r.cx, 320, f'보상 +{reward}냥', 248, 20, GOLD, 'center', role='reward')
             self.text(r.cx, 252, f"목표 ×{risk['targetX']:g} · 보상 ×{risk['rewardX']:g}", 248, 18, MUTED, 'center')
-            self.control(Rect(r.x + 24, 120, 248, 56), f'선택 [{i + 1}]', lambda k=key: a.choose_risk(k), primary=i == 0)
+            self.control(Rect(r.x + 24, 120, 248, 56), '선택', lambda k=key: a.choose_risk(k))
 
     def shop(self):
         a, g, s = self.a, self.g, self.s
         self.sidebar('상점')
-        self.menu_head('다음 라운드 준비')
+        self.menu_head('다음 라운드 준비', 320)
+        if a.notice_until > self.now:
+            self.text(1240, 828, a.notice_text, 590, 18, GOLD, 'right')
+        cost = g.next_piece_cost()
+        max_p = g.rules.get('maxPieces', g.rules.get('piecesPerPlayer', 4))
+        owned = f"말 {len(s['templates'])}/{max_p}"
+        recruit = cost is not None and s['coins'] >= cost
+        self.control(Rect(324, 744, 264, 48), owned if cost is None else f'말 영입 {cost}냥',
+                     a.buy_piece, recruit, icon='shop-recruit.png')
+        if cost is not None:
+            balance = f"구매 후 {s['coins'] - cost}냥" if recruit else '잔액 부족'
+            self.text(608, 768, f'{owned} · {balance}', 308, 18, GOLD if recruit else MUTED)
         self.control(Rect(940, 744, 300, 48), '초기화권 구매', a.round_refill,
                      not s.get('round_refill_bought', False) and s['coins'] >= g.round_refill_cost())
         icons = {'stick': 'shop-stick.png', 'deckTrait': 'shop-trait.png', 'pieceTrait': 'shop-piece.png', 'charm': 'shop-charm.png'}
+        item_art = {'potion': 'v4-item-potion', 'bigPotion': 'v4-item-potion-large', 'luck': 'v4-item-luck',
+                    'power': 'v4-item-attack-charm', 'guard': 'v4-item-defense-charm'}
         for i, offer in enumerate(s['shop'][:3]):
             product = g.product(offer)
             enabled, reason, where, after, cost = a._shop_offer_status(offer)
             r = self.card(i, 'frame-shop.png')
             self.text(r.cx, 660, product['name'], 248, 32, align='center')
-            self.image(icons[offer['kind']], r.x + 124, 500)
+            if offer['kind'] == 'item':
+                if not self.image(item_art.get(offer['ref'], 'v4-item-potion') + '-shop.png', r.x + 100, 476):
+                    self.image('shop-charm.png', r.x + 124, 500)
+            else:
+                self.image(icons.get(offer['kind'], 'shop-charm.png'), r.x + 124, 500)
             self.text(r.cx, 436, f'{cost}냥', 248, 40, GOLD, 'center', role='price')
             self.text(r.cx, 376, product.get('effect', ''), 248, 18, INK, 'center')
             self.text(r.cx, 320, where, 248, 18, MUTED, 'center')
@@ -224,7 +310,7 @@ class View:
                     a.pane('shop-target')
                 else:
                     a.compact_buy(ix)
-            self.control(Rect(r.x + 24, 120, 248, 56), f'구매 [{i + 1}]' if enabled else reason, buy, enabled)
+            self.control(Rect(r.x + 24, 120, 248, 56), '구매' if enabled else reason, buy, enabled)
         self.use('menu-action', MENU_ACTION)
         self.control(Rect(304, 24, 248, 48), '덱 편집', lambda: a.pane('shop-tree'))
         reroll_cost = g.data['economy']['rerollBase'] + s.get('rerolls', 0) * g.data['economy']['rerollStep']
@@ -263,7 +349,7 @@ class View:
         else:
             title = '출전 준비'
             rows = [('출전 덱', f"{len(s['deck'])}/{s['capacity']}장"), ('목표', f"{s['target']:,}점")]
-            actions = [('출전 [Space]', a.primary, g.ready_for_next_round())]
+            actions = [('출전', a.primary, g.ready_for_next_round())]
         # 패널 높이를 줄 수에 맞추고 RESULT 영역 안에서 세로 가운데에 둔다.
         height = min(RESULT.h, 96 + len(rows) * 64)
         panel = Rect(RESULT.x, RESULT.y + (RESULT.h - height) // 2, RESULT.w, height)
@@ -288,11 +374,15 @@ class View:
 
     def board(self):
         a, g, s = self.a, self.g, self.s
-        self.use('board', PLAY['board'])
+        area = PLAY['board']
+        self.use('board', area)
         board = g.board
         nodes = [n for n in board['nodes'] if not n.get('aliasOf')]
         layers = visible_layers(snapshot_layers(g, fast=True), a.layers)
         obstacles = set(g.obstacles)
+        # 규칙 v4 맵: 장식 판 위에 작은 사각 칸(12px 원본 × 3)을 둔다.
+        v4 = self.image('map-v4-board.png', area.x, area.y)
+        cell = 18 if v4 else 24
         if 'board' in layers:
             pairs = set()
             for path in board.get('drawPaths', {}).values():
@@ -304,29 +394,44 @@ class View:
                     ax, ay = self.xy(origin)
                     bx, by = self.xy(dest)
                     length = math.hypot(bx - ax, by - ay)
-                    # 길 조각을 3배 원본으로 이어 붙이고 칸이 양 끝을 덮는다.
-                    count = max(1, math.ceil(length / 42))
-                    asset = 'path-h.png' if abs(by - ay) < 1 else 'path-v.png' if abs(bx - ax) < 1 else 'path-diag.png'
+                    if v4:
+                        count = max(1, math.ceil(length / 30))
+                        asset = 'map-v4-path-' + bar_kind(ax, ay, bx, by) + '.png'
+                    else:
+                        count = max(1, math.ceil(length / 42))
+                        asset = 'path-h.png' if abs(by - ay) < 1 else 'path-v.png' if abs(bx - ax) < 1 else 'path-diag.png'
                     for index in range(1, count):
                         x, y = ax + (bx - ax) * index / count, ay + (by - ay) * index / count
-                        self.image(asset, x - 24, y - 24)
+                        self.image(asset, x - cell, y - cell)
             for node in nodes:
                 x, y = self.xy(node['id'])
-                if not PLAY['board'].contains(Rect(x - 24, y - 24, 48, 48)):
+                if not area.contains(Rect(x - cell, y - cell, cell * 2, cell * 2)):
                     continue
-                name = 'board-cell-wall.png' if node['id'] in obstacles else 'board-cell-start.png' if node['id'] == '0' else 'board-cell-center.png' if node['id'] == 'C' else 'board-cell-corner.png' if node['id'] in ('5', '10', '15', 'G', 'END') else 'board-cell.png'
-                if not self.image(name, x - 24, y - 24):
-                    self.fill(Rect(x - 24, y - 24, 48, 48), TEAL)
+                kind = ('wall' if node['id'] in obstacles else 'start' if node['id'] == '0' else 'center' if node['id'] == 'C'
+                        else 'gate-finish' if node['id'] in ('G', 'END') else 'corner' if node['id'] in ('5', '10', '15') else 'normal')
+                if v4 and self.image(f'map-v4-cell-{kind}.png', x - cell, y - cell):
+                    continue
+                old = {'wall': 'board-cell-wall.png', 'start': 'board-cell-start.png', 'center': 'board-cell-center.png',
+                       'gate-finish': 'board-cell-corner.png', 'corner': 'board-cell-corner.png'}.get(kind, 'board-cell.png')
+                if not self.image(old, x - 24, y - 24):
+                    self.fill(Rect(x - cell, y - cell, cell * 2, cell * 2), TEAL)
                 if node['id'] in ('0', 'G', 'END'):
                     self.image('special-gate.png', x - 24, y - 24)
             for wall in board.get('walls', []):
-                x, y = 108 + wall[0] * 112, 840 - wall[1] * 112
-                self.image('board-cell-wall.png', x - 24, y - 24)
+                ox, oy, _, _, step, _ = board_geometry(board)[1]
+                x, y = ox + wall[0] * step, oy - wall[1] * step
+                if not (v4 and self.image('map-v4-cell-wall.png', x - cell, y - cell)):
+                    self.image('board-cell-wall.png', x - 24, y - 24)
+            if v4:
+                self.image('map-v4-border.png', area.x, area.y)
         if 'specials' in layers:
             for tile in layers['specials']:
                 x, y = self.xy(tile['pos'])
-                name = 'special-trap.png' if tile['type'] in ('tax', 'thorns', 'trap') else 'special-treasure.png' if tile['type'] in ('treasure', 'fortune') else 'special-bonus.png'
-                self.image(name, x - 24, y - 24)
+                kind = 'trap' if tile['type'] in ('tax', 'thorns', 'trap') else 'treasure' if tile['type'] in ('treasure', 'fortune') else 'bonus'
+                if not (v4 and self.image(f'map-v4-overlay-{kind}.png', x - cell, y - cell)):
+                    self.image(f'special-{kind}.png', x - 24, y - 24)
+        if s['phase'] == 'MOVE' and not a.action and not a.throw_until:
+            self.routes(cell)
         if 'bosses' in layers:
             for guard in layers['bosses']:
                 x, y = self.motion_xy(guard['id'], True, guard['pos'])
@@ -341,9 +446,13 @@ class View:
                     self.image('fx-next-step.png', nx - 24, ny - 24, 4, int(self.now * 6) % 4)
         active = g.active()
         if 'pieces' in layers:
+            waiting = [gr for gr in g.living() if gr['pos'] is None]
             for group in g.living():
-                x, y = a.piece_xy(group)
-                if group['pos'] is not None:
+                if group['pos'] is None:
+                    # 대기 말은 판 왼쪽 여백에 세로로 둔다(보드 밖으로 나가 안 보이던 문제).
+                    slot = waiting.index(group)
+                    x, y = PLAY['board'].x + 56, PLAY['board'].y + 64 + slot * 64
+                else:
                     x, y = self.motion_xy(group['id'], False, group['pos'])
                 if not PLAY['board'].contains(Rect(round(x - 24), round(y - 24), 48, 48)):
                     continue
@@ -356,20 +465,6 @@ class View:
                     self.image('cursor-select.png', x - 24, y - 24, 2, int(self.now * 3) % 2)
                 if not a.action and s['phase'] in ('DRAW', 'SELECT'):
                     a.buttons.append((x - 24, y - 24, 48, 48, lambda ix=group['id']: a.choose_piece(ix)))
-        if s['phase'] == 'MOVE' and not a.action and not a.throw_until:
-            options = a.vm.route_options(g)
-            selected = a.key_route if a.key_route in options else None
-            for route in options:
-                back = g.destinations().get('back', []) if route == 'back' else []
-                dest = (back[-1]['pos'] if back else g.active()['pos'] or '0') if route == 'back' else route
-                x, y = self.xy(dest)
-                self.image('cursor-select.png', x - 24, y - 24, 2, 1)
-                if math.hypot(a.mouse[0] - x, a.mouse[1] - y) <= 30:
-                    selected = route
-                a.buttons.append((x - 26, y - 26, 52, 52, lambda r=route: a.pick_destination(r)))
-            if selected is not None:
-                a.hover_path = a.preview_route(selected)
-                a.draw_hover_path(a.hover_path['path'])
         fx = a.action_fx or {}
         if fx.get('type') in ('strike', 'battleEnd'):
             x, y = self.xy(fx.get('pos') or '0')
@@ -382,6 +477,141 @@ class View:
             self.image(name, max(rect.x, min(x - 48, rect.x + rect.w - 96)),
                        max(rect.y, min(y - 48, rect.y + rect.h - 96)), 6, min(5, int(a.effect_progress() * 6)))
 
+    def routes(self, cell):
+        """이동 선택지마다 색(가·나·다)을 정해 첫 걸음 방향 화살표와 도착 표시를 둔다.
+        가리키거나 고른 선택지는 지나는 칸을 점선으로 미리 보여 준다."""
+        a, g = self.a, self.g
+        options = a.vm.route_options(g)
+        active = g.active()
+        start = active['pos'] if active and active['pos'] is not None else '0'
+        selected = a.key_route if a.key_route in options else None
+        plans = []
+        for k, route in enumerate(options):
+            key = ROUTE_KEYS[k % len(ROUTE_KEYS)]
+            back = g.destinations().get('back', []) if route == 'back' else []
+            dest = (back[-1]['pos'] if back else start) if route == 'back' else route
+            x, y = self.xy(dest)
+            if math.hypot(a.mouse[0] - x, a.mouse[1] - y) <= 22:
+                selected = route
+            path = a.preview_route(route)['path'] or [dest]
+            plans.append((route, key, dest, x, y, path))
+        for route, key, dest, x, y, path in plans:
+            if route != selected:
+                continue
+            points = [self.xy(start)] + [self.xy(pos) for pos in path]
+            for (ax, ay), (bx, by) in zip(points, points[1:]):
+                length = math.hypot(bx - ax, by - ay)
+                count = max(1, math.ceil(length / 30))
+                asset = f'map-v4-preview-{key}-{bar_kind(ax, ay, bx, by)}.png'
+                for index in range(1, count):
+                    px, py = ax + (bx - ax) * index / count, ay + (by - ay) * index / count
+                    if not self.image(asset, px - cell, py - cell):
+                        self.fill(Rect(round(px - 3), round(py - 3), 6, 6), GOLD)
+            a.hover_path = a.preview_route(route)
+        sx, sy = self.xy(start)
+        for route, key, dest, x, y, path in plans:
+            # 첫 걸음 칸 위에 그 선택지 색의 방향 화살표를 둔다.
+            fx, fy = self.xy(path[0])
+            direction = heading(sx, sy, fx, fy) if (fx, fy) != (sx, sy) else heading(sx, sy, x, y)
+            if not self.image(f'map-v4-arrow-{key}-{direction}.png', fx - cell, fy - cell):
+                self.image('fx-next-step.png', fx - 24, fy - 24, 4, 0)
+            frame = 0 if a.reduced else int(self.now * 6) % 4
+            if not self.image(f'map-v4-destination-{key}.png', x - cell, y - cell, 4, frame):
+                self.image('cursor-select.png', x - 24, y - 24, 2, 1)
+            if route == selected:
+                self.image(f'map-v4-route-{key}.png', x - cell, y - cell)
+            hit = cell + 2
+            a.buttons.append((x - hit, y - hit, hit * 2, hit * 2, lambda r=route: a.pick_destination(r)))
+            self.trace['buttons'].append(dict(rect=Rect(round(x - hit), round(y - hit), hit * 2, hit * 2),
+                                              text='도착 ' + a.label_pos(dest), enabled=True,
+                                              primary=route == selected, region=self.region))
+
+    def v3_effect(self, fx, cx, cy, region=None):
+        age = self.now - fx['start']
+        if self.a.reduced or not 0 <= age < fx['duration']:
+            return
+        w = 192 if fx['kind'] == 'jackpot' else 96
+        x, y = cx - w / 2, cy - 48
+        if region:
+            x = max(region.x, min(x, region.x + region.w - w))
+            y = max(region.y, min(y, region.y + region.h - 96))
+        frame = min(fx['frames'] - 1, int(age / fx['duration'] * fx['frames']))
+        self.image(f"fx-{fx['kind']}.png", x, y, fx['frames'], frame)
+
+    def hp(self, rect, current, maximum):
+        self.frame('bar-hp.png', rect, 2)
+        fill = self.asset('bar-hp-fill.png')
+        width = round(rect.w * max(0, min(1, current / max(1, maximum))))
+        if fill and width:
+            # 9분할 막대의 안쪽을 채우되 실제 비율에서 오른쪽을 자른다.
+            dx = rect.x
+            for sx, sw, dw in ((0, 2, 6), (2, fill.w - 4, rect.w - 12), (fill.w - 2, 2, 6)):
+                shown = min(width, dw)
+                if shown > 0:
+                    source = max(1, round(sw * shown / dw))
+                    fill.clip_draw(sx, 0, source, fill.h, round(dx + shown / 2),
+                                   round(rect.cy), shown, rect.h)
+                width -= shown
+                dx += dw
+        self.image('icon-heart.png', rect.x, rect.y + 26)
+        self.text(rect.x + 44, rect.y + 44, f'{current}/{maximum}', rect.w - 44, 20)
+
+    def combat(self):
+        a, g, s = self.a, self.g, self.s
+        c = s['combat']
+        group = next(group for group in s['groups'] if group['id'] == c['group_id'])
+        boss = next(guard for guard in s['guards'] if guard['id'] == c['boss_id'])
+        pieces = [s['pieces'][i] for i in group['ids']]
+        intent = c['intent']
+        preview = g.combat_preview()
+        count = len(s['selected'])
+        self.use('board', PLAY['board'])
+        self.frame('battle-panel.png', PLAY['board'], 8)
+        self.text(40, 848, f"전투 · {c['boss_name']}", 428, 32)
+        self.image(f"intent-{intent['kind']}.png", 484, 824)
+        kind = {'attack': '공격', 'defend': '방어', 'heavy': '강공'}[intent['kind']]
+        self.text(544, 848, f"{c['turn'] + 1}차례 · {kind} {intent['value']}", 192, 20, role='combat-intent', bold=True)
+        stage = BATTLE['stage']
+        self.image('battle-stage.png', stage.x, stage.y)
+        idle = 0 if a.reduced else int(self.now * 4) % 4
+        piece = 'abcd'[g.carrier(group)]
+        enemy = 'gatekeeper' if boss['role'] in ('gate', 'shortcut', 'gatekeeper') else c['boss_tier']
+        self.image(f'piece-{piece}-big.png', 232, 668, 4, idle)
+        self.image(f'enemy-{enemy}-big.png', 424, 644, 4, idle)
+        self.hp(BATTLE['player_hp'], sum(p['hp'] for p in pieces), sum(g.stats(p)['maxHp'] for p in pieces))
+        self.hp(BATTLE['enemy_hp'], boss['hp'], g.stats(boss)['maxHp'])
+        statuses = [(48, 'sword', f"공격 {preview['group_attack']}", 76),
+                    (172, 'buff', f"보너스 +{preview['buff']}", 76)]
+        if c['player_block']:
+            statuses.append((296, 'shield', f"방어 {c['player_block']}", 76))
+        statuses.append((428, 'shield', f"방어막 {c['enemy_block']}", 96))
+        for x, icon, label, width in statuses:
+            self.image(f'icon-{icon}.png', x, 508)
+            self.text(x + 40, 526, label, width, 18)
+        mult = g.rules['scoringV4']['aWinX'][c['boss_tier']]
+        self.text(572, 526, f"보상 +{g.enemy_reward(boss)} · A ×{mult:g}", 164, 18, GOLD)
+        for fx in a.v3_fx:
+            if fx['kind'] in ('slash', 'guard', 'buff') and fx['pos'] == c['pos']:
+                self.v3_effect(fx, 496 if fx['kind'] == 'slash' else 280, 716)
+        r = BATTLE['preview']
+        self.frame('chip.png', r, 3)
+        roll = preview['roll']
+        if roll:
+            # 규칙 v4 §4: (말 공격력 + 보너스) × (윷 조합 점수)
+            combo = (roll['combo'] or {}).get('name')
+            points = f"{roll['steps']}" + (f" + {combo} {roll['combo_bonus']}" if combo else '')
+            label = (f"({preview['group_attack']} + {preview['buff']}) × ({points}) = 공격 {preview['attack_damage']}"
+                     f" · 방어 {preview['defend_block']}")
+        else:
+            need = g.rules['sticksPerToss']
+            label = f"패 {need}장을 골라 레버를 당기세요 ({count}/{need})"
+        self.text(r.cx, r.cy, label, r.w - 48, 20, INK, 'center', role='combat-preview', bold=True)
+        ready = bool(preview['ready']) and not a.action
+        self.control(BATTLE['attack'], '공격', lambda: a.combat_action('attack'),
+                     ready, primary=ready, skin='btn-attack')
+        self.control(BATTLE['defend'], '방어', lambda: a.combat_action('defend'),
+                     ready, skin='btn-defend')
+
     def motion_xy(self, ident, enemy, pos):
         fx = self.a.action_fx or {}
         if fx.get('type') == 'step' and fx['id'] == ident and fx.get('enemy') == enemy:
@@ -392,91 +622,181 @@ class View:
         return self.xy(pos)
 
     def hand(self):
+        """예전 하단 트레이·덱 커버·옻칠 카드와 드로우 연출. 조작은 규칙 v4 §5 클릭 전용."""
         a, g, s = self.a, self.g, self.s
         self.use('hand', PLAY['hand'])
-        pages = max(1, (len(s['hand']) + 6) // 7)
-        page = getattr(a, '_v2_hand_page', 0) % pages
-        start_index = min(page * 7, max(0, len(s['hand']) - 7))
-        hand = list(s['hand'])[start_index:start_index + 7]
-        count = len(hand)
-        start = PLAY['hand'].x + (PLAY['hand'].w - (count * 96 + max(0, count - 1) * 8)) // 2
-        needed = s['phase'] == 'SELECT' and len(s['selected']) < 4
-        first = next((uid for uid in hand if uid not in s['selected']), None)
-        a._v2_hand_can_choose = first is not None
-        for i, uid in enumerate(hand):
-            selected = uid in s['selected']
-            r = Rect(start + i * 104, 24 + (12 if selected else 0), 96, 144)
-            self.image('card-back.png' if s['phase'] == 'REVEAL' else 'card-face.png', r.x, r.y)
-            if s['phase'] != 'REVEAL':
-                coin = g.sticks[g.item(uid)['type']]
-                rank = coin['rank']
-                self.image('stick-joker.png' if rank is None else f'stick-num-{rank}.png', r.x + 36, r.y + 36)
-                self.text(r.cx, r.y + 18, '조커' if rank is None else str(rank), 80, 18, INK, 'center')
-            if selected:
-                self.image('icon-lock.png', r.x + 60, r.y + 102)
-            if s['phase'] == 'SELECT' and not a.action and not a.throw_until:
-                a.card_hitboxes.append((r.x, r.y, r.w, r.h, uid))
-                a.buttons.append((r.x, r.y, r.w, r.h, lambda key=uid: a.click_hand_card(key)))
-                self.trace['buttons'].append(dict(rect=r, text=f'윷 선택 {i + 1}', enabled=True, primary=needed and uid == first, region=self.region))
-        if not hand:
-            for i in range(min(7, g.rules['handSize'])):
-                self.image('card-back.png', 28 + i * 104, 28)
+        tray = PLAY['hand']
+        if not a.draw_ui_img('ui-hand-tray.png', tray.x, tray.y, tray.w, tray.h):
+            a.panel_box(tray.x, tray.y, tray.w, tray.h, (16, 31, 30), (74, 108, 98), (38, 64, 58))
+        self.record('asset', tray, name='ui-hand-tray.png', role='hand-tray')
+        busy = bool(a.action or a.throw_until)
+        can_draw = self.phase == 'DRAW' and not busy and a.deck_reveal_started is None
+        a.draw_deck_cover(*DECK_COVER, clickable=can_draw, count=len(s['draw']))
+        self.record('asset', Rect(*DECK_COVER), name='yut-card-back.png', role='deck')
+        if can_draw:
+            # 뽑을 차례에는 덱에 강조 외곽선이 생긴다. 덱을 누르면 뽑는다.
+            x, y, w, h = DECK_COVER
+            frame = 0 if a.reduced else int(self.now * 6) % 4
+            if not self.image('v4-fx-deck-ready.png', x - 4, y - 4, 4, frame, scale=1):
+                pulse = 0 if a.reduced else round(2 + 2 * math.sin(self.now * 6))
+                for k in range(2):
+                    a.box(x - 3 - pulse - k, y - 3 - pulse - k, w + 6 + 2 * (pulse + k), h + 6 + 2 * (pulse + k), GOLD, False)
+            self.trace['buttons'].append(dict(rect=Rect(x, y - 22, w + 6, h + 22), text='덱 뽑기', enabled=True,
+                                              primary=True, region=self.region))
+        thrown_stage = (s['phase'] == 'RETHROW' or g.in_combat_stage('rethrow') or g.in_combat_stage('choose'))
+        rolled = s.get('rolled', []) if thrown_stage else []
+        thrown = {uid: (s['roll_faces'][i], s['locked'][i]) for i, uid in enumerate(rolled)}
+        uids = list(rolled) + list(s['hand'])
+        if not uids:
+            return
+        selecting = (self.phase == 'SELECT' or g.in_combat_stage('select')) and not busy
+        dealing = self.phase == 'REVEAL'
+        a.hand_cards(self.now, selecting=selecting, dealing=dealing, uids=uids, rolled=thrown,
+                     on_click=None if dealing or busy else a.open_card_menu)
+        if dealing:
+            # 비행 카드는 덱에서 출발해 트레이 안에서 끝난다.
+            self.record('asset', tray, name='yut-card-back.png', role='deal-flight')
+        for i, uid, x, y, w, h in a.hand_layout(uids):
+            lift = 16 if uid in thrown else 12 if uid in s['selected'] else 0
+            if h < 96:
+                lift //= 2
+            r = Rect(x, y + lift, w, h)
+            self.record('asset', r, name='ui-yut-card-v2.png', role='card')
+            if uid in thrown:
+                face, locked = thrown[uid]
+                # 결과는 앞면 O, 뒷면 X. 잠금은 패와 슬롯 양쪽에 표시한다.
+                self.text(x + 12, r.y + 18, 'O' if face == 'flat' else 'X', 24, 20,
+                          MINT if face == 'flat' else ORANGE, bold=True, role='card-face')
+                self.image('v4-icon-lock.png' if locked else 'v4-icon-unlock.png', x + w - 40, r.y + 4)
+            if g.is_sealed(uid) and not dealing:
+                # 게임마스터가 봉인한 패: 어둡게 덮고 자물쇠를 둔다.
+                a.draw_lock_overlay(x, r.y, w, h, r.cx, r.cy)
+                self.record('asset', r, name='lock-seal.png', role='sealed')
+            if not dealing and not busy:
+                self.trace['buttons'].append(dict(rect=r, text=f'패 {i + 1}', enabled=True, primary=False,
+                                                  region=self.region))
+            if uid == a.card_menu and not busy:
+                options = a.card_menu_options(uid)
+                bw, gap = 66, 4
+                total = len(options) * bw + max(0, len(options) - 1) * gap
+                left = round(r.cx - total / 2)
+                # 패 윗변에 걸쳐 띄워 알림 띠와 겹치지 않게 한다.
+                top = r.y + h - 13
+                for k, (label, kind, enabled) in enumerate(options):
+                    self.mini_button(Rect(left + k * (bw + gap), top, bw, 27), label, kind, enabled,
+                                     lambda u=uid, kd=kind: a.card_menu_action(u, kd))
 
     def score_values(self):
         a, g, s = self.a, self.g, self.s
         fx = a.action_fx or {}
-        live = fx.get('value') or (a.hover_path or {}).get('value')
-        # DRAW에는 직전 점수나 가상의 걸 결과를 남기지 않는다.
-        if s['phase'] == 'DRAW' and not a.action:
-            return dict(yut_mult=1, cell_value=0, gain=0, hands=[]), None
-        pv = a.vm.score_preview(g, a.slot_hand_id)
-        return live or pv, fx if fx.get('value') else None
+        if fx.get('value'):
+            return fx['value'], fx
+        score_fx = next((item for kind in ('mult-up', 'jackpot', 'buff')
+                         for item in reversed(a.v3_fx) if item['kind'] == kind), None)
+        live = (a.hover_path or {}).get('value')
+        # 선택 전 가상의 걸 3칸은 숨긴다. 확정한 이동 패는 pending/rolled에 남는다.
+        has_cards = bool(s['selected'] or s.get('rolled') or s.get('pending'))
+        if (self.phase in ('DRAW', 'REVEAL') or not has_cards
+                or (self.phase == 'COMBAT' and not s.get('pending'))):
+            value = dict(round_mult=s.get('round_mult', 1.0), add_score=0, gain=0, hands=[])
+            if self.phase == 'COMBAT':
+                value['add_score'] = s.get('turn_add', 0)
+        else:
+            value = live or a.vm.score_preview(g, a.slot_hand_id)
+        return value, score_fx
 
     def boxes(self, value, fx):
         a, s = self.a, self.s
         self.use('boxes', PLAY['boxes'])
+        flame = FLAME_V5X if self.asset('scoremorph-v5x-cell-box.png') else FLAME_V5
+        frames, fps = flame['frames'], flame['fps']
+        ignite_t, burn_t, settle_t = frames[0] / fps[0], frames[1] / fps[1], frames[2] / fps[2]
+        lead = ignite_t + settle_t
         state = getattr(a, '_v2_score_motion', None)
-        if fx:
-            key = (s['round'], s['turn'], fx.get('start'), fx.get('type'))
-            if not state or state['key'] != key:
-                previous = getattr(a, '_v2_score_value', (1, 0))
-                # 점화·연소·진정의 완전한 주기 길이로 올림한다.
-                cycles = max(1, math.ceil((fx.get('duration', 0) - .75) / .8 - 1e-9))
-                state = dict(key=key, start=fx['start'], duration=.75 + cycles * .8, previous=previous, value=dict(value))
-                a._v2_score_motion = state
-        elif state and self.now - state['start'] < state['duration'] and s['phase'] != 'DRAW':
+        context = (s['round'], s.get('demo_cycle', 0))
+        if not state or state.get('context') != context:
+            state = dict(context=context, cells={}, fx_key=None, hold_until=0)
+            a._v2_score_motion = state
+        event = (s['turn'], fx.get('start'), fx.get('kind', fx.get('type'))) if fx else None
+        new_event = event is not None and event != state['fx_key']
+        if new_event:
+            state['fx_key'] = event
+            if fx.get('value'):
+                cycles = max(1, math.ceil((fx.get('duration', 0) - lead) / burn_t - 1e-9))
+                state.update(value=dict(value), hold_until=fx['start'] + lead + cycles * burn_t)
+        elif not fx and self.phase == 'RESOLVE' and self.now < state['hold_until']:
             value = state['value']
-        else:
-            state = None
-        if s['phase'] == 'DRAW' and not a.action:
-            a._v2_score_motion = None
-            state = None
-        elapsed = self.now - state['start'] if state else -1
-        fraction = min(1, max(0, elapsed / .4)) if state else 1
-        fraction = fraction * fraction * (3 - 2 * fraction)
-        displayed = (value['yut_mult'], value['cell_value'])
-        if state and not a.reduced:
-            displayed = tuple(old + (new - old) * fraction for old, new in zip(state['previous'], displayed))
-        a._v2_score_value = (value['yut_mult'], value['cell_value'])
-        tier = 3 if abs(value['gain']) >= 300 else 2 if abs(value['gain']) >= 100 else 1
-        phase, index = morph_frame(elapsed, state['duration'] if state else 0, tier, a.reduced)
-        for kind, x, number in (('yut', 824, displayed[0]), ('cell', 1048, displayed[1])):
-            frames = 1 if phase == 'box' else 8 if phase.startswith('burn') else 6
-            name = f'scoremorph-v5-{kind}-{phase}.png'
-            if not (ASSETS / name).is_file():
-                name = f'scoremorph-{kind}-{phase}.png'
-            if not self.image(name, x, 548, frames, index):
-                a.rounded_box(x + 12, 548, 144, 72, 12, TEAL if kind == 'yut' else ORANGE)
-                self.record('shape', Rect(x + 12, 548, 144, 72))
-            # 왼쪽 위 (6,38,44,16)를 왼쪽 아래 (6,2)로 바꾼 고정 숫자 영역.
-            bounce = round(2 * math.sin((elapsed - .4) / .18 * math.pi)) if state and not a.reduced and .4 <= elapsed < .58 else 0
-            self.digits(score_text(number, kind == 'yut'), kind, Rect(x + 18, 554 + bounce, 132, 48))
-        self.text(1020, 578, '×', 48, 32, INK, 'center')
+        # 규칙 v4 §1: 왼쪽 빨강 상자는 A(배율), 오른쪽 파랑 상자는 B(이번 던지기 점수).
+        current = (value.get('a_value', value.get('round_mult', value.get('yut_mult', 1.0))),
+                   value.get('b_value', value.get('add_score', value.get('cell_value', 0))))
+        has_cards = bool(s['selected'] or s.get('rolled') or s.get('pending'))
+        preview = self.phase in ('SELECT', 'RETHROW', 'MOVE', 'COMBAT')
+        jackpot = bool(value.get('jackpot') or s.get('turn_jackpot'))
+        for kind, x, target, neutral, thresholds, is_mult in (
+                ('cell', 824, current[0], 1, MULT_FLAME_THRESHOLDS, True),
+                ('yut', 1048, current[1], 0, ADD_FLAME_THRESHOLDS, False)):
+            live = preview and has_cards and target > neutral
+            tier = 3 if jackpot else 1 + sum(abs(target) >= threshold for threshold in thresholds)
+            cell = state['cells'].get(kind)
+            if cell is None:
+                previous = getattr(a, '_v2_score_value', (1.0, 0))[0 if kind == 'cell' else 1]
+                cell = dict(target=previous, number=previous, previous=previous, changed=self.now,
+                            start=self.now, duration=0, tier=1, live=False)
+                state['cells'][kind] = cell
+            changed = target != cell['target']
+            if changed:
+                changed_at = min(self.now, fx['start']) if new_event else self.now
+                cell.update(previous=cell['number'], target=target, changed=changed_at)
+            event_kind = fx.get('kind') if fx else None
+            event_for_cell = new_event and (event_kind not in ('mult-up', 'buff')
+                                           or kind == ('cell' if event_kind == 'mult-up' else 'yut'))
+            ending = self.phase in ('DRAW', 'REVEAL') or target == neutral
+            # 이미 타는 중이면 같은 단계의 값 변화(hover 등)로 다시 점화하지 않는다.
+            ignite = (event_for_cell or (changed and not ending and not cell['live'])
+                      or (live and (not cell['live'] or tier > cell['tier'])))
+            if a.reduced:
+                cell.update(start=self.now, duration=0, live=False, number=target, previous=target, tier=tier)
+            else:
+                if ignite:
+                    start = fx['start'] if event_for_cell else self.now
+                    one = lead + burn_t
+                    duration = max(one, state['hold_until'] - start) if event_for_cell else one
+                    if tier > cell['tier'] and cell['live']:
+                        # 점수가 단계 기준을 넘을 때마다 상자 전체가 다시 타오른다.
+                        a.sfx(f'flame-level-up-{min(3, tier)}')
+                    elif not cell['live']:
+                        a.sfx('flame-ignite')
+                    cell.update(start=start, duration=duration, tier=tier)
+                elif cell['live'] and not live:
+                    # burn 한 바퀴를 마친 뒤 settle로 넘어간다.
+                    cycles = max(1, math.ceil((self.now - cell['start'] - ignite_t) / burn_t))
+                    cell['duration'] = lead + cycles * burn_t
+                cell['live'] = live
+                fraction = max(0., min(1., (self.now - cell['changed']) / .4))
+                fraction = fraction * fraction * (3 - 2 * fraction)
+                cell['number'] = cell['previous'] + (target - cell['previous']) * fraction
+            elapsed = self.now - cell['start']
+            duration = cell['duration']
+            if live and not a.reduced:
+                cycles = max(1, math.floor(max(0, elapsed - ignite_t) / burn_t) + 1)
+                duration = lead + cycles * burn_t
+            phase, index = morph_frame(elapsed, duration, cell['tier'], a.reduced, frames, fps)
+            count = 1 if phase == 'box' else frames[1] if phase.startswith('burn') else frames[0] if phase.startswith('ignite') else frames[2]
+            prefix = flame['prefix']
+            if not self.image(f'{prefix}-{kind}-{phase}.png', x, 548, count, index):
+                self.image(f'{prefix}-{kind}-box.png', x, 548)
+            # 숫자 영역을 고정하고 변형 중에는 값만 보간한다.
+            self.digits(score_text(cell['number'], is_mult), kind, Rect(x + 18, flame['digits_y'], 132, 48))
+        a._v2_score_value = current
+        self.text(1020, 578, '×', 48, 32, INK, 'center', bold=True)
+        for effect in a.v3_fx:
+            if effect['kind'] == 'mult-up':
+                self.v3_effect(effect, 908, 670)
 
     def digits(self, text, kind, rect):
         atlas = self.asset('digits-cream.png' if kind == 'yut' else 'digits-ink.png')
         if atlas is None:
-            self.text(rect.cx, rect.cy, text, rect.w, 40, INK if kind == 'yut' else DARK, 'center')
+            self.text(rect.cx, rect.cy, text, rect.w, 40, INK if kind == 'yut' else DARK, 'center', role=kind + '-value', bold=True)
             return
         order = '0123456789×+-,.만'
         native = sum(12 if c == '만' else 8 for c in text)
@@ -492,112 +812,209 @@ class View:
         self.trace['texts'].append(dict(rect=drawn, text=text, size=36, region=self.region, role=kind + '-value', max_w=rect.w))
 
     def tray(self):
+        """규칙 v4 §5 슬롯머신. 선택한 윷이 칸에 들어가고, 4칸이 차면 레버를 당긴다."""
         a, g, s = self.a, self.g, self.s
-        self.use('tray', PLAY['tray'])
-        self.image('tray.png', 876, 342)
-        rolled = s.get('rolled', [])
+        area = PLAY['tray']
+        self.use('tray', area)
+        if not self.image('v4-slot-body.png', area.x + 1, area.y):
+            self.image('tray.png', 876, 342)
+        capacity = g.rules['sticksPerToss']
+        # 전투 선택 단계의 rolled는 이동 던지기 결과이므로 슬롯에 보이지 않는다.
+        rolled = [] if g.in_combat_stage('select') else s.get('rolled', [])
+        faces, locked = s.get('roll_faces', []), s.get('locked', [])
         chosen = rolled or s['selected']
-        for i, uid in enumerate(chosen[:4]):
+        spinning = bool(a.throw_until) and not a.reduced
+        batch = set((s.get('roll_batch') or {}).get('items', []))
+        reel_y = area.y + 36
+        for i in range(capacity):
+            x = area.x + 28 + i * 74
+            uid = chosen[i] if i < len(chosen) else None
+            if uid is None:
+                if not self.image('v4-slot-empty.png', x, reel_y):
+                    self.fill(Rect(x, reel_y, 63, 96), DARK)
+                continue
             coin = g.sticks[g.item(uid)['type']]
-            face = s.get('roll_faces', [])[i] if rolled else 'flat'
-            name = 'stick-back.png' if face == 'back' else 'stick-marked.png' if coin.get('marked') else 'stick-front.png'
-            x = 912 + i * 64
-            self.image(name, x, 384)
-            locked = bool(rolled and s['locked'][i])
-            if locked:
-                self.image('icon-lock.png', x - 6, 452)
-            if s['phase'] == 'RETHROW' and not a.action and not a.throw_until:
-                r = Rect(x - 12, 376, 48, 112)
-                a.buttons.append((r.x, r.y, r.w, r.h, lambda ix=i: a.toggle_lock(ix)))
-                self.trace['buttons'].append(dict(rect=r, text=f'고정 {i + 1}', enabled=True, primary=False, region=self.region))
-        info = a.vm.hand_probabilities(g)
-        self.text(1020, 358, ' · '.join(h['name'] + ' ' + a._fmt_prob(a.visible_hand_probability(info, h['id']))
-                  for h in g.data['hands'] if not h.get('markedOnly')), 452, 18, INK, 'center')
+            if rolled and spinning and uid in batch:
+                frame = int(self.now * 20) % 8
+                if not self.image('v4-slot-reel-spin.png', x, reel_y, 8, frame):
+                    self.image('stick-front.png', x + 8, reel_y + 24)
+            elif rolled:
+                face = faces[i]
+                name = 'v4-slot-front-o.png' if face == 'flat' else 'v4-slot-back-x.png'
+                if not self.image(name, x, reel_y):
+                    self.image('stick-back.png' if face == 'back' else 'stick-front.png', x + 8, reel_y + 24)
+                    self.text(x + 32, reel_y + 12, 'O' if face == 'flat' else 'X', 40, 20,
+                              MINT if face == 'flat' else ORANGE, 'center', bold=True)
+                if i < len(locked) and locked[i]:
+                    if not self.image('v4-slot-locked.png', x, reel_y):
+                        self.image('icon-lock.png', x + 8, reel_y + 60)
+            else:
+                if not self.image('v4-slot-filled.png', x, reel_y):
+                    self.image('stick-marked.png' if coin.get('marked') else 'stick-front.png', x + 8, reel_y + 24)
+            rank = str(coin['rank'] or 'J') + ('★' if coin.get('marked') else '')
+            self.text(x + 32, reel_y - 14, rank, 56, 18, GOLD, 'center', bold=True)
+        # 레버
+        ready = a.lever_ready()
+        lever = Rect(area.x + area.w - 96, area.y + 6, 72, 144)
+        pulled = 0 if a.reduced else self.now - a.lever_pulled
+        if 0 <= pulled < .5:
+            drawn = self.image('v4-slot-lever-pull.png', lever.x, lever.y, 8, min(7, int(pulled * 16)))
+        elif 0 <= pulled < .67:
+            drawn = self.image('v4-slot-lever-return.png', lever.x, lever.y, 2, min(1, int((pulled - .5) * 12)))
+        elif ready:
+            hot = lever.x <= a.mouse[0] <= lever.x + lever.w and lever.y <= a.mouse[1] <= lever.y + lever.h
+            drawn = (self.image('v4-slot-lever-grab.png', lever.x, lever.y) if hot else
+                     self.image('v4-slot-lever-ready.png', lever.x, lever.y, 4, 0 if a.reduced else int(self.now * 6) % 4))
+        else:
+            drawn = self.image('v4-slot-lever-idle.png', lever.x, lever.y)
+        if not drawn:
+            self.frame('btn-primary.png' if ready else 'btn-disabled.png', lever, 4)
+            self.text(lever.cx, lever.cy, '레버', lever.w - 8, 20, DARK if ready else INK, 'center', bold=True)
+        self.trace['buttons'].append(dict(rect=lever, text='레버', enabled=ready, primary=ready, region=self.region))
+        if ready:
+            a.buttons.append((lever.x, lever.y, lever.w, lever.h, a.pull_lever))
+        if self.phase == 'COMBAT':
+            label = f"전투 패 {len(s['hand'])}장"
+        elif s['phase'] == 'SELECT':
+            info = a.vm.hand_probabilities(g)
+            label = ' · '.join(h['name'] + ' ' + a._fmt_prob(a.visible_hand_probability(info, h['id']))
+                               for h in g.data['hands'] if not h.get('markedOnly'))
+        else:
+            label = f"다시 던지기 {s.get('rethrows_left', 0)}회 남음" if rolled else ''
+        if label:
+            self.text(area.x + 168, area.y + 16, label, 300, 18, INK, 'center')
+        for effect in a.v3_fx:
+            if effect['kind'] == 'jackpot':
+                self.v3_effect(effect, area.x + 168, area.y + 112)
 
     def play_actions(self):
+        """행동 줄. 뽑기는 덱, 던지기·다시 던지기는 레버, 이동은 도착 칸 클릭이 맡는다."""
         a, g, s = self.a, self.g, self.s
         self.use('action', PLAY['action'])
-        phase = s['phase']
         busy = bool(a.action or a.throw_until)
+        row = []
         if a.deck_reveal_started is not None:
-            label, callback, enabled = '윷 뽑기 [Space]', a.enter_and_draw, True
-        elif phase == 'DRAW':
-            label, callback, enabled = '윷 뽑기 [Space]', a.primary, True
-        elif phase == 'REVEAL':
-            label, callback, enabled = '펼치기 [Space]', a.primary, True
-        elif phase == 'SELECT':
-            label, callback, enabled = '던지기 [Space]', a.toss, len(s['selected']) == g.rules['sticksPerToss']
-        elif phase == 'RETHROW':
-            label, callback = '다시 [Space]', a.rethrow
-            enabled = s.get('rethrows_left', 0) > 0 and not all(s.get('locked', []))
-        elif phase == 'MOVE':
-            options = a.vm.route_options(g)
-            route = a.key_route if a.key_route in options else options[0] if options else None
-            label, callback, enabled = '이동 [Enter]', lambda: a.move(route), bool(options)
-        else:
-            label, callback, enabled = '이동 중', lambda: None, False
-        self.control(Rect(792, 36, 192, 192), label, callback, enabled and not busy,
-                     primary=enabled and not busy and phase != 'RETHROW', round_button=True)
-        top = Rect(1008, 194, 232, 44)
-        if a.deck_reveal_started is not None:
-            self.control(top, '출전 덱 보기', lambda: setattr(a, 'deck_summary_open', True))
-        elif phase == 'RETHROW':
-            self.control(top, '확정 [Enter]', a.confirm_toss, not busy, primary=not busy)
-        elif phase == 'SELECT':
-            self.control(top, '교체 [R]', a.compact_swap,
-                         bool(s['selected']) and s['swaps'] > 0 and not busy)
-        else:
-            self.control(top, '지도 [M]', a.toggle_map, not busy)
-        pages = max(1, (len(s['hand']) + 6) // 7)
-        page = getattr(a, '_v2_hand_page', 0) % pages
-        if pages > 1:
-            self.control(Rect(1008, 138, 232, 44), f'다음 손패 {page + 1}/{pages}',
-                         lambda: setattr(a, '_v2_hand_page', (page + 1) % pages), not busy,
-                         primary=phase == 'SELECT' and not enabled and not getattr(a, '_v2_hand_can_choose', True) and not busy)
-        else:
-            self.control(Rect(1008, 138, 232, 44), '지도 [M]', a.toggle_map, not busy)
-        self.control(Rect(1008, 82, 232, 44), '족보 [J]', lambda: a.open_hands_help(''), not busy)
-        self.control(Rect(1008, 26, 232, 44), '추천 [G] ' + ('켜짐' if a.show_recommendations else '꺼짐'), a.toggle_recommendations, not busy)
+            row.append(('출전', a.enter_and_draw, True, True))
+            row.append(('출전 덱 보기', lambda: setattr(a, 'deck_summary_open', True), True, False))
+        elif s['phase'] == 'RETHROW' or g.in_combat_stage('rethrow'):
+            row.append(('확정', a.confirm_toss, True, True))
+        row.append(('족보', lambda: a.open_hands_help(''), True, False))
+        row.append(('추천 ' + ('켜짐' if a.show_recommendations else '꺼짐'), a.toggle_recommendations, True, False))
+        count = len(s.get('inventory', []))
+        row.append((f'소지품 {count}', a.toggle_inventory, count > 0 or a.inventory_open, False))
+        area, width, gap = PLAY['action'], 194, 12
+        left = round(area.cx - (len(row) * width + (len(row) - 1) * gap) / 2)
+        for i, (label, callback, enabled, primary) in enumerate(row):
+            ok = enabled and not busy
+            self.control(Rect(left + i * (width + gap), area.y, width, area.h), label, callback, ok,
+                         primary=primary and ok)
+
+    def inventory(self):
+        """규칙 v4 §3 소지품 창. 물건을 누르면 쓴다."""
+        a, g, s = self.a, self.g, self.s
+        if not a.inventory_open:
+            return
+        items = s.get('inventory', [])
+        catalog = g.items
+        slots = g.rules['scoringV4']['inventorySlots']
+        panel = Rect(784, 292, 472, 204)
+        self.use('inventory', panel)
+        self.frame('v4-inventory-panel.png', panel, 14)
+        self.text(panel.x + 28, panel.y + panel.h - 34, f'소지품 {len(items)}/{slots}', 280, 20, GOLD, bold=True)
+        self.control(Rect(panel.x + panel.w - 112, panel.y + panel.h - 52, 88, 36), '닫기', a.toggle_inventory,
+                     overlay=True)
+        art = {'potion': 'v4-item-potion', 'bigPotion': 'v4-item-potion-large', 'luck': 'v4-item-luck',
+               'power': 'v4-item-attack-charm', 'guard': 'v4-item-defense-charm'}
+        busy = bool(a.action or a.throw_until)
+        for i in range(slots):
+            r = Rect(panel.x + 22 + i * 72, panel.y + 52, 68, 68)
+            self.frame('v4-inventory-slot.png', r, 4)
+            if i >= len(items):
+                continue
+            item = catalog.get(items[i], {'name': items[i]})
+            if not self.image(art.get(items[i], 'v4-item-potion') + '.png', r.x + 10, r.y + 10):
+                self.text(r.cx, r.cy, item['name'][:2], r.w - 8, 18, INK, 'center')
+            self.text(r.cx, panel.y + 32, item['name'], 70, 18, INK, 'center')
+            self.trace['buttons'].append(dict(rect=r, text=item['name'], enabled=not busy, primary=False,
+                                              region=self.region))
+            if not busy:
+                a.overlay_buttons.append((r.x, r.y, r.w, r.h, lambda ix=i: a.use_inventory_item(ix)))
+        if a.item_fx and not a.reduced:
+            kind, start = a.item_fx
+            age = self.now - start
+            if age < .43:
+                self.image(f'v4-fx-use-{kind}.png', panel.cx - 48, panel.y + 60, 6, min(5, int(age * 14)))
 
     def notice(self):
         a, g, s = self.a, self.g, self.s
         self.use('notice', NOTICE)
         fx = a.action_fx or {}
         text = ''
-        if a.notice_until > self.now:
-            text = a.notice_text
-        elif fx.get('value'):
+        if fx.get('value'):
             value = fx['value']
-            text = f"윷 배율 {value['yut_mult']:g} × 칸 결과 {value['cell_value']} = {value['gain']:+,}점"
+            add = value.get('add_score', value.get('cell_value', 0))
+            mult = value.get('round_mult', value.get('yut_mult', 1.0))
+            text = f"A {mult:g} × B {add:,} = {value['gain']:+,}점"
+            if fx.get('combat_result'):
+                text = f"{fx['title']} · {text}"
+            elif value.get('jackpot'):
+                text = ('대잭팟 · ' if value['jackpot'] == 'grand' else '잭팟 · ') + text
+        elif fx.get('type') == 'heal':
+            text = fx['title']
+        elif a.notice_until > self.now:
+            text = a.notice_text
+        elif fx.get('type') == 'master':
+            text = '게임마스터 · ' + (fx.get('line') or fx.get('detail') or '')
         elif fx:
             text = fx.get('title') or fx.get('message') or '말이 이동하고 있습니다'
+        elif self.phase == 'COMBAT':
+            stage = s['combat'].get('stage', 'select')
+            text = ('윷 4개를 골라 레버를 당기세요' if stage == 'select'
+                    else '잠금을 푼 윷만 레버로 다시 던지거나 확정하세요' if stage == 'rethrow'
+                    else '공격 또는 방어를 고르세요')
         elif s.get('master_next'):
-            text = '게임마스터 · 다음 턴 칸 변화 예고'
-        elif s['turn'] == 0:
-            scout = next((b for b in s['guards'] if b['kind'] == 'scout' and b['hp'] > 0), None)
-            text = '정찰병 · ' + a.label_pos(scout['pos']) if scout else '윷 4개를 고르고 길을 확인하세요'
+            line = s['master_next'].get('announce_line') if isinstance(s['master_next'], dict) else None
+            text = '게임마스터 · ' + (line or '다음 턴에 무언가 일어납니다')
+        elif self.gm_effects() and s['phase'] in ('DRAW', 'SELECT'):
+            text = '게임마스터 · ' + ' · '.join(self.gm_effects())
+        elif s['phase'] == 'DRAW':
+            text = '빛나는 덱을 눌러 패를 뽑으세요'
+        elif s['turn'] == 0 and s['phase'] == 'SELECT' and any(b['kind'] == 'scout' and b['hp'] > 0 for b in s['guards']):
+            scout = next(b for b in s['guards'] if b['kind'] == 'scout' and b['hp'] > 0)
+            text = '정찰병 · ' + a.label_pos(scout['pos'])
+        elif s['phase'] == 'SELECT':
+            text = '패를 눌러 선택하세요 · 슬롯 4칸이 차면 레버'
         elif s['phase'] == 'MOVE':
-            text = '빛나는 도착 칸을 선택하고 확정하세요'
+            text = '도착 칸을 누르면 경로가 보이고, 한 번 더 누르면 이동합니다'
         else:
-            text = '고정한 윷은 남기고 나머지를 다시 던질 수 있습니다'
+            text = '패를 눌러 잠금을 풀면 그 윷만 레버로 다시 던집니다'
         # 띠 폭을 문장 길이에 맞춰 짧은 안내에 빈 띠가 남지 않게 한다.
-        icon = bool(s.get('master_next') or fx.get('title') == '게임마스터')
+        icon = bool(text.startswith('게임마스터'))
         pad = 24 + (48 if icon else 0)
-        fitted = a._fit_text(text, NOTICE.w - pad - 24, small=True)
-        width = min(NOTICE.w, max(160, a._text_size(fitted, small=True)[0] + pad + 24))
+        fitted = a._fit_text(text, NOTICE.w - pad - 24, small=True, bold=True)
+        width = min(NOTICE.w, max(160, a._text_size(fitted, small=True, bold=True)[0] + pad + 24))
         rect = Rect(round(NOTICE.cx - width / 2), NOTICE.y, width, NOTICE.h)
         self.use('notice', rect)
         self.frame('banner-alert.png' if fx.get('type') == 'battleEnd' else 'banner-info.png', rect, 4)
         if icon:
-            self.image('gm-icon.png', rect.x + 12, rect.y)
-        self.text(rect.x + pad + (rect.w - pad - 24) / 2, rect.cy, fitted, rect.w - pad - 24, 18, INK, 'center')
+            # 16px 아이콘을 2배로 그려 38px 알림 띠 안에 둔다(겹침 4).
+            if not self.image('gm-v5-icon.png', rect.x + 12, rect.y + 3, scale=2):
+                self.image('gm-icon.png', rect.x + 12, rect.y + 3, scale=2)
+        self.text(rect.x + pad + (rect.w - pad - 24) / 2, rect.cy, fitted, rect.w - pad - 24, 18, INK, 'center', bold=True)
 
     def play(self):
         a, g, s = self.a, self.g, self.s
-        self.board()
+        if self.phase == 'COMBAT':
+            self.combat()
+        else:
+            self.board()
+            for effect in a.v3_fx:
+                if effect['kind'] in ('slash', 'guard', 'heal'):
+                    x, y = self.xy(effect['pos'] or '0')
+                    self.v3_effect(effect, x, y, PLAY['board'])
         self.hand()
-        self.use('hud', Rect(776, 16, 488, 868))
-        self.frame('hud-column.png', Rect(776, 16, 488, 868))
+        self.use('hud', HUD_COLUMN)
+        self.frame('hud-column.png', HUD_COLUMN)
         self.use('head', PLAY['head'])
         label = g.row['id'] + ' · ' + g.row.get('mapName', '윷판')
         if s.get('demo_cycle'):
@@ -606,7 +1023,7 @@ class View:
         self.text(796, PLAY['head'].cy, label, 400, 32)
         self.image('icon-target.png', 1204, 832)
         self.use('score', PLAY['score'])
-        self.text(1020, 772, score_text(s.get('score', 0)) + ' / ' + score_text(s.get('target', 0)), 452, 40, INK, 'center', role='score-target')
+        self.text(1020, 772, score_text(s.get('score', 0)) + ' / ' + score_text(s.get('target', 0)), 452, 40, INK, 'center', role='score-target', bold=True)
         value, fx = self.score_values()
         self.boxes(value, fx)
         self.use('chips', PLAY['chips'])
@@ -616,15 +1033,93 @@ class View:
         for i, entry in enumerate(hands):
             r = Rect(chips_left + i * 120, 509, 112, 30)
             self.frame('chip-hot.png' if fx else 'chip.png', r, 3)
-            self.text(r.cx, r.cy, entry['name'], 100, 18, INK, 'center')
+            self.text(r.cx, r.cy, entry['name'], 100, 18, INK, 'center', bold=True)
         if not hands:
-            self.text(1020, 524, '윷 4개 선택 → 투척 → 확정', 452, 18, MUTED, 'center')
+            label = '발동한 족보 없음' if self.phase == 'COMBAT' else '패 선택 → 레버 → 확정'
+            self.text(1020, 524, label, 452, 18, MUTED, 'center')
         self.tray()
         self.use('resources', PLAY['resources'])
-        for i, (name, val) in enumerate((('투척', s.get('tosses', 0)), ('다시', s.get('rethrows_left', 0)), ('재화', s['coins']))):
-            self.text(856 + i * 164, 294, f'{name} {val}', 144, 20, GOLD if i == 2 else INK, 'center', role='tosses' if i == 0 else None)
+        resources = (('투척', s.get('tosses', 0)), ('다시', s.get('rethrows_left', 0)),
+                     ('리롤', s.get('swaps', 0)), ('재화', f"{s['coins']}냥"))
+        for i, (name, val) in enumerate(resources):
+            self.text(837 + i * 122, PLAY['resources'].cy, f'{name} {val}', 112, 20, GOLD if i == 3 else INK,
+                      'center', role='tosses' if i == 0 else None)
         self.play_actions()
         self.notice()
+        self.inventory()
+        self.gm_overlay()
+
+    def gm_sheet(self, name):
+        """조커를 섞은 각시탈(gm-v5-*) 시안이 있으면 그것을, 없으면 v4를 쓴다."""
+        v5 = name.replace('gm-v4-', 'gm-v5-')
+        return v5 if self.asset(v5) is not None else name
+
+    def gm_effects(self):
+        """지금 걸려 있는 게임마스터 패 간섭."""
+        s, turn = self.s, self.s['turn']
+        effects = []
+        ban, seal, luck = s.get('gm_ban'), s.get('gm_seal'), s.get('gm_luck')
+        if ban:
+            effects.append(f"{ban.get('name', ban['combo'])} 금지 {max(1, ban['until'] - turn)}턴")
+        if seal:
+            effects.append(f"패 봉인 {max(1, seal['until'] - turn)}턴")
+        if luck:
+            effects.append(f"앞면 {round(luck['delta'] * 100):+d}%p")
+        return effects
+
+    def gm_overlay(self):
+        """규칙 v4 §6: 이벤트·예고를 반투명 오버레이와 각시탈 대사로 보여 준다."""
+        a = self.a
+        fx = a.action_fx or {}
+        voice = a.gm_voice
+        if fx.get('type') != 'master' or not voice:
+            a.gm_voice = None
+            return
+        a.dim_background()
+        panel = Rect(200, 392, 880, 260)
+        self.use('gm', panel)
+        img = self.asset('gm-v4-event-panel.png')
+        try:
+            if img is not None:
+                img.opacity(192 / 255)
+            self.frame('gm-v4-event-panel.png', panel, 12)
+        finally:
+            if img is not None:
+                img.opacity(1)
+        # 글자마다 한 음절씩 조잘거린다.
+        line = voice['line']
+        interval = a.sound.interval
+        shown = len(line) if a.reduced else max(0, min(len(line), int((self.now - voice['start']) / interval) + 1))
+        if self.now < voice['start']:
+            shown = 0
+        while voice['spoken'] < shown:
+            a.sound.babble(line[voice['spoken']])
+            voice['spoken'] += 1
+        typing = shown < len(line)
+        event = voice.get('event')
+        age = max(0., self.now - voice['start'])
+        if voice.get('kind') == 'announce' or event not in GM_SHEETS:
+            sheet, count = ('gm-v4-talk.png', 4) if typing else ('gm-v4-idle.png', 4)
+            sheet = self.gm_sheet(sheet)
+            frame = 0 if a.reduced else int(age * 6) % count
+        else:
+            sheet, count = GM_SHEETS[event]
+            sheet = self.gm_sheet(sheet)
+            frame = count - 1 if a.reduced else (min(count - 1, int(age * 6)) if count == 6 else int(age * 6) % count)
+        if not self.image(sheet, panel.x + 28, panel.y + 34, count, frame, scale=4):
+            self.image('gm-icon.png', panel.x + 60, panel.y + 70, scale=8)
+        bubble = Rect(panel.x + 252, panel.y + 36, 596, 188)
+        self.frame('gm-v4-speech-bubble.png', bubble, 12)
+        self.image('gm-v4-speech-tail.png', bubble.x - 30, bubble.cy - 18)
+        icon = GM_ICONS.get(event)
+        title = '게임마스터 · ' + ('예고' if voice.get('kind') == 'announce' else '이벤트')
+        if icon:
+            self.image(icon, bubble.x + 20, bubble.y + bubble.h - 92, scale=3)
+        self.text(bubble.x + (104 if icon else 28), bubble.y + bubble.h - 36, title, 400, 20, DARK, bold=True)
+        lines = a._wrap_lines(line[:shown], bubble.w - 56, bold=True)
+        for k, text in enumerate(lines[:3]):
+            self.text(bubble.x + 28, bubble.y + bubble.h - 92 - k * 34, text, bubble.w - 56, 20, DARK, bold=True,
+                      role='gm-line')
 
 
 def render(app, now):
@@ -633,12 +1128,20 @@ def render(app, now):
     app.ui_v2_trace = None
     if app.splash == 'loading' or app.play_pane or app.deck_summary_open:
         return False
-    if not app.splash and app.game.state['phase'] in PLAY_PHASES and not app.map_overview:
-        return False
+    app.tick_motion(now)
+    if (app.game.state['phase'] == 'REVEAL' and app.drawing_until > 0
+            and now >= app.drawing_until):
+        app.fresh_reveal = (set(app.game.state['last_draw']), now)
+        app.game.reveal_hand()
+        app.drawing_until = 0
+    phase = app.game.state['phase']
     fx = app.action_fx or {}
+    combat_result = fx.get('combat_result')
+    if not app.splash and phase in PLAY_PHASES and phase != 'COMBAT' and not combat_result and not app.map_overview:
+        return False
     if fx.get('type') == 'wager':
         return False
-    if not app.splash and app.game.state['phase'] not in PLAY_PHASES + ('ROUND', 'TRAIT', 'SHOP', 'REWARD', 'CHOICE', 'PREP', 'DEMO_END', 'WIN', 'LOSE'):
+    if not app.splash and phase not in PLAY_PHASES + ('ROUND', 'TRAIT', 'SHOP', 'REWARD', 'CHOICE', 'PREP', 'DEMO_END', 'WIN', 'LOSE'):
         return False
     context = (app.splash, app.game.state['round'], app.game.state['phase'])
     if context != app.play_context:
@@ -647,19 +1150,20 @@ def render(app, now):
         app.card_click = None
         app.inspect_coin = None
         app._v2_hand_page = 0
+        app.card_menu = None
     app.buttons = []
+    app.overlay_buttons = []
     app.card_hitboxes = []
     app.hover_path = None
     app.p.clear_canvas()
-    app.tick_motion(now)
     app._v2_frame_active = True
     view = View(app, now)
-    view.background(not app.splash and app.game.state['phase'] in PLAY_PHASES)
+    view.background(not app.splash and view.phase in PLAY_PHASES)
     if app.splash == 'title':
         view.title()
     elif app.splash == 'deck':
         view.decks()
-    elif app.game.state['phase'] in PLAY_PHASES:
+    elif view.phase in PLAY_PHASES:
         view.play()
     elif app.game.state['phase'] == 'ROUND':
         view.rounds()
