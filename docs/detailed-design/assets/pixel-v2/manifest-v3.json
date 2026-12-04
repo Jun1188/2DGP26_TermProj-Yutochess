@@ -1,0 +1,4679 @@
+﻿{
+  "version": 3,
+  "section": 6,
+  "style_reference": "run-test/assets/yut-card-back.png",
+  "palette": "palette.json",
+  "native_pixel_display_scale": 3,
+  "filter": "nearest",
+  "text_in_assets": false,
+  "alpha": [
+    0,
+    255
+  ],
+  "animation_routing": {
+    "requested_skill": "sprite-animation-routing",
+    "available": false,
+    "fallback": "imagegen horizontal sheets; native-grid cell, baseline, alpha, wrap-frame inspection",
+    "runtime_playback_performed": false
+  },
+  "assets": {
+    "battle-panel.png": {
+      "native_size": [
+        64,
+        64
+      ],
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        32,
+        32
+      ],
+      "nine_slice": 8,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset battle-panel.png ONLY. Single square native 64x64 panel. Entire interior native x8..55 y8..55 is flat #014346. Border uses ONLY #014346 and #447058, no dark outline. Restrained angular interlaced knot corners entirely inside 8 pixel nine-slice corner zones. Continuous straight 2-tone edges. Opaque full square front-on panel. No objects, no scene.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-f6eeee76-3dbf-48c4-bbb5-ea805d133656.png",
+        "workspace_source": "docs/art-review/v3-source/battle-panel.png",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "source_sha256": "61168f0a0148534a00227f7de6e03761264867691071b9491730b9fed7022b57",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": false
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 1,
+        "source_crop_boxes": [
+          [
+            0,
+            0,
+            1254,
+            1254
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            0.0,
+            0.0,
+            64.0,
+            64.0
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          64,
+          64
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              0,
+              0,
+              64,
+              64
+            ],
+            "bottom_y": 63,
+            "edge_opaque_pixels": 190,
+            "opaque_pixels": 4096,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 252
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": null,
+        "unique_frames": 1
+      },
+      "sha256": "d7867726f0ab4fed138a59646a456a86e2a71b6b9797263d5c8c2526ab4db11f"
+    },
+    "battle-stage.png": {
+      "native_size": [
+        120,
+        56
+      ],
+      "frame_size": [
+        120,
+        56
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        60,
+        28
+      ],
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset battle-stage.png only. One low-contrast front-facing battle floor platform only, wide horizontal squat oval woven teal mat on transparent background, simple #215950 upper-left bevel and #014346 lower-right edge, center flat #02464A. Sparse single corner knot at left and right edge. No characters, shadows, scenery or black outline.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-32855a09-0ed9-4abe-8919-23e120813926.png",
+        "workspace_source": "docs/art-review/v3-source/battle-stage.png",
+        "source_size": [
+          2172,
+          724
+        ],
+        "source_sha256": "d09fce6eff4294a782c1f4d5964afcd6f67d518c61549be16aa7fd1e3d010580",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 1,
+        "source_crop_boxes": [
+          [
+            59,
+            133,
+            2113,
+            622
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            1.0,
+            14.0,
+            118.0,
+            28.0
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          120,
+          56
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              1,
+              14,
+              119,
+              42
+            ],
+            "bottom_y": 41,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 2849,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 247
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": null,
+        "unique_frames": 1
+      },
+      "sha256": "414c1ca8a69e5735edb2c5c1aecd3fb554c497bc65b1bcab5998979bc30a4487"
+    },
+    "enemy-scout-big.png": {
+      "native_size": [
+        192,
+        48
+      ],
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        24,
+        45
+      ],
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Redraw the reference scout at double native detail, NOT an upscaled copy. Same short teal horned dokkaebi, gold horns, cream fangs, orange waist sash. Full body upright, hands at sides, front-facing looking slightly left, anchored feet. Add clear face planes and folded cloth at true 48px resolution. Output ONLY ONE horizontal sprite sheet 4 equal square cells in ONE ROW, canvas aspect 4:1, no gutters between cells. Native cell 48x48. Exactly 4 subtle idle frames (rest, inhale, rest variant, exhale), same scale and baseline in every cell. Silhouette within x3..44 y3..44 of each cell. Transparent background, no ground shadow. Character silhouette has exactly one native pixel #0E101A outline. Keep head and feet in identical position; breathing moves torso/cloth just one native pixel, not the entire body. Image 1 style reference; image 2 character identity reference.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-1d7813f2-a545-4c69-8a18-e4beb3aa5289.png",
+        "workspace_source": "docs/art-review/v3-source/enemy-scout-big.png",
+        "source_size": [
+          2172,
+          724
+        ],
+        "source_sha256": "00cbec5298a2a97837bb29d0663d4843f25263b7c41ee03fc05d3c7243e354aa",
+        "references": [
+          "run-test/assets/yut-card-back.png",
+          "docs/detailed-design/assets/pixel-v2/enemy-scout.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 4,
+        "source_crop_boxes": [
+          [
+            78,
+            79,
+            465,
+            665
+          ],
+          [
+            77,
+            71,
+            465,
+            665
+          ],
+          [
+            78,
+            79,
+            465,
+            665
+          ],
+          [
+            78,
+            79,
+            465,
+            665
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            10.25,
+            3.5,
+            27.25,
+            41.5
+          ],
+          [
+            10.25,
+            3.0,
+            27.5,
+            42.0
+          ],
+          [
+            10.25,
+            3.5,
+            27.25,
+            41.5
+          ],
+          [
+            10.25,
+            3.5,
+            27.25,
+            41.5
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          192,
+          48
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          3,
+          0,
+          1,
+          2
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              10,
+              3,
+              38,
+              45
+            ],
+            "bottom_y": 44,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 869,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              10,
+              3,
+              38,
+              45
+            ],
+            "bottom_y": 44,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 871,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              10,
+              3,
+              38,
+              45
+            ],
+            "bottom_y": 44,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 888,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              10,
+              3,
+              38,
+              45
+            ],
+            "bottom_y": 44,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 869,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [
+          112,
+          360,
+          371,
+          108
+        ],
+        "loop_seam_pixel_changes": 108,
+        "final_frame_empty": null,
+        "unique_frames": 4
+      },
+      "sha256": "4c47425c024f2f6cae60ef9405d2046c2c232086e8538bcf90d3f962e554e793"
+    },
+    "enemy-elite-big.png": {
+      "native_size": [
+        192,
+        48
+      ],
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        24,
+        45
+      ],
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Redraw the reference elite at double native detail, NOT an upscaled copy. Same orange tiger warrior, cream muzzle and ears, dark tiger stripes, teal tunic, stocky limbs. Full body upright front-facing looking slightly left, anchored feet. Output ONLY ONE horizontal sprite sheet 4 equal square cells in ONE ROW, canvas aspect 4:1, no gutters between cells. Native cell 48x48. Exactly 4 subtle idle frames (rest, inhale, rest variant, exhale), same scale and baseline in every cell. Silhouette within x3..44 y3..44 of each cell. Transparent background, no ground shadow. Character silhouette has exactly one native pixel #0E101A outline. Keep head and feet in identical position; breathing moves torso/cloth just one native pixel, not the entire body. Image 1 style reference; image 2 character identity reference.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-411606d6-f0b6-4e54-bd9d-a2b682a2d1fd.png",
+        "workspace_source": "docs/art-review/v3-source/enemy-elite-big.png",
+        "source_size": [
+          2172,
+          724
+        ],
+        "source_sha256": "e0d260ee64996d3b868cc825042baec500c3b0b81377638ace8a35a4ef3d508a",
+        "references": [
+          "run-test/assets/yut-card-back.png",
+          "docs/detailed-design/assets/pixel-v2/enemy-elite.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 4,
+        "source_crop_boxes": [
+          [
+            44,
+            37,
+            498,
+            676
+          ],
+          [
+            44,
+            37,
+            498,
+            676
+          ],
+          [
+            44,
+            37,
+            498,
+            676
+          ],
+          [
+            45,
+            37,
+            499,
+            676
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            9.0,
+            3.0,
+            29.75,
+            42.0
+          ],
+          [
+            9.0,
+            3.0,
+            29.75,
+            42.0
+          ],
+          [
+            9.0,
+            3.0,
+            29.75,
+            42.0
+          ],
+          [
+            9.0,
+            3.0,
+            29.75,
+            42.0
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          192,
+          48
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          3,
+          0,
+          1,
+          2
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              9,
+              3,
+              39,
+              45
+            ],
+            "bottom_y": 44,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 924,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              9,
+              3,
+              39,
+              45
+            ],
+            "bottom_y": 44,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 923,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              9,
+              3,
+              39,
+              45
+            ],
+            "bottom_y": 44,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 931,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              9,
+              3,
+              39,
+              45
+            ],
+            "bottom_y": 44,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 921,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [
+          93,
+          183,
+          185,
+          91
+        ],
+        "loop_seam_pixel_changes": 91,
+        "final_frame_empty": null,
+        "unique_frames": 4
+      },
+      "sha256": "36af21a8519fbfb4bc46dba5b42d1bfb9825d42d12d58cdbef22527a4d518356"
+    },
+    "enemy-boss-big.png": {
+      "native_size": [
+        192,
+        48
+      ],
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        24,
+        45
+      ],
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Redraw reference boss at double native detail, NOT an upscaled copy. Same Korean grim reaper in broad black gat hat, dark navy robe, mint face band and pale eyes. Full body upright front-facing looking slightly left. Clearly readable hat silhouette and robe folds. Anchored feet. Output ONLY ONE horizontal sprite sheet 4 equal square cells in ONE ROW, canvas aspect 4:1, no gutters between cells. Native cell 48x48. Exactly 4 subtle idle frames (rest, inhale, rest variant, exhale), same scale and baseline in every cell. Silhouette within x3..44 y3..44 of each cell. Transparent background, no ground shadow. Character silhouette has exactly one native pixel #0E101A outline. Keep head and feet in identical position; breathing moves torso/cloth just one native pixel, not the entire body. Image 1 style reference; image 2 character identity reference.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-7f207560-afc8-4b96-a652-7660c45dde8a.png",
+        "workspace_source": "docs/art-review/v3-source/enemy-boss-big.png",
+        "source_size": [
+          2172,
+          724
+        ],
+        "source_sha256": "edacf33b388a61660519c1ace7593ffb6669f39194de58eaf2e32161cb1b3d20",
+        "references": [
+          "run-test/assets/yut-card-back.png",
+          "docs/detailed-design/assets/pixel-v2/enemy-boss.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 4,
+        "source_crop_boxes": [
+          [
+            54,
+            29,
+            490,
+            702
+          ],
+          [
+            55,
+            29,
+            489,
+            702
+          ],
+          [
+            54,
+            29,
+            490,
+            702
+          ],
+          [
+            54,
+            29,
+            490,
+            702
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            10.25,
+            3.0,
+            27.25,
+            42.0
+          ],
+          [
+            10.5,
+            3.0,
+            27.0,
+            42.0
+          ],
+          [
+            10.25,
+            3.0,
+            27.25,
+            42.0
+          ],
+          [
+            10.25,
+            3.0,
+            27.25,
+            42.0
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          192,
+          48
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              10,
+              3,
+              38,
+              45
+            ],
+            "bottom_y": 44,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 799,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              10,
+              3,
+              38,
+              45
+            ],
+            "bottom_y": 44,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 784,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              10,
+              3,
+              38,
+              45
+            ],
+            "bottom_y": 44,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 800,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              10,
+              3,
+              38,
+              45
+            ],
+            "bottom_y": 44,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 795,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [
+          230,
+          218,
+          111,
+          89
+        ],
+        "loop_seam_pixel_changes": 89,
+        "final_frame_empty": null,
+        "unique_frames": 4
+      },
+      "sha256": "9d3ace0c6d1238c79fc694d99ac5898880331641abd04d004c90808c9094211d"
+    },
+    "enemy-gatekeeper-big.png": {
+      "native_size": [
+        192,
+        48
+      ],
+      "frame_size": [
+        48,
+        48
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        24,
+        45
+      ],
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Redraw reference gatekeeper at double native detail, NOT an upscaled copy. Same dark teal armored sentinel, restrained gold segmented helmet, orange horizontal visor, mint eyes and dark teal lower robe. Full body upright front-facing looking slightly left. Anchored feet. Output ONLY ONE horizontal sprite sheet 4 equal square cells in ONE ROW, canvas aspect 4:1, no gutters between cells. Native cell 48x48. Exactly 4 subtle idle frames (rest, inhale, rest variant, exhale), same scale and baseline in every cell. Silhouette within x3..44 y3..44 of each cell. Transparent background, no ground shadow. Character silhouette has exactly one native pixel #0E101A outline. Keep head and feet in identical position; breathing moves torso/cloth just one native pixel, not the entire body. Image 1 style reference; image 2 character identity reference.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-0b005e03-9289-44e4-9504-a9faecf2eb0c.png",
+        "workspace_source": "docs/art-review/v3-source/enemy-gatekeeper-big.png",
+        "source_size": [
+          2172,
+          724
+        ],
+        "source_sha256": "e885c9ca54f710a3d427e24de27e1ac40853819358d7aee29a86e03683328c5c",
+        "references": [
+          "run-test/assets/yut-card-back.png",
+          "docs/detailed-design/assets/pixel-v2/enemy-gatekeeper.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 4,
+        "source_crop_boxes": [
+          [
+            72,
+            37,
+            471,
+            679
+          ],
+          [
+            71,
+            37,
+            471,
+            679
+          ],
+          [
+            72,
+            37,
+            471,
+            679
+          ],
+          [
+            73,
+            37,
+            470,
+            679
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            11.0,
+            3.0,
+            26.0,
+            42.0
+          ],
+          [
+            10.75,
+            3.0,
+            26.25,
+            42.0
+          ],
+          [
+            11.0,
+            3.0,
+            26.0,
+            42.0
+          ],
+          [
+            11.0,
+            3.0,
+            26.0,
+            42.0
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          192,
+          48
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              11,
+              3,
+              37,
+              45
+            ],
+            "bottom_y": 44,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 859,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              11,
+              3,
+              37,
+              45
+            ],
+            "bottom_y": 44,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 853,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              11,
+              3,
+              37,
+              45
+            ],
+            "bottom_y": 44,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 858,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              11,
+              3,
+              37,
+              45
+            ],
+            "bottom_y": 44,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 859,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [
+          235,
+          244,
+          231,
+          229
+        ],
+        "loop_seam_pixel_changes": 229,
+        "final_frame_empty": null,
+        "unique_frames": 4
+      },
+      "sha256": "1413f4545559287e47dc5f587140423d825f9f05bb1a2b820854bd35c223f9d4"
+    },
+    "piece-a-big.png": {
+      "native_size": [
+        128,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        16,
+        29
+      ],
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset piece-a-big.png only. Redraw the reference tiny round yut game token at native 32x32 with genuinely new pixel detail, NOT nearest enlargement. Preserve flat squat oval disk token identity, round bevel, central Korean angular knot cutout and muted gold #CFA24C #FDC749 color identity. Not a horse, not a person, no pedestal. Transparent background, single native pixel #0E101A silhouette outline. One row of exactly 4 equal square cells, canvas 4:1, subtle idle bevel-light movement only. Same centered silhouette and bottom at y28 in every cell. Each token occupies x3..28 y8..28. First image style reference, second image identity reference.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-cb7780d8-f22b-4275-929e-7b5405011d82.png",
+        "workspace_source": "docs/art-review/v3-source/piece-a-big.png",
+        "source_size": [
+          2172,
+          724
+        ],
+        "source_sha256": "152de9f5bb48ea516a9bb2d70078396f4c171ad46afa5daa1bd2daba0c41fdd0",
+        "references": [
+          "run-test/assets/yut-card-back.png",
+          "docs/detailed-design/assets/pixel-v2/piece-a.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 4,
+        "source_crop_boxes": [
+          [
+            37,
+            192,
+            506,
+            567
+          ],
+          [
+            37,
+            192,
+            506,
+            567
+          ],
+          [
+            38,
+            192,
+            506,
+            567
+          ],
+          [
+            38,
+            192,
+            506,
+            567
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            2.0,
+            9.0,
+            28.0,
+            20.0
+          ],
+          [
+            2.0,
+            9.0,
+            28.0,
+            20.0
+          ],
+          [
+            2.0,
+            9.0,
+            28.0,
+            20.0
+          ],
+          [
+            2.0,
+            9.0,
+            28.0,
+            20.0
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          128,
+          32
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          1,
+          2,
+          3,
+          0
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              2,
+              9,
+              30,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 470,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              2,
+              9,
+              30,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 473,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              2,
+              9,
+              30,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 475,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              2,
+              9,
+              30,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 470,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [
+          48,
+          44,
+          75,
+          38
+        ],
+        "loop_seam_pixel_changes": 38,
+        "final_frame_empty": null,
+        "unique_frames": 4
+      },
+      "sha256": "fd38c117e63c137e7bcaf46fd8ca8f81a2e87c3e33f61eb804912c41617cde41"
+    },
+    "piece-b-big.png": {
+      "native_size": [
+        128,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        16,
+        29
+      ],
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset piece-b-big.png only. Redraw the reference tiny round yut game token at native 32x32 with genuinely new pixel detail, NOT nearest enlargement. Preserve flat squat oval disk token identity, round bevel, central Korean angular knot cutout and mint #82BB9D #ABE2B9 color identity. Not a horse, not a person, no pedestal. Transparent background, single native pixel #0E101A silhouette outline. One row of exactly 4 equal square cells, canvas 4:1, subtle idle bevel-light movement only. Same centered silhouette and bottom at y28 in every cell. Each token occupies x3..28 y8..28. First image style reference, second image identity reference.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-5431b6f8-e692-43c5-a782-6b1176bd4780.png",
+        "workspace_source": "docs/art-review/v3-source/piece-b-big.png",
+        "source_size": [
+          2172,
+          724
+        ],
+        "source_sha256": "97648dbe9350890d060071355a6bcdf39a1b378c6eacffabff074629294ec889",
+        "references": [
+          "run-test/assets/yut-card-back.png",
+          "docs/detailed-design/assets/pixel-v2/piece-b.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 4,
+        "source_crop_boxes": [
+          [
+            33,
+            203,
+            510,
+            608
+          ],
+          [
+            33,
+            203,
+            510,
+            608
+          ],
+          [
+            33,
+            203,
+            510,
+            608
+          ],
+          [
+            33,
+            203,
+            510,
+            608
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            2.0,
+            9.0,
+            28.0,
+            20.0
+          ],
+          [
+            2.0,
+            9.0,
+            28.0,
+            20.0
+          ],
+          [
+            2.0,
+            9.0,
+            28.0,
+            20.0
+          ],
+          [
+            2.0,
+            9.0,
+            28.0,
+            20.0
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          128,
+          32
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          3,
+          0,
+          1,
+          2
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              2,
+              9,
+              30,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 458,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              2,
+              9,
+              30,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 458,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              2,
+              9,
+              30,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 456,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              2,
+              9,
+              30,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 458,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [
+          32,
+          19,
+          24,
+          12
+        ],
+        "loop_seam_pixel_changes": 12,
+        "final_frame_empty": null,
+        "unique_frames": 4
+      },
+      "sha256": "7c77667ca1807616d7f9accc62af808644fdd9136dd9caf3916780c8864a23eb"
+    },
+    "piece-c-big.png": {
+      "native_size": [
+        128,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        16,
+        29
+      ],
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset piece-c-big.png only. Redraw the reference tiny round yut game token at native 32x32 with genuinely new pixel detail, NOT nearest enlargement. Preserve flat squat oval disk token identity, round bevel, central Korean angular knot cutout and teal #215950 #447058 with mint highlight color identity. Not a horse, not a person, no pedestal. Transparent background, single native pixel #0E101A silhouette outline. One row of exactly 4 equal square cells, canvas 4:1, subtle idle bevel-light movement only. Same centered silhouette and bottom at y28 in every cell. Each token occupies x3..28 y8..28. First image style reference, second image identity reference.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-df776090-2f11-4a28-b327-0fd2a4e8eec3.png",
+        "workspace_source": "docs/art-review/v3-source/piece-c-big.png",
+        "source_size": [
+          2172,
+          724
+        ],
+        "source_sha256": "c65feceb3bedf8fea665998f00396b0ca590af87f32ae09e994a10840c2044b0",
+        "references": [
+          "run-test/assets/yut-card-back.png",
+          "docs/detailed-design/assets/pixel-v2/piece-c.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 4,
+        "source_crop_boxes": [
+          [
+            45,
+            218,
+            498,
+            571
+          ],
+          [
+            45,
+            218,
+            498,
+            571
+          ],
+          [
+            45,
+            218,
+            498,
+            571
+          ],
+          [
+            45,
+            218,
+            499,
+            571
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            2.0,
+            9.0,
+            28.0,
+            20.0
+          ],
+          [
+            2.0,
+            9.0,
+            28.0,
+            20.0
+          ],
+          [
+            2.0,
+            9.0,
+            28.0,
+            20.0
+          ],
+          [
+            2.0,
+            9.0,
+            28.0,
+            20.0
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          128,
+          32
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              2,
+              9,
+              30,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 479,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              2,
+              9,
+              30,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 480,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              2,
+              9,
+              30,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 479,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              2,
+              9,
+              30,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 478,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [
+          22,
+          20,
+          19,
+          17
+        ],
+        "loop_seam_pixel_changes": 17,
+        "final_frame_empty": null,
+        "unique_frames": 4
+      },
+      "sha256": "1acc2295a6fa6bbf04d3590330b23a552c9f0b0e0434cbeebbe0f3cb021f8f8f"
+    },
+    "piece-d-big.png": {
+      "native_size": [
+        128,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 4,
+      "columns": 4,
+      "rows": 1,
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        16,
+        29
+      ],
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset piece-d-big.png only. Redraw the reference tiny round yut game token at native 32x32 with genuinely new pixel detail, NOT nearest enlargement. Preserve flat squat oval disk token identity, round bevel, central Korean angular knot cutout and orange #E85C34 #962828 color identity. Not a horse, not a person, no pedestal. Transparent background, single native pixel #0E101A silhouette outline. One row of exactly 4 equal square cells, canvas 4:1, subtle idle bevel-light movement only. Same centered silhouette and bottom at y28 in every cell. Each token occupies x3..28 y8..28. First image style reference, second image identity reference.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-2269fe1f-cd0f-4031-bdfe-21f2c6244a9f.png",
+        "workspace_source": "docs/art-review/v3-source/piece-d-big.png",
+        "source_size": [
+          2172,
+          724
+        ],
+        "source_sha256": "450e2731c700a3d49befca75099d4efc5560b6dad9b070f7ea7d98e820132692",
+        "references": [
+          "run-test/assets/yut-card-back.png",
+          "docs/detailed-design/assets/pixel-v2/piece-d.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 4,
+        "source_crop_boxes": [
+          [
+            43,
+            201,
+            500,
+            578
+          ],
+          [
+            43,
+            201,
+            500,
+            578
+          ],
+          [
+            43,
+            201,
+            500,
+            578
+          ],
+          [
+            43,
+            201,
+            500,
+            578
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            2.0,
+            9.0,
+            28.0,
+            20.0
+          ],
+          [
+            2.0,
+            9.0,
+            28.0,
+            20.0
+          ],
+          [
+            2.0,
+            9.0,
+            28.0,
+            20.0
+          ],
+          [
+            2.0,
+            9.0,
+            28.0,
+            20.0
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          128,
+          32
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          1,
+          2,
+          3,
+          0
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              2,
+              9,
+              30,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 469,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              2,
+              9,
+              30,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 469,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              2,
+              9,
+              30,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 469,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          },
+          {
+            "bbox": [
+              2,
+              9,
+              30,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 469,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [
+          18,
+          19,
+          17,
+          16
+        ],
+        "loop_seam_pixel_changes": 16,
+        "final_frame_empty": null,
+        "unique_frames": 4
+      },
+      "sha256": "f14c0676bbfc0fd0e32611b009e5c916763414caa2d91c039d7ddf15ada1dbae"
+    },
+    "intent-attack.png": {
+      "native_size": [
+        16,
+        16
+      ],
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        8,
+        8
+      ],
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. A single diagonal orange wooden yut club with pale short impact wedge. Enemy normal attack intent. Bold very readable silhouette. ONE isolated icon only centered in a square canvas, native 16x16, leave one native pixel transparent margin on every edge. Exactly 1 native pixel #0E101A outline. No panel, border, other icons or background. Transparent background.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-284a3296-3fe9-4a4d-89d5-bb5e01ae7aec.png",
+        "workspace_source": "docs/art-review/v3-source/intent-attack.png",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "source_sha256": "80e953db3c6565ab7487a572bfe5dc69206025b3bb84f75a8758a68f97c21c76",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 1,
+        "source_crop_boxes": [
+          [
+            101,
+            138,
+            1118,
+            1171
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            1.0,
+            1.0,
+            13.75,
+            14.0
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          16,
+          16
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              1,
+              1,
+              15,
+              15
+            ],
+            "bottom_y": 14,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 74,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": null,
+        "unique_frames": 1
+      },
+      "sha256": "0032bd5052de807844a024173ebfe32422c79be192e5b387c2ad6e2f359c6845"
+    },
+    "intent-defend.png": {
+      "native_size": [
+        16,
+        16
+      ],
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        8,
+        8
+      ],
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. A single broad teal shield with mint upper-left face and dark teal lower-right face, restrained central knot notch. Enemy defense intent. ONE isolated icon only centered in a square canvas, native 16x16, leave one native pixel transparent margin on every edge. Exactly 1 native pixel #0E101A outline. No panel, border, other icons or background. Transparent background.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-82cb60da-742a-49c7-9242-542e17bd5308.png",
+        "workspace_source": "docs/art-review/v3-source/intent-defend.png",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "source_sha256": "60570c2fc41d47e76685576dc90b353311a0fc7a4758540e73d158c976d111d3",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 1,
+        "source_crop_boxes": [
+          [
+            185,
+            116,
+            1069,
+            1135
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            1.75,
+            1.0,
+            12.25,
+            14.0
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          16,
+          16
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              2,
+              1,
+              14,
+              15
+            ],
+            "bottom_y": 14,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 132,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": null,
+        "unique_frames": 1
+      },
+      "sha256": "c2a3ec2eeccce3cb35f7d50b6928c58542ce2b478eddafd0bb671d4d53796607"
+    },
+    "intent-heavy.png": {
+      "native_size": [
+        16,
+        16
+      ],
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        8,
+        8
+      ],
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Two crossed thick orange wooden yut clubs, compact red impact wedge behind crossing. Enemy heavy attack intent clearly wider than single club. ONE isolated icon only centered in a square canvas, native 16x16, leave one native pixel transparent margin on every edge. Exactly 1 native pixel #0E101A outline. No panel, border, other icons or background. Transparent background.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-57bf2f6a-9ba5-4fb2-af9c-45446a2d564b.png",
+        "workspace_source": "docs/art-review/v3-source/intent-heavy.png",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "source_sha256": "6fb73c9cd5a1883de48db13ed561804a963647bfa4880429ac306a4774e16271",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 1,
+        "source_crop_boxes": [
+          [
+            87,
+            143,
+            1169,
+            1135
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            1.0,
+            1.5,
+            14.0,
+            12.75
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          16,
+          16
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              1,
+              2,
+              15,
+              14
+            ],
+            "bottom_y": 13,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 131,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": null,
+        "unique_frames": 1
+      },
+      "sha256": "d6c28b1c89386e4550855a8676bbf530d586986ba61f0c7c81a3cf1b92c3f960"
+    },
+    "icon-heart.png": {
+      "native_size": [
+        12,
+        12
+      ],
+      "frame_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        6,
+        6
+      ],
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. One simple cream and orange heart, dark red shadow at lower-right. HP status. ONE isolated icon only centered in a square canvas, native 12x12, leave one native pixel transparent margin on every edge. Exactly 1 native pixel #0E101A outline. No panel, border, other icons or background. Transparent background.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-c1b77b63-33c1-4cc2-ad14-f3439cd8142c.png",
+        "workspace_source": "docs/art-review/v3-source/icon-heart.png",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "source_sha256": "2f3a7fbdaba22ab4a0dc67823c66787bd1615e555aaddbae27f4245c4ab21806",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 1,
+        "source_crop_boxes": [
+          [
+            207,
+            274,
+            1048,
+            1017
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            1.0,
+            1.5,
+            10.0,
+            8.75
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          12,
+          12
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              1,
+              1,
+              11,
+              10
+            ],
+            "bottom_y": 9,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 64,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": null,
+        "unique_frames": 1
+      },
+      "sha256": "49c414eeb684d47e906578eb365fcc5dbc4a02daf59200fec1923166d293b5b6"
+    },
+    "icon-sword.png": {
+      "native_size": [
+        12,
+        12
+      ],
+      "frame_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        6,
+        6
+      ],
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. One short diagonal cream sword blade with orange wooden handle, small muted gold guard. Attack status. ONE isolated icon only centered in a square canvas, native 12x12, leave one native pixel transparent margin on every edge. Exactly 1 native pixel #0E101A outline. No panel, border, other icons or background. Transparent background.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-2ed29400-df50-4501-9ffa-24509cb2dc87.png",
+        "workspace_source": "docs/art-review/v3-source/icon-sword.png",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "source_sha256": "9836410f9063ffe85f6bbb48bce2e8d6be32c0f1ef99b2de70de2f623296a425",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 1,
+        "source_crop_boxes": [
+          [
+            286,
+            283,
+            972,
+            1036
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            1.5,
+            1.0,
+            9.0,
+            10.0
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          12,
+          12
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              1,
+              1,
+              11,
+              11
+            ],
+            "bottom_y": 10,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 40,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": null,
+        "unique_frames": 1
+      },
+      "sha256": "9f8049ecc8d50ab7c82ebef629ac5bbd93f3e544b1d6ea14044858268ee5d346"
+    },
+    "icon-shield.png": {
+      "native_size": [
+        12,
+        12
+      ],
+      "frame_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        6,
+        6
+      ],
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. One compact teal shield with pale mint upper-left face. Defense status. ONE isolated icon only centered in a square canvas, native 12x12, leave one native pixel transparent margin on every edge. Exactly 1 native pixel #0E101A outline. No panel, border, other icons or background. Transparent background.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-f347eeda-b8dc-4ec0-a169-9593dc3c4b3c.png",
+        "workspace_source": "docs/art-review/v3-source/icon-shield.png",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "source_sha256": "2aeaa67fad3109041f8c5dacab81c65ec8a8f768084a769fc27968510054dd73",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 1,
+        "source_crop_boxes": [
+          [
+            261,
+            229,
+            993,
+            1093
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            1.75,
+            1.0,
+            8.5,
+            10.0
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          12,
+          12
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              2,
+              1,
+              10,
+              11
+            ],
+            "bottom_y": 10,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 57,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": null,
+        "unique_frames": 1
+      },
+      "sha256": "2a8e73149064e872890ba6b3601f91914f4d44ad132111fdfb3d2d054477eb98"
+    },
+    "icon-buff.png": {
+      "native_size": [
+        12,
+        12
+      ],
+      "frame_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        6,
+        6
+      ],
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. One upward pointed mint arrow rising from a compact teal Korean diamond knot. Temporary attack buff. ONE isolated icon only centered in a square canvas, native 12x12, leave one native pixel transparent margin on every edge. Exactly 1 native pixel #0E101A outline. No panel, border, other icons or background. Transparent background.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-a8e3a1bb-1bbf-452a-aebb-6ef626c42adf.png",
+        "workspace_source": "docs/art-review/v3-source/icon-buff.png",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "source_sha256": "814eaf1c92eafb958a49f6831bdcfd883d58ad3c17ed0aa9543eb3c4d6c60a67",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 1,
+        "source_crop_boxes": [
+          [
+            297,
+            83,
+            957,
+            1185
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            3.0,
+            1.0,
+            6.0,
+            10.0
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          12,
+          12
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              3,
+              1,
+              9,
+              11
+            ],
+            "bottom_y": 10,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 33,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": null,
+        "unique_frames": 1
+      },
+      "sha256": "fce6f0929221695453d446747f0991da5eb7479ff91d1bbaa4a7a416157816c8"
+    },
+    "bar-hp.png": {
+      "native_size": [
+        48,
+        6
+      ],
+      "frame_size": [
+        48,
+        6
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        24,
+        3
+      ],
+      "nine_slice": 2,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset bar-hp.png only. One EMPTY horizontal health-bar track. Native 48x6. Full rectangular outer dark teal #215950 track with inner flat #181E2E recess x2..45 y2..3. Two-pixel square endcaps for nine slice. No black outline, no text, no fill, no symbols. Canvas tightly filled 8:1 aspect.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-b84eb728-9180-4652-ba6b-e3469ebb548a.png",
+        "workspace_source": "docs/art-review/v3-source/bar-hp.png",
+        "source_size": [
+          2172,
+          724
+        ],
+        "source_sha256": "0ddf6397f58ba8784a908bfb618a02806363364c42a62ec791f6de72fca1a6c1",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": false
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 1,
+        "source_crop_boxes": [
+          [
+            0,
+            0,
+            2172,
+            724
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            0.0,
+            0.0,
+            48.0,
+            6.0
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          48,
+          6
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              0,
+              0,
+              48,
+              6
+            ],
+            "bottom_y": 5,
+            "edge_opaque_pixels": 100,
+            "opaque_pixels": 288,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 104
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": null,
+        "unique_frames": 1
+      },
+      "sha256": "0591775be792ee2f3e340494e4af77a06858baaab47c578ab4cb59b405b5f9ae"
+    },
+    "bar-hp-fill.png": {
+      "native_size": [
+        48,
+        6
+      ],
+      "frame_size": [
+        48,
+        6
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        24,
+        3
+      ],
+      "nine_slice": 2,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset bar-hp-fill.png only. One full horizontal health-bar fill strip. Native 48x6. Only two tones #82BB9D and #447058. Upper two rows highlight mint, lower four rows flat green. Square two pixel endcaps for nine slice. No frame, no symbols, no black outline. Canvas tightly filled 8:1 aspect.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-7130b99e-fc91-4736-aa19-61d85ce77b6f.png",
+        "workspace_source": "docs/art-review/v3-source/bar-hp-fill.png",
+        "source_size": [
+          2172,
+          724
+        ],
+        "source_sha256": "5e6cd58f7504fb19d6e17a046863798e4da14d5cf1ba89e3e1165a8110a51903",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": false
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 1,
+        "source_crop_boxes": [
+          [
+            0,
+            0,
+            2172,
+            724
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            0.0,
+            0.0,
+            48.0,
+            6.0
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          48,
+          6
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              2,
+              2,
+              46,
+              4
+            ],
+            "bottom_y": 3,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 88,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 88
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": null,
+        "unique_frames": 1
+      },
+      "sha256": "a05c4f15bf376fdace11c713322cf18549d738ea1d76f24c3c5f08cf97277bac"
+    },
+    "btn-attack.png": {
+      "native_size": [
+        48,
+        16
+      ],
+      "frame_size": [
+        48,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        24,
+        8
+      ],
+      "nine_slice": 4,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset btn-attack.png only. One empty horizontal attack action button, native 48x16, aspect3:1, four-pixel stepped rounded corner nine-slice zones. ONLY two flat tones #962828 and #E85C34. Left/top bevel light, lower/right dark. Entire center x4..43 y4..11 FLAT SOLID. No black outline, NO icon, NO sword, NO shield, no letters, no knots. Cropped to button, no extra margins.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-5b368506-8cec-4ebc-835c-0337cb3a7e3c.png",
+        "workspace_source": "docs/art-review/v3-source/btn-attack.png",
+        "source_size": [
+          2172,
+          724
+        ],
+        "source_sha256": "6f8994ce27a2e29b13af2f6c19247f457900736c3ae76ddb062e861d81dbf092",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 1,
+        "source_crop_boxes": [
+          [
+            23,
+            0,
+            2150,
+            724
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            0.0,
+            0.0,
+            48.0,
+            16.0
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          48,
+          16
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              0,
+              0,
+              48,
+              16
+            ],
+            "bottom_y": 15,
+            "edge_opaque_pixels": 96,
+            "opaque_pixels": 752,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 116
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": null,
+        "unique_frames": 1
+      },
+      "sha256": "e4c1bf4f06d5358742bd6637639648148ad7dd11924fd5a0b881a8b4ca96d471"
+    },
+    "btn-attack-hot.png": {
+      "native_size": [
+        48,
+        16
+      ],
+      "frame_size": [
+        48,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        24,
+        8
+      ],
+      "nine_slice": 4,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset btn-attack-hot.png only. One empty horizontal attack action button, native 48x16, aspect3:1, four-pixel stepped rounded corner nine-slice zones. ONLY two flat tones #E85C34 and #FDC749. Left/top bevel light, lower/right dark. Entire center x4..43 y4..11 FLAT SOLID. No black outline, NO icon, NO sword, NO shield, no letters, no knots. Cropped to button, no extra margins.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-5385a046-f1f2-4b71-8c79-72b939b33a8c.png",
+        "workspace_source": "docs/art-review/v3-source/btn-attack-hot.png",
+        "source_size": [
+          2172,
+          724
+        ],
+        "source_sha256": "3138a16cbb5455a3738a0309218f4dae4579b5a860d187468e18676f0c63afa9",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 1,
+        "source_crop_boxes": [
+          [
+            17,
+            32,
+            2155,
+            691
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            0.0,
+            0.0,
+            48.0,
+            16.0
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          48,
+          16
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              0,
+              0,
+              48,
+              16
+            ],
+            "bottom_y": 15,
+            "edge_opaque_pixels": 96,
+            "opaque_pixels": 752,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 116
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": null,
+        "unique_frames": 1
+      },
+      "sha256": "1171c9adc91e8ebcc09f5bb586cfb9809703eafe3696d251d3d2cf8f7c3040d7"
+    },
+    "btn-attack-disabled.png": {
+      "native_size": [
+        48,
+        16
+      ],
+      "frame_size": [
+        48,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        24,
+        8
+      ],
+      "nine_slice": 4,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset btn-attack-disabled.png only. One empty horizontal attack action button, native 48x16, aspect3:1, four-pixel stepped rounded corner nine-slice zones. ONLY two flat tones #22304A and #787F96. Left/top bevel light, lower/right dark. Entire center x4..43 y4..11 FLAT SOLID. No black outline, NO icon, NO sword, NO shield, no letters, no knots. Cropped to button, no extra margins.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-72711867-d2af-4f0e-8de0-4e669acce92d.png",
+        "workspace_source": "docs/art-review/v3-source/btn-attack-disabled.png",
+        "source_size": [
+          2172,
+          724
+        ],
+        "source_sha256": "cf2e661834f3a462e3728e846f6c0b638d636448429c4208382c4db470e85f41",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 1,
+        "source_crop_boxes": [
+          [
+            0,
+            18,
+            2172,
+            695
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            0.0,
+            0.0,
+            48.0,
+            16.0
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          48,
+          16
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              0,
+              0,
+              48,
+              16
+            ],
+            "bottom_y": 15,
+            "edge_opaque_pixels": 96,
+            "opaque_pixels": 752,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 116
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": null,
+        "unique_frames": 1
+      },
+      "sha256": "2de374ad768b700ecec70e4d95f9cab5a6b3939f63981bc935e487cf6df3b9e0"
+    },
+    "btn-defend.png": {
+      "native_size": [
+        48,
+        16
+      ],
+      "frame_size": [
+        48,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        24,
+        8
+      ],
+      "nine_slice": 4,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset btn-defend.png only. One empty horizontal defend action button, native 48x16, aspect3:1, four-pixel stepped rounded corner nine-slice zones. ONLY two flat tones #014346 and #447058. Left/top bevel light, lower/right dark. Entire center x4..43 y4..11 FLAT SOLID. No black outline, NO icon, NO sword, NO shield, no letters, no knots. Cropped to button, no extra margins.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-c88e737e-6f65-41a2-b6eb-23235bb7e02d.png",
+        "workspace_source": "docs/art-review/v3-source/btn-defend.png",
+        "source_size": [
+          2172,
+          724
+        ],
+        "source_sha256": "c7b1c16719a11f68a7d762dd54f81cda96b61f8237bbb3c0868815559e1121be",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 1,
+        "source_crop_boxes": [
+          [
+            9,
+            14,
+            2163,
+            709
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            0.0,
+            0.0,
+            48.0,
+            16.0
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          48,
+          16
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              0,
+              0,
+              48,
+              16
+            ],
+            "bottom_y": 15,
+            "edge_opaque_pixels": 96,
+            "opaque_pixels": 752,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 116
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": null,
+        "unique_frames": 1
+      },
+      "sha256": "3c78d7f6e9ed5477b7580928512d9526c4366357cc858f3fbb409d882bfb6ebc"
+    },
+    "btn-defend-hot.png": {
+      "native_size": [
+        48,
+        16
+      ],
+      "frame_size": [
+        48,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        24,
+        8
+      ],
+      "nine_slice": 4,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset btn-defend-hot.png only. One empty horizontal defend action button, native 48x16, aspect3:1, four-pixel stepped rounded corner nine-slice zones. ONLY two flat tones #215950 and #ABE2B9. Left/top bevel light, lower/right dark. Entire center x4..43 y4..11 FLAT SOLID. No black outline, NO icon, NO sword, NO shield, no letters, no knots. Cropped to button, no extra margins.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-e67de248-2155-4f35-872e-44fec321be0f.png",
+        "workspace_source": "docs/art-review/v3-source/btn-defend-hot.png",
+        "source_size": [
+          2172,
+          724
+        ],
+        "source_sha256": "f931710dd3c78f63c9eaa0398bd230577b20a38f441a975acb81eab379fd5c22",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 1,
+        "source_crop_boxes": [
+          [
+            0,
+            0,
+            2136,
+            615
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            0.0,
+            0.0,
+            48.0,
+            16.0
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          48,
+          16
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              0,
+              0,
+              48,
+              16
+            ],
+            "bottom_y": 15,
+            "edge_opaque_pixels": 96,
+            "opaque_pixels": 752,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 116
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": null,
+        "unique_frames": 1
+      },
+      "sha256": "33261dd866d42cbe93874e7b7fbc6c5b31a6f14e81434420095d036f9fc0a60d"
+    },
+    "btn-defend-disabled.png": {
+      "native_size": [
+        48,
+        16
+      ],
+      "frame_size": [
+        48,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        24,
+        8
+      ],
+      "nine_slice": 4,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset btn-defend-disabled.png only. One empty horizontal defend action button, native 48x16, aspect3:1, four-pixel stepped rounded corner nine-slice zones. ONLY two flat tones #22304A and #787F96. Left/top bevel light, lower/right dark. Entire center x4..43 y4..11 FLAT SOLID. No black outline, NO icon, NO sword, NO shield, no letters, no knots. Cropped to button, no extra margins.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-b859e980-9353-426e-8865-6a0c32cb158b.png",
+        "workspace_source": "docs/art-review/v3-source/btn-defend-disabled.png",
+        "source_size": [
+          2172,
+          724
+        ],
+        "source_sha256": "b44888f207e0892f9e8b611e6187b000a4400a12ed903627726c60c9a3009551",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 1,
+        "source_crop_boxes": [
+          [
+            0,
+            0,
+            2172,
+            724
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            0.0,
+            0.0,
+            48.0,
+            16.0
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          48,
+          16
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              0,
+              0,
+              48,
+              16
+            ],
+            "bottom_y": 15,
+            "edge_opaque_pixels": 96,
+            "opaque_pixels": 752,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 116
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": null,
+        "unique_frames": 1
+      },
+      "sha256": "68b82f7d77346587dee4166d19d6d6ee37cd69748e7c74cda55c720a626b3199"
+    },
+    "fx-slash.png": {
+      "native_size": [
+        192,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "fps": 12,
+      "loop": false,
+      "pivot": [
+        16,
+        29
+      ],
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset fx-slash.png only. A short orange wooden-yut strike slash: anticipation small orange wedge, curved cream slash growing, impact broad orange crescent with cream core, recoil smaller crescent, two small fragments, final cell COMPLETELY EMPTY transparent. Controlled flat solid shapes, no black outline. Exactly 6 equal-sized cells in a SINGLE horizontal sprite row, never multiple rows. Frame native 32x32, canvas aspect 192:32. Consistent cell borders, center anchor and visual baseline. Contents never touch any cell boundary: leave 2 native pixel transparent margins. One-shot animation, not a loop; last cell must be fully blank. Transparent background. Frame labels forbidden.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-26155b7e-2a47-432a-9606-0e0765a734b2.png",
+        "workspace_source": "docs/art-review/v3-source/fx-slash.png",
+        "source_size": [
+          2172,
+          724
+        ],
+        "source_sha256": "94a787e1ee45449dec0bd4b640ff39199e423511bf594a39c17d66b2ded01ad1",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 6,
+        "source_crop_boxes": [
+          [
+            131,
+            352,
+            243,
+            402
+          ],
+          [
+            85,
+            326,
+            279,
+            444
+          ],
+          [
+            39,
+            246,
+            310,
+            478
+          ],
+          [
+            12,
+            208,
+            338,
+            518
+          ],
+          [
+            67,
+            269,
+            322,
+            458
+          ],
+          null
+        ],
+        "placed_boxes_native": [
+          [
+            11.5,
+            25.0,
+            9.0,
+            4.0
+          ],
+          [
+            8.25,
+            19.5,
+            15.5,
+            9.5
+          ],
+          [
+            5.25,
+            10.5,
+            21.5,
+            18.5
+          ],
+          [
+            3.0,
+            4.25,
+            26.0,
+            24.75
+          ],
+          [
+            5.75,
+            14.0,
+            20.25,
+            15.0
+          ],
+          null
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          192,
+          32
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              11,
+              25,
+              21,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 20,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 18
+          },
+          {
+            "bbox": [
+              8,
+              19,
+              24,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 78,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 33
+          },
+          {
+            "bbox": [
+              5,
+              10,
+              27,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 198,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 68
+          },
+          {
+            "bbox": [
+              3,
+              4,
+              29,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 374,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 89
+          },
+          {
+            "bbox": [
+              6,
+              14,
+              26,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 87,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 51
+          },
+          {
+            "bbox": null,
+            "bottom_y": null,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 0,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [
+          68,
+          185,
+          278,
+          377,
+          87,
+          20
+        ],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": true,
+        "unique_frames": 6
+      },
+      "sha256": "d73f635d9874b2e662ac5635c0b0786bc39e339175267db899458a73d8878e48"
+    },
+    "fx-guard.png": {
+      "native_size": [
+        192,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "fps": 12,
+      "loop": false,
+      "pivot": [
+        16,
+        29
+      ],
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset fx-guard.png only. A teal and mint shield-knot appears: small diamond, expanding half shield, broad shield silhouette catching one orange strike, compressed shield, small fading diamond, final cell COMPLETELY EMPTY transparent. Flat solid shapes, no black outline. Exactly 6 equal-sized cells in a SINGLE horizontal sprite row, never multiple rows. Frame native 32x32, canvas aspect 192:32. Consistent cell borders, center anchor and visual baseline. Contents never touch any cell boundary: leave 2 native pixel transparent margins. One-shot animation, not a loop; last cell must be fully blank. Transparent background. Frame labels forbidden.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-f1483ed6-2e1b-4485-89b1-698aaa1bc254.png",
+        "workspace_source": "docs/art-review/v3-source/fx-guard.png",
+        "source_size": [
+          2172,
+          724
+        ],
+        "source_sha256": "371509c252bcfceecc6c385e19153bcac633a222f99bae751c4ce54bedbf69c3",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 6,
+        "source_crop_boxes": [
+          [
+            132,
+            312,
+            237,
+            414
+          ],
+          [
+            71,
+            278,
+            295,
+            471
+          ],
+          [
+            42,
+            219,
+            321,
+            510
+          ],
+          [
+            41,
+            194,
+            335,
+            510
+          ],
+          [
+            83,
+            292,
+            275,
+            452
+          ],
+          null
+        ],
+        "placed_boxes_native": [
+          [
+            11.5,
+            20.5,
+            8.75,
+            8.5
+          ],
+          [
+            6.75,
+            13.0,
+            18.5,
+            16.0
+          ],
+          [
+            4.5,
+            5.0,
+            23.0,
+            24.0
+          ],
+          [
+            3.75,
+            3.0,
+            24.25,
+            26.0
+          ],
+          [
+            8.0,
+            15.75,
+            15.75,
+            13.25
+          ],
+          null
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          192,
+          32
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              11,
+              20,
+              20,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 48,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 21
+          },
+          {
+            "bbox": [
+              7,
+              13,
+              25,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 209,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 48
+          },
+          {
+            "bbox": [
+              4,
+              5,
+              28,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 429,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 73
+          },
+          {
+            "bbox": [
+              4,
+              3,
+              28,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 408,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 79
+          },
+          {
+            "bbox": [
+              8,
+              16,
+              24,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 148,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 40
+          },
+          {
+            "bbox": null,
+            "bottom_y": null,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 0,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [
+          187,
+          301,
+          218,
+          334,
+          148,
+          48
+        ],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": true,
+        "unique_frames": 6
+      },
+      "sha256": "bdf87ae059140d1885b360ea5088edfc733f2d71e78facf2aa9da57aadb78afb"
+    },
+    "fx-heal.png": {
+      "native_size": [
+        192,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "fps": 12,
+      "loop": false,
+      "pivot": [
+        16,
+        29
+      ],
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset fx-heal.png only. A mint restorative knot unfolding around a simple heart silhouette: tiny knot, small heart, broad heart with two mint leaves, heart rising slightly, small leaf, final cell COMPLETELY EMPTY transparent. No medical text or cross, no glow. Flat solid shapes, no black outline. Exactly 6 equal-sized cells in a SINGLE horizontal sprite row, never multiple rows. Frame native 32x32, canvas aspect 192:32. Consistent cell borders, center anchor and visual baseline. Contents never touch any cell boundary: leave 2 native pixel transparent margins. One-shot animation, not a loop; last cell must be fully blank. Transparent background. Frame labels forbidden.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-2f5d84b3-3052-4814-a7ce-da1368adb301.png",
+        "workspace_source": "docs/art-review/v3-source/fx-heal.png",
+        "source_size": [
+          2172,
+          724
+        ],
+        "source_sha256": "d7c06310836833ec7ab5aa642dbdff6b40892881e018ae55f350b98698a0d73b",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 6,
+        "source_crop_boxes": [
+          [
+            138,
+            227,
+            223,
+            401
+          ],
+          [
+            130,
+            227,
+            231,
+            463
+          ],
+          [
+            102,
+            227,
+            261,
+            463
+          ],
+          [
+            64,
+            227,
+            296,
+            463
+          ],
+          [
+            64,
+            227,
+            295,
+            463
+          ],
+          null
+        ],
+        "placed_boxes_native": [
+          [
+            11.25,
+            9.75,
+            9.25,
+            19.25
+          ],
+          [
+            10.25,
+            3.0,
+            11.25,
+            26.0
+          ],
+          [
+            7.25,
+            3.0,
+            17.5,
+            26.0
+          ],
+          [
+            3.25,
+            3.0,
+            25.5,
+            26.0
+          ],
+          [
+            3.25,
+            3.0,
+            25.5,
+            26.0
+          ],
+          null
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          192,
+          32
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              11,
+              20,
+              21,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 37,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 37
+          },
+          {
+            "bbox": [
+              10,
+              13,
+              22,
+              24
+            ],
+            "bottom_y": 23,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 84,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 33
+          },
+          {
+            "bbox": [
+              7,
+              11,
+              25,
+              27
+            ],
+            "bottom_y": 26,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 170,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 66
+          },
+          {
+            "bbox": [
+              3,
+              9,
+              29,
+              28
+            ],
+            "bottom_y": 27,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 275,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 92
+          },
+          {
+            "bbox": [
+              3,
+              5,
+              29,
+              28
+            ],
+            "bottom_y": 27,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 281,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 101
+          },
+          {
+            "bbox": null,
+            "bottom_y": null,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 0,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [
+          106,
+          103,
+          143,
+          138,
+          281,
+          37
+        ],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": true,
+        "unique_frames": 6
+      },
+      "sha256": "bddd095c5e029df89066ac158dd5446b8ad379d0c68fa353323f276366c54b94"
+    },
+    "fx-buff.png": {
+      "native_size": [
+        192,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "fps": 12,
+      "loop": false,
+      "pivot": [
+        16,
+        29
+      ],
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset fx-buff.png only. A mint upward attack-energy arrow rising through a teal angular knot: tiny knot, knot opens, thick single upward arrow emerges, arrow raises two native pixels, small arrow-tip fragment, final cell COMPLETELY EMPTY transparent. No numbers, letters, magical circles or glow. Flat solid shapes, no black outline. Exactly 6 equal-sized cells in a SINGLE horizontal sprite row, never multiple rows. Frame native 32x32, canvas aspect 192:32. Consistent cell borders, center anchor and visual baseline. Contents never touch any cell boundary: leave 2 native pixel transparent margins. One-shot animation, not a loop; last cell must be fully blank. Transparent background. Frame labels forbidden.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-ac955f18-12cc-4647-9d02-0c3f18cb6bbc.png",
+        "workspace_source": "docs/art-review/v3-source/fx-buff.png",
+        "source_size": [
+          2172,
+          724
+        ],
+        "source_sha256": "d957d81aa797c5e2cbc1805f5a2c6dc81fde0d951a8ab3527d0b1a705bbcaffb",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 6,
+        "source_crop_boxes": [
+          [
+            105,
+            362,
+            260,
+            497
+          ],
+          [
+            83,
+            362,
+            281,
+            497
+          ],
+          [
+            62,
+            285,
+            303,
+            497
+          ],
+          [
+            55,
+            250,
+            309,
+            497
+          ],
+          [
+            49,
+            193,
+            313,
+            497
+          ],
+          null
+        ],
+        "placed_boxes_native": [
+          [
+            9.25,
+            17.5,
+            13.25,
+            11.5
+          ],
+          [
+            7.5,
+            17.5,
+            17.0,
+            11.5
+          ],
+          [
+            5.75,
+            10.75,
+            20.5,
+            18.25
+          ],
+          [
+            5.0,
+            8.0,
+            21.75,
+            21.0
+          ],
+          [
+            4.75,
+            3.0,
+            22.5,
+            26.0
+          ],
+          null
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          192,
+          32
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              9,
+              17,
+              23,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 112,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 36
+          },
+          {
+            "bbox": [
+              7,
+              17,
+              25,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 142,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 50
+          },
+          {
+            "bbox": [
+              6,
+              11,
+              26,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 229,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 67
+          },
+          {
+            "bbox": [
+              5,
+              8,
+              27,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 269,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 80
+          },
+          {
+            "bbox": [
+              5,
+              3,
+              27,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 286,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 86
+          },
+          {
+            "bbox": null,
+            "bottom_y": null,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 0,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [
+          89,
+          133,
+          101,
+          95,
+          286,
+          112
+        ],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": true,
+        "unique_frames": 6
+      },
+      "sha256": "3c796aedc94153fa706d6e835b1755627d55387be5b70f7dd37403c2d2b6756f"
+    },
+    "fx-jackpot.png": {
+      "native_size": [
+        512,
+        32
+      ],
+      "frame_size": [
+        64,
+        32
+      ],
+      "frames": 8,
+      "columns": 8,
+      "rows": 1,
+      "fps": 12,
+      "loop": false,
+      "pivot": [
+        32,
+        29
+      ],
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset fx-jackpot.png only. A restrained celebratory YUT JACKPOT with exactly four short orange wooden yut sticks folding around a teal Korean diamond knot. Eight frames: small knot; knot opens; two sticks emerge; four sticks form diamond; four sticks settle around knot; small knot with tucked sticks; tiny knot; final cell COMPLETELY EMPTY transparent. No coins, treasure, casino, rays, gold fireworks, sparkle shower, lettering or numbers. Only teal, mint, orange and small muted-gold tips. Flat solid shapes, no black outline. Exactly 8 equal-sized cells in a SINGLE horizontal sprite row, never multiple rows. Frame native 64x32, canvas aspect 512:32. Consistent cell borders, center anchor and visual baseline. Contents never touch any cell boundary: leave 2 native pixel transparent margins. One-shot animation, not a loop; last cell must be fully blank. Transparent background. Frame labels forbidden.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-99537b92-573a-4684-b335-3b739362655e.png",
+        "workspace_source": "docs/art-review/v3-source/fx-jackpot.png",
+        "source_size": [
+          2172,
+          724
+        ],
+        "source_sha256": "9861a27a10a1b3739333b1a35e03d18d9b395a85525215bae2dd8941aaf01deb",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 8,
+        "source_crop_boxes": [
+          [
+            84,
+            320,
+            194,
+            425
+          ],
+          [
+            53,
+            288,
+            221,
+            452
+          ],
+          [
+            42,
+            285,
+            230,
+            461
+          ],
+          [
+            47,
+            279,
+            227,
+            467
+          ],
+          [
+            41,
+            288,
+            231,
+            464
+          ],
+          [
+            59,
+            293,
+            213,
+            448
+          ],
+          [
+            82,
+            322,
+            188,
+            421
+          ],
+          null
+        ],
+        "placed_boxes_native": [
+          [
+            24.25,
+            14.5,
+            15.25,
+            14.5
+          ],
+          [
+            20.25,
+            6.25,
+            23.25,
+            22.75
+          ],
+          [
+            19.0,
+            4.75,
+            26.0,
+            24.25
+          ],
+          [
+            19.5,
+            3.0,
+            25.0,
+            26.0
+          ],
+          [
+            18.75,
+            4.75,
+            26.25,
+            24.25
+          ],
+          [
+            21.25,
+            7.5,
+            21.25,
+            21.5
+          ],
+          [
+            24.5,
+            15.25,
+            14.75,
+            13.75
+          ],
+          null
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          512,
+          32
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              24,
+              14,
+              40,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 112,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 46
+          },
+          {
+            "bbox": [
+              20,
+              6,
+              44,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 268,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 70
+          },
+          {
+            "bbox": [
+              19,
+              5,
+              45,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 314,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 76
+          },
+          {
+            "bbox": [
+              19,
+              3,
+              45,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 426,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 112
+          },
+          {
+            "bbox": [
+              19,
+              5,
+              45,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 394,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 67
+          },
+          {
+            "bbox": [
+              21,
+              7,
+              43,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 288,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 63
+          },
+          {
+            "bbox": [
+              24,
+              15,
+              39,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 106,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 39
+          },
+          {
+            "bbox": null,
+            "bottom_y": null,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 0,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [
+          247,
+          289,
+          299,
+          377,
+          294,
+          244,
+          106,
+          112
+        ],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": true,
+        "unique_frames": 8
+      },
+      "sha256": "36f4c5197bc3aa1bc59b09864bff4ac783b96e316060ecc67c25b5a077044497"
+    },
+    "fx-mult-up.png": {
+      "native_size": [
+        192,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 6,
+      "columns": 6,
+      "rows": 1,
+      "fps": 12,
+      "loop": false,
+      "pivot": [
+        16,
+        29
+      ],
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. Asset fx-mult-up.png only. A restrained teal multiplier-gain motif: small teal diamond knot, unfurling mint knot loops, fully tied angular knot with two short upward mint ribbons, knot settles, tiny knot, final cell COMPLETELY EMPTY transparent. Do NOT draw multiplication sign, text, numbers, money or stars. Flat solid shapes, no black outline. Exactly 6 equal-sized cells in a SINGLE horizontal sprite row, never multiple rows. Frame native 32x32, canvas aspect 192:32. Consistent cell borders, center anchor and visual baseline. Contents never touch any cell boundary: leave 2 native pixel transparent margins. One-shot animation, not a loop; last cell must be fully blank. Transparent background. Frame labels forbidden.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-ca817b7f-2321-4eb3-a7ef-b89e65a74b1a.png",
+        "workspace_source": "docs/art-review/v3-source/fx-mult-up.png",
+        "source_size": [
+          2172,
+          724
+        ],
+        "source_sha256": "bb271dc2d4ed9465cf0ec9390e586ba03f2a3c697bc89f0003b1ef03a9508810",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 6,
+        "source_crop_boxes": [
+          [
+            150,
+            313,
+            244,
+            406
+          ],
+          [
+            87,
+            302,
+            293,
+            420
+          ],
+          [
+            63,
+            286,
+            305,
+            433
+          ],
+          [
+            75,
+            240,
+            282,
+            451
+          ],
+          [
+            77,
+            253,
+            263,
+            443
+          ],
+          null
+        ],
+        "placed_boxes_native": [
+          [
+            11.0,
+            19.0,
+            10.0,
+            10.0
+          ],
+          [
+            4.75,
+            16.25,
+            22.25,
+            12.75
+          ],
+          [
+            3.0,
+            13.25,
+            26.0,
+            15.75
+          ],
+          [
+            4.75,
+            6.25,
+            22.25,
+            22.75
+          ],
+          [
+            6.0,
+            8.5,
+            20.0,
+            20.5
+          ],
+          null
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          192,
+          32
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              11,
+              19,
+              21,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 32,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 32
+          },
+          {
+            "bbox": [
+              5,
+              16,
+              27,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 68,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 58
+          },
+          {
+            "bbox": [
+              3,
+              13,
+              29,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 154,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 120
+          },
+          {
+            "bbox": [
+              5,
+              6,
+              27,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 159,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 127
+          },
+          {
+            "bbox": [
+              6,
+              8,
+              26,
+              29
+            ],
+            "bottom_y": 28,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 121,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 107
+          },
+          {
+            "bbox": null,
+            "bottom_y": null,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 0,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [
+          84,
+          142,
+          215,
+          126,
+          121,
+          32
+        ],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": true,
+        "unique_frames": 6
+      },
+      "sha256": "b775a5f4d9d99fcbc5231d98927b9b81cbab818e322323208dd9bcb18491b3c4"
+    },
+    "shop-recruit.png": {
+      "native_size": [
+        16,
+        16
+      ],
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "columns": 1,
+      "rows": 1,
+      "fps": 0,
+      "loop": false,
+      "pivot": [
+        8,
+        8
+      ],
+      "nine_slice": null,
+      "generation": {
+        "tool": "image_gen.imagegen",
+        "prompt": "Use case: stylized-concept. Production pixel art asset for Korean Yutochess game. Style reference is dark teal card back with restrained gold knots and orange wooden yut sticks. Same modest 2D pixel game as references. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Top-left light, one flat highlight and one shadow, chunky clean square clusters. No text, numbers, letters, watermark, gradients, antialiasing, dithering, glow, neon or casino imagery. Generate enlarged integer pixel blocks suitable for downsampling to native resolution. One squat round mint yut game token with angular central knot and tiny mint plus-shaped enrollment badge at upper right. Match round reference game tokens. No lettering. ONE isolated icon only centered in a square canvas, native 16x16, leave one native pixel transparent margin on every edge. Exactly 1 native pixel #0E101A outline. No panel, border, other icons or background. Transparent background.",
+        "source_file": "C:\\Users\\변준영\\.codex\\generated_images\\01a234d9-a483-7a40-a0f7-830862139ca0\\exec-9fe309c9-8a4c-4394-bfad-e902d681f071.png",
+        "workspace_source": "docs/art-review/v3-source/shop-recruit.png",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "source_sha256": "1a99c92c27a2eb21caad2687be4c2d58dda49ea46cc99026832ffb7a44956680",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "transparent_background": true
+      },
+      "conversion": {
+        "tool": "run-test/make_v3_assets.py + run-test/pixelize.py",
+        "source_cells": 1,
+        "source_crop_boxes": [
+          [
+            239,
+            257,
+            1015,
+            1053
+          ]
+        ],
+        "placed_boxes_native": [
+          [
+            1.0,
+            1.0,
+            13.75,
+            14.0
+          ]
+        ],
+        "prequantization_scale": 4,
+        "alpha_threshold": 224,
+        "pixelize_alpha_threshold": 128,
+        "grid": [
+          16,
+          16
+        ],
+        "palette_distance_weights": [
+          3,
+          4,
+          2
+        ],
+        "quantization": "palette nearest + per-cell majority vote",
+        "dither": false,
+        "frame_source_order": [
+          0
+        ],
+        "cleanup": "one-pixel silhouette outline; two-tone UI flat interiors; effects discard generated frames/background; final FX cell clear"
+      },
+      "inspection": {
+        "frame_metrics": [
+          {
+            "bbox": [
+              1,
+              1,
+              15,
+              15
+            ],
+            "bottom_y": 14,
+            "edge_opaque_pixels": 0,
+            "opaque_pixels": 161,
+            "off_palette_count": 0,
+            "semi_transparent_count": 0,
+            "outline_boundary_errors": 0
+          }
+        ],
+        "off_palette_count": 0,
+        "semi_transparent_count": 0,
+        "adjacent_pixel_changes_including_wrap": [],
+        "loop_seam_pixel_changes": null,
+        "final_frame_empty": null,
+        "unique_frames": 1
+      },
+      "sha256": "95aa8127b7b2cbf041c970d5e5543d8ba55dc758352cac6f4e175dd9aa9ad619"
+    }
+  },
+  "existing_resource_changes": [],
+  "summary": {
+    "asset_count": 32,
+    "off_palette_count": 0,
+    "semi_transparent_count": 0,
+    "existing_resource_changes": 0,
+    "build_tests_game_git_executed": false
+  }
+}
