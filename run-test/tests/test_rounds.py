@@ -66,11 +66,16 @@ class RoundTests(unittest.TestCase):
                 a, b = g.state['pieces'][:2]
                 before = (a['hp'], b['hp'], a['weight'], b['weight'])
                 before_tiles = deepcopy(g.plan_now()['tiles'])
+                g.data['gameMaster']['eventsV4']['weights'] = {'tile': 1}
                 g.state['turn'] = 2; g.master_phase()
                 self.assertEqual(g.state['master_next']['turn'], 3)
-                g.state['turn'] = 3; g.master_phase()
+                g.state['turn'] = 3
+                applied = g.master_phase()
+                self.assertEqual((applied['kind'], applied['event']), ('apply', 'tile'))
                 self.assertEqual((a['hp'], b['hp'], a['weight'], b['weight']), before)
                 self.assertNotEqual(g.plan_now()['tiles'], before_tiles)
+                self.assertEqual(g.state['round_mult'], 1)
+                self.assertTrue(all(group['carry'] == 0 for group in g.state['groups']))
 
     def test_target_and_boss_growth_increase(self):
         targets, boss_weights = [], []

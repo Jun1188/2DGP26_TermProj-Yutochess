@@ -33,3 +33,6 @@ class LayerTests(unittest.TestCase):
         g = ready(scene()); p = g.preview(); layers = snapshot_layers(g, p)
         self.assertEqual(layers['path'], p['path'])
         self.assertEqual(snapshot_layers(g)['path'], [])
+        self.assertGreater(p['value']['carry'], 0)
+        self.assertTrue(g.commit(p))
+        self.assertEqual(snapshot_layers(g)['ui']['score'], 0)

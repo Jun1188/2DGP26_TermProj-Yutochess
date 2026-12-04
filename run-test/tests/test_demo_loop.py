@@ -42,8 +42,11 @@ class DemoLoopTests(unittest.TestCase):
         g.choose_round(card['index']); g.set_risk('standard'); g.start_round()
         g.state['tosses'] = 0
         g.state['score'] = 0
+        g.active()['carry'] = g.state['target']
         g.finish_turn(False)
-        self.assertNotEqual(g.state['phase'], 'DEMO_END')
+        self.assertEqual(g.state['phase'], 'LOSE')
+        self.assertEqual(g.state['score'], 0)
+        self.assertEqual(g.active()['carry'], g.state['target'])
 
 
     def test_continue_infinite_cycles_act_one_with_scaled_numbers(self):

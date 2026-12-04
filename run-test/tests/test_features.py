@@ -26,6 +26,7 @@ class FeatureTests(unittest.TestCase):
         g.place(g.state['groups'][1], '3')
         g.enemy_phase()
         self.assertEqual((monster['targetPieceId'], monster['pos']), (1, '3'))
+        self.assertEqual(g.state['phase'], 'COMBAT')
 
     def test_finished_target_is_replaced(self):
         g = scene('boss:combat', pieces=2); b = self._monster(g); b['targetPieceId'] = 0
@@ -40,29 +41,41 @@ class FeatureTests(unittest.TestCase):
         self.assertEqual([(b['id'], b['pos']) for b in keepers], before)
         self.assertEqual(len(reports), 1)
 
-    def test_boss_strikes_first_and_survivor_counters(self):
-        g = scene('boss:combat'); result = g.fight(g.active(), self._monster(g), True)
-        self.assertEqual([e['side'] for e in result['events'][:2]], ['enemy', 'player'])
+    def test_scout_contact_opens_combat_with_first_contact_flag(self):
+        g = scene('boss:combat')
+        g.draw_hand(); g.reveal_hand()
+        combat = g.fight(g.active(), self._monster(g), True)
+        self.assertEqual(g.state['phase'], 'COMBAT')
+        self.assertTrue(combat['boss_first'])
+        self.assertTrue(g.in_combat_stage('select'))
+        self.assertEqual(combat['intent']['kind'], 'attack')
+        g.auto_resolve_combat()
+        result = next(e for e in g.state['events'] if e.get('type') == 'combat')
+        self.assertEqual(result['events'][0]['side'], 'player')
         self.assertGreater(result['player_after'], 0)
 
     def test_regular_tile_positive_feedback(self):
         g = ready(scene('normal:gain')); p = g.preview('2')
-        # 도(×1) × 한 번에(×1.5) × 일반 1칸(10) = 15
+        # Movement and the number combo score become the group's carry.
         self.assertEqual(p['value']['cell_kind'], 'normal')
-        self.assertEqual(p['value']['cell_value'], 10)
-        self.assertEqual(p['value']['gain'], 15)
-        self.assertEqual(p['score_gain'], 15)
+        self.assertEqual(p['value']['cell_value'], 10 + p['value']['combo_add'])
+        self.assertEqual(p['value']['gain'], 10 + p['value']['combo_add'])
+        self.assertEqual(p['value']['carry'], p['value']['gain'])
+        self.assertEqual(p['score_gain'], 0)
 
-    def test_special_tile_negative_score_feedback(self):
+    def test_special_tile_tax_reduces_turn_multiplier(self):
         g = scene('tile:tax')
         g.state['score'] = 200
         ready(g, 'do')
         p = g.preview('5')
-        # 도(×1) × 한 번에(×1.5) × 지름길(×1.5) × 함정(-30) = -68
-        self.assertEqual(p['value']['cell_kind'], 'special')
-        self.assertEqual(p['value']['cell_value'], -30)
-        self.assertLess(p['value']['gain'], 0)
-        self.assertEqual(p['state']['score'], 200 + p['value']['gain'])
+        value = p['value']
+        self.assertEqual(value['cell_kind'], 'special')
+        self.assertEqual(value['special_a'], -.3)
+        self.assertEqual(value['a_value'], .7)
+        self.assertEqual(value['b_value'], 10 + value['combo_b'])
+        self.assertEqual(value['carry'], g._round_score(.7 * value['b_value']))
+        self.assertEqual(p['state']['score'], 200)
+        self.assertEqual(p['state']['round_mult'], 1)
 
     def test_all_special_tile_effects(self):
         expected_scores = dict(fortune=60, tax=-30, well=20, haste=10, thorns=50)
@@ -206,8 +219,10 @@ class FeatureTests(unittest.TestCase):
     def test_caught_piece_returns_to_start_with_full_hp_and_round_continues(self):
         g = scene('round:0')
         g.state['tosses'] = 5
+        g.active()['carry'] = 75
         g.place(g.active(), '1')
         g.state['pieces'][0]['hp'] = 1
+        g.state['guards'][0]['hp'] = 10000  # The hand attack must not kill the scout first.
         ready(g, 'do')
         proj = g.preview('2')
         self.assertEqual(proj['value']['cell_value'], 0)
@@ -217,6 +232,7 @@ class FeatureTests(unittest.TestCase):
         self.assertIsNotNone(grp)
         self.assertIsNone(grp['pos'])
         self.assertEqual(grp['history'], [])
+        self.assertEqual(grp['carry'], 0)
         self.assertFalse(g.state['pieces'][0]['dead'])
         self.assertEqual(g.state['pieces'][0]['hp'], g.stats(g.state['pieces'][0])['maxHp'])
         self.assertEqual(g.state['phase'], 'DRAW')
@@ -258,6 +274,7 @@ class FeatureTests(unittest.TestCase):
 
     def test_master_announces_one_turn_ahead_and_changes_one_tile_every_three_turns(self):
         g = scene('round:1')  # 1-2 has 2 special tiles
+        g.data['gameMaster']['eventsV4']['weights'] = {'tile': 1}
         before_tiles = deepcopy(g.plan_now()['tiles'])
         self.assertIsNone(g.state['master_next'])
         g.state['turn'] = 1
@@ -266,14 +283,16 @@ class FeatureTests(unittest.TestCase):
         self.assertEqual(g.plan_now()['tiles'], before_tiles)
         g.state['turn'] = 2
         res2 = g.master_phase()
-        self.assertEqual(res2['kind'], 'announce')
+        self.assertEqual((res2['kind'], res2['event']), ('announce', 'tile'))
+        self.assertEqual(res2['line'], res2['change']['announce_line'])
         announced = deepcopy(g.state['master_next'])
         self.assertIsNotNone(announced)
         self.assertEqual(announced['turn'], 3)
         self.assertEqual(g.plan_now()['tiles'], before_tiles)
         g.state['turn'] = 3
         res3 = g.master_phase()
-        self.assertEqual(res3['kind'], 'apply')
+        self.assertEqual((res3['kind'], res3['event']), ('apply', 'tile'))
+        self.assertEqual(res3['line'], res3['change']['line'])
         self.assertIsNone(g.state['master_next'])
         after_tiles = g.plan_now()['tiles']
         changed = [(b, a) for b, a in zip(before_tiles, after_tiles) if b != a]

@@ -1,4 +1,4 @@
-import unittest
+﻿import unittest
 from engine import Game
 from maps import is_finish_reachable, load_map, parse_map_toml, unreachable_nodes
 
@@ -102,6 +102,12 @@ paths = "yut"
                 self.assertFalse(any(u['post'] in ('0', 'J', 'G') for u in g.board['units']))
                 edges = g.map_edges(True)
                 self.assertTrue(edges['0'])
+                tile_modifiers = {tile['id']: tile['aAdd'] for tile in g.data['specialTiles']}
+                for tile in g.board['specials']:
+                    with self.subTest(tile=tile['pos']):
+                        parts = g.score_parts([], 1, arrival=tile['pos'])
+                        self.assertEqual(parts['special_a'], tile_modifiers[tile['type']])
+                        self.assertEqual(parts['b_value'], 10)
                 for obs in g.obstacles:
                     self.assertEqual(edges[obs], [])
 

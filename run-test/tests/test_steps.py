@@ -45,9 +45,13 @@ class StepTests(unittest.TestCase):
         self.assertEqual([step['pos'] for step in projection['path']], ['C', 'a3'])
         fight = projection['state']['events'][0]
         self.assertEqual(fight['boss_after'], 0)
-        # 최종 도착 칸 a3(일반 칸 2칸 이동)으로 점수 산출
-        self.assertEqual(projection['value']['cell_kind'], 'normal')
-        self.assertEqual(projection['value']['cell_value'], 20)
+        # The intermediate victory adds to B and multiplies A. Only the landing tile adds to A.
+        value = projection['value']
+        self.assertEqual(value['cell_kind'], 'normal')
+        self.assertEqual(value['b_value'], 120 + value['combo_b'])
+        self.assertEqual((value['special_a'], value['a_value']), (0, 3))
+        self.assertEqual(value['carry'], 3 * value['b_value'])
+        self.assertEqual(projection['score_gain'], 0)
 
     def test_draw_reveal_select_has_no_automatic_selection(self):
         g = scene(); self.assertEqual(g.state['phase'], 'DRAW')
@@ -68,21 +72,27 @@ class StepTests(unittest.TestCase):
             g.select(uid)
         self.assertFalse(g.toss())
         g.select(used[3])
-        self.assertTrue(g.toss())
+        self.assertTrue(g.toss('do'))
         self.assertEqual(g.state['phase'], 'RETHROW')
+        self.assertEqual(g.state['locked'], [True] * 4)
         self.assertEqual(g.state['turn'], start_turn)
         self.assertEqual(g.state['rethrows_left'], g.rules['rethrowsPerTurn'])
         self.assertFalse(set(used) & set(g.state['draw']))
         self.assertFalse(set(used) & set(g.state['hand']))
         locked_face = g.state['roll_faces'][0]
-        self.assertTrue(g.toggle_lock(0))
-        self.assertTrue(g.rethrow())
+        self.assertFalse(g.rethrow())
+        self.assertTrue(g.toggle_lock(1))
+        self.assertTrue(g.rethrow('gae'))
         self.assertEqual(g.state['roll_faces'][0], locked_face)
-        self.assertTrue(g.rethrow())
+        self.assertEqual(g.state['roll_batch']['items'], [used[1]])
+        self.assertTrue(g.toggle_lock(2))
+        self.assertTrue(g.rethrow('geol'))
+        self.assertTrue(g.toggle_lock(3))
         self.assertFalse(g.rethrow())
         self.assertTrue(g.confirm_toss())
         self.assertEqual(g.state['phase'], 'MOVE')
         self.assertEqual(g.state['pending']['items'], used)
+        self.assertEqual(g.score_preview()['rethrow_penalty'], 10)
         self.assertEqual(g.state['turn'], start_turn + 1)
         self.assertTrue(g.commit(g.preview()))
         self.assertTrue(set(used) <= set(g.state['draw']))
@@ -168,7 +178,10 @@ class StepTests(unittest.TestCase):
 
     def test_finish_movement_precedes_settlement_and_hud_change(self):
         g = ready(scene('finish'))
+        for guard in g.state['guards']:
+            guard['hp'] = 0  # Isolate movement ordering from the separate COMBAT pause.
         start_score = g.state['score']
+        g.active()['carry'] = 25
         reached = False
         scored = False
         for event in g.move_steps():
@@ -180,7 +193,9 @@ class StepTests(unittest.TestCase):
             elif event['type'] == 'score':
                 self.assertTrue(reached)
                 self.assertEqual(g.state['groups'][0]['pos'], 'END')
-                self.assertEqual(g.state['score'], start_score + event['delta'])
+                self.assertEqual(event['value']['banked'], 25 + event['delta'])
+                self.assertEqual(g.state['score'], start_score + event['value']['banked'])
+                self.assertEqual(g.state['groups'][0]['carry'], 0)
                 scored = True
         self.assertTrue(reached and scored)
         self.assertTrue(g.state['pieces'][0]['settled'])
