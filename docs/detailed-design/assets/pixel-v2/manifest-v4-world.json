@@ -1,0 +1,3221 @@
+﻿{
+  "schema": 4,
+  "task": "B: score flame expansion, map, gaksital game master",
+  "generator": "built-in image_gen; source crop, nearest/majority downsample, fixed palette, alpha threshold, frame alignment and sheet assembly only",
+  "palette": "palette.json",
+  "alpha": [
+    0,
+    255
+  ],
+  "display_scale": 3,
+  "filter": "nearest",
+  "sources": {
+    "mode": "built-in image_gen",
+    "reference_images": [
+      "docs/art-review/sources/flame-v5-generated.png",
+      "docs/art-review/flame-v5-sheet.png",
+      "run-test/assets/yut-card-back.png"
+    ],
+    "generations": [
+      {
+        "kind": "flame",
+        "prompt": "Use case: precise-object-edit. Asset: complete 12-frame looping pixel-art score box engulfed in flame sprite sheet for Korean yut board game. Input image 1 is the approved v5 eight-frame generated original; image 2 its in-game pixel sheet; image 3 card back style reference.\nPreserve image1's broad curling irregular asymmetric flame tongues, flat clustered 3-tone material and mint/teal colors. CHANGE: make flame MUCH taller and integrated through ENTIRE box upper body and left/right flanks, not perched on a horizontal box top. Upper body dissolves upward into broad curling flames, side edges flicker. Lower center remains FLAT DARK TEAL EMPTY number plate.\nOutput precisely 4 columns by 3 rows, 12 distinct sequential animation cels in reading order. All equal 280x300 proportional slots on a 1120x900 landscape transparent canvas, no gutters, labels, dividers, text, numbers, icons or particles. Each cel has 5% transparent margin, box bottom same position, central lower rectangular number region 78.6% cel width x26.7% cel height at very bottom, perfectly solid #02464A in every frame. Same body width and bottom across cels. Flame almost fills slot above and wraps outer flanks above numeric panel. Box has no rim, no decorative outline, no legs, handles or perspective. Overall silhouette rectangular lower body becoming flame.\nFrame-to-frame curling wave progresses smoothly through 12 genuinely different shapes, wraps 12->1 with no duplicated end frame. Keep all flames connected, no specks, no thin lines, no isolated pixels, no glow or transparency gradients, no grain or dithering, no regular sawtooth spikes. ONLY #02464A dark teal body, #215950 transition, #82BB9D outer flame and #ABE2B9 inner tips. Flame darkest below and lightest higher. Hard pixel-art edges and large coherent clusters. Actual transparent background. Treat it as game animation source, not presentation.",
+        "generated_path": "C:/Users/변준영/.codex/generated_images/01a24189-dc0d-7133-819d-4522ed5c6ab0/exec-eb9743cd-ecdb-4935-b30e-c207183c8901.png",
+        "project_copy": "docs/detailed-design/assets/pixel-v2/world-v4-source-flame.png",
+        "source_size": [
+          1312,
+          1199
+        ],
+        "sha256": "46013231964ab2ba0c069303137cde4b74c892f12f9580210c928799a640ee13"
+      },
+      {
+        "kind": "map",
+        "prompt": "Use case: style-transfer. Create production PIXEL ART map asset atlas for Korean yut game, use attached card back solely for teal mint gold orange palette and Korean knot vocabulary. Precisely 8 columns x4 rows, 32 equal square slots, 1024x512 landscape canvas with transparent background, no text no labels no grid lines. Each sprite centered within its own slot with 16px transparent margins. Coarse clean pixel clusters suitable for downsampling each slot to 12x12 pixels. Absolutely no noise, isolated pixels, decorative scratches or dithering. All board cells identical SQUARE silhouette even diagonal nodes, never diamonds or circles. 1 pixel outline where needed, broad readable flat shapes. Colors restricted #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96.\nRow1 left->right: plain teal square cell empty; START square mint inset with tiny doorway; CENTER square gold center solid diamond emblem INSIDE square; CORNER square with chunky L emblem INSIDE; GATE finish square open gateway emblem; WALL square dark block broad brick silhouette; TRAP overlay only stylized chunky red jaw no tile; TREASURE overlay only gold chest no tile.\nRow2: BONUS overlay chunky orange plus no tile; plain solid horizontal path bar SINGLE COLOR; plain solid vertical path bar SINGLE COLOR; plain solid ascending diagonal path bar SINGLE COLOR; plain solid descending diagonal path bar SINGLE COLOR; path-preview horizontal two broad dashes; path-preview vertical two broad dashes; path-preview diagonal two broad dashes.\nRow3: eight chunky direction arrows pointing E,SE,S,SW,W,NW,N,NE, same size, mint flat silhouettes dark outline.\nRow4: destination marker frame1,frame2,frame3,frame4 animated loop of bold gold square-corner target brackets with open center, subtle sequential expansion and return, no sparks; choice route badge A mint simple ring; choice route badge B orange simple ring; choice route badge C gold simple ring; second descending diagonal dashed preview.\nSprite sheet only, orthographic, crisp unantialiased shapes; no drop shadows; no glows.",
+        "generated_path": "C:/Users/변준영/.codex/generated_images/01a24189-dc0d-7133-819d-4522ed5c6ab0/exec-990bfd1d-5038-45b0-a3bd-10a7c854b3ff.png",
+        "project_copy": "docs/detailed-design/assets/pixel-v2/world-v4-source-map.png",
+        "source_size": [
+          1774,
+          887
+        ],
+        "sha256": "6664cdf42b37c8626ebc2a02eb7aa15a0d78be1e6c6a786551ef2b938bafebce"
+      },
+      {
+        "kind": "board",
+        "prompt": "Use case: style-transfer. Production game board BACKGROUND ONLY, for Korean yut game. Match attached original card back's dark teal, mint, old gold, orange and broad Korean knot / cloud motif. Flat top down rectangular board, 1240x1000 aspect ratio 1.24:1 (will reduce to native 248x200 and display 744x600). Full opaque canvas. Center 82% of board has perfectly plain solid #014346 surface, empty, NO gameplay squares, NO tracks, NO pieces, NO text. Create a lush but tidy outer border: broad gold corner Korean knot brackets, large cloud scroll accents in mint, restrained orange accents around perimeter. Decoration concentrated in outer 16 pixels of eventual 248x200 native resolution. Hard chunky coherent pixel-art shapes suitable for 3x nearest, no thin lines, stippling, grain, isolated dots, sparkle or glossy casino effects. Outer edge straight rectangular, two tone flat boundary. Palette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. Full-bleed artwork, no perspective, no frame mockup, no external shadow.",
+        "generated_path": "C:/Users/변준영/.codex/generated_images/01a24189-dc0d-7133-819d-4522ed5c6ab0/exec-192375f2-ff38-4635-851b-c240037327b7.png",
+        "project_copy": "docs/detailed-design/assets/pixel-v2/world-v4-source-board.png",
+        "source_size": [
+          1396,
+          1127
+        ],
+        "sha256": "48942729d596c91eb77b414b036794c13cad594ea6db764ed68ce21bf7d947e8"
+      },
+      {
+        "kind": "gm",
+        "prompt": "Use case: stylized-concept. Production animated avatar sprite sheet for Korean yut chess game's mysterious GAME MASTER wearing GAKSITAL (Korean bride mask), NOT Japanese noh/hannya, NOT smiling fox. Distinct Korean ivory oval bride mask with fine arching black eyebrows, small red lips, round red cheeks, black hair in traditional updo with small gold ornament; teal hanbok, mint cuffs, orange small sash. Waist-up friendly theatrical trickster, same identity throughout. Reference attached card for palette and chunky pixel-art style only. Fixed face center and shoulders, front 3/4 face minimally. Broad clean clusters at eventual 48x48 pixels per frame. Keep silhouette and hand gestures readable. No tiny ornament noise. No glow, fine lines, floating specks or lettering.\nOutput EXACT grid SIX columns by SEVEN rows, 42 equal square slots on transparent canvas portrait 1200x1400. No gutters, labels, grid borders, text. Each avatar entirely inside slot with generous transparent margin. ALL cells filled. Rows describe one action:\nrow1 (6 cels): idle gentle sleeve and head breathing; first four form 4-frame loop.\nrow2: talking, mask remains rigid with tiny head tilts and conversational hands; first four form loop.\nrow3: laughing, mask tilts back, shoulders rise, sleeve by cheek; first four loop.\nrow4: six sequential distinct frames of TILE ALTERATION: hand sweeps toward a broad SQUARE teal tile held beside shoulder, tile rotates/reveals gold center, hand returns.\nrow5: six distinct frames of PIECE PUPPETEERING: hand pinches a chunky gold board pawn with broad controlled gesture, shifts left to right, returns.\nrow6: six distinct frames of CARD INTERFERENCE: two overlapping teal cards held in hand, orange thick SEAL bar locks the PAIR temporarily; clear big lock emblem, NO text, not generic magic sparkles.\nrow7: angry WARNING pose, stern mask tilt, raised index finger and tense sleeves; first four form loop.\nPalette ONLY #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. 1 native-pixel dark outline character; 2 flat shading tones; fixed upper-left light; no gradients or dithering. Korean Gaksital character itself is drawn by model in EVERY frame. Actual transparent background.",
+        "generated_path": "C:/Users/변준영/.codex/generated_images/01a24189-dc0d-7133-819d-4522ed5c6ab0/exec-6202734b-3346-4077-af99-18932e5250d6.png",
+        "project_copy": "docs/detailed-design/assets/pixel-v2/world-v4-source-gm.png",
+        "source_size": [
+          1073,
+          1466
+        ],
+        "sha256": "45b1572e378e84ef66138c73da803f29177ced8f3d654152c47dd95944e914d1"
+      },
+      {
+        "kind": "ui",
+        "prompt": "Use case: style-transfer. Production game UI atlas, exactly 3 columns x3 rows square slots on transparent 1200x1200 canvas, no labels text letters numbers or grid borders. Korean yut game card-back reference colors and broad knot/cloud motifs. Clean crisp flat chunky pixel art suitable reducing each slot to 48x48 (panels) or24x24 (icons); no tiny detail noise no glow no dithering no thin lines.\nSlot row1col1: square event overlay panel base, dark #181E2E interior perfectly solid and untextured, 2-tone teal boundary, broad gold Korean knot corners, designed as NINE-SLICE with outer 8/48 corner bands and perfectly repeatable constant edges. Opaque interior texture; transparency will be set at runtime as separate opacity metadata.\nrow1col2: square speech bubble NINE-SLICE base, warm cream #F6EEDC flat empty interior, mint/teal two-tone border, simple slightly round corners; 8/48 corner bands, center and edge strips uniform tileable, NO tail protruding from square because independent tail supplied separately.\nrow1col3: small cream and teal triangular speech bubble tail facing down-left, fully isolated.\nrow2col1: EVENT ICON tile modification, teal SQUARE tile and chunky orange turning arrow.\nrow2col2: EVENT ICON move piece, gold pawn with mint horizontal movement arrow.\nrow2col3: EVENT ICON PAIR SEAL, TWO teal cards with broad orange lock across both, unmistakably two cards rather than single.\nrow3col1: EVENT ICON probability change, two orange yut sticks and single broad mint curved arrow.\nrow3col2: EVENT ICON reward, gold reward bundle with chunky Korean knot ribbon, no sparkle.\nrow3col3: small standalone GAKSITAL Korean bride MASK badge, ivory mask, arched black brows, red round cheeks and small red lips, simple black hair boundary.\nOnly palette #0E101A #181E2E #22304A #014346 #02464A #215950 #447058 #82BB9D #ABE2B9 #F6EEDC #7A5A2A #CFA24C #FDC749 #E85C34 #962828 #787F96. All art clear separated with 8% slot margins. Upper-left lighting, 2 tones, dark 1px eventual outlines only on icons.",
+        "generated_path": "C:/Users/변준영/.codex/generated_images/01a24189-dc0d-7133-819d-4522ed5c6ab0/exec-6512b61d-9244-432f-bee4-669fcd76cad8.png",
+        "project_copy": "docs/detailed-design/assets/pixel-v2/world-v4-source-ui.png",
+        "source_size": [
+          1254,
+          1254
+        ],
+        "sha256": "e782d85e0ca258c5359f3043bafaef175f2a0af8c3bdcb3a3741111e7dfdddd5"
+      }
+    ]
+  },
+  "source_pngs_are_not_runtime_assets": true,
+  "source_pngs_excluded_from_palette_alpha_metrics": true,
+  "flame": {
+    "source_grid": [
+      4,
+      3
+    ],
+    "source_pose_order": [
+      4,
+      5,
+      8,
+      7,
+      6,
+      11,
+      9,
+      10,
+      0,
+      1,
+      2,
+      3
+    ],
+    "tier_rise": [
+      22,
+      32,
+      44
+    ],
+    "number_region": [
+      6,
+      44,
+      44,
+      16
+    ],
+    "numeric_region_metrics": {
+      "scoremorph-v5x-yut-ignite-t1": {
+        "region_size": [
+          44,
+          16
+        ],
+        "different_pixels": 0,
+        "colors": 1
+      },
+      "scoremorph-v5x-yut-burn-t1": {
+        "region_size": [
+          44,
+          16
+        ],
+        "different_pixels": 0,
+        "colors": 1
+      },
+      "scoremorph-v5x-yut-settle-t1": {
+        "region_size": [
+          44,
+          16
+        ],
+        "different_pixels": 0,
+        "colors": 1
+      },
+      "scoremorph-v5x-yut-ignite-t2": {
+        "region_size": [
+          44,
+          16
+        ],
+        "different_pixels": 0,
+        "colors": 1
+      },
+      "scoremorph-v5x-yut-burn-t2": {
+        "region_size": [
+          44,
+          16
+        ],
+        "different_pixels": 0,
+        "colors": 1
+      },
+      "scoremorph-v5x-yut-settle-t2": {
+        "region_size": [
+          44,
+          16
+        ],
+        "different_pixels": 0,
+        "colors": 1
+      },
+      "scoremorph-v5x-yut-ignite-t3": {
+        "region_size": [
+          44,
+          16
+        ],
+        "different_pixels": 0,
+        "colors": 1
+      },
+      "scoremorph-v5x-yut-burn-t3": {
+        "region_size": [
+          44,
+          16
+        ],
+        "different_pixels": 0,
+        "colors": 1
+      },
+      "scoremorph-v5x-yut-settle-t3": {
+        "region_size": [
+          44,
+          16
+        ],
+        "different_pixels": 0,
+        "colors": 1
+      },
+      "scoremorph-v5x-cell-ignite-t1": {
+        "region_size": [
+          44,
+          16
+        ],
+        "different_pixels": 0,
+        "colors": 1
+      },
+      "scoremorph-v5x-cell-burn-t1": {
+        "region_size": [
+          44,
+          16
+        ],
+        "different_pixels": 0,
+        "colors": 1
+      },
+      "scoremorph-v5x-cell-settle-t1": {
+        "region_size": [
+          44,
+          16
+        ],
+        "different_pixels": 0,
+        "colors": 1
+      },
+      "scoremorph-v5x-cell-ignite-t2": {
+        "region_size": [
+          44,
+          16
+        ],
+        "different_pixels": 0,
+        "colors": 1
+      },
+      "scoremorph-v5x-cell-burn-t2": {
+        "region_size": [
+          44,
+          16
+        ],
+        "different_pixels": 0,
+        "colors": 1
+      },
+      "scoremorph-v5x-cell-settle-t2": {
+        "region_size": [
+          44,
+          16
+        ],
+        "different_pixels": 0,
+        "colors": 1
+      },
+      "scoremorph-v5x-cell-ignite-t3": {
+        "region_size": [
+          44,
+          16
+        ],
+        "different_pixels": 0,
+        "colors": 1
+      },
+      "scoremorph-v5x-cell-burn-t3": {
+        "region_size": [
+          44,
+          16
+        ],
+        "different_pixels": 0,
+        "colors": 1
+      },
+      "scoremorph-v5x-cell-settle-t3": {
+        "region_size": [
+          44,
+          16
+        ],
+        "different_pixels": 0,
+        "colors": 1
+      }
+    },
+    "loop_metrics": {
+      "scoremorph-v5x-yut-burn-t1": {
+        "unique_frames": 12,
+        "edge_changed_pixels": [
+          425,
+          440,
+          395,
+          444,
+          419,
+          403,
+          422,
+          505,
+          390,
+          462,
+          412,
+          334
+        ],
+        "seam_changed_pixels": 334,
+        "seam_no_greater_than_max_internal": true,
+        "visual_seamless": "user_review_required"
+      },
+      "scoremorph-v5x-yut-burn-t2": {
+        "unique_frames": 12,
+        "edge_changed_pixels": [
+          600,
+          634,
+          567,
+          610,
+          571,
+          558,
+          590,
+          720,
+          531,
+          646,
+          599,
+          477
+        ],
+        "seam_changed_pixels": 477,
+        "seam_no_greater_than_max_internal": true,
+        "visual_seamless": "user_review_required"
+      },
+      "scoremorph-v5x-yut-burn-t3": {
+        "unique_frames": 12,
+        "edge_changed_pixels": [
+          800,
+          824,
+          736,
+          806,
+          761,
+          701,
+          751,
+          929,
+          702,
+          828,
+          770,
+          639
+        ],
+        "seam_changed_pixels": 639,
+        "seam_no_greater_than_max_internal": true,
+        "visual_seamless": "user_review_required"
+      },
+      "scoremorph-v5x-cell-burn-t1": {
+        "unique_frames": 12,
+        "edge_changed_pixels": [
+          425,
+          440,
+          395,
+          444,
+          419,
+          403,
+          422,
+          505,
+          390,
+          462,
+          412,
+          334
+        ],
+        "seam_changed_pixels": 334,
+        "seam_no_greater_than_max_internal": true,
+        "visual_seamless": "user_review_required"
+      },
+      "scoremorph-v5x-cell-burn-t2": {
+        "unique_frames": 12,
+        "edge_changed_pixels": [
+          600,
+          634,
+          567,
+          610,
+          571,
+          558,
+          590,
+          720,
+          531,
+          646,
+          599,
+          477
+        ],
+        "seam_changed_pixels": 477,
+        "seam_no_greater_than_max_internal": true,
+        "visual_seamless": "user_review_required"
+      },
+      "scoremorph-v5x-cell-burn-t3": {
+        "unique_frames": 12,
+        "edge_changed_pixels": [
+          800,
+          824,
+          736,
+          806,
+          761,
+          701,
+          751,
+          929,
+          702,
+          828,
+          770,
+          639
+        ],
+        "seam_changed_pixels": 639,
+        "seam_no_greater_than_max_internal": true,
+        "visual_seamless": "user_review_required"
+      }
+    }
+  },
+  "map": {
+    "source_grid": [
+      8,
+      4
+    ],
+    "cell_shape": "square",
+    "cell_frame_size": [
+      12,
+      12
+    ],
+    "board_frame_size": [
+      248,
+      200
+    ],
+    "route_colors": {
+      "a": "#82BB9D",
+      "b": "#E85C34",
+      "c": "#FDC749"
+    },
+    "directions_image_coordinates": "e,se,s,sw,w,nw,n,ne; y downward",
+    "cell_opaque_bounds": [
+      0,
+      0,
+      12,
+      12
+    ]
+  },
+  "gm": {
+    "avatar_source_grid": [
+      6,
+      7
+    ],
+    "frame_size": [
+      48,
+      48
+    ],
+    "baseline_y": 47,
+    "unused_source_cels": 8,
+    "panel_opacity_policy": "binary texture alpha; render event panel at 192/255 after integration; game code untouched"
+  },
+  "resources": [
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/scoremorph-v5x-yut-box.png",
+      "source_frame_size": [
+        56,
+        60
+      ],
+      "strip_size": [
+        56,
+        60
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        168,
+        180
+      ],
+      "group": "flame",
+      "opaque_colors": 1,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "2693095b00764ba6ef7edf0a24d19c5c88d0e47a53804b532b021b2adfa52a10",
+      "number_region": [
+        6,
+        44,
+        44,
+        16
+      ],
+      "loop": false
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/scoremorph-v5x-yut-ignite-t1.png",
+      "source_frame_size": [
+        56,
+        60
+      ],
+      "strip_size": [
+        448,
+        60
+      ],
+      "frames": 8,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        168,
+        180
+      ],
+      "group": "flame",
+      "opaque_colors": 4,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "6ba2ec34daf916f8b240709ec7fcb846526c4a27567466b0f2911a5e9e3bcd59",
+      "number_region": [
+        6,
+        44,
+        44,
+        16
+      ],
+      "loop": false,
+      "suggested_fps": 12,
+      "source_pose_order": null
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/scoremorph-v5x-yut-burn-t1.png",
+      "source_frame_size": [
+        56,
+        60
+      ],
+      "strip_size": [
+        672,
+        60
+      ],
+      "frames": 12,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        168,
+        180
+      ],
+      "group": "flame",
+      "opaque_colors": 4,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "5204630205439531823183b62afcca3f10d4a3832ab6854bd7a538c3e3f6d367",
+      "number_region": [
+        6,
+        44,
+        44,
+        16
+      ],
+      "loop": true,
+      "suggested_fps": 12,
+      "source_pose_order": [
+        4,
+        5,
+        8,
+        7,
+        6,
+        11,
+        9,
+        10,
+        0,
+        1,
+        2,
+        3
+      ],
+      "loop_metrics": {
+        "unique_frames": 12,
+        "edge_changed_pixels": [
+          425,
+          440,
+          395,
+          444,
+          419,
+          403,
+          422,
+          505,
+          390,
+          462,
+          412,
+          334
+        ],
+        "seam_changed_pixels": 334,
+        "seam_no_greater_than_max_internal": true,
+        "visual_seamless": "user_review_required"
+      }
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/scoremorph-v5x-yut-settle-t1.png",
+      "source_frame_size": [
+        56,
+        60
+      ],
+      "strip_size": [
+        448,
+        60
+      ],
+      "frames": 8,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        168,
+        180
+      ],
+      "group": "flame",
+      "opaque_colors": 4,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "e7763530e749c57f7dd6ac47dd5007b5c9e3f08eb08abd446f7561341c416fc5",
+      "number_region": [
+        6,
+        44,
+        44,
+        16
+      ],
+      "loop": false,
+      "suggested_fps": 12,
+      "source_pose_order": null
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/scoremorph-v5x-yut-ignite-t2.png",
+      "source_frame_size": [
+        56,
+        60
+      ],
+      "strip_size": [
+        448,
+        60
+      ],
+      "frames": 8,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        168,
+        180
+      ],
+      "group": "flame",
+      "opaque_colors": 4,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "4e977efab45bb6ac3a5f7071adfef59eb7b39650b532aa35cec58c4b32c6fe45",
+      "number_region": [
+        6,
+        44,
+        44,
+        16
+      ],
+      "loop": false,
+      "suggested_fps": 12,
+      "source_pose_order": null
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/scoremorph-v5x-yut-burn-t2.png",
+      "source_frame_size": [
+        56,
+        60
+      ],
+      "strip_size": [
+        672,
+        60
+      ],
+      "frames": 12,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        168,
+        180
+      ],
+      "group": "flame",
+      "opaque_colors": 4,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "13ffe6c258b5cf2eb6074e0674ad2166e0d70e395e5afadfb9fdf389570fb0be",
+      "number_region": [
+        6,
+        44,
+        44,
+        16
+      ],
+      "loop": true,
+      "suggested_fps": 12,
+      "source_pose_order": [
+        4,
+        5,
+        8,
+        7,
+        6,
+        11,
+        9,
+        10,
+        0,
+        1,
+        2,
+        3
+      ],
+      "loop_metrics": {
+        "unique_frames": 12,
+        "edge_changed_pixels": [
+          600,
+          634,
+          567,
+          610,
+          571,
+          558,
+          590,
+          720,
+          531,
+          646,
+          599,
+          477
+        ],
+        "seam_changed_pixels": 477,
+        "seam_no_greater_than_max_internal": true,
+        "visual_seamless": "user_review_required"
+      }
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/scoremorph-v5x-yut-settle-t2.png",
+      "source_frame_size": [
+        56,
+        60
+      ],
+      "strip_size": [
+        448,
+        60
+      ],
+      "frames": 8,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        168,
+        180
+      ],
+      "group": "flame",
+      "opaque_colors": 4,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "2d1f1378a96d9376d9cd098c942c73a9eca814a2f789b0b330758c550dc18b87",
+      "number_region": [
+        6,
+        44,
+        44,
+        16
+      ],
+      "loop": false,
+      "suggested_fps": 12,
+      "source_pose_order": null
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/scoremorph-v5x-yut-ignite-t3.png",
+      "source_frame_size": [
+        56,
+        60
+      ],
+      "strip_size": [
+        448,
+        60
+      ],
+      "frames": 8,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        168,
+        180
+      ],
+      "group": "flame",
+      "opaque_colors": 4,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "af5b1e4fae2a4798d2b338f1cc052d2c28f0a2e8ca4907689600966de97cbf01",
+      "number_region": [
+        6,
+        44,
+        44,
+        16
+      ],
+      "loop": false,
+      "suggested_fps": 12,
+      "source_pose_order": null
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/scoremorph-v5x-yut-burn-t3.png",
+      "source_frame_size": [
+        56,
+        60
+      ],
+      "strip_size": [
+        672,
+        60
+      ],
+      "frames": 12,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        168,
+        180
+      ],
+      "group": "flame",
+      "opaque_colors": 4,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "d63c0678fe7744c321877004e60b87c5a13bd12d589fb67ae93c5d18d33fe64d",
+      "number_region": [
+        6,
+        44,
+        44,
+        16
+      ],
+      "loop": true,
+      "suggested_fps": 12,
+      "source_pose_order": [
+        4,
+        5,
+        8,
+        7,
+        6,
+        11,
+        9,
+        10,
+        0,
+        1,
+        2,
+        3
+      ],
+      "loop_metrics": {
+        "unique_frames": 12,
+        "edge_changed_pixels": [
+          800,
+          824,
+          736,
+          806,
+          761,
+          701,
+          751,
+          929,
+          702,
+          828,
+          770,
+          639
+        ],
+        "seam_changed_pixels": 639,
+        "seam_no_greater_than_max_internal": true,
+        "visual_seamless": "user_review_required"
+      }
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/scoremorph-v5x-yut-settle-t3.png",
+      "source_frame_size": [
+        56,
+        60
+      ],
+      "strip_size": [
+        448,
+        60
+      ],
+      "frames": 8,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        168,
+        180
+      ],
+      "group": "flame",
+      "opaque_colors": 4,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "c835f82fe68430b9ad6e8499f109d5982d45baf8e12cfe9911a10df58cdff509",
+      "number_region": [
+        6,
+        44,
+        44,
+        16
+      ],
+      "loop": false,
+      "suggested_fps": 12,
+      "source_pose_order": null
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/scoremorph-v5x-cell-box.png",
+      "source_frame_size": [
+        56,
+        60
+      ],
+      "strip_size": [
+        56,
+        60
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        168,
+        180
+      ],
+      "group": "flame",
+      "opaque_colors": 1,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "9a70b9ac78aaea075301470736517fcfe0c1174963c9151fbe4106355e08f842",
+      "number_region": [
+        6,
+        44,
+        44,
+        16
+      ],
+      "loop": false
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/scoremorph-v5x-cell-ignite-t1.png",
+      "source_frame_size": [
+        56,
+        60
+      ],
+      "strip_size": [
+        448,
+        60
+      ],
+      "frames": 8,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        168,
+        180
+      ],
+      "group": "flame",
+      "opaque_colors": 4,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "c231ae5b5d963f9db4404cf05cbad26baf43bd8c59af3e4bb304320d88d77106",
+      "number_region": [
+        6,
+        44,
+        44,
+        16
+      ],
+      "loop": false,
+      "suggested_fps": 12,
+      "source_pose_order": null
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/scoremorph-v5x-cell-burn-t1.png",
+      "source_frame_size": [
+        56,
+        60
+      ],
+      "strip_size": [
+        672,
+        60
+      ],
+      "frames": 12,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        168,
+        180
+      ],
+      "group": "flame",
+      "opaque_colors": 4,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "58a0b626e63edfbfe77e5da10378eb5a73278fe1df6669221e6fbb3b97d68b56",
+      "number_region": [
+        6,
+        44,
+        44,
+        16
+      ],
+      "loop": true,
+      "suggested_fps": 12,
+      "source_pose_order": [
+        4,
+        5,
+        8,
+        7,
+        6,
+        11,
+        9,
+        10,
+        0,
+        1,
+        2,
+        3
+      ],
+      "loop_metrics": {
+        "unique_frames": 12,
+        "edge_changed_pixels": [
+          425,
+          440,
+          395,
+          444,
+          419,
+          403,
+          422,
+          505,
+          390,
+          462,
+          412,
+          334
+        ],
+        "seam_changed_pixels": 334,
+        "seam_no_greater_than_max_internal": true,
+        "visual_seamless": "user_review_required"
+      }
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/scoremorph-v5x-cell-settle-t1.png",
+      "source_frame_size": [
+        56,
+        60
+      ],
+      "strip_size": [
+        448,
+        60
+      ],
+      "frames": 8,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        168,
+        180
+      ],
+      "group": "flame",
+      "opaque_colors": 4,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "e70b81ed705ebe836817400b5bb5699337407079bebd94fa1f5ed3d48160699e",
+      "number_region": [
+        6,
+        44,
+        44,
+        16
+      ],
+      "loop": false,
+      "suggested_fps": 12,
+      "source_pose_order": null
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/scoremorph-v5x-cell-ignite-t2.png",
+      "source_frame_size": [
+        56,
+        60
+      ],
+      "strip_size": [
+        448,
+        60
+      ],
+      "frames": 8,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        168,
+        180
+      ],
+      "group": "flame",
+      "opaque_colors": 4,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "daa9b463423d6ea19ed5d2b6e7a9f7fccc99730995a76c7c7f5edb6f8e07590c",
+      "number_region": [
+        6,
+        44,
+        44,
+        16
+      ],
+      "loop": false,
+      "suggested_fps": 12,
+      "source_pose_order": null
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/scoremorph-v5x-cell-burn-t2.png",
+      "source_frame_size": [
+        56,
+        60
+      ],
+      "strip_size": [
+        672,
+        60
+      ],
+      "frames": 12,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        168,
+        180
+      ],
+      "group": "flame",
+      "opaque_colors": 4,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "c99dc3e53781a7725c3e54ddf40bd316ffec87c292515520b673839eaeb857e2",
+      "number_region": [
+        6,
+        44,
+        44,
+        16
+      ],
+      "loop": true,
+      "suggested_fps": 12,
+      "source_pose_order": [
+        4,
+        5,
+        8,
+        7,
+        6,
+        11,
+        9,
+        10,
+        0,
+        1,
+        2,
+        3
+      ],
+      "loop_metrics": {
+        "unique_frames": 12,
+        "edge_changed_pixels": [
+          600,
+          634,
+          567,
+          610,
+          571,
+          558,
+          590,
+          720,
+          531,
+          646,
+          599,
+          477
+        ],
+        "seam_changed_pixels": 477,
+        "seam_no_greater_than_max_internal": true,
+        "visual_seamless": "user_review_required"
+      }
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/scoremorph-v5x-cell-settle-t2.png",
+      "source_frame_size": [
+        56,
+        60
+      ],
+      "strip_size": [
+        448,
+        60
+      ],
+      "frames": 8,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        168,
+        180
+      ],
+      "group": "flame",
+      "opaque_colors": 4,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "5504fd3354e4ffd6972494798293f5a5acae3ac57fa6d93700e9fa5c3f133cec",
+      "number_region": [
+        6,
+        44,
+        44,
+        16
+      ],
+      "loop": false,
+      "suggested_fps": 12,
+      "source_pose_order": null
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/scoremorph-v5x-cell-ignite-t3.png",
+      "source_frame_size": [
+        56,
+        60
+      ],
+      "strip_size": [
+        448,
+        60
+      ],
+      "frames": 8,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        168,
+        180
+      ],
+      "group": "flame",
+      "opaque_colors": 4,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "9e9918865a984aee2753a2bb8a58e5cc37c2eb4ef2293d5dc62e0d126bff54e1",
+      "number_region": [
+        6,
+        44,
+        44,
+        16
+      ],
+      "loop": false,
+      "suggested_fps": 12,
+      "source_pose_order": null
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/scoremorph-v5x-cell-burn-t3.png",
+      "source_frame_size": [
+        56,
+        60
+      ],
+      "strip_size": [
+        672,
+        60
+      ],
+      "frames": 12,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        168,
+        180
+      ],
+      "group": "flame",
+      "opaque_colors": 4,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "2efb33cf3687f5be1949745af316b0ffbdfc11af80b5502e2e3ebcf997d6a4cd",
+      "number_region": [
+        6,
+        44,
+        44,
+        16
+      ],
+      "loop": true,
+      "suggested_fps": 12,
+      "source_pose_order": [
+        4,
+        5,
+        8,
+        7,
+        6,
+        11,
+        9,
+        10,
+        0,
+        1,
+        2,
+        3
+      ],
+      "loop_metrics": {
+        "unique_frames": 12,
+        "edge_changed_pixels": [
+          800,
+          824,
+          736,
+          806,
+          761,
+          701,
+          751,
+          929,
+          702,
+          828,
+          770,
+          639
+        ],
+        "seam_changed_pixels": 639,
+        "seam_no_greater_than_max_internal": true,
+        "visual_seamless": "user_review_required"
+      }
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/scoremorph-v5x-cell-settle-t3.png",
+      "source_frame_size": [
+        56,
+        60
+      ],
+      "strip_size": [
+        448,
+        60
+      ],
+      "frames": 8,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        168,
+        180
+      ],
+      "group": "flame",
+      "opaque_colors": 4,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "4b66d568e2f84597e7d7ca29d492b6e89b3435c2ce7217a5614e993f596fc84d",
+      "number_region": [
+        6,
+        44,
+        44,
+        16
+      ],
+      "loop": false,
+      "suggested_fps": 12,
+      "source_pose_order": null
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-cell-normal.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 4,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "69399c86afebabae9659e0197a556fe3ac8df80d711ddee797adbe369d3beb5e",
+      "source_slot": 0,
+      "opaque_bounds": [
+        0,
+        0,
+        12,
+        12
+      ]
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-cell-start.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 9,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "baf1ef127a75b7409f65c6dcaef32852df43d019cee35873b015dbf24e3c6435",
+      "source_slot": 1,
+      "opaque_bounds": [
+        0,
+        0,
+        12,
+        12
+      ]
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-cell-center.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 3,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "db4b5088300dd480d5648aca7db8ae586820010da8390c10473e64a1f44d227c",
+      "source_slot": 2,
+      "opaque_bounds": [
+        0,
+        0,
+        12,
+        12
+      ]
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-cell-corner.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 4,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "bb8e6b0c37bb21afc8701662acc095d15887708655847778a27313b0676f531f",
+      "source_slot": 3,
+      "opaque_bounds": [
+        0,
+        0,
+        12,
+        12
+      ]
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-cell-gate-finish.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 7,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "ab089f66b3c0f65c0a2e0c9566d944d8e23640f94e8c8992ce548cd5ff30689e",
+      "source_slot": 4,
+      "opaque_bounds": [
+        0,
+        0,
+        12,
+        12
+      ]
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-cell-wall.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 3,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "55defa347907b10254c321bcab9940839da40d493f24e525c3e5b5e534bf4fe5",
+      "source_slot": 5,
+      "opaque_bounds": [
+        0,
+        0,
+        12,
+        12
+      ]
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-overlay-trap.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 3,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "faed2f5bbf597b579b9a843055af8d3d46f0e22606fa0cccd59621b9cccccf54",
+      "source_slot": 6
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-overlay-treasure.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 5,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "2b92163c862bc8348e416c74bfe9c88dba4a51190e0903ca35c8ef814a38a2a7",
+      "source_slot": 7
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-overlay-bonus.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "0a15716100179b3f6e295c7ac1456be809cf9dd9dd61a117b66e9fa3271b9f85",
+      "source_slot": 8
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-path-h.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 1,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "08a2bc52262f26964cdf9f5e00ddd1a3b5b2d4d9c1d73aaafb2898751fda4ac3",
+      "monochrome": true,
+      "source_slot": 9
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-path-v.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 1,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "45e1417e4fdddb0a7b805eca056967e3f6f15c77c455441e1d2e11d37f0f2456",
+      "monochrome": true,
+      "source_slot": 10
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-path-ne.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 1,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "11ff74c0d63c07909dc0fad680ff81a0e85f7773bd19c1fd6bcb9ab9de4dc478",
+      "monochrome": true,
+      "source_slot": 11
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-path-se.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 1,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "11522699bae3b0f1d89df1d11a0549f9a488fcc4438b1013ac256e39a83f8756",
+      "monochrome": true,
+      "source_slot": 12
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-a-e.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "84189e53958b0bf022b7af513d2d1d1c6496fbdadd9bf6ebadea577422d23af9",
+      "route": "a",
+      "source_slot": 16
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-a-se.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "ecc64d3d990da9b2b681f4d6ce80ce78d5cd6ffce48be46b9d597cf1c80a14d6",
+      "route": "a",
+      "source_slot": 17
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-a-s.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "a30195a2b7b8db993aebfcc32a09100bf37a8e85a9bde44494a4cbcdc57dcf00",
+      "route": "a",
+      "source_slot": 18
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-a-sw.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "3bc676e6e4e07b4b9aad711322e819dba725acd26752cd9fe7663fd238cbedba",
+      "route": "a",
+      "source_slot": 19
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-a-w.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "90bdac8f3ff9fb0b7bd41d4c031061aa48771878b17f478926db617a6e25b9e1",
+      "route": "a",
+      "source_slot": 20
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-a-nw.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "900e6ff12ee7d55d428f2cbcaaa8d3f82298ffb69a6bb8ca3184f79748874a07",
+      "route": "a",
+      "source_slot": 21
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-a-n.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "e473d94535bc2889b89dac3f703ded20b336428c68f62222fc4c957736a8eca1",
+      "route": "a",
+      "source_slot": 22
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-a-ne.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "d9e3f329994c37f3b681d826ec0e0c3abf112f2dc116b5e42d0980e28c5c261f",
+      "route": "a",
+      "source_slot": 23
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-preview-a-h.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 1,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "6202ff2f749475b3e6f31ec0b157591a74752416343f1c5740d64da0cb9e93e6",
+      "route": "a",
+      "monochrome": true,
+      "source_slot": 13
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-preview-a-v.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 1,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "1241a428e7b47f71b3717e8d1f18de7e3bf8372719cf4084afb441c4c78ff713",
+      "route": "a",
+      "monochrome": true,
+      "source_slot": 14
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-preview-a-ne.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 1,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "73781ceef330694d36c8498db3e5ceb366c778e5740a4d5acc5ea06856c0fe53",
+      "route": "a",
+      "monochrome": true,
+      "source_slot": 15
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-preview-a-se.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 1,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "830c5abc9cf87460ebcfb4127190072a35a80e6ef0d8649c03f3957a8208cf4a",
+      "route": "a",
+      "monochrome": true,
+      "source_slot": 31
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-destination-a.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        48,
+        12
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "db5814183b96b982eb2848192fde253d1d8b800315c9dd74389fca2520eeade1",
+      "route": "a",
+      "loop": true,
+      "suggested_fps": 6,
+      "source_slots": [
+        24,
+        25,
+        26,
+        27
+      ],
+      "unique_frames": 4
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-route-a.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 4,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "bb564ff0df587888a775817b2b8e1a0936e31c8ce32bb6c01f16c60625e5ba3d",
+      "route": "a"
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-b-e.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "8eeb62f2bc89bcdf99e40b8ffdea13b6bfb0219b141a25de5bb700cfe83f9135",
+      "route": "b",
+      "source_slot": 16
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-b-se.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "ae728635df21467a4f527b79b1c9496e3bb6614763cc473f9fbf725af2b86d64",
+      "route": "b",
+      "source_slot": 17
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-b-s.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "e6aa5fef54197f62ec0b1830e80a20f60dec85a6858b8439c11b50611388b38a",
+      "route": "b",
+      "source_slot": 18
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-b-sw.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "b68a25e6c10c973d3a745da0bdeeb9df7a577d6c28b5f41a1bdf1aa9e19750bf",
+      "route": "b",
+      "source_slot": 19
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-b-w.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "0cb1d6359403526478d6a9e6cb44c2edcdb5299ffba61cd28573274f9d4f937e",
+      "route": "b",
+      "source_slot": 20
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-b-nw.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "560e16ab0c710bcfee106a28102c6258dc3e32c877803392a88fb86742a5e297",
+      "route": "b",
+      "source_slot": 21
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-b-n.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "8c4b4972b2e02a38fe7b7a45a00d43f0573d0f48924bd0ccdbf46ea72a338e49",
+      "route": "b",
+      "source_slot": 22
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-b-ne.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "adc36ffa3ce8be6ec6ed78a4eb9278499ae20b5f04a40f4856a7bfc06381da65",
+      "route": "b",
+      "source_slot": 23
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-preview-b-h.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 1,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "5e53c38993b22eaf4bc588fc7a101c84b98ea1ddb803c317c079b273cd3771a8",
+      "route": "b",
+      "monochrome": true,
+      "source_slot": 13
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-preview-b-v.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 1,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "18be04c5a0ac6be3685b471ff6ac6b9c7bbb25f7532125b0e8fbf50c9e9d9a76",
+      "route": "b",
+      "monochrome": true,
+      "source_slot": 14
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-preview-b-ne.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 1,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "fab71e7fd13d862d2e5dad725ae6a8ee20ce7799cc2d07596efe844cf05295da",
+      "route": "b",
+      "monochrome": true,
+      "source_slot": 15
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-preview-b-se.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 1,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "2ca5da5a3ddd3d6cc7b9f067e745ecaf20bf5e18a9cb8fac5e0556a25884287a",
+      "route": "b",
+      "monochrome": true,
+      "source_slot": 31
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-destination-b.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        48,
+        12
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "ba76dcdc512307ea2ffd0449ba1a1340a6c9c4f16479a06d3e20c98ec1c0dcfb",
+      "route": "b",
+      "loop": true,
+      "suggested_fps": 6,
+      "source_slots": [
+        24,
+        25,
+        26,
+        27
+      ],
+      "unique_frames": 4
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-route-b.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 3,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "749f8fb6f4b1989d4ee44dde6ed573e456e1d154a0b1f6d63a8b42bbf3baf962",
+      "route": "b"
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-c-e.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "ad7c9f57549827f33cf7b9ada735e334a0ef6ddc96ab53abd350e0d000841b81",
+      "route": "c",
+      "source_slot": 16
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-c-se.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "1efae38714b600c5e3aedfe7ef3228a73d937772363af233424c7f4e8ed77d0b",
+      "route": "c",
+      "source_slot": 17
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-c-s.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "96608b6f01f4c3cb21252cf51f15db7a938243df806699811410ec9a64955adf",
+      "route": "c",
+      "source_slot": 18
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-c-sw.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "537a87538fc9070831312791acfea6d7c46b9b27e80165d8264d236f0fa0af6a",
+      "route": "c",
+      "source_slot": 19
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-c-w.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "58543deddac50d387d7b474a40dfaa346ebfe77e60b141761791b5d5ec05a483",
+      "route": "c",
+      "source_slot": 20
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-c-nw.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "7de6711ec7bfbcbafca6302fa1c4e2594ba273213f2876de1373e0ed2d25bbde",
+      "route": "c",
+      "source_slot": 21
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-c-n.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "04d222e4a43bfae9b38dbd37be219b1baf806b24cde3bcaa67241054b29a45af",
+      "route": "c",
+      "source_slot": 22
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-arrow-c-ne.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "fa8d8d3f9d4d162bd017296317b11d2ca439ab28fccf26d718cbd3e703f4295b",
+      "route": "c",
+      "source_slot": 23
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-preview-c-h.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 1,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "0587e2098d13615bdd9410f44adb00735c221ca0a9145f3dd34ec82a5564f838",
+      "route": "c",
+      "monochrome": true,
+      "source_slot": 13
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-preview-c-v.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 1,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "0f74508b9081c14dd2bee734ea751fa474a7949cf666012a581317ffd8aa6c8b",
+      "route": "c",
+      "monochrome": true,
+      "source_slot": 14
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-preview-c-ne.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 1,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "0c6739dfe054fed94102063dc596991dcacf78ad0df8e8f69c2a4802c21b45ba",
+      "route": "c",
+      "monochrome": true,
+      "source_slot": 15
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-preview-c-se.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 1,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "e4881f8cac5927721f17f555335cdbb72c2df05ab100eeaede86b3b516bf77e1",
+      "route": "c",
+      "monochrome": true,
+      "source_slot": 31
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-destination-c.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        48,
+        12
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 2,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "fa25c2b642b8a27f22ca4fe011ab43e72660b05c47cb464bdda8d220978d3217",
+      "route": "c",
+      "loop": true,
+      "suggested_fps": 6,
+      "source_slots": [
+        24,
+        25,
+        26,
+        27
+      ],
+      "unique_frames": 4
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-route-c.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "map",
+      "opaque_colors": 3,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "194e7e3c4f4078f109cfd88c26c975d197cc5e4cacfc71e0039c7b07d45596a2",
+      "route": "c"
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-board.png",
+      "source_frame_size": [
+        248,
+        200
+      ],
+      "strip_size": [
+        248,
+        200
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        744,
+        600
+      ],
+      "group": "map",
+      "opaque_colors": 12,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "392de52c6e8c310ca98c5b8edbab710c2b7fe933ca2c7283adb399480554e0e0",
+      "note": "바탕과 매듭·구름 테두리가 합쳐진 744x600 화면 영역"
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-border.png",
+      "source_frame_size": [
+        248,
+        200
+      ],
+      "strip_size": [
+        248,
+        200
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        744,
+        600
+      ],
+      "group": "map",
+      "opaque_colors": 12,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "d98ff77b0b40a66ceb074c595e23c833f9ce619f84721941564a6cb69f22da78",
+      "inner_clear_rect": [
+        24,
+        24,
+        200,
+        152
+      ]
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v4-idle.png",
+      "source_frame_size": [
+        48,
+        48
+      ],
+      "strip_size": [
+        192,
+        48
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        144,
+        144
+      ],
+      "group": "gm",
+      "opaque_colors": 16,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "dc04f4963f607d7328d290af4a8263f6616ff41d3914305fad19461e7104482e",
+      "loop": true,
+      "suggested_fps": 6,
+      "source_row": 0,
+      "baseline_y": 47
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v4-talk.png",
+      "source_frame_size": [
+        48,
+        48
+      ],
+      "strip_size": [
+        192,
+        48
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        144,
+        144
+      ],
+      "group": "gm",
+      "opaque_colors": 16,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "328787c8140cb0e2925d32f2fe2c81c91b02addfb6cd13b7d5e14477ed8410f8",
+      "loop": true,
+      "suggested_fps": 6,
+      "source_row": 1,
+      "baseline_y": 47
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v4-laugh.png",
+      "source_frame_size": [
+        48,
+        48
+      ],
+      "strip_size": [
+        192,
+        48
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        144,
+        144
+      ],
+      "group": "gm",
+      "opaque_colors": 16,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "1b336e0cb1dcaee775b760fec27b35722bf8af385c7ae499b7e61ae14e44a08c",
+      "loop": true,
+      "suggested_fps": 6,
+      "source_row": 2,
+      "baseline_y": 47
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v4-tile-adjust.png",
+      "source_frame_size": [
+        48,
+        48
+      ],
+      "strip_size": [
+        288,
+        48
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        144,
+        144
+      ],
+      "group": "gm",
+      "opaque_colors": 16,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "43ffd76a78f3b7d9c991631bb418c0c32478766ede1da377c2fd7081ac167a6f",
+      "loop": false,
+      "suggested_fps": 6,
+      "source_row": 3,
+      "baseline_y": 47
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v4-piece-control.png",
+      "source_frame_size": [
+        48,
+        48
+      ],
+      "strip_size": [
+        288,
+        48
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        144,
+        144
+      ],
+      "group": "gm",
+      "opaque_colors": 16,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "0af6f1e242999772250a5a1b6a78877f6db11b3ff23780cdc81b294043c5fb17",
+      "loop": false,
+      "suggested_fps": 6,
+      "source_row": 4,
+      "baseline_y": 47
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v4-pair-seal.png",
+      "source_frame_size": [
+        48,
+        48
+      ],
+      "strip_size": [
+        288,
+        48
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        144,
+        144
+      ],
+      "group": "gm",
+      "opaque_colors": 16,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "856b77487fac3c1c7b72bdaa5d8e31d2a8c8eb4a2b1025ad3aeed56773d0fb9e",
+      "loop": false,
+      "suggested_fps": 6,
+      "source_row": 5,
+      "baseline_y": 47
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v4-warning.png",
+      "source_frame_size": [
+        48,
+        48
+      ],
+      "strip_size": [
+        192,
+        48
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        144,
+        144
+      ],
+      "group": "gm",
+      "opaque_colors": 16,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "d96773b014bcfdf465cfdaadc1b8a6fdc5eacffb7cca5110fef3a8940144acaf",
+      "loop": true,
+      "suggested_fps": 6,
+      "source_row": 6,
+      "baseline_y": 47
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v4-event-panel.png",
+      "source_frame_size": [
+        48,
+        48
+      ],
+      "strip_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        144,
+        144
+      ],
+      "group": "gm",
+      "opaque_colors": 11,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "8e8100a161d411e4dc7a640ceadb578b740fea40aca499001e278f45aef84980",
+      "nine_slice_insets": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "render_opacity": 192,
+      "texture_alpha": [
+        0,
+        255
+      ],
+      "note": "반투명은 통합 시 전체 패널 opacity 192로 설정. PNG 자체에는 중간 알파 없음."
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v4-speech-bubble.png",
+      "source_frame_size": [
+        48,
+        48
+      ],
+      "strip_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        144,
+        144
+      ],
+      "group": "gm",
+      "opaque_colors": 3,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "0366095249d6bb9a41dbecc51f9f9f990cfeec74f368ab9d2a8fc2f40ef20d7d",
+      "nine_slice_insets": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "render_opacity": 255,
+      "texture_alpha": [
+        0,
+        255
+      ],
+      "note": "말풍선 꼬리는 별도 리소스"
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v4-speech-tail.png",
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ],
+      "group": "gm",
+      "opaque_colors": 3,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "b470b8aa6601a550551e810708ea52bcf66a8cac6039b033fd4a5ee95ce3eee2",
+      "source_slot": 2
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v4-icon-tile-adjust.png",
+      "source_frame_size": [
+        24,
+        24
+      ],
+      "strip_size": [
+        24,
+        24
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        72,
+        72
+      ],
+      "group": "gm",
+      "opaque_colors": 4,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "20026a659fb3ab1a59bf82269e076bb2ed312d8b6c86c1039920dfaf9a50d5b0",
+      "source_slot": 3
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v4-icon-piece-move.png",
+      "source_frame_size": [
+        24,
+        24
+      ],
+      "strip_size": [
+        24,
+        24
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        72,
+        72
+      ],
+      "group": "gm",
+      "opaque_colors": 7,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "a07648ae1fb423eec32c53f3f049229d7c5ad808cef3aeb6e94c6974ec85fd56",
+      "source_slot": 4
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v4-icon-pair-seal.png",
+      "source_frame_size": [
+        24,
+        24
+      ],
+      "strip_size": [
+        24,
+        24
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        72,
+        72
+      ],
+      "group": "gm",
+      "opaque_colors": 5,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "690f3b964f8bb186b67117a27e951c8e17c5a82eb629eed1567f5f2c1557332f",
+      "source_slot": 5
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v4-icon-probability.png",
+      "source_frame_size": [
+        24,
+        24
+      ],
+      "strip_size": [
+        24,
+        24
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        72,
+        72
+      ],
+      "group": "gm",
+      "opaque_colors": 5,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "2aaac312766454f3c0d7ddd6e3825702977d48379228e4463911f5f36cb1e19e",
+      "source_slot": 6
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v4-icon-reward.png",
+      "source_frame_size": [
+        24,
+        24
+      ],
+      "strip_size": [
+        24,
+        24
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        72,
+        72
+      ],
+      "group": "gm",
+      "opaque_colors": 7,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "d7496fb20d721f3ee11fa7d9a1d8531924c7b4116bcab4724a718bd4b8c59fbe",
+      "source_slot": 7
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v4-mask-badge.png",
+      "source_frame_size": [
+        24,
+        24
+      ],
+      "strip_size": [
+        24,
+        24
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        72,
+        72
+      ],
+      "group": "gm",
+      "opaque_colors": 9,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "36ee861ecbff74f70b963073d74f9baad6c5ca3dc178da832bb3d19a7c947d62",
+      "source_slot": 8
+    }
+  ],
+  "review_sheets": [
+    "docs/art-review/flame-v5x-sheet.png",
+    "docs/art-review/flame-v5x-compare.png",
+    "docs/art-review/map-v4-sheet.png",
+    "docs/art-review/gm-v4-sheet.png"
+  ],
+  "aesthetic_verdict": null,
+  "game_execution": false,
+  "tests_executed": false,
+  "committed": false,
+  "preserved_task_drafts": [
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/world-v4-drafts/map-v4-cell-normal.png",
+      "bytes": 115,
+      "reason": "이번 작업의 최초 12x12 캔버스 초안. 정렬 전 생성 결과 보존."
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/world-v4-drafts/map-v4-cell-start.png",
+      "bytes": 159,
+      "reason": "이번 작업의 최초 12x12 캔버스 초안. 정렬 전 생성 결과 보존."
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/world-v4-drafts/map-v4-cell-center.png",
+      "bytes": 135,
+      "reason": "이번 작업의 최초 12x12 캔버스 초안. 정렬 전 생성 결과 보존."
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/world-v4-drafts/map-v4-cell-corner.png",
+      "bytes": 129,
+      "reason": "이번 작업의 최초 12x12 캔버스 초안. 정렬 전 생성 결과 보존."
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/world-v4-drafts/map-v4-cell-gate-finish.png",
+      "bytes": 158,
+      "reason": "이번 작업의 최초 12x12 캔버스 초안. 정렬 전 생성 결과 보존."
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/world-v4-drafts/map-v4-cell-wall.png",
+      "bytes": 123,
+      "reason": "이번 작업의 최초 12x12 캔버스 초안. 정렬 전 생성 결과 보존."
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/world-v4-drafts/map-v4-sheet-first-draft.png",
+      "bytes": 71046,
+      "reason": "실제 칸 윤곽 통일 전 리뷰 시트 초안 보존."
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/world-v4-drafts/manifest-v4-world-first-draft.json",
+      "bytes": 80055,
+      "reason": "최초 출력 manifest 보존. 최종본은 상위 폴더 manifest-v4-world.json."
+    }
+  ]
+}
