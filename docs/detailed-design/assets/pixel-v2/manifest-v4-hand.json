@@ -1,0 +1,2963 @@
+﻿{
+  "version": "v4-hand",
+  "generated_with": "image_gen.imagegen built-in",
+  "generation_log": "docs/art-review/v4-hand-generation.json",
+  "raw_sources": [
+    {
+      "id": "cards",
+      "path": "docs/detailed-design/assets/pixel-v2/v4-hand-source/cards-generated.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "bc809997e12e9b235244a379865849a65040832504e679471686cac1e44adf05",
+      "production_asset": false
+    },
+    {
+      "id": "buttons",
+      "path": "docs/detailed-design/assets/pixel-v2/v4-hand-source/buttons-generated.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "832533073e0d10c7a038a8551003bbce7336147086a86f6721d8fc3e60d56011",
+      "production_asset": false
+    },
+    {
+      "id": "banners",
+      "path": "docs/detailed-design/assets/pixel-v2/v4-hand-source/banners-generated.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "a19c3db16144f2057a3fcf1e6ea80164da9e30e0101bb071fd08f7692337af81",
+      "production_asset": false
+    },
+    {
+      "id": "cabinet",
+      "path": "docs/detailed-design/assets/pixel-v2/v4-hand-source/cabinet-generated.png",
+      "size": [
+        2172,
+        724
+      ],
+      "sha256": "2525051cd8755e7d208d7454fc242838c51e700d79ab38ca5e484379c3fa518b",
+      "production_asset": false
+    },
+    {
+      "id": "lever",
+      "path": "docs/detailed-design/assets/pixel-v2/v4-hand-source/lever-generated.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "sha256": "0a5f9f9c5d932d68136e6effa0231bbdd77711140810ab58b1b8e58be58b754a",
+      "production_asset": false
+    },
+    {
+      "id": "reels",
+      "path": "docs/detailed-design/assets/pixel-v2/v4-hand-source/reels-generated.png",
+      "size": [
+        1774,
+        887
+      ],
+      "sha256": "dc5c035ac3f15a368f35841318267e7101f7743266a42d27f15eefd64761363f",
+      "production_asset": false
+    },
+    {
+      "id": "inventory",
+      "path": "docs/detailed-design/assets/pixel-v2/v4-hand-source/inventory-generated.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "sha256": "c46df48029552b7af512dde0f594c80d23dfe6e51a9631f9e6bff6c35ba2e329",
+      "production_asset": false
+    },
+    {
+      "id": "items",
+      "path": "docs/detailed-design/assets/pixel-v2/v4-hand-source/items-generated.png",
+      "size": [
+        2172,
+        724
+      ],
+      "sha256": "318a14d0dafe7226b6ecca46bce2acf2ad66c2267bb9c0f5c3295ed641735a62",
+      "production_asset": false
+    },
+    {
+      "id": "itemfx",
+      "path": "docs/detailed-design/assets/pixel-v2/v4-hand-source/itemfx-generated.png",
+      "size": [
+        1774,
+        887
+      ],
+      "sha256": "e70563477f8d9b16fa02928bd3306a833b64df10eaa4df369b3b4e51a794864c",
+      "production_asset": false
+    },
+    {
+      "id": "cardfx",
+      "path": "docs/detailed-design/assets/pixel-v2/v4-hand-source/cardfx-generated.png",
+      "size": [
+        1774,
+        887
+      ],
+      "sha256": "e0dd1c4cd0f968650f4b6bb18f877ce29dcb91d2ee209527f16f57def2bf3655",
+      "production_asset": false
+    },
+    {
+      "id": "deck",
+      "path": "docs/detailed-design/assets/pixel-v2/v4-hand-source/deck-generated.png",
+      "size": [
+        2172,
+        724
+      ],
+      "sha256": "8cda2930784ddc2cecbbc0223de1876f799b1f86f0148b7bd0c48f919bc9abe8",
+      "production_asset": false
+    }
+  ],
+  "coordinate_origin": "top-left; pico2d must convert at integration",
+  "palette_file": "docs/detailed-design/assets/pixel-v2/palette.json",
+  "alpha_threshold": 220,
+  "postprocess": [
+    "3x3 area sampling and nearest palette majority",
+    "binary alpha",
+    "remove <=2 pixel detached alpha components; VFX <=3",
+    "shared bounds per frame family",
+    "horizontal strips",
+    "vertical cabinet 9-slice resample",
+    "buttons and banners use independent shared crop per animation/state row"
+  ],
+  "assets": [
+    {
+      "path": "docs/detailed-design/assets/lacquer/card-v4-base.png",
+      "source_size": [
+        126,
+        122
+      ],
+      "frame_size": [
+        126,
+        122
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 1,
+      "display_frame_size": [
+        126,
+        122
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 9,
+      "distinct_frames": 1,
+      "bytes": 1195,
+      "sha256": "91403ac8c3ee31e57268743318f56930efb2c9ab996674e88288d5d24664be38",
+      "nine_slice_ltrb_native": [
+        25,
+        20,
+        25,
+        20
+      ],
+      "source_id": "cards",
+      "source_crop_in_cell": [
+        9,
+        30,
+        375,
+        473
+      ],
+      "compact_screen_size": [
+        126,
+        60
+      ],
+      "empty_content_rect_native": [
+        27,
+        22,
+        72,
+        78
+      ],
+      "compact_content_rect_screen": [
+        27,
+        22,
+        72,
+        16
+      ],
+      "text_and_icon_baked": false
+    },
+    {
+      "path": "docs/detailed-design/assets/lacquer/card-v4-joker.png",
+      "source_size": [
+        126,
+        122
+      ],
+      "frame_size": [
+        126,
+        122
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 1,
+      "display_frame_size": [
+        126,
+        122
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 12,
+      "distinct_frames": 1,
+      "bytes": 1165,
+      "sha256": "7e0dbed9760555539b17c98556d0661a2ba35e94a67c10731639f2cecb6b8cea",
+      "nine_slice_ltrb_native": [
+        25,
+        20,
+        25,
+        20
+      ],
+      "source_id": "cards",
+      "source_crop_in_cell": [
+        9,
+        30,
+        375,
+        473
+      ],
+      "compact_screen_size": [
+        126,
+        60
+      ],
+      "empty_content_rect_native": [
+        27,
+        22,
+        72,
+        78
+      ],
+      "compact_content_rect_screen": [
+        27,
+        22,
+        72,
+        16
+      ],
+      "text_and_icon_baked": false
+    },
+    {
+      "path": "docs/detailed-design/assets/lacquer/card-v4-marked.png",
+      "source_size": [
+        126,
+        122
+      ],
+      "frame_size": [
+        126,
+        122
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 1,
+      "display_frame_size": [
+        126,
+        122
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 11,
+      "distinct_frames": 1,
+      "bytes": 1223,
+      "sha256": "8030df1b2db45a603d86fa36895e5cc4ffe5acc888deafe18c62036b196979c6",
+      "nine_slice_ltrb_native": [
+        25,
+        20,
+        25,
+        20
+      ],
+      "source_id": "cards",
+      "source_crop_in_cell": [
+        9,
+        30,
+        375,
+        473
+      ],
+      "compact_screen_size": [
+        126,
+        60
+      ],
+      "empty_content_rect_native": [
+        27,
+        22,
+        72,
+        78
+      ],
+      "compact_content_rect_screen": [
+        27,
+        22,
+        72,
+        16
+      ],
+      "text_and_icon_baked": false
+    },
+    {
+      "path": "docs/detailed-design/assets/lacquer/card-v4-selected.png",
+      "source_size": [
+        126,
+        122
+      ],
+      "frame_size": [
+        126,
+        122
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 1,
+      "display_frame_size": [
+        126,
+        122
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 10,
+      "distinct_frames": 1,
+      "bytes": 1333,
+      "sha256": "dfcbe05745d4eeeae15377408fae68b2d72ff318614237a2d14dc9304770a6d6",
+      "nine_slice_ltrb_native": [
+        25,
+        20,
+        25,
+        20
+      ],
+      "source_id": "cards",
+      "source_crop_in_cell": [
+        9,
+        30,
+        375,
+        473
+      ],
+      "compact_screen_size": [
+        126,
+        60
+      ],
+      "empty_content_rect_native": [
+        27,
+        22,
+        72,
+        78
+      ],
+      "compact_content_rect_screen": [
+        27,
+        22,
+        72,
+        16
+      ],
+      "text_and_icon_baked": false
+    },
+    {
+      "path": "docs/detailed-design/assets/lacquer/card-v4-t2.png",
+      "source_size": [
+        126,
+        122
+      ],
+      "frame_size": [
+        126,
+        122
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 1,
+      "display_frame_size": [
+        126,
+        122
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 10,
+      "distinct_frames": 1,
+      "bytes": 1331,
+      "sha256": "ce4be9cef18c6db5b22839324dffcca83468b270a3d674462bbca8fa13c14d44",
+      "nine_slice_ltrb_native": [
+        25,
+        20,
+        25,
+        20
+      ],
+      "source_id": "cards",
+      "source_crop_in_cell": [
+        9,
+        30,
+        375,
+        473
+      ],
+      "compact_screen_size": [
+        126,
+        60
+      ],
+      "empty_content_rect_native": [
+        27,
+        22,
+        72,
+        78
+      ],
+      "compact_content_rect_screen": [
+        27,
+        22,
+        72,
+        16
+      ],
+      "text_and_icon_baked": false
+    },
+    {
+      "path": "docs/detailed-design/assets/lacquer/card-v4-t3.png",
+      "source_size": [
+        126,
+        122
+      ],
+      "frame_size": [
+        126,
+        122
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 1,
+      "display_frame_size": [
+        126,
+        122
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 14,
+      "distinct_frames": 1,
+      "bytes": 1506,
+      "sha256": "571486693bfbc16bfb914283a3ffc95e0c294d1825a4ded558387dca806ba0cd",
+      "nine_slice_ltrb_native": [
+        25,
+        20,
+        25,
+        20
+      ],
+      "source_id": "cards",
+      "source_crop_in_cell": [
+        9,
+        30,
+        375,
+        473
+      ],
+      "compact_screen_size": [
+        126,
+        60
+      ],
+      "empty_content_rect_native": [
+        27,
+        22,
+        72,
+        78
+      ],
+      "compact_content_rect_screen": [
+        27,
+        22,
+        72,
+        16
+      ],
+      "text_and_icon_baked": false
+    },
+    {
+      "path": "docs/detailed-design/assets/lacquer/card-v4-t4.png",
+      "source_size": [
+        126,
+        122
+      ],
+      "frame_size": [
+        126,
+        122
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 1,
+      "display_frame_size": [
+        126,
+        122
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 13,
+      "distinct_frames": 1,
+      "bytes": 1574,
+      "sha256": "f41c4b6be34af6924f12c9ab85b6627667791243562feb84dee75f5ff7b91433",
+      "nine_slice_ltrb_native": [
+        25,
+        20,
+        25,
+        20
+      ],
+      "source_id": "cards",
+      "source_crop_in_cell": [
+        9,
+        30,
+        375,
+        473
+      ],
+      "compact_screen_size": [
+        126,
+        60
+      ],
+      "empty_content_rect_native": [
+        27,
+        22,
+        72,
+        78
+      ],
+      "compact_content_rect_screen": [
+        27,
+        22,
+        72,
+        16
+      ],
+      "text_and_icon_baked": false
+    },
+    {
+      "path": "docs/detailed-design/assets/lacquer/card-v4-recommended.png",
+      "source_size": [
+        126,
+        122
+      ],
+      "frame_size": [
+        126,
+        122
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 1,
+      "display_frame_size": [
+        126,
+        122
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 9,
+      "distinct_frames": 1,
+      "bytes": 1209,
+      "sha256": "f1f5202c87f55b5838b9a3b0b28a9f006bb1e1cdb1cdb48c9cf59bb3b5de95af",
+      "nine_slice_ltrb_native": [
+        25,
+        20,
+        25,
+        20
+      ],
+      "source_id": "cards",
+      "source_crop_in_cell": [
+        9,
+        30,
+        375,
+        473
+      ],
+      "compact_screen_size": [
+        126,
+        60
+      ],
+      "empty_content_rect_native": [
+        27,
+        22,
+        72,
+        78
+      ],
+      "compact_content_rect_screen": [
+        27,
+        22,
+        72,
+        16
+      ],
+      "text_and_icon_baked": false
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-hand-btn-select.png",
+      "source_size": [
+        19,
+        9
+      ],
+      "frame_size": [
+        19,
+        9
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        57,
+        27
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 4,
+      "distinct_frames": 1,
+      "bytes": 132,
+      "sha256": "8779e2b6f624312e58b321eda79657fc9a032e4f58b78c92a5d22b4f603c68cc",
+      "source_id": "buttons",
+      "label_baked": false,
+      "label_ko": "선택",
+      "label_rect_native": [
+        8,
+        2,
+        9,
+        5
+      ],
+      "source_crop_in_cell": [
+        16,
+        150,
+        370,
+        336
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-hand-btn-reroll.png",
+      "source_size": [
+        19,
+        9
+      ],
+      "frame_size": [
+        19,
+        9
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        57,
+        27
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 4,
+      "distinct_frames": 1,
+      "bytes": 133,
+      "sha256": "bd807ecb70905c4fba009428a70a86088f67fb9768b401b4ff2ed9fbf7beca28",
+      "source_id": "buttons",
+      "label_baked": false,
+      "label_ko": "리롤",
+      "label_rect_native": [
+        8,
+        2,
+        9,
+        5
+      ],
+      "source_crop_in_cell": [
+        16,
+        150,
+        370,
+        336
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-hand-btn-lock.png",
+      "source_size": [
+        19,
+        9
+      ],
+      "frame_size": [
+        19,
+        9
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        57,
+        27
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 5,
+      "distinct_frames": 1,
+      "bytes": 143,
+      "sha256": "4d93ea1f3f7d1888e8e9fcbcff4678e1bce89d9f6cfeabfa3c7ae3340e54f996",
+      "source_id": "buttons",
+      "label_baked": false,
+      "label_ko": "잠금",
+      "label_rect_native": [
+        8,
+        2,
+        9,
+        5
+      ],
+      "source_crop_in_cell": [
+        16,
+        150,
+        370,
+        336
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-hand-btn-unlock.png",
+      "source_size": [
+        19,
+        9
+      ],
+      "frame_size": [
+        19,
+        9
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        57,
+        27
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 5,
+      "distinct_frames": 1,
+      "bytes": 141,
+      "sha256": "5ee43320f0dd842605943c45e95dfc5de98bff928bd64435524ec0b2a3206a75",
+      "source_id": "buttons",
+      "label_baked": false,
+      "label_ko": "해제",
+      "label_rect_native": [
+        8,
+        2,
+        9,
+        5
+      ],
+      "source_crop_in_cell": [
+        16,
+        150,
+        370,
+        336
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-hand-btn-select-hot.png",
+      "source_size": [
+        19,
+        9
+      ],
+      "frame_size": [
+        19,
+        9
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        57,
+        27
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 5,
+      "distinct_frames": 1,
+      "bytes": 158,
+      "sha256": "b442218ead22125b623808cfe1b1e468a71e323aaa10fe79f5d76c009d8aacb2",
+      "source_id": "buttons",
+      "label_baked": false,
+      "label_ko": "선택",
+      "label_rect_native": [
+        8,
+        2,
+        9,
+        5
+      ],
+      "source_crop_in_cell": [
+        16,
+        85,
+        370,
+        272
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-hand-btn-reroll-hot.png",
+      "source_size": [
+        19,
+        9
+      ],
+      "frame_size": [
+        19,
+        9
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        57,
+        27
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 5,
+      "distinct_frames": 1,
+      "bytes": 172,
+      "sha256": "595767fd6d81bfc5b5add62c1ebbc0759333f53bb16c5f15188e773933431530",
+      "source_id": "buttons",
+      "label_baked": false,
+      "label_ko": "리롤",
+      "label_rect_native": [
+        8,
+        2,
+        9,
+        5
+      ],
+      "source_crop_in_cell": [
+        16,
+        85,
+        370,
+        272
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-hand-btn-lock-hot.png",
+      "source_size": [
+        19,
+        9
+      ],
+      "frame_size": [
+        19,
+        9
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        57,
+        27
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 6,
+      "distinct_frames": 1,
+      "bytes": 186,
+      "sha256": "f8a7f2520f34d6c30adf76496a3fd84847d911f3b77b6e45004cb25b04675530",
+      "source_id": "buttons",
+      "label_baked": false,
+      "label_ko": "잠금",
+      "label_rect_native": [
+        8,
+        2,
+        9,
+        5
+      ],
+      "source_crop_in_cell": [
+        16,
+        85,
+        370,
+        272
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-hand-btn-unlock-hot.png",
+      "source_size": [
+        19,
+        9
+      ],
+      "frame_size": [
+        19,
+        9
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        57,
+        27
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 6,
+      "distinct_frames": 1,
+      "bytes": 167,
+      "sha256": "74ad10508b0086af368a9efd97214d91e1c2f6f95ac51f18e42e3844a117d166",
+      "source_id": "buttons",
+      "label_baked": false,
+      "label_ko": "해제",
+      "label_rect_native": [
+        8,
+        2,
+        9,
+        5
+      ],
+      "source_crop_in_cell": [
+        16,
+        85,
+        370,
+        272
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-hand-btn-select-disabled.png",
+      "source_size": [
+        19,
+        9
+      ],
+      "frame_size": [
+        19,
+        9
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        57,
+        27
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 3,
+      "distinct_frames": 1,
+      "bytes": 127,
+      "sha256": "b81b044ed39206f68dc0437b29f451baab19f4b077094a4a1ee5eaa772b9c9e6",
+      "source_id": "buttons",
+      "label_baked": false,
+      "label_ko": "선택",
+      "label_rect_native": [
+        8,
+        2,
+        9,
+        5
+      ],
+      "source_crop_in_cell": [
+        16,
+        22,
+        370,
+        208
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-hand-btn-reroll-disabled.png",
+      "source_size": [
+        19,
+        9
+      ],
+      "frame_size": [
+        19,
+        9
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        57,
+        27
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 3,
+      "distinct_frames": 1,
+      "bytes": 134,
+      "sha256": "d1aaf4ba7e2831293f057b80c6e2adde8b74cdcaa5d1d22c5a9960ceb37457a6",
+      "source_id": "buttons",
+      "label_baked": false,
+      "label_ko": "리롤",
+      "label_rect_native": [
+        8,
+        2,
+        9,
+        5
+      ],
+      "source_crop_in_cell": [
+        16,
+        22,
+        370,
+        208
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-hand-btn-lock-disabled.png",
+      "source_size": [
+        19,
+        9
+      ],
+      "frame_size": [
+        19,
+        9
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        57,
+        27
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 3,
+      "distinct_frames": 1,
+      "bytes": 132,
+      "sha256": "d297824c22783044c7a52fa27e8709d657844e6cbf58fa01d8fb6c00637063e9",
+      "source_id": "buttons",
+      "label_baked": false,
+      "label_ko": "잠금",
+      "label_rect_native": [
+        8,
+        2,
+        9,
+        5
+      ],
+      "source_crop_in_cell": [
+        16,
+        22,
+        370,
+        208
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-hand-btn-unlock-disabled.png",
+      "source_size": [
+        19,
+        9
+      ],
+      "frame_size": [
+        19,
+        9
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        57,
+        27
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 3,
+      "distinct_frames": 1,
+      "bytes": 132,
+      "sha256": "5fc34a7836df59a26e48daea6ed418255f997b2c7ff3f5b87c594c68ff45369b",
+      "source_id": "buttons",
+      "label_baked": false,
+      "label_ko": "해제",
+      "label_rect_native": [
+        8,
+        2,
+        9,
+        5
+      ],
+      "source_crop_in_cell": [
+        16,
+        22,
+        370,
+        208
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-combo-current-g1-enter.png",
+      "source_size": [
+        576,
+        24
+      ],
+      "frame_size": [
+        96,
+        24
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        288,
+        72
+      ],
+      "fps_suggested": 15,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 14,
+      "distinct_frames": 6,
+      "bytes": 2882,
+      "sha256": "f51e2cb2bdbba06e1db279542ebd2190f26a5708a9ae879f9690534ce1d0e1ca",
+      "source_id": "banners",
+      "anchor_native": [
+        48,
+        12
+      ],
+      "source_crop_in_cell": [
+        16,
+        76,
+        242,
+        147
+      ],
+      "text_overlay_after_frame": 2,
+      "text_rect_final_native": [
+        17,
+        6,
+        62,
+        12
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-combo-current-g1.png",
+      "source_size": [
+        96,
+        24
+      ],
+      "frame_size": [
+        96,
+        24
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        288,
+        72
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 14,
+      "distinct_frames": 1,
+      "bytes": 685,
+      "sha256": "09874a0200c1e57a5dd469e99ed888168e1ec10a24f0d01f46c6973eebb70abf",
+      "nine_slice_ltrb_native": [
+        17,
+        6,
+        17,
+        6
+      ],
+      "source_id": "banners",
+      "text_baked": false
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-combo-current-g2-enter.png",
+      "source_size": [
+        576,
+        24
+      ],
+      "frame_size": [
+        96,
+        24
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        288,
+        72
+      ],
+      "fps_suggested": 15,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 8,
+      "distinct_frames": 6,
+      "bytes": 2169,
+      "sha256": "c663b55b1d278f537e30e51772f4da510dcdf152af250d3d911c36fd806c297e",
+      "source_id": "banners",
+      "anchor_native": [
+        48,
+        12
+      ],
+      "source_crop_in_cell": [
+        12,
+        74,
+        246,
+        148
+      ],
+      "text_overlay_after_frame": 2,
+      "text_rect_final_native": [
+        17,
+        6,
+        62,
+        12
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-combo-current-g2.png",
+      "source_size": [
+        96,
+        24
+      ],
+      "frame_size": [
+        96,
+        24
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        288,
+        72
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 7,
+      "distinct_frames": 1,
+      "bytes": 492,
+      "sha256": "b628f1130bb0d42449058519ce9f8bc10d80be4fe1ddcc7c6adb620e62bdcdba",
+      "nine_slice_ltrb_native": [
+        17,
+        6,
+        17,
+        6
+      ],
+      "source_id": "banners",
+      "text_baked": false
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-combo-current-g3-enter.png",
+      "source_size": [
+        576,
+        24
+      ],
+      "frame_size": [
+        96,
+        24
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        288,
+        72
+      ],
+      "fps_suggested": 15,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 8,
+      "distinct_frames": 6,
+      "bytes": 2024,
+      "sha256": "21af1cc7698773733e6ea3ad5c43f65daecac27feaba462c098f8c28729afb71",
+      "source_id": "banners",
+      "anchor_native": [
+        48,
+        12
+      ],
+      "source_crop_in_cell": [
+        11,
+        74,
+        246,
+        148
+      ],
+      "text_overlay_after_frame": 2,
+      "text_rect_final_native": [
+        17,
+        6,
+        62,
+        12
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-combo-current-g3.png",
+      "source_size": [
+        96,
+        24
+      ],
+      "frame_size": [
+        96,
+        24
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        288,
+        72
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 8,
+      "distinct_frames": 1,
+      "bytes": 496,
+      "sha256": "f9551e9d09435bea836d30d08b600092e42fc96a9d8552d2ce621edde4787384",
+      "nine_slice_ltrb_native": [
+        17,
+        6,
+        17,
+        6
+      ],
+      "source_id": "banners",
+      "text_baked": false
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-combo-recommended-g1-enter.png",
+      "source_size": [
+        576,
+        24
+      ],
+      "frame_size": [
+        96,
+        24
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        288,
+        72
+      ],
+      "fps_suggested": 15,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 13,
+      "distinct_frames": 6,
+      "bytes": 2782,
+      "sha256": "659df96ffa9a8973b2fa61f3b35a8e5740133f4d3eac4405b2fb3d965dbcfcef",
+      "source_id": "banners",
+      "anchor_native": [
+        48,
+        12
+      ],
+      "source_crop_in_cell": [
+        13,
+        57,
+        246,
+        128
+      ],
+      "text_overlay_after_frame": 2,
+      "text_rect_final_native": [
+        17,
+        6,
+        62,
+        12
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-combo-recommended-g1.png",
+      "source_size": [
+        96,
+        24
+      ],
+      "frame_size": [
+        96,
+        24
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        288,
+        72
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 12,
+      "distinct_frames": 1,
+      "bytes": 640,
+      "sha256": "37e69b47a1fb20c539c305c51a49487e638fc97b7fd416ef7b96a45a2117924a",
+      "nine_slice_ltrb_native": [
+        17,
+        6,
+        17,
+        6
+      ],
+      "source_id": "banners",
+      "text_baked": false
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-combo-recommended-g2-enter.png",
+      "source_size": [
+        576,
+        24
+      ],
+      "frame_size": [
+        96,
+        24
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        288,
+        72
+      ],
+      "fps_suggested": 15,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 12,
+      "distinct_frames": 6,
+      "bytes": 2284,
+      "sha256": "cca699fca0e553b6760f398e46a00511a8f071997287a8d9ca2febf5b0f1a0d4",
+      "source_id": "banners",
+      "anchor_native": [
+        48,
+        12
+      ],
+      "source_crop_in_cell": [
+        11,
+        42,
+        247,
+        116
+      ],
+      "text_overlay_after_frame": 2,
+      "text_rect_final_native": [
+        17,
+        6,
+        62,
+        12
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-combo-recommended-g2.png",
+      "source_size": [
+        96,
+        24
+      ],
+      "frame_size": [
+        96,
+        24
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        288,
+        72
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 10,
+      "distinct_frames": 1,
+      "bytes": 553,
+      "sha256": "d17f96c9fc79166d4911788ac6dfe98072a040528f1a527fbd5306d1317561ff",
+      "nine_slice_ltrb_native": [
+        17,
+        6,
+        17,
+        6
+      ],
+      "source_id": "banners",
+      "text_baked": false
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-combo-recommended-g3-enter.png",
+      "source_size": [
+        576,
+        24
+      ],
+      "frame_size": [
+        96,
+        24
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        288,
+        72
+      ],
+      "fps_suggested": 15,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 11,
+      "distinct_frames": 6,
+      "bytes": 2146,
+      "sha256": "2293569b8b8f43782fabb3340958c6d9423df143502b19ad3c87b17964986704",
+      "source_id": "banners",
+      "anchor_native": [
+        48,
+        12
+      ],
+      "source_crop_in_cell": [
+        10,
+        32,
+        247,
+        107
+      ],
+      "text_overlay_after_frame": 2,
+      "text_rect_final_native": [
+        17,
+        6,
+        62,
+        12
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-combo-recommended-g3.png",
+      "source_size": [
+        96,
+        24
+      ],
+      "frame_size": [
+        96,
+        24
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        288,
+        72
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 10,
+      "distinct_frames": 1,
+      "bytes": 550,
+      "sha256": "e43aa330ca6412ea69ccb9cf51f1f9e47f0da2ef69fe8e097b416c4aed79ae18",
+      "nine_slice_ltrb_native": [
+        17,
+        6,
+        17,
+        6
+      ],
+      "source_id": "banners",
+      "text_baked": false
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-slot-body.png",
+      "source_size": [
+        162,
+        52
+      ],
+      "frame_size": [
+        162,
+        52
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        486,
+        156
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 9,
+      "distinct_frames": 1,
+      "bytes": 864,
+      "sha256": "548e3713695aebafb74fa29079e6526efee9a74f4d51f1151566a0bf62c8c288",
+      "source_id": "cabinet",
+      "source_crop": [
+        102,
+        21,
+        2070,
+        698
+      ],
+      "screen_allocation": [
+        488,
+        156
+      ],
+      "horizontal_unused_screen_pixels": 2,
+      "reel_windows_native": [
+        [
+          15,
+          14,
+          22,
+          32
+        ],
+        [
+          43,
+          14,
+          21,
+          32
+        ],
+        [
+          70,
+          14,
+          21,
+          32
+        ],
+        [
+          97,
+          14,
+          22,
+          32
+        ]
+      ],
+      "lever_attachment_native": [
+        130,
+        2,
+        24,
+        48
+      ],
+      "vertical_resample_segments": [
+        14,
+        32,
+        6
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-slot-lever-idle.png",
+      "source_size": [
+        24,
+        48
+      ],
+      "frame_size": [
+        24,
+        48
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        72,
+        144
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 13,
+      "distinct_frames": 1,
+      "bytes": 469,
+      "sha256": "c02fcb40d390f437dff7317f6702be173dff992ecd5d3a220bd4264ccdf6a7db",
+      "source_id": "lever",
+      "source_crop_in_cell": [
+        54,
+        20,
+        261,
+        301
+      ],
+      "anchor_native": [
+        12,
+        47
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-slot-lever-grab.png",
+      "source_size": [
+        24,
+        48
+      ],
+      "frame_size": [
+        24,
+        48
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        72,
+        144
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 15,
+      "distinct_frames": 1,
+      "bytes": 485,
+      "sha256": "a5e58a3871d0ee9cb0216f2f6bd337ef46c6bad7dbf03f1fb90b05457fb05646",
+      "source_id": "lever",
+      "source_crop_in_cell": [
+        54,
+        20,
+        261,
+        301
+      ],
+      "anchor_native": [
+        12,
+        47
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-slot-lever-pull.png",
+      "source_size": [
+        192,
+        48
+      ],
+      "frame_size": [
+        24,
+        48
+      ],
+      "frames": 8,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        72,
+        144
+      ],
+      "fps_suggested": 16,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 13,
+      "distinct_frames": 8,
+      "bytes": 1617,
+      "sha256": "6f86da48c272f788df83500e6069a0cbe6aa096c99a1bd68c564048c16100de8",
+      "source_id": "lever",
+      "source_crop_in_cell": [
+        54,
+        20,
+        261,
+        301
+      ],
+      "anchor_native": [
+        12,
+        47
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-slot-lever-return.png",
+      "source_size": [
+        48,
+        48
+      ],
+      "frame_size": [
+        24,
+        48
+      ],
+      "frames": 2,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        72,
+        144
+      ],
+      "fps_suggested": 12,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 13,
+      "distinct_frames": 2,
+      "bytes": 715,
+      "sha256": "26575ea6f58b316c1ebf3d6e2be140bc536f5c31bee6cbb00cb38002926289f2",
+      "source_id": "lever",
+      "source_crop_in_cell": [
+        54,
+        20,
+        261,
+        301
+      ],
+      "anchor_native": [
+        12,
+        47
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-slot-lever-ready.png",
+      "source_size": [
+        96,
+        48
+      ],
+      "frame_size": [
+        24,
+        48
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        72,
+        144
+      ],
+      "fps_suggested": 6,
+      "loop": true,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 13,
+      "distinct_frames": 4,
+      "bytes": 1112,
+      "sha256": "dd836a584cec06cc3813c115e2cbfd0171bd8423065a7358e86e6ea01118637e",
+      "source_id": "lever",
+      "source_crop_in_cell": [
+        54,
+        20,
+        261,
+        301
+      ],
+      "anchor_native": [
+        12,
+        47
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-slot-reel-spin.png",
+      "source_size": [
+        168,
+        32
+      ],
+      "frame_size": [
+        21,
+        32
+      ],
+      "frames": 8,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        63,
+        96
+      ],
+      "fps_suggested": 20,
+      "loop": true,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 12,
+      "distinct_frames": 8,
+      "bytes": 961,
+      "sha256": "d4415c611316e18b908ff154dbaa4180c7bac4bcc293321da851e67b15171d8b",
+      "source_id": "reels",
+      "source_crop_in_cell": [
+        5,
+        16,
+        219,
+        429
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-slot-empty.png",
+      "source_size": [
+        21,
+        32
+      ],
+      "frame_size": [
+        21,
+        32
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        63,
+        96
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 4,
+      "distinct_frames": 1,
+      "bytes": 142,
+      "sha256": "78d07994ff74d592b06428e403c44294afafb734ffdce93b91ac67e34be90982",
+      "source_id": "reels"
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-slot-filled.png",
+      "source_size": [
+        21,
+        32
+      ],
+      "frame_size": [
+        21,
+        32
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        63,
+        96
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 7,
+      "distinct_frames": 1,
+      "bytes": 190,
+      "sha256": "9b23694ce0ef0005e981e26c434e606193dea9c8ea92f2b271741a9c860ba472",
+      "source_id": "reels"
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-slot-locked.png",
+      "source_size": [
+        21,
+        32
+      ],
+      "frame_size": [
+        21,
+        32
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        63,
+        96
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 11,
+      "distinct_frames": 1,
+      "bytes": 239,
+      "sha256": "8ef1c09d09a3cc30449adb5a985264d85122a891d7ccb6adc50524f6f844bb85",
+      "source_id": "reels"
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-slot-front-o.png",
+      "source_size": [
+        21,
+        32
+      ],
+      "frame_size": [
+        21,
+        32
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        63,
+        96
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 9,
+      "distinct_frames": 1,
+      "bytes": 213,
+      "sha256": "01f0ddb4d62ea552917b13afae49855f2d4d4863dc68134d63650851190d7809",
+      "source_id": "reels"
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-slot-back-x.png",
+      "source_size": [
+        21,
+        32
+      ],
+      "frame_size": [
+        21,
+        32
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        63,
+        96
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 9,
+      "distinct_frames": 1,
+      "bytes": 249,
+      "sha256": "a776be8475ca323a6fb16de43dbdc103950a409bb04437e5c252f913ad841aa0",
+      "source_id": "reels"
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-icon-lock.png",
+      "source_size": [
+        12,
+        12
+      ],
+      "frame_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        36,
+        36
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 3,
+      "distinct_frames": 1,
+      "bytes": 158,
+      "sha256": "0d26bbf258f8bebb117322e82202b12ab5cac7b9f4028042b8470aae7bf65a56",
+      "source_id": "reels",
+      "shared_hand_and_slot": true
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-icon-unlock.png",
+      "source_size": [
+        12,
+        12
+      ],
+      "frame_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        36,
+        36
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 3,
+      "distinct_frames": 1,
+      "bytes": 154,
+      "sha256": "10ebbb939dd347ee7813832fa650382992bf7f29221cd616c574d8d427e07d1e",
+      "source_id": "reels",
+      "shared_hand_and_slot": true
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-icon-joker-knot.png",
+      "source_size": [
+        12,
+        12
+      ],
+      "frame_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        36,
+        36
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 3,
+      "distinct_frames": 1,
+      "bytes": 148,
+      "sha256": "1a05090749e5bc9ede3511639a6937d77fe1bb511581f0ff5f1418ad152cf479",
+      "source_id": "reels",
+      "shared_hand_and_slot": false
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-inventory-panel.png",
+      "source_size": [
+        64,
+        64
+      ],
+      "frame_size": [
+        64,
+        64
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        192,
+        192
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 10,
+      "distinct_frames": 1,
+      "bytes": 429,
+      "sha256": "8f49ebf7828cdf809658a330cd04e20582211ebe8d1f6ffeca781d794e2343e1",
+      "nine_slice_ltrb_native": [
+        14,
+        14,
+        14,
+        14
+      ],
+      "source_id": "inventory"
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-inventory-slot.png",
+      "source_size": [
+        24,
+        24
+      ],
+      "frame_size": [
+        24,
+        24
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        72,
+        72
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 3,
+      "distinct_frames": 1,
+      "bytes": 119,
+      "sha256": "61b0d1d218609aaa296e18a602461dab8049c1e2047d377c5656bf1c57cce751",
+      "nine_slice_ltrb_native": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "source_id": "inventory"
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-item-potion-shop.png",
+      "source_size": [
+        32,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        96,
+        96
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 9,
+      "distinct_frames": 1,
+      "bytes": 310,
+      "sha256": "f9735f49c726caab48ffa7fa1ed4b72650ac25e70a10099ef52551a37f798593",
+      "source_id": "items"
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-item-potion.png",
+      "source_size": [
+        16,
+        16
+      ],
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        48,
+        48
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 8,
+      "distinct_frames": 1,
+      "bytes": 189,
+      "sha256": "64635c52f43c3c3e4fcf2c3aa88fb18737469a7f375a8a49431a25f6e9e91efd",
+      "source_id": "items"
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-item-potion-large-shop.png",
+      "source_size": [
+        32,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        96,
+        96
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 6,
+      "distinct_frames": 1,
+      "bytes": 297,
+      "sha256": "e37f15ff03bd2cf2decbb65a6f2aba4940ec2e6071eb08ef68d8edf471882367",
+      "source_id": "items"
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-item-potion-large.png",
+      "source_size": [
+        16,
+        16
+      ],
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        48,
+        48
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 6,
+      "distinct_frames": 1,
+      "bytes": 195,
+      "sha256": "239af7cd85c614b414718442d7f9dcc182adf304517b7d4ab6590c8eb11b68c1",
+      "source_id": "items"
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-item-luck-shop.png",
+      "source_size": [
+        32,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        96,
+        96
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 9,
+      "distinct_frames": 1,
+      "bytes": 447,
+      "sha256": "6e14c918597283056271ba352a9d694cc4936a8f88e8b8f2281fdbf2b0df4aee",
+      "source_id": "items"
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-item-luck.png",
+      "source_size": [
+        16,
+        16
+      ],
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        48,
+        48
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 8,
+      "distinct_frames": 1,
+      "bytes": 231,
+      "sha256": "3529646d94ce7265a5fa88b1a6335e097f6cf22f55cae3ee3b157a7d8bad5d1a",
+      "source_id": "items"
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-item-attack-charm-shop.png",
+      "source_size": [
+        32,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        96,
+        96
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 5,
+      "distinct_frames": 1,
+      "bytes": 309,
+      "sha256": "3035e80b65de137dd67de5b7c664837133388778cc0677805c5f680a1fcc66d2",
+      "source_id": "items"
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-item-attack-charm.png",
+      "source_size": [
+        16,
+        16
+      ],
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        48,
+        48
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 5,
+      "distinct_frames": 1,
+      "bytes": 178,
+      "sha256": "30c6aeb5e28a118969db24f33abd360f168d256ee12f18fcb53bc0cbdac7ab93",
+      "source_id": "items"
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-item-defense-charm-shop.png",
+      "source_size": [
+        32,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        96,
+        96
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 11,
+      "distinct_frames": 1,
+      "bytes": 409,
+      "sha256": "f5ef3942f0fb8106d91ce9d9e916b54fe7de8920cfe7b7bd40ff65c146d7617a",
+      "source_id": "items"
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-item-defense-charm.png",
+      "source_size": [
+        16,
+        16
+      ],
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        48,
+        48
+      ],
+      "fps_suggested": 0,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 9,
+      "distinct_frames": 1,
+      "bytes": 218,
+      "sha256": "6d4e85d995cf06a6e7fd6c3aa6c30276d653a6b318c33149b0d8320851d67689",
+      "source_id": "items"
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-fx-use-heal.png",
+      "source_size": [
+        192,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        96,
+        96
+      ],
+      "fps_suggested": 14,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 6,
+      "distinct_frames": 6,
+      "bytes": 943,
+      "sha256": "8668f3319ca7f64e5b7edfd861da74a430619de1187c4f5f9a86cbd1a357848b",
+      "source_id": "itemfx",
+      "source_crop_in_cell": [
+        11,
+        31,
+        278,
+        276
+      ],
+      "anchor_native": [
+        16,
+        30
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-fx-use-luck.png",
+      "source_size": [
+        192,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        96,
+        96
+      ],
+      "fps_suggested": 14,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 8,
+      "distinct_frames": 6,
+      "bytes": 1019,
+      "sha256": "d02a44b0aef258beb32d62221b310d255f26823903933741cf1097772c2095c3",
+      "source_id": "itemfx",
+      "source_crop_in_cell": [
+        11,
+        31,
+        278,
+        276
+      ],
+      "anchor_native": [
+        16,
+        30
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-fx-use-attack.png",
+      "source_size": [
+        192,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        96,
+        96
+      ],
+      "fps_suggested": 14,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 5,
+      "distinct_frames": 6,
+      "bytes": 718,
+      "sha256": "a3e45e4eb71a11a199ec8b06c4607184d8092ed189ddeeaeb5d39f0ad2d499db",
+      "source_id": "itemfx",
+      "source_crop_in_cell": [
+        11,
+        31,
+        278,
+        276
+      ],
+      "anchor_native": [
+        16,
+        30
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-fx-recommend-ribbon.png",
+      "source_size": [
+        384,
+        16
+      ],
+      "frame_size": [
+        64,
+        16
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        192,
+        48
+      ],
+      "fps_suggested": 8,
+      "loop": true,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 10,
+      "distinct_frames": 6,
+      "bytes": 1557,
+      "sha256": "aa23cb101c4182bffd589f7b08ca6104a9b7090814d769ba10af4581c40fe47e",
+      "source_id": "cardfx",
+      "anchor_native": [
+        32,
+        8
+      ],
+      "endpoints_native": [
+        [
+          1,
+          8
+        ],
+        [
+          62,
+          8
+        ]
+      ],
+      "source_crop_in_cell": [
+        4,
+        212,
+        291,
+        283
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/pixel-v2/v4-fx-card-land.png",
+      "source_size": [
+        288,
+        24
+      ],
+      "frame_size": [
+        48,
+        24
+      ],
+      "frames": 6,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "display_frame_size": [
+        144,
+        72
+      ],
+      "fps_suggested": 15,
+      "loop": false,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 8,
+      "distinct_frames": 6,
+      "bytes": 831,
+      "sha256": "53b941badb6df7eb6a2b324e25cd1dbb025ca2bdc67f714caf3ba37f9fc6d6de",
+      "source_id": "cardfx",
+      "anchor_native": [
+        24,
+        23
+      ],
+      "source_crop_in_cell": [
+        14,
+        168,
+        284,
+        307
+      ]
+    },
+    {
+      "path": "docs/detailed-design/assets/lacquer/v4-fx-deck-ready.png",
+      "source_size": [
+        408,
+        138
+      ],
+      "frame_size": [
+        102,
+        138
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "display_scale": 1,
+      "display_frame_size": [
+        102,
+        138
+      ],
+      "fps_suggested": 6,
+      "loop": true,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "semi_transparent_pixels": 0,
+      "off_palette_pixels": 0,
+      "opaque_colors": 11,
+      "distinct_frames": 4,
+      "bytes": 3522,
+      "sha256": "b75578e7652caaed66ffe3702a9c9528779b0419a9b795ad8b2d8736113a5caa",
+      "source_id": "deck",
+      "source_crop_in_cell": [
+        39,
+        38,
+        505,
+        686
+      ],
+      "deck_cover_screen": [
+        94,
+        130
+      ],
+      "deck_cover_rect_native": [
+        4,
+        4,
+        94,
+        130
+      ],
+      "anchor_native": [
+        51,
+        69
+      ]
+    }
+  ],
+  "combo_aliases": {
+    "pair": {
+      "current": {
+        "still": "v4-combo-current-g1.png",
+        "enter": "v4-combo-current-g1-enter.png"
+      },
+      "recommended": {
+        "still": "v4-combo-recommended-g1.png",
+        "enter": "v4-combo-recommended-g1-enter.png"
+      }
+    },
+    "two-pair": {
+      "current": {
+        "still": "v4-combo-current-g1.png",
+        "enter": "v4-combo-current-g1-enter.png"
+      },
+      "recommended": {
+        "still": "v4-combo-recommended-g1.png",
+        "enter": "v4-combo-recommended-g1-enter.png"
+      }
+    },
+    "triple": {
+      "current": {
+        "still": "v4-combo-current-g2.png",
+        "enter": "v4-combo-current-g2-enter.png"
+      },
+      "recommended": {
+        "still": "v4-combo-recommended-g2.png",
+        "enter": "v4-combo-recommended-g2-enter.png"
+      }
+    },
+    "straight4": {
+      "current": {
+        "still": "v4-combo-current-g2.png",
+        "enter": "v4-combo-current-g2-enter.png"
+      },
+      "recommended": {
+        "still": "v4-combo-recommended-g2.png",
+        "enter": "v4-combo-recommended-g2-enter.png"
+      }
+    },
+    "four-kind": {
+      "current": {
+        "still": "v4-combo-current-g3.png",
+        "enter": "v4-combo-current-g3-enter.png"
+      },
+      "recommended": {
+        "still": "v4-combo-recommended-g3.png",
+        "enter": "v4-combo-recommended-g3-enter.png"
+      }
+    },
+    "joker-included": {
+      "current": {
+        "still": "v4-combo-current-g3.png",
+        "enter": "v4-combo-current-g3-enter.png"
+      },
+      "recommended": {
+        "still": "v4-combo-recommended-g3.png",
+        "enter": "v4-combo-recommended-g3-enter.png"
+      }
+    }
+  },
+  "combo_alias_note_ko": "6종 조합 이름은 코드가 얹는다. 현재/추천 각각 3등급 바탕을 공유한다. joker-included는 족보 우선순위가 아닌 표시용 기본 연결이며 joker knot 아이콘을 함께 사용한다.",
+  "no_aesthetic_verdict": true,
+  "game_code_modified": false,
+  "game_executed": false,
+  "tests_executed": false,
+  "limitations_ko": [
+    "9-slice 모서리는 제안값이다. 실제 게임에서 글자·윷 아이콘과 겹치는지 사용자가 확인해야 한다.",
+    "126x60 compact 카드의 제안 안전영역 높이는 16px뿐이다. 이름·아이콘·숫자 동시 배치는 통합 담당자가 조정해야 한다.",
+    "슬롯 몸체는 162x52 원본을 3배 표시해 486x156이다. 지정 488px 영역 안에 좌우 1px 여백이 남는다. 릴은 21x32 원본으로 63x96이다.",
+    "미니 버튼은 19x9 원본을 3배 표시해 57x27이다. 버튼 글자는 포함하지 않으며 코드 오버레이가 필요하다.",
+    "조합 6종은 3등급 바탕을 공유한다. 조합 이름 글자는 없으며 O/X만 예외적으로 이미지에 포함했다.",
+    "모델 프레임의 실제 재생, 마지막-첫 프레임 연결, 텍스트 가독성, 9-slice 통합은 실행 확인하지 않았다.",
+    "원화는 팔레트/반투명 제한 전 자료이며 raw_sources에 별도 구분한다. 수치 집계 대상은 assets의 최종 PNG뿐이다."
+  ]
+}
