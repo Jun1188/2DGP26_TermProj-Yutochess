@@ -1,0 +1,205 @@
+﻿<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>윷토체스 게임마스터 음성 시안</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, "Malgun Gothic", sans-serif;
+      color: #24221b;
+      background: #f6f1e6;
+      line-height: 1.55;
+    }
+    body { max-width: 66rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
+    header { border-block: 1px solid #bda77d; padding: 1.25rem 0; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(1.55rem, 4vw, 2.6rem); line-height: 1.25; }
+    h2 { font-size: 1.25rem; margin-bottom: .6rem; }
+    h3 { font-size: 1rem; }
+    p + p, h1 + p { margin-top: .6rem; }
+    section { margin-top: 1.8rem; }
+    a { color: #66401d; text-underline-offset: .16em; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid #99521f; outline-offset: 3px; }
+    .pair {
+      display: grid;
+      grid-template-columns: minmax(10rem, 0.7fr) repeat(2, minmax(0, 1fr));
+      align-items: center;
+      gap: .65rem 1rem;
+      padding: .75rem 0;
+      border-bottom: 1px solid #d8caaa;
+    }
+    .meta { font-size: .875rem; color: #51483a; }
+    .listen { display: block; font-size: .875rem; font-weight: 650; }
+    audio { width: 100%; height: 2.25rem; margin-top: .25rem; }
+    summary { cursor: pointer; font-weight: 650; padding: .65rem 0; }
+    details { border-bottom: 1px solid #d8caaa; }
+    ul { padding-left: 1.4rem; }
+    footer { margin-top: 2rem; }
+    @media (max-width: 43rem) {
+      .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .clip-label { grid-column: 1 / -1; }
+    }
+    @media (max-width: 25rem) {
+      .pair { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>윷토체스 게임마스터 음성 시안</h1>
+    <p>각시탈이 한 글자씩 말할 때의 소리와 웃음·경고를 비교합니다.</p>
+    <p class="meta">로컬 WAV 재생 · 중간 청취 검토</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="phrases">
+      <h2 id="phrases">같은 대사로 음색 비교</h2>
+      <p>“잠깐. 이번 판은 내가 판을 흔들지!”</p>
+      <p class="meta">각 행의 두 버전은 음절 순서와 글자 간격이 같습니다.</p>
+
+      <div class="pair">
+        <div class="clip-label"><h3>M · 밝은 A + 남성 표준 음절</h3><p class="meta">글자 간격 64 ms · A 60%, 남성 층 40% · 기본 음색 후보</p></div>
+        <div><span class="listen">A 시안</span>
+          <audio controls preload="none" aria-label="M 비교용 대사, A 시안" src="voice-review-audio/recorded-a.wav"></audio>
+        </div>
+        <div><span class="listen">M 시안</span>
+          <audio controls preload="none" aria-label="M 대사, A와 남성 표준 음절을 섞은 시안" src="voice-review-audio/recorded-m.wav"></audio>
+        </div>
+      </div>
+      <div class="pair">
+        <div class="clip-label"><h3>A · 밝고 가벼운 탈</h3><p class="meta">글자 간격 64 ms · 녹음 혼합 시안 채택</p></div>
+        <div><span class="listen">기존 합성음</span>
+          <audio controls preload="none" aria-label="A 대사, 기존 합성음" src="voice-review-audio/synthetic-a.wav"></audio>
+        </div>
+        <div><span class="listen">녹음을 섞은 시안 (채택)</span>
+          <audio controls preload="none" aria-label="A 대사, 녹음을 섞은 시안" src="voice-review-audio/recorded-a.wav"></audio>
+        </div>
+      </div>
+      <div class="pair">
+        <div class="clip-label"><h3>B · 중간 높이의 나무 탈</h3><p class="meta">글자 간격 70 ms · 녹음 혼합 시안 채택</p></div>
+        <div><span class="listen">기존 합성음</span>
+          <audio controls preload="none" aria-label="B 대사, 기존 합성음" src="voice-review-audio/synthetic-b.wav"></audio>
+        </div>
+        <div><span class="listen">녹음을 섞은 시안 (채택)</span>
+          <audio controls preload="none" aria-label="B 대사, 녹음을 섞은 시안" src="voice-review-audio/recorded-b.wav"></audio>
+        </div>
+      </div>
+      <div class="pair">
+        <div class="clip-label"><h3>C · 낮고 울림이 남는 탈</h3><p class="meta">글자 간격 76 ms · 녹음 혼합 시안 채택</p></div>
+        <div><span class="listen">기존 합성음</span>
+          <audio controls preload="none" aria-label="C 대사, 기존 합성음" src="voice-review-audio/synthetic-c.wav"></audio>
+        </div>
+        <div><span class="listen">녹음을 섞은 시안 (채택)</span>
+          <audio controls preload="none" aria-label="C 대사, 녹음을 섞은 시안" src="voice-review-audio/recorded-c.wav"></audio>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="cues">
+      <h2 id="cues">웃음과 경고 비교</h2>
+      <p class="meta">웃음·경고는 기존 합성음(gm-laugh.wav, gm-warning.wav)을 채택했습니다. 녹음 시안 1·2번은 미채택 상태로 보관합니다.</p>
+      <div class="pair">
+        <div class="clip-label"><h3>웃음 1</h3><p class="meta">기존 합성음 440 ms · 녹음 시안 460 ms</p></div>
+        <div><span class="listen">기존 합성음 (채택)</span>
+          <audio controls preload="none" aria-label="웃음, 기존 합성음 채택" src="../../run-test/assets/sfx/gm-laugh.wav"></audio>
+        </div>
+        <div><span class="listen">녹음 시안 (미채택)</span>
+          <audio controls preload="none" aria-label="웃음 1, 녹음 시안 미채택" src="../../run-test/assets/voice/gm-laugh-1.wav"></audio>
+        </div>
+      </div>
+      <div class="pair">
+        <div class="clip-label"><h3>웃음 2</h3><p class="meta">기존 합성음 440 ms · 녹음 시안 560 ms</p></div>
+        <div><span class="listen">기존 합성음 (채택)</span>
+          <audio controls preload="none" aria-label="웃음 2 비교용 기존 합성음 채택" src="../../run-test/assets/sfx/gm-laugh.wav"></audio>
+        </div>
+        <div><span class="listen">녹음 시안 (미채택)</span>
+          <audio controls preload="none" aria-label="웃음 2, 녹음 시안 미채택" src="../../run-test/assets/voice/gm-laugh-2.wav"></audio>
+        </div>
+      </div>
+      <div class="pair">
+        <div class="clip-label"><h3>경고 1</h3><p class="meta">기존 합성음 320 ms · 녹음 시안 295 ms</p></div>
+        <div><span class="listen">기존 합성음 (채택)</span>
+          <audio controls preload="none" aria-label="경고, 기존 합성음 채택" src="../../run-test/assets/sfx/gm-warning.wav"></audio>
+        </div>
+        <div><span class="listen">녹음 시안 (미채택)</span>
+          <audio controls preload="none" aria-label="경고 1, 녹음 시안 미채택" src="../../run-test/assets/voice/gm-warning-1.wav"></audio>
+        </div>
+      </div>
+      <div class="pair">
+        <div class="clip-label"><h3>경고 2</h3><p class="meta">기존 합성음 320 ms · 녹음 시안 260 ms</p></div>
+        <div><span class="listen">기존 합성음 (채택)</span>
+          <audio controls preload="none" aria-label="경고 2 비교용 기존 합성음 채택" src="../../run-test/assets/sfx/gm-warning.wav"></audio>
+        </div>
+        <div><span class="listen">녹음 시안 (미채택)</span>
+          <audio controls preload="none" aria-label="경고 2, 녹음 시안 미채택" src="../../run-test/assets/voice/gm-warning-2.wav"></audio>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="syllables">
+      <h2 id="syllables">음절별 비교</h2>
+      <p class="meta">짧아서 한 번에 구분하기 어려우면 위의 대사 비교를 먼저 들으세요.</p>
+      <details data-bank="m"><summary>M · A와 음절 8개 비교</summary></details>
+      <details data-bank="a"><summary>A · 음절 8개</summary></details>
+      <details data-bank="b"><summary>B · 음절 8개</summary></details>
+      <details data-bank="c"><summary>C · 음절 8개</summary></details>
+    </section>
+
+    <section aria-labelledby="feedback">
+      <h2 id="feedback">들으면서 고를 항목</h2>
+      <p class="meta">확정 완료: A·B·C는 녹음 혼합 시안 채택, 웃음·경고는 기존 합성음 채택.</p>
+      <ul>
+        <li>M을 기본 음색으로 확정할지 / A·B·C 중 다른 음색을 기본으로 둘지</li>
+        <li>M의 남성 음절 비중 40% 유지 / 줄이기 / 높이기</li>
+        <li>글자 리듬 유지 / 더 빠르게 / 더 느리게</li>
+        <li>예고·패 간섭처럼 특정 상황에 쓸 음색</li>
+        <li>탈 울림 유지 / 줄이기 / 늘리기</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="meta">
+    <a href="voice-review.md">검토 메모와 재현 절차</a> ·
+    <a href="../../run-test/assets/voice/manifest.json">파일·재생 규격</a> ·
+    <a href="sources/voice/SOURCES.md">원본과 라이선스</a>
+  </footer>
+
+  <script>
+    for (const panel of document.querySelectorAll("details[data-bank]")) {
+      const bank = panel.dataset.bank;
+      const comparison = bank === "m"
+        ? [["A 시안", "voice", "a"], ["M 시안", "voice", "m"]]
+        : [["기존 합성음", "sfx", bank], ["녹음을 섞은 시안", "voice", bank]];
+      for (let index = 1; index <= 8; index += 1) {
+        const row = document.createElement("div");
+        row.className = "pair";
+        const name = document.createElement("h3");
+        name.className = "clip-label";
+        name.textContent = `음절 ${index}`;
+        row.append(name);
+        for (const [label, folder, clipBank] of comparison) {
+          const column = document.createElement("div");
+          const caption = document.createElement("span");
+          caption.className = "listen";
+          caption.textContent = label;
+          const player = document.createElement("audio");
+          player.controls = true;
+          player.preload = "none";
+          player.src = `../../run-test/assets/${folder}/gm-babble-${clipBank}-${index}.wav`;
+          player.setAttribute("aria-label", `${clipBank.toUpperCase()} 음절 ${index}, ${label}`);
+          column.append(caption, player);
+          row.append(column);
+        }
+        panel.append(row);
+      }
+    }
+    document.addEventListener("play", (event) => {
+      for (const player of document.querySelectorAll("audio")) {
+        if (player !== event.target && !player.paused) player.pause();
+      }
+    }, true);
+  </script>
+</body>
+</html>

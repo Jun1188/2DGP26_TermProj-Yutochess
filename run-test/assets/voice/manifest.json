@@ -1,0 +1,1262 @@
+﻿{
+  "status": "listening_draft",
+  "audio": {
+    "container": "WAV",
+    "encoding": "PCM signed little-endian",
+    "sample_rate_hz": 44100,
+    "bit_depth": 16,
+    "channels": 1
+  },
+  "license": {
+    "id": "CC0-1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "attribution_required": false,
+    "share_alike_required": false,
+    "noncommercial_only": false
+  },
+  "source_notes": "docs/art-review/sources/voice/SOURCES.md",
+  "source_root": "docs/art-review/sources/voice",
+  "sources": {
+    "dialog": {
+      "title": "Dialog vocal samples",
+      "author": "MirceaKitsune",
+      "url": "https://opengameart.org/content/dialog-vocal-samples",
+      "archive": "vocal_samples.zip",
+      "archive_sha256": "89ec34705f4e583dc6f9d98f99b39ed385ba60cd037a9a0531b829fbc811942f",
+      "folder": "mirceakitsune-dialog-vocal-samples",
+      "origin": "eSpeak와 Audacity로 제작한 합성 음절. 주 원본으로 음절의 윤곽과 레이어에 사용한다.",
+      "credit": "Dialog vocal samples by MirceaKitsune (CC0 1.0).",
+      "download_url": "https://opengameart.org/sites/default/files/vocal_samples.zip",
+      "downloaded_at": "2026-12-05",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution_required": false,
+      "files": {
+        "male_standard_1.ogg": {
+          "bytes": 6504,
+          "sha256": "4f55dab04c937b235dc9d81a5bff3c2833bc9b13f068977c3b4864302af13bd5"
+        },
+        "male_standard_2.ogg": {
+          "bytes": 6768,
+          "sha256": "95e92ac86cb4c26d907a88aca9b80f176e7f420c571289b36d7a4b8acc070291"
+        },
+        "male_standard_3.ogg": {
+          "bytes": 7141,
+          "sha256": "91fb2b3701787d1f053eb03e1ff8191e2f05293d03c4e860b764b81628d0c3e1"
+        },
+        "male_standard_4.ogg": {
+          "bytes": 6230,
+          "sha256": "a70519a612484aacfa54bde9951f74c8fae17693869c079d50becba9c9a58387"
+        },
+        "male_deep_1.ogg": {
+          "bytes": 6325,
+          "sha256": "012cc1b949383b3394ba7a122158c2b55f3778dc55eebf594703b8f725c73adf"
+        },
+        "male_deep_2.ogg": {
+          "bytes": 7131,
+          "sha256": "fbe19821be3bcad4563fa03cd626becbccd2d2df9dd4a8609ad94da094927208"
+        },
+        "male_deep_3.ogg": {
+          "bytes": 7510,
+          "sha256": "607c8ed42a4c8af51b6676d319fd5911dacd01995d9506a99783d2c093ee4e92"
+        },
+        "male_deep_4.ogg": {
+          "bytes": 6298,
+          "sha256": "926f8509a570190f4fa3ee9c3a18dac194b4213966e6eea9c75dd56c31f6d8a3"
+        }
+      }
+    },
+    "orc": {
+      "title": "orc voice",
+      "author": "Tim Rockk",
+      "url": "https://opengameart.org/content/orc-voice",
+      "archive": "all_orc_commander_audio_files_0.zip",
+      "archive_sha256": "8788c3eb3c9e82a500314d149a158a5d12b8578de6f5277447bc1c5e761dbde5",
+      "folder": "tim-rockk-orc-voice",
+      "origin": "작성자가 Audacity로 작업한 오크 연기 녹음. 발성 조각과 미채택 녹음 웃음·경고 시안에 사용한다.",
+      "credit": "orc voice by Tim Rockk (CC0 1.0).",
+      "download_url": "https://opengameart.org/sites/default/files/all_orc_commander_audio_files_0.zip",
+      "downloaded_at": "2026-12-05",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution_required": false,
+      "files": {
+        "ORC GRUNT 1.wav": {
+          "bytes": 59600,
+          "sha256": "3e01be2c632913dabe470773c3f9b307dc3c96ef9fd2dcc5e5eeb262d363154c"
+        },
+        "ORC GRUNT 2.wav": {
+          "bytes": 100560,
+          "sha256": "11fad373d213d9f1fcb5894a7879b47b57699a1ec7084a0fdf5d7ac7ec3b50ff"
+        },
+        "ORC GRUNT 3.wav": {
+          "bytes": 260304,
+          "sha256": "3f417eec9fa79e370888e8c57326761ee33340e9ae8d7da45a474154176216d5"
+        },
+        "ORC GRUNT 4.wav": {
+          "bytes": 217296,
+          "sha256": "1375cad804d54970aa9589b812098cb49cf0b10cf7ee16a421b92a7cda2a9e43"
+        },
+        "ORC FIGHT.wav": {
+          "bytes": 94456,
+          "sha256": "277ae60335eee8110e9f27d25f5ed92c636fcd0ae68b88941c7959d1830fbdf1"
+        },
+        "ORC FIGHT 2.wav": {
+          "bytes": 114656,
+          "sha256": "520b5310f7acf3477c178c57097eef43654f2107adcd7132bff3f190ad458104"
+        },
+        "ORC LAUGH.wav": {
+          "bytes": 465102,
+          "sha256": "c47017391d7a6c8eba308f30e67dd639c4c5e5d0bea1426eb2782804ee36bfc4"
+        }
+      }
+    }
+  },
+  "processing": {
+    "talk": "에너지 중심의 짧은 구간 추출, 리샘플링에 의한 피치 및 포먼트 동반 이동, 합성 원본의 진폭 윤곽을 녹음 층에 적용한 후 RMS를 맞춘 두 층을 혼합",
+    "cues": "미채택 녹음 웃음·경고 시안(gm-laugh-1/2, gm-warning-1/2) 생성: 녹음의 고정 구간 추출, B 필터 및 약한 리샘플링. 실제 재생은 기존 합성음(run-test/assets/sfx/gm-laugh.wav, gm-warning.wav)을 사용",
+    "mask": "135 Hz 저역 제거, 음색별 저역 통과 필터, 680~1400 Hz 부근의 공명 및 7 ms 반사",
+    "talk_fade_ms": [
+      5,
+      13
+    ],
+    "cue_fade_ms": [
+      7,
+      36
+    ],
+    "talk_rms_target": 0.105,
+    "talk_peak_ceiling_dbfs": -6,
+    "cue_rms_target": 0.12,
+    "cue_peak_ceiling_dbfs": -5,
+    "profile_settings": {
+      "a": {
+        "label": "밝고 가벼운 탈",
+        "pitch_base": 4,
+        "base_ms": 49,
+        "interval_ms": 64,
+        "lowpass_hz": 4200,
+        "resonance_gain": 0.14,
+        "reflection_gain": 0.1,
+        "dialog_weight": 0.38,
+        "baked_pitch_range_semitones": [
+          3,
+          5
+        ],
+        "duration_range_ms": [
+          49,
+          63
+        ]
+      },
+      "b": {
+        "label": "중간 높이의 나무 탈",
+        "pitch_base": 1,
+        "base_ms": 55,
+        "interval_ms": 70,
+        "lowpass_hz": 3300,
+        "resonance_gain": 0.23,
+        "reflection_gain": 0.17,
+        "dialog_weight": 0.27,
+        "baked_pitch_range_semitones": [
+          0,
+          2
+        ],
+        "duration_range_ms": [
+          55,
+          69
+        ]
+      },
+      "c": {
+        "label": "낮고 울림이 남는 탈",
+        "pitch_base": -2.5,
+        "base_ms": 61,
+        "interval_ms": 76,
+        "lowpass_hz": 2500,
+        "resonance_gain": 0.3,
+        "reflection_gain": 0.24,
+        "dialog_weight": 0.22,
+        "baked_pitch_range_semitones": [
+          -3.5,
+          -1.5
+        ],
+        "duration_range_ms": [
+          61,
+          75
+        ]
+      },
+      "m": {
+        "label": "A + 남성 표준 음절",
+        "interval_ms": 64,
+        "duration_range_ms": [
+          49,
+          63
+        ],
+        "a_baked_pitch_range_semitones": [
+          3,
+          5
+        ],
+        "male_standard_pitch_range_semitones": [
+          0.5,
+          2.5
+        ],
+        "rms_matched_mix_weights": {
+          "a": 0.6,
+          "male_standard": 0.4
+        },
+        "male_standard_band_limits_hz": [
+          60,
+          3600
+        ],
+        "male_standard_center_offsets_ms": [
+          -5,
+          9
+        ],
+        "male_standard_decoder": "SDL2_mixer",
+        "fade_ms": [
+          5,
+          13
+        ],
+        "rms_target": 0.105,
+        "peak_ceiling_dbfs": -6
+      }
+    }
+  },
+  "playback": {
+    "events": {
+      "preview": "이벤트 예고",
+      "tile_adjust": "칸 조정",
+      "piece_place": "말 배치",
+      "piece_push": "말 조종 및 뒤로 밀기",
+      "combo_ban": "족보 금지",
+      "card_seal": "패 봉인",
+      "luck_decrease": "운 감소"
+    },
+    "talk": {
+      "file_pattern": "gm-babble-{bank}-{1..8}.wav",
+      "default_bank": "m",
+      "choose_one_bank_per_overlay": true,
+      "sequence": [
+        1,
+        4,
+        2,
+        6,
+        3,
+        7,
+        5,
+        8
+      ],
+      "start_at_sequence_index": 0,
+      "repeat_sequence": true,
+      "units": "NFC로 정규화한 뒤 화면에 나타나는 문자·숫자당 음절 파일 1개",
+      "interval_ms": {
+        "a": 64,
+        "b": 70,
+        "c": 76,
+        "m": 64
+      },
+      "silence": "공백·줄바꿈·기호·문장부호는 무성. 나머지 무성 문자는 기본 1칸.",
+      "punctuation_interval_ms": {
+        ",": 100,
+        "，": 100,
+        "、": 100,
+        ".": 180,
+        "!": 180,
+        "?": 180,
+        "…": 180
+      },
+      "punctuation_rule": "문장부호 슬롯은 기본 간격 대신 지정값을 사용한다.",
+      "runtime_pitch_semitones": [
+        0,
+        0
+      ],
+      "fast_forward": "글자 일괄 표시로 건너뛴 음절은 재생하지 않는다. 한 프레임에 여러 글자가 나오면 마지막 발성 문자만 재생한다.",
+      "stop": "대사를 닫거나 넘기면 대기 중인 음절을 버린다. 재생 중인 짧은 음절은 한 번 끝난다.",
+      "gain_linear": 0.35
+    },
+    "cues": {
+      "source": "existing_synthetic_sfx",
+      "laugh": {
+        "file": "run-test/assets/sfx/gm-laugh.wav",
+        "gain_linear": 0.35,
+        "trigger": "웃음 연출에 맞춰 첫 글자 전에 1회 재생하고 끝난 뒤 대사 시작",
+        "unadopted_recorded_drafts": [
+          "gm-laugh-1.wav",
+          "gm-laugh-2.wav"
+        ]
+      },
+      "warning": {
+        "file": "run-test/assets/sfx/gm-warning.wav",
+        "gain_linear": 0.4,
+        "trigger": "경고 오버레이가 열릴 때 첫 글자 전에 1회 재생하고 끝난 뒤 대사 시작",
+        "unadopted_recorded_drafts": [
+          "gm-warning-1.wav",
+          "gm-warning-2.wav"
+        ]
+      },
+      "variation": "기존 합성음 단일 파일을 사용한다. 녹음 시안 1·2번 번갈아 재생은 미채택.",
+      "priority": "같은 오버레이에 웃음과 경고가 함께 있으면 경고 1개를 우선한다."
+    }
+  },
+  "files": {
+    "gm-babble-a-1.wav": {
+      "use": "밝고 가벼운 탈의 글자당 음절",
+      "frames": 2161,
+      "duration_ms": 49.002,
+      "rms": 0.105,
+      "peak_dbfs": -7.27,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_standard_1.ogg",
+          "start_ms": 7.56,
+          "resampling_pitch_semitones": 3,
+          "rms_matched_mix_weight": 0.38
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 1.wav",
+          "start_ms": 112.864,
+          "resampling_pitch_semitones": 3,
+          "rms_matched_mix_weight": 0.62
+        }
+      ]
+    },
+    "gm-babble-a-2.wav": {
+      "use": "밝고 가벼운 탈의 글자당 음절",
+      "frames": 2514,
+      "duration_ms": 57.007,
+      "rms": 0.105,
+      "peak_dbfs": -8.43,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_standard_2.ogg",
+          "start_ms": 35.255,
+          "resampling_pitch_semitones": 4,
+          "rms_matched_mix_weight": 0.38
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 2.wav",
+          "start_ms": 282.092,
+          "resampling_pitch_semitones": 4,
+          "rms_matched_mix_weight": 0.62
+        }
+      ]
+    },
+    "gm-babble-a-3.wav": {
+      "use": "밝고 가벼운 탈의 글자당 음절",
+      "frames": 2337,
+      "duration_ms": 52.993,
+      "rms": 0.105,
+      "peak_dbfs": -8.54,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_standard_3.ogg",
+          "start_ms": 37.627,
+          "resampling_pitch_semitones": 5,
+          "rms_matched_mix_weight": 0.38
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 3.wav",
+          "start_ms": 249.627,
+          "resampling_pitch_semitones": 5,
+          "rms_matched_mix_weight": 0.62
+        }
+      ]
+    },
+    "gm-babble-a-4.wav": {
+      "use": "밝고 가벼운 탈의 글자당 음절",
+      "frames": 2602,
+      "duration_ms": 59.002,
+      "rms": 0.105,
+      "peak_dbfs": -9.11,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_standard_4.ogg",
+          "start_ms": 27.91,
+          "resampling_pitch_semitones": 3.5,
+          "rms_matched_mix_weight": 0.38
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 4.wav",
+          "start_ms": 303.89,
+          "resampling_pitch_semitones": 3.5,
+          "rms_matched_mix_weight": 0.62
+        }
+      ]
+    },
+    "gm-babble-a-5.wav": {
+      "use": "밝고 가벼운 탈의 글자당 음절",
+      "frames": 2249,
+      "duration_ms": 50.998,
+      "rms": 0.105,
+      "peak_dbfs": -10.93,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_deep_1.ogg",
+          "start_ms": 33.038,
+          "resampling_pitch_semitones": 4.5,
+          "rms_matched_mix_weight": 0.38
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 1.wav",
+          "start_ms": 141.931,
+          "resampling_pitch_semitones": 4.5,
+          "rms_matched_mix_weight": 0.62
+        }
+      ]
+    },
+    "gm-babble-a-6.wav": {
+      "use": "밝고 가벼운 탈의 글자당 음절",
+      "frames": 2690,
+      "duration_ms": 60.998,
+      "rms": 0.105,
+      "peak_dbfs": -7.52,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_deep_2.ogg",
+          "start_ms": 30.266,
+          "resampling_pitch_semitones": 3,
+          "rms_matched_mix_weight": 0.38
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 2.wav",
+          "start_ms": 340.729,
+          "resampling_pitch_semitones": 3,
+          "rms_matched_mix_weight": 0.62
+        }
+      ]
+    },
+    "gm-babble-a-7.wav": {
+      "use": "밝고 가벼운 탈의 글자당 음절",
+      "frames": 2426,
+      "duration_ms": 55.011,
+      "rms": 0.105,
+      "peak_dbfs": -8.89,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_deep_3.ogg",
+          "start_ms": 48.378,
+          "resampling_pitch_semitones": 5,
+          "rms_matched_mix_weight": 0.38
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 3.wav",
+          "start_ms": 648.292,
+          "resampling_pitch_semitones": 5,
+          "rms_matched_mix_weight": 0.62
+        }
+      ]
+    },
+    "gm-babble-a-8.wav": {
+      "use": "밝고 가벼운 탈의 글자당 음절",
+      "frames": 2778,
+      "duration_ms": 62.993,
+      "rms": 0.105,
+      "peak_dbfs": -8.08,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_deep_4.ogg",
+          "start_ms": 14.763,
+          "resampling_pitch_semitones": 4,
+          "rms_matched_mix_weight": 0.38
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 4.wav",
+          "start_ms": 711.312,
+          "resampling_pitch_semitones": 4,
+          "rms_matched_mix_weight": 0.62
+        }
+      ]
+    },
+    "gm-babble-b-1.wav": {
+      "use": "중간 높이의 나무 탈의 글자당 음절",
+      "frames": 2426,
+      "duration_ms": 55.011,
+      "rms": 0.105,
+      "peak_dbfs": -8.54,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_standard_1.ogg",
+          "start_ms": 9.196,
+          "resampling_pitch_semitones": 0,
+          "rms_matched_mix_weight": 0.27
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 1.wav",
+          "start_ms": 114.5,
+          "resampling_pitch_semitones": 0,
+          "rms_matched_mix_weight": 0.73
+        }
+      ]
+    },
+    "gm-babble-b-2.wav": {
+      "use": "중간 높이의 나무 탈의 글자당 음절",
+      "frames": 2778,
+      "duration_ms": 62.993,
+      "rms": 0.105,
+      "peak_dbfs": -8.24,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_standard_2.ogg",
+          "start_ms": 37.79,
+          "resampling_pitch_semitones": 1,
+          "rms_matched_mix_weight": 0.27
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 2.wav",
+          "start_ms": 284.627,
+          "resampling_pitch_semitones": 1,
+          "rms_matched_mix_weight": 0.73
+        }
+      ]
+    },
+    "gm-babble-b-3.wav": {
+      "use": "중간 높이의 나무 탈의 글자당 음절",
+      "frames": 2602,
+      "duration_ms": 59.002,
+      "rms": 0.105,
+      "peak_dbfs": -9.53,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_standard_3.ogg",
+          "start_ms": 39.887,
+          "resampling_pitch_semitones": 2,
+          "rms_matched_mix_weight": 0.27
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 3.wav",
+          "start_ms": 251.887,
+          "resampling_pitch_semitones": 2,
+          "rms_matched_mix_weight": 0.73
+        }
+      ]
+    },
+    "gm-babble-b-4.wav": {
+      "use": "중간 높이의 나무 탈의 글자당 음절",
+      "frames": 2866,
+      "duration_ms": 64.989,
+      "rms": 0.105,
+      "peak_dbfs": -10.24,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_standard_4.ogg",
+          "start_ms": 30.568,
+          "resampling_pitch_semitones": 0.5,
+          "rms_matched_mix_weight": 0.27
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 4.wav",
+          "start_ms": 306.548,
+          "resampling_pitch_semitones": 0.5,
+          "rms_matched_mix_weight": 0.73
+        }
+      ]
+    },
+    "gm-babble-b-5.wav": {
+      "use": "중간 높이의 나무 탈의 글자당 음절",
+      "frames": 2514,
+      "duration_ms": 57.007,
+      "rms": 0.105,
+      "peak_dbfs": -10.68,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_deep_1.ogg",
+          "start_ms": 35.028,
+          "resampling_pitch_semitones": 1.5,
+          "rms_matched_mix_weight": 0.27
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 1.wav",
+          "start_ms": 143.921,
+          "resampling_pitch_semitones": 1.5,
+          "rms_matched_mix_weight": 0.73
+        }
+      ]
+    },
+    "gm-babble-b-6.wav": {
+      "use": "중간 높이의 나무 탈의 글자당 음절",
+      "frames": 2955,
+      "duration_ms": 67.007,
+      "rms": 0.105,
+      "peak_dbfs": -8.46,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_deep_2.ogg",
+          "start_ms": 33.037,
+          "resampling_pitch_semitones": 0,
+          "rms_matched_mix_weight": 0.27
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 2.wav",
+          "start_ms": 343.5,
+          "resampling_pitch_semitones": 0,
+          "rms_matched_mix_weight": 0.73
+        }
+      ]
+    },
+    "gm-babble-b-7.wav": {
+      "use": "중간 높이의 나무 탈의 글자당 음절",
+      "frames": 2690,
+      "duration_ms": 60.998,
+      "rms": 0.105,
+      "peak_dbfs": -8.39,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_deep_3.ogg",
+          "start_ms": 50.851,
+          "resampling_pitch_semitones": 2,
+          "rms_matched_mix_weight": 0.27
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 3.wav",
+          "start_ms": 650.765,
+          "resampling_pitch_semitones": 2,
+          "rms_matched_mix_weight": 0.73
+        }
+      ]
+    },
+    "gm-babble-b-8.wav": {
+      "use": "중간 높이의 나무 탈의 글자당 음절",
+      "frames": 3043,
+      "duration_ms": 69.002,
+      "rms": 0.105,
+      "peak_dbfs": -8.69,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_deep_4.ogg",
+          "start_ms": 17.9,
+          "resampling_pitch_semitones": 1,
+          "rms_matched_mix_weight": 0.27
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 4.wav",
+          "start_ms": 714.449,
+          "resampling_pitch_semitones": 1,
+          "rms_matched_mix_weight": 0.73
+        }
+      ]
+    },
+    "gm-babble-c-1.wav": {
+      "use": "낮고 울림이 남는 탈의 글자당 음절",
+      "frames": 2690,
+      "duration_ms": 60.998,
+      "rms": 0.105,
+      "peak_dbfs": -9.97,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_standard_1.ogg",
+          "start_ms": 11.779,
+          "resampling_pitch_semitones": -3.5,
+          "rms_matched_mix_weight": 0.22
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 1.wav",
+          "start_ms": 117.083,
+          "resampling_pitch_semitones": -3.5,
+          "rms_matched_mix_weight": 0.78
+        }
+      ]
+    },
+    "gm-babble-c-2.wav": {
+      "use": "낮고 울림이 남는 탈의 글자당 음절",
+      "frames": 3043,
+      "duration_ms": 69.002,
+      "rms": 0.105,
+      "peak_dbfs": -8.42,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_standard_2.ogg",
+          "start_ms": 41.302,
+          "resampling_pitch_semitones": -2.5,
+          "rms_matched_mix_weight": 0.22
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 2.wav",
+          "start_ms": 288.139,
+          "resampling_pitch_semitones": -2.5,
+          "rms_matched_mix_weight": 0.78
+        }
+      ]
+    },
+    "gm-babble-c-3.wav": {
+      "use": "낮고 울림이 남는 탈의 글자당 음절",
+      "frames": 2866,
+      "duration_ms": 64.989,
+      "rms": 0.105,
+      "peak_dbfs": -9.42,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_standard_3.ogg",
+          "start_ms": 43.197,
+          "resampling_pitch_semitones": -1.5,
+          "rms_matched_mix_weight": 0.22
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 3.wav",
+          "start_ms": 255.197,
+          "resampling_pitch_semitones": -1.5,
+          "rms_matched_mix_weight": 0.78
+        }
+      ]
+    },
+    "gm-babble-c-4.wav": {
+      "use": "낮고 울림이 남는 탈의 글자당 음절",
+      "frames": 3131,
+      "duration_ms": 70.998,
+      "rms": 0.105,
+      "peak_dbfs": -10.41,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_standard_4.ogg",
+          "start_ms": 34.168,
+          "resampling_pitch_semitones": -3.0,
+          "rms_matched_mix_weight": 0.22
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 4.wav",
+          "start_ms": 310.148,
+          "resampling_pitch_semitones": -3.0,
+          "rms_matched_mix_weight": 0.78
+        }
+      ]
+    },
+    "gm-babble-c-5.wav": {
+      "use": "낮고 울림이 남는 탈의 글자당 음절",
+      "frames": 2778,
+      "duration_ms": 62.993,
+      "rms": 0.105,
+      "peak_dbfs": -9.89,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_deep_1.ogg",
+          "start_ms": 38.044,
+          "resampling_pitch_semitones": -2.0,
+          "rms_matched_mix_weight": 0.22
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 1.wav",
+          "start_ms": 146.937,
+          "resampling_pitch_semitones": -2.0,
+          "rms_matched_mix_weight": 0.78
+        }
+      ]
+    },
+    "gm-babble-c-6.wav": {
+      "use": "낮고 울림이 남는 탈의 글자당 음절",
+      "frames": 3219,
+      "duration_ms": 72.993,
+      "rms": 0.105,
+      "peak_dbfs": -9.02,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_deep_2.ogg",
+          "start_ms": 36.718,
+          "resampling_pitch_semitones": -3.5,
+          "rms_matched_mix_weight": 0.22
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 2.wav",
+          "start_ms": 347.181,
+          "resampling_pitch_semitones": -3.5,
+          "rms_matched_mix_weight": 0.78
+        }
+      ]
+    },
+    "gm-babble-c-7.wav": {
+      "use": "낮고 울림이 남는 탈의 글자당 음절",
+      "frames": 2955,
+      "duration_ms": 67.007,
+      "rms": 0.105,
+      "peak_dbfs": -8.23,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_deep_3.ogg",
+          "start_ms": 54.366,
+          "resampling_pitch_semitones": -1.5,
+          "rms_matched_mix_weight": 0.22
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 3.wav",
+          "start_ms": 654.28,
+          "resampling_pitch_semitones": -1.5,
+          "rms_matched_mix_weight": 0.78
+        }
+      ]
+    },
+    "gm-babble-c-8.wav": {
+      "use": "낮고 울림이 남는 탈의 글자당 음절",
+      "frames": 3308,
+      "duration_ms": 75.011,
+      "rms": 0.105,
+      "peak_dbfs": -8.21,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "dialog",
+          "file": "male_deep_4.ogg",
+          "start_ms": 21.993,
+          "resampling_pitch_semitones": -2.5,
+          "rms_matched_mix_weight": 0.22
+        },
+        {
+          "pack": "orc",
+          "file": "ORC GRUNT 4.wav",
+          "start_ms": 718.542,
+          "resampling_pitch_semitones": -2.5,
+          "rms_matched_mix_weight": 0.78
+        }
+      ]
+    },
+    "gm-laugh-1.wav": {
+      "use": "장난스러운 웃음 (미채택 녹음 시안)",
+      "status": "unadopted",
+      "replaced_by": "run-test/assets/sfx/gm-laugh.wav",
+      "frames": 20286,
+      "duration_ms": 460.0,
+      "rms": 0.12,
+      "peak_dbfs": -9.33,
+      "loop": false,
+      "suggested_gain_linear": 0.5,
+      "sources": [
+        {
+          "pack": "orc",
+          "file": "ORC LAUGH.wav",
+          "start_ms": 275,
+          "resampling_pitch_semitones": 0.5,
+          "rms_matched_mix_weight": 1
+        }
+      ]
+    },
+    "gm-laugh-2.wav": {
+      "use": "길게 이어지는 웃음 (미채택 녹음 시안)",
+      "status": "unadopted",
+      "replaced_by": "run-test/assets/sfx/gm-laugh.wav",
+      "frames": 24696,
+      "duration_ms": 560.0,
+      "rms": 0.12,
+      "peak_dbfs": -10.02,
+      "loop": false,
+      "suggested_gain_linear": 0.5,
+      "sources": [
+        {
+          "pack": "orc",
+          "file": "ORC LAUGH.wav",
+          "start_ms": 625,
+          "resampling_pitch_semitones": -1.0,
+          "rms_matched_mix_weight": 1
+        }
+      ]
+    },
+    "gm-warning-1.wav": {
+      "use": "짧고 단호한 경고 (미채택 녹음 시안)",
+      "status": "unadopted",
+      "replaced_by": "run-test/assets/sfx/gm-warning.wav",
+      "frames": 13010,
+      "duration_ms": 295.011,
+      "rms": 0.12,
+      "peak_dbfs": -7.51,
+      "loop": false,
+      "suggested_gain_linear": 0.5,
+      "sources": [
+        {
+          "pack": "orc",
+          "file": "ORC FIGHT.wav",
+          "start_ms": 112,
+          "resampling_pitch_semitones": 0.5,
+          "rms_matched_mix_weight": 1
+        }
+      ]
+    },
+    "gm-warning-2.wav": {
+      "use": "더 짧게 끊는 경고 (미채택 녹음 시안)",
+      "status": "unadopted",
+      "replaced_by": "run-test/assets/sfx/gm-warning.wav",
+      "frames": 11466,
+      "duration_ms": 260.0,
+      "rms": 0.1172,
+      "peak_dbfs": -5.0,
+      "loop": false,
+      "suggested_gain_linear": 0.5,
+      "sources": [
+        {
+          "pack": "orc",
+          "file": "ORC FIGHT 2.wav",
+          "start_ms": 100,
+          "resampling_pitch_semitones": 1.5,
+          "rms_matched_mix_weight": 1
+        }
+      ]
+    },
+    "gm-babble-m-1.wav": {
+      "use": "A와 남성 표준 음절을 섞은 글자당 음절",
+      "frames": 2161,
+      "duration_ms": 49.002,
+      "rms": 0.105,
+      "peak_dbfs": -8.05,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "generated",
+          "file": "gm-babble-a-1.wav",
+          "start_ms": 0,
+          "resampling_pitch_semitones": 0,
+          "rms_matched_mix_weight": 0.6,
+          "end_ms": 49.002,
+          "rms_matching_gain_linear": 9.524106
+        },
+        {
+          "pack": "dialog",
+          "file": "male_standard_1.ogg",
+          "start_ms": 3.477,
+          "resampling_pitch_semitones": 0.5,
+          "rms_matched_mix_weight": 0.4,
+          "end_ms": 53.915,
+          "rms_matching_gain_linear": 7.185414
+        }
+      ],
+      "mix_gain_linear": 0.153302
+    },
+    "gm-babble-m-2.wav": {
+      "use": "A와 남성 표준 음절을 섞은 글자당 음절",
+      "frames": 2514,
+      "duration_ms": 57.007,
+      "rms": 0.105,
+      "peak_dbfs": -8.14,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "generated",
+          "file": "gm-babble-a-2.wav",
+          "start_ms": 0,
+          "resampling_pitch_semitones": 0,
+          "rms_matched_mix_weight": 0.6,
+          "end_ms": 57.007,
+          "rms_matching_gain_linear": 9.524115
+        },
+        {
+          "pack": "dialog",
+          "file": "male_standard_2.ogg",
+          "start_ms": 32.08,
+          "resampling_pitch_semitones": 1.5,
+          "rms_matched_mix_weight": 0.4,
+          "end_ms": 94.246,
+          "rms_matching_gain_linear": 5.920338
+        }
+      ],
+      "mix_gain_linear": 0.14374
+    },
+    "gm-babble-m-3.wav": {
+      "use": "A와 남성 표준 음절을 섞은 글자당 음절",
+      "frames": 2337,
+      "duration_ms": 52.993,
+      "rms": 0.105,
+      "peak_dbfs": -7.39,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "generated",
+          "file": "gm-babble-a-3.wav",
+          "start_ms": 0,
+          "resampling_pitch_semitones": 0,
+          "rms_matched_mix_weight": 0.6,
+          "end_ms": 52.993,
+          "rms_matching_gain_linear": 9.52409
+        },
+        {
+          "pack": "dialog",
+          "file": "male_standard_3.ogg",
+          "start_ms": 34.387,
+          "resampling_pitch_semitones": 2.5,
+          "rms_matched_mix_weight": 0.4,
+          "end_ms": 95.613,
+          "rms_matching_gain_linear": 5.902927
+        }
+      ],
+      "mix_gain_linear": 0.141757
+    },
+    "gm-babble-m-4.wav": {
+      "use": "A와 남성 표준 음절을 섞은 글자당 음절",
+      "frames": 2602,
+      "duration_ms": 59.002,
+      "rms": 0.105,
+      "peak_dbfs": -7.96,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "generated",
+          "file": "gm-babble-a-4.wav",
+          "start_ms": 0,
+          "resampling_pitch_semitones": 0,
+          "rms_matched_mix_weight": 0.6,
+          "end_ms": 59.002,
+          "rms_matching_gain_linear": 9.524076
+        },
+        {
+          "pack": "dialog",
+          "file": "male_standard_4.ogg",
+          "start_ms": 24.765,
+          "resampling_pitch_semitones": 1.0,
+          "rms_matched_mix_weight": 0.4,
+          "end_ms": 87.275,
+          "rms_matching_gain_linear": 5.475834
+        }
+      ],
+      "mix_gain_linear": 0.141777
+    },
+    "gm-babble-m-5.wav": {
+      "use": "A와 남성 표준 음절을 섞은 글자당 음절",
+      "frames": 2249,
+      "duration_ms": 50.998,
+      "rms": 0.105,
+      "peak_dbfs": -9.3,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "generated",
+          "file": "gm-babble-a-5.wav",
+          "start_ms": 0,
+          "resampling_pitch_semitones": 0,
+          "rms_matched_mix_weight": 0.6,
+          "end_ms": 50.998,
+          "rms_matching_gain_linear": 9.524072
+        },
+        {
+          "pack": "dialog",
+          "file": "male_standard_1.ogg",
+          "start_ms": 14.074,
+          "resampling_pitch_semitones": 2.0,
+          "rms_matched_mix_weight": 0.4,
+          "end_ms": 71.318,
+          "rms_matching_gain_linear": 8.029959
+        }
+      ],
+      "mix_gain_linear": 0.152207
+    },
+    "gm-babble-m-6.wav": {
+      "use": "A와 남성 표준 음절을 섞은 글자당 음절",
+      "frames": 2690,
+      "duration_ms": 60.998,
+      "rms": 0.105,
+      "peak_dbfs": -8.02,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "generated",
+          "file": "gm-babble-a-6.wav",
+          "start_ms": 0,
+          "resampling_pitch_semitones": 0,
+          "rms_matched_mix_weight": 0.6,
+          "end_ms": 60.998,
+          "rms_matching_gain_linear": 9.524102
+        },
+        {
+          "pack": "dialog",
+          "file": "male_standard_2.ogg",
+          "start_ms": 45.77,
+          "resampling_pitch_semitones": 0.5,
+          "rms_matched_mix_weight": 0.4,
+          "end_ms": 108.556,
+          "rms_matching_gain_linear": 5.463651
+        }
+      ],
+      "mix_gain_linear": 0.144126
+    },
+    "gm-babble-m-7.wav": {
+      "use": "A와 남성 표준 음절을 섞은 글자당 음절",
+      "frames": 2426,
+      "duration_ms": 55.011,
+      "rms": 0.105,
+      "peak_dbfs": -8.17,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "generated",
+          "file": "gm-babble-a-7.wav",
+          "start_ms": 0,
+          "resampling_pitch_semitones": 0,
+          "rms_matched_mix_weight": 0.6,
+          "end_ms": 55.011,
+          "rms_matching_gain_linear": 9.524126
+        },
+        {
+          "pack": "dialog",
+          "file": "male_standard_3.ogg",
+          "start_ms": 47.221,
+          "resampling_pitch_semitones": 2.5,
+          "rms_matched_mix_weight": 0.4,
+          "end_ms": 110.779,
+          "rms_matching_gain_linear": 5.425307
+        }
+      ],
+      "mix_gain_linear": 0.139613
+    },
+    "gm-babble-m-8.wav": {
+      "use": "A와 남성 표준 음절을 섞은 글자당 음절",
+      "frames": 2778,
+      "duration_ms": 62.993,
+      "rms": 0.105,
+      "peak_dbfs": -9.11,
+      "loop": false,
+      "suggested_gain_linear": 0.35,
+      "sources": [
+        {
+          "pack": "generated",
+          "file": "gm-babble-a-8.wav",
+          "start_ms": 0,
+          "resampling_pitch_semitones": 0,
+          "rms_matched_mix_weight": 0.6,
+          "end_ms": 62.993,
+          "rms_matching_gain_linear": 9.524118
+        },
+        {
+          "pack": "dialog",
+          "file": "male_standard_4.ogg",
+          "start_ms": 35.673,
+          "resampling_pitch_semitones": 1.5,
+          "rms_matched_mix_weight": 0.4,
+          "end_ms": 104.367,
+          "rms_matching_gain_linear": 5.160967
+        }
+      ],
+      "mix_gain_linear": 0.13963
+    }
+  },
+  "review": {
+    "phrase": "잠깐. 이번 판은 내가 판을 흔들지!",
+    "initial_silence_ms": 120,
+    "final_silence_ms": 180,
+    "phrase_previews": {
+      "a": {
+        "draft": "docs/art-review/voice-review-audio/recorded-a.wav",
+        "baseline": "docs/art-review/voice-review-audio/synthetic-a.wav",
+        "draft_duration_ms": 1811.995,
+        "baseline_duration_ms": 1811.995,
+        "interval_ms": 64
+      },
+      "b": {
+        "draft": "docs/art-review/voice-review-audio/recorded-b.wav",
+        "baseline": "docs/art-review/voice-review-audio/synthetic-b.wav",
+        "draft_duration_ms": 1920.0,
+        "baseline_duration_ms": 1920.0,
+        "interval_ms": 70
+      },
+      "c": {
+        "draft": "docs/art-review/voice-review-audio/recorded-c.wav",
+        "baseline": "docs/art-review/voice-review-audio/synthetic-c.wav",
+        "draft_duration_ms": 2028.005,
+        "baseline_duration_ms": 2028.005,
+        "interval_ms": 76
+      },
+      "m": {
+        "draft": "docs/art-review/voice-review-audio/recorded-m.wav",
+        "baseline": "docs/art-review/voice-review-audio/recorded-a.wav",
+        "draft_duration_ms": 1811.995,
+        "baseline_duration_ms": 1811.995,
+        "interval_ms": 64
+      }
+    },
+    "decisions": {
+      "babble_abc": "녹음을 섞은 시안 채택(a, b, c 모두 기존 합성음 대비 우세)",
+      "babble_m": "사용자 청취 검토 대기",
+      "cues": "기존 합성음 채택(run-test/assets/sfx/gm-laugh.wav, gm-warning.wav); 녹음 시안 gm-laugh-1/2, gm-warning-1/2는 미채택 보관"
+    },
+    "in_game": false
+  }
+}
