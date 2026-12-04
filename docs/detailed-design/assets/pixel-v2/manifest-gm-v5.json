@@ -1,0 +1,154 @@
+﻿{
+  "schema": 1,
+  "version": "gm-v5",
+  "palette": "palette.json",
+  "palette_name": "yutochess-v2",
+  "alpha": [
+    0,
+    255
+  ],
+  "layout": "horizontal",
+  "display_scale": 3,
+  "supported_display_scales": [
+    3,
+    4
+  ],
+  "filter": "nearest",
+  "resources": [
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v5-idle.png",
+      "source_frame_size": [
+        48,
+        48
+      ],
+      "strip_size": [
+        192,
+        48
+      ],
+      "frames": 4,
+      "fps": 6,
+      "baseline_y": 47,
+      "loop": true
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v5-talk.png",
+      "source_frame_size": [
+        48,
+        48
+      ],
+      "strip_size": [
+        192,
+        48
+      ],
+      "frames": 4,
+      "fps": 6,
+      "baseline_y": 47,
+      "loop": true
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v5-laugh.png",
+      "source_frame_size": [
+        48,
+        48
+      ],
+      "strip_size": [
+        192,
+        48
+      ],
+      "frames": 4,
+      "fps": 6,
+      "baseline_y": 47,
+      "loop": true
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v5-warning.png",
+      "source_frame_size": [
+        48,
+        48
+      ],
+      "strip_size": [
+        192,
+        48
+      ],
+      "frames": 4,
+      "fps": 6,
+      "baseline_y": 47,
+      "loop": true
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v5-tile-adjust.png",
+      "source_frame_size": [
+        48,
+        48
+      ],
+      "strip_size": [
+        288,
+        48
+      ],
+      "frames": 6,
+      "fps": 6,
+      "baseline_y": 47,
+      "loop": false
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v5-piece-control.png",
+      "source_frame_size": [
+        48,
+        48
+      ],
+      "strip_size": [
+        288,
+        48
+      ],
+      "frames": 6,
+      "fps": 6,
+      "baseline_y": 47,
+      "loop": false
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v5-pair-seal.png",
+      "source_frame_size": [
+        48,
+        48
+      ],
+      "strip_size": [
+        288,
+        48
+      ],
+      "frames": 6,
+      "fps": 6,
+      "baseline_y": 47,
+      "loop": false
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v5-icon.png",
+      "source_frame_size": [
+        16,
+        16
+      ],
+      "strip_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "fps": null,
+      "baseline_y": null,
+      "loop": false
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/gm-v5-mask-badge.png",
+      "source_frame_size": [
+        24,
+        24
+      ],
+      "strip_size": [
+        24,
+        24
+      ],
+      "frames": 1,
+      "fps": null,
+      "baseline_y": null,
+      "loop": false
+    }
+  ]
+}
