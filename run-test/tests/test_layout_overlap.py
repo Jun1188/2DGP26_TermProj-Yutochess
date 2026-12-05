@@ -95,37 +95,39 @@ class LayoutOverlapTests(unittest.TestCase):
                     self.assertEqual(len(cards), 16)
         self.assertTrue({'hand-tray', 'deck', 'deal-flight', 'card'} <= seen_roles)
 
-    def test_card_menu_straddles_only_its_card(self):
-        for name, labels in (
-            ('08a-play-card-menu', ('선택', '리롤')),
-            ('08h-gm-sealed-menu', ('봉인', '리롤')),
-            ('10a-play-unlock-menu', ('풀기',)),
+    def test_picked_card_uses_fixed_control_panel_buttons(self):
+        # 패를 누르면 집기만 하고, 조작 패널의 [선택][리롤][확정]이 행동을 맡는다(패 위 작은 버튼 없음).
+        for name, labels, enabled in (
+            ('08a-play-card-menu', ('선택', '리롤', '확정'), (True, True, False)),
+            ('08h-gm-sealed-menu', ('봉인', '리롤', '확정'), (False, None, False)),
+            ('10a-play-unlock-menu', ('풀기', '리롤', '확정'), (True, False, True)),
         ):
             trace = dict(self.frames)[name]
-            cards = [e['rect'] for e in trace['elements'] if e.get('role') == 'card']
-            deck = next(e['rect'] for e in trace['elements'] if e.get('role') == 'deck')
-            buttons = [b for b in trace['buttons'] if b['region'] == 'hand' and b['rect'].h == 27]
+            buttons = [b for b in trace['buttons'] if b['region'] == 'controls']
+            lever, = [b['rect'] for b in trace['buttons'] if b['region'] == 'tray']
             with self.subTest(screen=name):
+                self.assertFalse([b for b in trace['buttons'] if b['region'] == 'hand' and b['rect'].h == 27])
                 self.assertEqual(tuple(b['text'].split()[0] for b in buttons), labels)
-                for b in buttons:
-                    r = b['rect']
-                    overlapping = [card for card in cards if card.overlaps(r)]
-                    self.assertEqual(len(overlapping), 1)
-                    self.assertEqual(r.y, overlapping[0].y + overlapping[0].h - 13)
-                    self.assertFalse(any(r.overlaps(area) for area in (deck, NOTICE, PLAY['action'])))
-                if len(buttons) == 2:
-                    self.assertFalse(buttons[0]['rect'].overlaps(buttons[1]['rect']))
+                self.assertEqual(tuple(None if want is None else b['enabled'] for b, want in zip(buttons, enabled)),
+                                 enabled)
+                self.assertEqual([b['rect'] for b in buttons], [Rect(792 + i * 127, 300, 114, 51) for i in range(3)])
+                self.assertTrue(all(PLAY['tray'].contains(b['rect']) and not b['rect'].overlaps(lever)
+                                    for b in buttons))
 
     def test_slot_rethrow_and_combat_geometry(self):
         frames = dict(self.frames)
         for name in ('10-play-rethrow', '10b-play-rethrow-ready', '11e-combat-rethrow', '11f-combat-choose'):
             trace = frames[name]
-            reels = [e['rect'] for e in trace['elements']
-                     if e.get('name') in ('v4-slot-front-o.png', 'v4-slot-back-x.png')]
+            v5 = [e['rect'] for e in trace['elements']
+                  if e.get('name') in ('v5-ctrl-reel-front-o.png', 'v5-ctrl-reel-back-x.png')]
+            v4 = [e['rect'] for e in trace['elements']
+                  if e.get('name') in ('v4-slot-front-o.png', 'v4-slot-back-x.png')]
+            reels = v5 or v4
             lever, = [b['rect'] for b in trace['buttons'] if b['region'] == 'tray']
             with self.subTest(screen=name):
-                self.assertEqual(reels, [Rect(804 + i * 74, 376, 63, 96) for i in range(4)])
-                self.assertEqual(lever, Rect(1168, 346, 72, 144))
+                self.assertEqual(reels, [Rect(792 + i * 94, 380, 84, 120) for i in range(4)] if v5 else
+                                 [Rect(802 + i * 94, 392, 63, 96) for i in range(4)])
+                self.assertEqual(lever, Rect(1172, 296, 72, 228))
                 self.assertTrue(all(PLAY['tray'].contains(r) and not r.overlaps(lever) for r in reels))
                 faces = [t for t in trace['texts'] if t['role'] == 'card-face']
                 self.assertEqual(len(faces), 4)

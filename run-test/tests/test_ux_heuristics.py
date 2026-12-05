@@ -86,8 +86,8 @@ class UXHeuristicTests(unittest.TestCase):
             if 'action' not in trace['regions']:
                 continue
             row = [b['text'] for b in trace['buttons'] if b['region'] == 'action']
-            prefix = ['출전 덱 보기'] if name == '05-deck-reveal' else (
-                ['확정'] if trace['screen'] == 'RETHROW' or name == '11e-combat-rethrow' else [])
+            # 확정은 조작 패널로 옮겼다. 행동 줄에는 보기 전용 버튼만 남는다.
+            prefix = ['출전 덱 보기'] if name == '05-deck-reveal' else []
             with self.subTest(screen=name):
                 self.assertEqual(row[:-1], prefix + ['족보', '추천 켜짐'])
                 self.assertTrue(row[-1].startswith('소지품 '))
@@ -107,8 +107,9 @@ class UXHeuristicTests(unittest.TestCase):
         def assets(name):
             return {e['name'] for e in frames[name]['elements'] if 'name' in e}
 
-        self.assertTrue({'v4-slot-body.png', 'v4-slot-locked.png', 'v4-icon-lock.png'}
-                        <= assets('10-play-rethrow'))
+        rethrow = assets('10-play-rethrow')
+        self.assertIn('v4-icon-lock.png', rethrow)
+        self.assertTrue({'v5-ctrl-reel-locked.png', 'v4-slot-locked.png'} & rethrow)
         self.assertIn('v4-icon-unlock.png', assets('10b-play-rethrow-ready'))
         self.assertIn('v4-item-potion-shop.png', assets('14a-shop-item'))
         self.assertTrue({'gm-v7-talk.png', 'gm-v6-talk.png', 'gm-v5-talk.png', 'gm-v4-talk.png'} & assets('08i-gm-overlay'))

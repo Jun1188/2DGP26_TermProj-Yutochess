@@ -156,18 +156,6 @@ class View:
         if enabled:
             (a.overlay_buttons if overlay else a.buttons).append((rect.x, rect.y, rect.w, rect.h, callback))
 
-    def mini_button(self, rect, title, art, enabled, callback):
-        """패 위에 뜨는 작은 버튼. 패보다 먼저 클릭을 받는다."""
-        a = self.a
-        hot = enabled and rect.x <= a.mouse[0] <= rect.x + rect.w and rect.y <= a.mouse[1] <= rect.y + rect.h
-        state = '-disabled' if not enabled else '-hot' if hot else ''
-        if not self.stretch(f'v4-hand-btn-{art}{state}.png', rect):
-            self.frame('btn-disabled.png' if not enabled else 'btn-hot.png' if hot else 'btn.png', rect, 4)
-        self.text(rect.cx, rect.cy, title, rect.w - 8, 18, INK if enabled else MUTED, 'center', bold=True)
-        self.trace['buttons'].append(dict(rect=rect, text=title, enabled=enabled, primary=False, region=self.region))
-        if enabled:
-            a.overlay_buttons.append((rect.x, rect.y, rect.w, rect.h, callback))
-
     def background(self, play=False):
         self.region = 'screen'
         img = self.asset('bg-play.png' if play else 'bg-menu.png')
@@ -695,16 +683,7 @@ class View:
             if not dealing and not busy:
                 self.trace['buttons'].append(dict(rect=r, text=f'패 {i + 1}', enabled=True, primary=False,
                                                   region=self.region))
-            if uid == a.card_menu and not busy:
-                options = a.card_menu_options(uid)
-                bw, gap = 66, 4
-                total = len(options) * bw + max(0, len(options) - 1) * gap
-                left = round(r.cx - total / 2)
-                # 패 윗변에 걸쳐 띄워 알림 띠와 겹치지 않게 한다.
-                top = r.y + h - 13
-                for k, (label, kind, enabled) in enumerate(options):
-                    self.mini_button(Rect(left + k * (bw + gap), top, bw, 27), label, kind, enabled,
-                                     lambda u=uid, kd=kind: a.card_menu_action(u, kd))
+            # 집은 패(card_menu)는 테두리로만 표시하고, 행동은 조작 패널 버튼이 맡는다.
 
     def score_values(self):
         a, g, s = self.a, self.g, self.s
@@ -886,13 +865,13 @@ class View:
         self.record('digits', drawn)
         self.trace['texts'].append(dict(rect=drawn, text=text, size=36, region=self.region, role=kind + '-value', max_w=rect.w))
 
-    def tray(self):
-        """규칙 v4 §5 슬롯머신. 선택한 윷이 칸에 들어가고, 4칸이 차면 레버를 당긴다."""
+    def tray(self, value=None, fx=None):
+        """전용 조작 패널(사용자 요청 2026-12-05). 패를 누르면 '집기'만 하고, 아래 [선택][리롤][확정]과
+        오른쪽 레버가 행동을 맡는다. 눌러야 할 차례의 버튼과 레버는 반짝인다."""
         a, g, s = self.a, self.g, self.s
         area = PLAY['tray']
         self.use('tray', area)
-        if not self.image('v4-slot-body.png', area.x + 1, area.y):
-            self.image('tray.png', 876, 342)
+        self.frame('v5-ctrl-panel.png', area, 12)
         capacity = g.rules['sticksPerToss']
         # 전투 선택 단계의 rolled는 이동 던지기 결과이므로 슬롯에 보이지 않는다.
         rolled = [] if g.in_combat_stage('select') else s.get('rolled', [])
@@ -900,68 +879,139 @@ class View:
         chosen = rolled or s['selected']
         spinning = bool(a.throw_until) and not a.reduced
         batch = set((s.get('roll_batch') or {}).get('items', []))
-        reel_y = area.y + 36
+        reel_y = 380
         for i in range(capacity):
-            x = area.x + 28 + i * 74
+            x = 792 + i * 94
             uid = chosen[i] if i < len(chosen) else None
             if uid is None:
-                if not self.image('v4-slot-empty.png', x, reel_y):
-                    self.fill(Rect(x, reel_y, 63, 96), DARK)
+                if not self.image('v5-ctrl-reel-empty.png', x, reel_y):
+                    if not self.image('v4-slot-empty.png', x + 10, reel_y + 12):
+                        self.fill(Rect(x, reel_y, 84, 120), DARK)
                 continue
             coin = g.sticks[g.item(uid)['type']]
             if rolled and spinning and uid in batch:
-                frame = int(self.now * 20) % 8
-                if not self.image('v4-slot-reel-spin.png', x, reel_y, 8, frame):
-                    self.image('stick-front.png', x + 8, reel_y + 24)
+                if not self.image('v5-ctrl-reel-spin.png', x, reel_y, 4, int(self.now * 16) % 4):
+                    if not self.image('v4-slot-reel-spin.png', x + 10, reel_y + 12, 8, int(self.now * 20) % 8):
+                        self.image('stick-front.png', x + 18, reel_y + 36)
             elif rolled:
                 face = faces[i]
-                name = 'v4-slot-front-o.png' if face == 'flat' else 'v4-slot-back-x.png'
-                if not self.image(name, x, reel_y):
-                    self.image('stick-back.png' if face == 'back' else 'stick-front.png', x + 8, reel_y + 24)
-                    self.text(x + 32, reel_y + 12, 'O' if face == 'flat' else 'X', 40, 20,
+                v5 = 'v5-ctrl-reel-front-o.png' if face == 'flat' else 'v5-ctrl-reel-back-x.png'
+                v4 = 'v4-slot-front-o.png' if face == 'flat' else 'v4-slot-back-x.png'
+                if not self.image(v5, x, reel_y) and not self.image(v4, x + 10, reel_y + 12):
+                    self.image('stick-back.png' if face == 'back' else 'stick-front.png', x + 18, reel_y + 36)
+                    self.text(x + 42, reel_y + 96, 'O' if face == 'flat' else 'X', 40, 20,
                               MINT if face == 'flat' else ORANGE, 'center', bold=True)
                 if i < len(locked) and locked[i]:
-                    if not self.image('v4-slot-locked.png', x, reel_y):
-                        self.image('icon-lock.png', x + 8, reel_y + 60)
+                    if not self.image('v5-ctrl-reel-locked.png', x, reel_y):
+                        if not self.image('v4-slot-locked.png', x + 10, reel_y + 12):
+                            self.image('icon-lock.png', x + 18, reel_y + 72)
             else:
-                if not self.image('v4-slot-filled.png', x, reel_y):
-                    self.image('stick-marked.png' if coin.get('marked') else 'stick-front.png', x + 8, reel_y + 24)
+                if not self.image('v5-ctrl-reel-filled.png', x, reel_y):
+                    if not self.image('v4-slot-filled.png', x + 10, reel_y + 12):
+                        self.image('stick-marked.png' if coin.get('marked') else 'stick-front.png', x + 18, reel_y + 36)
+            # 숫자는 릴 아래쪽 띠(원본 28×10 → 84×30)에 쓴다.
             rank = str(coin['rank'] or 'J') + ('★' if coin.get('marked') else '')
-            self.text(x + 32, reel_y - 14, rank, 56, 18, GOLD, 'center', bold=True)
-        # 레버
-        ready = a.lever_ready()
-        lever = Rect(area.x + area.w - 96, area.y + 6, 72, 144)
-        pulled = 0 if a.reduced else self.now - a.lever_pulled
-        if 0 <= pulled < .5:
-            drawn = self.image('v4-slot-lever-pull.png', lever.x, lever.y, 8, min(7, int(pulled * 16)))
-        elif 0 <= pulled < .67:
-            drawn = self.image('v4-slot-lever-return.png', lever.x, lever.y, 2, min(1, int((pulled - .5) * 12)))
-        elif ready:
-            hot = lever.x <= a.mouse[0] <= lever.x + lever.w and lever.y <= a.mouse[1] <= lever.y + lever.h
-            drawn = (self.image('v4-slot-lever-grab.png', lever.x, lever.y) if hot else
-                     self.image('v4-slot-lever-ready.png', lever.x, lever.y, 4, 0 if a.reduced else int(self.now * 6) % 4))
+            self.text(x + 42, reel_y + 15, rank, 72, 18, GOLD, 'center', bold=True)
+        self.lever()
+        self.panel_buttons()
+        # 위쪽 상태 띠(506~528): 발동 족보 > 단계 안내 > 족보 확률.
+        if value is None:
+            value, fx = self.score_values()
+        hands = value.get('hands', [])[:4]
+        if hands:
+            label = ' · '.join(entry['name'] for entry in hands)
+        elif self.phase == 'COMBAT':
+            label = '발동한 족보 없음'
+        elif s['phase'] == 'SELECT' and a.card_menu is not None:
+            label = '고른 패 → [선택] 또는 [리롤]'
+        elif s['phase'] == 'SELECT' and len(s['selected']) < capacity:
+            info = a.vm.hand_probabilities(g)
+            label = ' · '.join(h['name'] + ' ' + a._fmt_prob(a.visible_hand_probability(info, h['id']))
+                               for h in g.data['hands'] if not h.get('markedOnly'))
+        elif s['phase'] == 'SELECT':
+            label = '슬롯이 찼습니다 → 레버'
+        elif rolled:
+            label = f"다시 던지기 {s.get('rethrows_left', 0)}회 · 풀린 윷만 레버, 끝나면 [확정]"
         else:
-            drawn = self.image('v4-slot-lever-idle.png', lever.x, lever.y)
+            label = ''
+        if label:
+            self.text(976, 517, label, 360, 18, GOLD if hands else INK, 'center', bold=bool(hands))
+        for effect in a.v3_fx:
+            if effect['kind'] == 'jackpot':
+                self.v3_effect(effect, 976, 440)
+
+    def lever(self):
+        a = self.a
+        ready = a.lever_ready()
+        lever = Rect(1172, 296, 72, 228)
+        pulled = 0 if a.reduced else self.now - a.lever_pulled
+        hot = ready and lever.x <= a.mouse[0] <= lever.x + lever.w and lever.y <= a.mouse[1] <= lever.y + lever.h
+        flash = 0 if a.reduced else int(self.now * 6) % 4
+        if 0 <= pulled < .5:
+            drawn = (self.image('v5-ctrl-lever-pull.png', lever.x, lever.y, 8, min(7, int(pulled * 16)))
+                     or self.image('v4-slot-lever-pull.png', lever.x, lever.y + 42, 8, min(7, int(pulled * 16))))
+        elif 0 <= pulled < .67:
+            step = min(1, int((pulled - .5) * 12))
+            drawn = (self.image('v5-ctrl-lever-return.png', lever.x, lever.y, 2, step)
+                     or self.image('v4-slot-lever-return.png', lever.x, lever.y + 42, 2, step))
+        elif ready:
+            # 당길 차례에는 레버가 반짝인다(마우스를 올리면 잡은 모양).
+            drawn = (self.image('v5-ctrl-lever-grab.png', lever.x, lever.y) if hot else
+                     self.image('v5-ctrl-lever-ready.png', lever.x, lever.y, 4, flash))
+            drawn = drawn or (self.image('v4-slot-lever-grab.png', lever.x, lever.y + 42) if hot else
+                              self.image('v4-slot-lever-ready.png', lever.x, lever.y + 42, 4, flash))
+        else:
+            drawn = (self.image('v5-ctrl-lever-idle.png', lever.x, lever.y)
+                     or self.image('v4-slot-lever-idle.png', lever.x, lever.y + 42))
         if not drawn:
             self.frame('btn-primary.png' if ready else 'btn-disabled.png', lever, 4)
             self.text(lever.cx, lever.cy, '레버', lever.w - 8, 20, DARK if ready else INK, 'center', bold=True)
         self.trace['buttons'].append(dict(rect=lever, text='레버', enabled=ready, primary=ready, region=self.region))
         if ready:
             a.buttons.append((lever.x, lever.y, lever.w, lever.h, a.pull_lever))
-        if self.phase == 'COMBAT':
-            label = ''  # 전투 패 수는 전투 패널 문구 "(c/4)"가 이미 보여 준다.
-        elif s['phase'] == 'SELECT':
-            info = a.vm.hand_probabilities(g)
-            label = ' · '.join(h['name'] + ' ' + a._fmt_prob(a.visible_hand_probability(info, h['id']))
-                               for h in g.data['hands'] if not h.get('markedOnly'))
-        else:
-            label = f"다시 던지기 {s.get('rethrows_left', 0)}회 남음" if rolled else ''
-        if label:
-            # 릴 아래에는 패 숫자가 있으므로 상태 문구는 릴 위 띠(476~496)에 둔다.
-            self.text(area.x + 168, area.y + area.h - 12, label, 300, 18, INK, 'center')
-        for effect in a.v3_fx:
-            if effect['kind'] == 'jackpot':
-                self.v3_effect(effect, area.x + 168, area.y + 112)
+
+    def panel_buttons(self):
+        """[선택][리롤][확정]. 집은 패가 있을 때 선택·리롤이, 다시 던지기 단계에서 확정이 반짝인다."""
+        a, g, s = self.a, self.g, self.s
+        busy = bool(a.action or a.throw_until)
+        picked = a.card_menu
+        options = {} if picked is None or busy else {kind: (label, ok) for label, kind, ok in a.card_menu_options(picked)}
+        first_kind = next((k for k in ('select', 'lock', 'unlock') if k in options), 'select')
+        first_label, first_ok = options.get(first_kind, ('선택', False))
+        reroll_label, reroll_ok = options.get('reroll', (f"리롤 {s.get('swaps', 0)}", False))
+        rethrow = s['phase'] == 'RETHROW' or g.in_combat_stage('rethrow')
+        self.use('controls', PLAY['controls'])
+        for i, (kind, label, ok, callback, glow, primary) in enumerate((
+                ('select', first_label, first_ok, lambda: a.card_menu_action(picked, first_kind), True, False),
+                ('reroll', reroll_label, reroll_ok, lambda: a.card_menu_action(picked, 'reroll'), True, False),
+                ('confirm', '확정', rethrow and not busy, a.confirm_toss, rethrow, rethrow))):
+            self.ctrl_button(kind, Rect(792 + i * 127, 300, 114, 51), label, ok, callback, glow, primary)
+        self.use('tray', PLAY['tray'])
+
+    def ctrl_button(self, kind, rect, label, enabled, callback, glow, primary):
+        a = self.a
+        hot = enabled and rect.x <= a.mouse[0] <= rect.x + rect.w and rect.y <= a.mouse[1] <= rect.y + rect.h
+        pressed = getattr(a, '_ctrl_pressed', None)
+        down = bool(pressed) and pressed[0] == kind and 0 <= self.now - pressed[1] < .15
+        state = 'disabled' if not enabled else 'pressed' if down else 'hot' if hot else 'normal'
+        skinned = self.image(f'v5-ctrl-btn-{kind}-{state}.png', rect.x, rect.y)
+        if not skinned:
+            name = 'btn-disabled.png' if not enabled else 'btn-primary.png' if primary else 'btn-hot.png' if hot else 'btn.png'
+            self.frame(name, rect, 4)
+        if glow and enabled:
+            frame = 0 if a.reduced else int(self.now * 6) % 4
+            if not self.image('v5-ctrl-btn-glow.png', rect.x - 3, rect.y - 3, 4, frame):
+                pulse = 0 if a.reduced else round(1 + math.sin(self.now * 6))
+                a.box(rect.x - 2 - pulse, rect.y - 2 - pulse, rect.w + 4 + 2 * pulse, rect.h + 4 + 2 * pulse, GOLD, False)
+        color = MUTED if not enabled else DARK if primary and not skinned else INK
+        self.text(rect.cx + 9, rect.cy, label, rect.w - 36, 20, color, 'center', bold=True)
+        self.trace['buttons'].append(dict(rect=rect, text=label, enabled=enabled, primary=primary and enabled,
+                                          region=self.region))
+        if enabled:
+            def press(kind=kind, callback=callback):
+                a._ctrl_pressed = (kind, self.now)
+                callback()
+            a.buttons.append((rect.x, rect.y, rect.w, rect.h, press))
 
     def play_actions(self):
         """행동 줄(족보·추천·소지품 같은 보기 전용). 출전·뽑기는 덱, 던지기·다시 던지기는 레버, 이동은 도착 칸 클릭이 맡는다."""
@@ -972,8 +1022,6 @@ class View:
         if a.deck_reveal_started is not None:
             # 출전 버튼은 없앴다. 덱 클릭이 출전과 첫 뽑기를 맡는다.
             row.append(('출전 덱 보기', lambda: setattr(a, 'deck_summary_open', True), True, False))
-        elif s['phase'] == 'RETHROW' or g.in_combat_stage('rethrow'):
-            row.append(('확정', a.confirm_toss, True, True))
         row.append(('족보', lambda: a.open_hands_help(''), True, False))
         row.append(('추천 ' + ('켜짐' if a.show_recommendations else '꺼짐'), a.toggle_recommendations, True, False))
         count = len(s.get('inventory', []))
@@ -1097,31 +1145,15 @@ class View:
         label = g.row['id'] + ' · ' + g.row.get('mapName', '윷판')
         if s.get('demo_cycle'):
             label = f"무한 {s['demo_cycle']} · " + label
-        # 72px 머리에는 라운드명 한 줄만 둔다. 공식은 점수 상자 사이 ×와 득점 알림이 보여 준다.
-        self.text(796, PLAY['head'].cy, label, 400, 32)
-        self.image('icon-target.png', 1204, 832)
+        # 72px 머리 한 줄: 왼쪽 라운드명, 오른쪽 남은 던지기·재화. 리롤·다시 던지기 수는 조작 패널이 보여 준다.
+        self.text(796, PLAY['head'].cy, label, 280, 32)
+        self.text(1132, PLAY['head'].cy, f"투척 {s.get('tosses', 0)}", 100, 20, INK, 'center', role='tosses', bold=True)
+        self.text(1222, PLAY['head'].cy, f"{s['coins']}냥", 72, 20, GOLD, 'center', bold=True)
         self.use('score', PLAY['score'])
         self.text(1020, 772, score_text(s.get('score', 0)) + ' / ' + score_text(s.get('target', 0)), 452, 40, INK, 'center', role='score-target', bold=True)
         value, fx = self.score_values()
         self.boxes(value, fx)
-        self.use('chips', PLAY['chips'])
-        hands = value.get('hands', [])[:4]
-        # 칩 수에 맞춰 가운데 정렬해 한쪽만 비지 않게 한다.
-        chips_left = round(PLAY['chips'].cx - (len(hands) * 120 - 8) / 2)
-        for i, entry in enumerate(hands):
-            r = Rect(chips_left + i * 120, 509, 112, 30)
-            self.frame('chip-hot.png' if fx else 'chip.png', r, 3)
-            self.text(r.cx, r.cy, entry['name'], 100, 18, INK, 'center', bold=True)
-        if not hands:
-            label = '발동한 족보 없음' if self.phase == 'COMBAT' else '패 선택 → 레버 → 확정'
-            self.text(1020, 524, label, 452, 18, MUTED, 'center')
-        self.tray()
-        self.use('resources', PLAY['resources'])
-        resources = (('투척', s.get('tosses', 0)), ('다시', s.get('rethrows_left', 0)),
-                     ('리롤', s.get('swaps', 0)), ('재화', f"{s['coins']}냥"))
-        for i, (name, val) in enumerate(resources):
-            self.text(837 + i * 122, PLAY['resources'].cy, f'{name} {val}', 112, 20, GOLD if i == 3 else INK,
-                      'center', role='tosses' if i == 0 else None)
+        self.tray(value, fx)
         self.play_actions()
         self.notice()
         self.inventory()
