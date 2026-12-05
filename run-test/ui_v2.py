@@ -123,6 +123,16 @@ class View:
         self.trace['texts'].append(entry)
         self.record('text', entry['rect'])
 
+    def text_block(self, cx, cy, value, width, size=18, color=INK, max_lines=3, role=None):
+        """카드 설명처럼 긴 문구를 줄바꿈해 cy를 가운데로 최대 max_lines줄 그린다(넘치면 마지막 줄만 줄임표)."""
+        lines = self.a._wrap_lines(value or '', width, small=size == 18) or ['']
+        if len(lines) > max_lines:
+            lines = lines[:max_lines - 1] + [' '.join(lines[max_lines - 1:])]
+        step = size + 4
+        top = cy + (len(lines) - 1) * step / 2
+        for k, line in enumerate(lines):
+            self.text(cx, top - k * step, line, width, size, color, 'center', role=role)
+
     def control(self, rect, title, callback, enabled=True, primary=False, round_button=False,
                 skin=None, icon=None, overlay=False):
         a = self.a
@@ -219,7 +229,7 @@ class View:
             self.text(r.cx, 660, deck['name'], 240, 32, align='center')
             self.image(('emblem-normal.png', 'emblem-elite.png', 'emblem-boss.png')[i], r.x + 76, 440)
             self.text(r.cx, 384, deck.get('theme', ''), 248, 20, MINT, 'center')
-            self.text(r.cx, 332, deck.get('summary', deck.get('modifier', '')), 248, 18, INK, 'center')
+            self.text_block(r.cx, 330, deck.get('summary', deck.get('modifier', '')), 248, 18, INK, 3)
             self.text(r.cx, 272, f"시작 {deck['coins']}냥", 248, 32, GOLD, 'center')
             self.control(Rect(r.x + 24, 120, 248, 56), '출발', lambda key=deck['id']: a.pick_starter(key))
         self.use('menu-action', MENU_ACTION)
@@ -239,9 +249,10 @@ class View:
             self.text(r.cx, 660, card['id'] + ' ' + {'normal': '일반', 'elite': '정예', 'boss': '보스'}[card['type']], 248, 32, align='center')
             self.image('emblem-' + card['type'] + '.png', r.x + 76, 452)
             self.text(r.cx, 416, card['map_name'], 248, 20, INK, 'center')
-            self.text(r.cx, 356, f"{card['target']:,}점", 248, 40, INK, 'center', role='target')
+            self.text(r.cx, 390, '넘어야 할 목표', 248, 18, MUTED, 'center')
+            self.text(r.cx, 352, f"{card['target']:,}점 이상", 248, 32, INK, 'center', role='target')
             self.text(r.cx, 300, f"보상 +{card['reward']}냥", 248, 20, GOLD, 'center', role='reward')
-            self.text(r.cx, 246, card['condition'] if card['available'] else '완료' if card['done'] else card['unlock'], 248, 18, MUTED, 'center')
+            self.text_block(r.cx, 259, card['condition'] if card['available'] else '완료' if card['done'] else card['unlock'], 248, 18, MUTED, 2)
             number = ready.index(card) + 1 if card['available'] else i + 1
             self.control(Rect(r.x + 24, 180, 248, 48), '출전' if card['available'] else '완료' if card['done'] else '잠김',
                          lambda ix=card['index']: a.choose_round(ix), card['available'], primary=bool(ready and card == ready[0]))
@@ -263,7 +274,8 @@ class View:
             r = self.card(i, 'frame-risk.png', ('normal', 'elite', 'boss')[tier])
             self.text(r.cx, 660, risk['name'], 248, 32, align='center')
             self.image('emblem-' + ('normal', 'elite', 'boss')[tier] + '.png', r.x + 76, 452)
-            self.text(r.cx, 384, f"{math.floor(g.row['target'] * risk['targetX'] + .5):,}점", 248, 40, INK, 'center', role='target')
+            self.text(r.cx, 412, '넘어야 할 목표', 248, 18, MUTED, 'center')
+            self.text(r.cx, 380, f"{math.floor(g.row['target'] * risk['targetX'] + .5):,}점 이상", 248, 32, INK, 'center', role='target')
             reward = max(1, math.floor(g.row['baseReward'] * risk['rewardX'] + .5))
             self.text(r.cx, 320, f'보상 +{reward}냥', 248, 20, GOLD, 'center', role='reward')
             self.text(r.cx, 252, f"목표 ×{risk['targetX']:g} · 보상 ×{risk['rewardX']:g}", 248, 18, MUTED, 'center')
@@ -304,7 +316,7 @@ class View:
             else:
                 self.image(icons.get(offer['kind'], 'shop-charm.png'), r.cx - 24, 500)
             self.text(r.cx, 436, f'{cost}냥', tw, 40, GOLD, 'center', role='price')
-            self.text(r.cx, 376, product.get('effect', ''), tw, 18, INK, 'center')
+            self.text_block(r.cx, 372, product.get('effect', ''), tw, 18, INK, 2)
             self.text(r.cx, 320, where, tw, 18, MUTED, 'center')
             self.text(r.cx, 264, after, tw, 18, MINT, 'center', role='application')
             self.text(r.cx, 208, reason if not enabled else f"구매 후 {s['coins'] - cost}냥", tw, 18, GOLD, 'center')
