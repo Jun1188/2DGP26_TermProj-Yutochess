@@ -1,0 +1,1307 @@
+﻿{
+  "schema": 1,
+  "palette": "palette.json",
+  "alpha": [
+    0,
+    255
+  ],
+  "display_scale": 3,
+  "filter": "nearest",
+  "pivot_origin": "top-left",
+  "reused": [
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-board.png",
+      "source_frame_size": [
+        248,
+        200
+      ],
+      "strip_size": [
+        248,
+        200
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        744,
+        600
+      ],
+      "group": "map",
+      "opaque_colors": 12,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "392de52c6e8c310ca98c5b8edbab710c2b7fe933ca2c7283adb399480554e0e0",
+      "note": "바탕과 매듭·구름 테두리가 합쳐진 744x600 화면 영역"
+    },
+    {
+      "file": "docs/detailed-design/assets/pixel-v2/map-v4-border.png",
+      "source_frame_size": [
+        248,
+        200
+      ],
+      "strip_size": [
+        248,
+        200
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        744,
+        600
+      ],
+      "group": "map",
+      "opaque_colors": 12,
+      "outside_palette": 0,
+      "partial_alpha_pixels": 0,
+      "sha256": "d98ff77b0b40a66ceb074c595e23c833f9ce619f84721941564a6cb69f22da78",
+      "inner_clear_rect": [
+        24,
+        24,
+        200,
+        152
+      ]
+    }
+  ],
+  "source_atlases": [
+    {
+      "file": "docs/art-review/sources/map-v5-generated-cells.png",
+      "generator": "built-in image_gen",
+      "size": [
+        1254,
+        1254
+      ],
+      "sha256": "6d054fb3eba6ee68df42442fc1fd34e6e34f4ead5f8ffa671355cc4f0dd2cd31"
+    },
+    {
+      "file": "docs/art-review/sources/map-v5-generated-markers.png",
+      "generator": "built-in image_gen",
+      "size": [
+        1254,
+        1254
+      ],
+      "sha256": "5285e5aaef074e5f09a8cb457b4e0f8c6e1d3ba4646897b830534756e9b93f0f"
+    },
+    {
+      "file": "docs/art-review/sources/map-v5-generated-paths.png",
+      "generator": "built-in image_gen",
+      "size": [
+        1254,
+        1254
+      ],
+      "sha256": "84a0c3f003c0c7dfdbab751db3935908fde7e82a6f65e472f0b83b025ee9b9b6"
+    }
+  ],
+  "resources": [
+    {
+      "file": "map-v5-cell-normal.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-cell-start.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-cell-center.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-cell-corner.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-cell-gate-finish.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-cell-wall.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-overlay-trap.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-overlay-treasure.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-overlay-bonus.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-path-h.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-path-v.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-path-ne.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-path-se.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-a-e.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-a-se.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-a-s.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-a-sw.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-a-w.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-a-nw.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-a-n.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-a-ne.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-preview-a-h.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-preview-a-v.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-preview-a-ne.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-preview-a-se.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-destination-a.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        48,
+        12
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-route-a.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-b-e.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-b-se.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-b-s.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-b-sw.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-b-w.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-b-nw.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-b-n.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-b-ne.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-preview-b-h.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-preview-b-v.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-preview-b-ne.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-preview-b-se.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-destination-b.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        48,
+        12
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-route-b.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-c-e.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-c-se.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-c-s.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-c-sw.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-c-w.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-c-nw.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-c-n.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-arrow-c-ne.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-preview-c-h.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-preview-c-v.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-preview-c-ne.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-preview-c-se.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-destination-c.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        48,
+        12
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    },
+    {
+      "file": "map-v5-route-c.png",
+      "pivot": [
+        6,
+        6
+      ],
+      "source_frame_size": [
+        12,
+        12
+      ],
+      "strip_size": [
+        12,
+        12
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "display_scale": 3,
+      "screen_frame_size": [
+        36,
+        36
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2788 @@
+﻿{
+  "neighbor_definition": "Same RGBA neighbor in the same frame; transparent pixels excluded.",
+  "axis_order": [
+    "e",
+    "ne",
+    "n",
+    "nw",
+    "w",
+    "sw",
+    "s",
+    "se"
+  ],
+  "files": {
+    "map-v5-cell-normal.png": {
+      "v4": [
+        {
+          "opaque_colors": 4,
+          "colors": [
+            "#014346",
+            "#0E101A",
+            "#7A5A2A",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 1,
+          "isolated_pixels_8": 1,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            0,
+            12,
+            12
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#215950"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            0,
+            12,
+            12
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-cell-start.png": {
+      "v4": [
+        {
+          "opaque_colors": 9,
+          "colors": [
+            "#014346",
+            "#02464A",
+            "#0E101A",
+            "#181E2E",
+            "#22304A",
+            "#447058",
+            "#82BB9D",
+            "#ABE2B9",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 4,
+          "isolated_pixels_8": 2,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            0,
+            12,
+            12
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 3,
+          "colors": [
+            "#0E101A",
+            "#215950",
+            "#ABE2B9"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            0,
+            12,
+            12
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 3
+    },
+    "map-v5-cell-center.png": {
+      "v4": [
+        {
+          "opaque_colors": 3,
+          "colors": [
+            "#014346",
+            "#0E101A",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 3,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            0,
+            12,
+            12
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 3,
+          "colors": [
+            "#0E101A",
+            "#215950",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            0,
+            12,
+            12
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 3
+    },
+    "map-v5-cell-corner.png": {
+      "v4": [
+        {
+          "opaque_colors": 4,
+          "colors": [
+            "#014346",
+            "#0E101A",
+            "#CFA24C",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 2,
+          "isolated_pixels_8": 1,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            0,
+            12,
+            12
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 3,
+          "colors": [
+            "#0E101A",
+            "#215950",
+            "#ABE2B9"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            0,
+            12,
+            12
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 3
+    },
+    "map-v5-cell-gate-finish.png": {
+      "v4": [
+        {
+          "opaque_colors": 7,
+          "colors": [
+            "#014346",
+            "#0E101A",
+            "#181E2E",
+            "#7A5A2A",
+            "#82BB9D",
+            "#ABE2B9",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 6,
+          "isolated_pixels_8": 5,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            0,
+            12,
+            12
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 3,
+          "colors": [
+            "#0E101A",
+            "#215950",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            0,
+            12,
+            12
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 3
+    },
+    "map-v5-cell-wall.png": {
+      "v4": [
+        {
+          "opaque_colors": 3,
+          "colors": [
+            "#0E101A",
+            "#215950",
+            "#447058"
+          ],
+          "isolated_pixels_4": 1,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            0,
+            12,
+            12
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 3,
+          "colors": [
+            "#0E101A",
+            "#22304A",
+            "#787F96"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            0,
+            12,
+            12
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 3
+    },
+    "map-v5-overlay-trap.png": {
+      "v4": [
+        {
+          "opaque_colors": 3,
+          "colors": [
+            "#0E101A",
+            "#962828",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 7,
+          "isolated_pixels_8": 2,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            3,
+            10,
+            11
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            10,
+            10
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-overlay-treasure.png": {
+      "v4": [
+        {
+          "opaque_colors": 5,
+          "colors": [
+            "#0E101A",
+            "#22304A",
+            "#7A5A2A",
+            "#CFA24C",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 9,
+          "isolated_pixels_8": 7,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            3,
+            10,
+            11
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 3,
+          "colors": [
+            "#0E101A",
+            "#CFA24C",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            3,
+            10,
+            9
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 3
+    },
+    "map-v5-overlay-bonus.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 3,
+          "isolated_pixels_8": 3,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            3,
+            3,
+            11,
+            10
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#F6EEDC"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            10,
+            10
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-path-h.png": {
+      "v4": [
+        {
+          "opaque_colors": 1,
+          "colors": [
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            5,
+            11,
+            8
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#447058"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            4,
+            10,
+            8
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-path-v.png": {
+      "v4": [
+        {
+          "opaque_colors": 1,
+          "colors": [
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            5,
+            2,
+            8,
+            11
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#447058"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            4,
+            2,
+            8,
+            10
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-path-ne.png": {
+      "v4": [
+        {
+          "opaque_colors": 1,
+          "colors": [
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            10,
+            11
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#447058"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            10,
+            10
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-path-se.png": {
+      "v4": [
+        {
+          "opaque_colors": 1,
+          "colors": [
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            10,
+            11
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#447058"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            10,
+            10
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-a-e.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 6,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            11,
+            9
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            1,
+            12,
+            11
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-a-se.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 2,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            3,
+            2,
+            10,
+            9
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            1,
+            11,
+            11
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-a-s.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 6,
+          "isolated_pixels_8": 1,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            3,
+            2,
+            10,
+            10
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            0,
+            11,
+            12
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-a-sw.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 5,
+          "isolated_pixels_8": 1,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            3,
+            2,
+            10,
+            9
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            1,
+            11,
+            11
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-a-w.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 4,
+          "isolated_pixels_8": 1,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            10,
+            9
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            1,
+            12,
+            11
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-a-nw.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 8,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            3,
+            10,
+            9
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            1,
+            11,
+            11
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-a-n.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 5,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            9,
+            10
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            0,
+            11,
+            12
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-a-ne.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 5,
+          "isolated_pixels_8": 1,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            9,
+            10
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            1,
+            11,
+            11
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-preview-a-h.png": {
+      "v4": [
+        {
+          "opaque_colors": 1,
+          "colors": [
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            5,
+            10,
+            8
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            3,
+            4,
+            9,
+            8
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-preview-a-v.png": {
+      "v4": [
+        {
+          "opaque_colors": 1,
+          "colors": [
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            5,
+            2,
+            7,
+            11
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            4,
+            3,
+            8,
+            9
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-preview-a-ne.png": {
+      "v4": [
+        {
+          "opaque_colors": 1,
+          "colors": [
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            3,
+            10,
+            10
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            3,
+            3,
+            9,
+            9
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-preview-a-se.png": {
+      "v4": [
+        {
+          "opaque_colors": 1,
+          "colors": [
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            10,
+            9
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            3,
+            3,
+            9,
+            9
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-destination-a.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 3,
+          "isolated_pixels_8": 3,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            3,
+            2,
+            10,
+            9
+          ]
+        },
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 9,
+          "isolated_pixels_8": 3,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            11,
+            9
+          ]
+        },
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 2,
+          "isolated_pixels_8": 1,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            1,
+            11,
+            10
+          ]
+        },
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 6,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            10,
+            9
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            1,
+            11,
+            11
+          ]
+        },
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            0,
+            12,
+            12
+          ]
+        },
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#ABE2B9"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            0,
+            12,
+            12
+          ]
+        },
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#ABE2B9"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            1,
+            11,
+            11
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "v5_opaque_colors_in_file": 3
+    },
+    "map-v5-route-a.png": {
+      "v4": [
+        {
+          "opaque_colors": 4,
+          "colors": [
+            "#0E101A",
+            "#215950",
+            "#447058",
+            "#82BB9D"
+          ],
+          "isolated_pixels_4": 15,
+          "isolated_pixels_8": 4,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            1,
+            10,
+            10
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#ABE2B9"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            0,
+            12,
+            12
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-b-e.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 6,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            11,
+            9
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            1,
+            12,
+            11
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-b-se.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 2,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            3,
+            2,
+            10,
+            9
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            1,
+            11,
+            11
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-b-s.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 6,
+          "isolated_pixels_8": 1,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            3,
+            2,
+            10,
+            10
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            0,
+            11,
+            12
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-b-sw.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 5,
+          "isolated_pixels_8": 1,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            3,
+            2,
+            10,
+            9
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            1,
+            11,
+            11
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-b-w.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 4,
+          "isolated_pixels_8": 1,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            10,
+            9
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            1,
+            12,
+            11
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-b-nw.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 8,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            3,
+            10,
+            9
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            1,
+            11,
+            11
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-b-n.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 5,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            9,
+            10
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            0,
+            11,
+            12
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-b-ne.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 5,
+          "isolated_pixels_8": 1,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            9,
+            10
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            1,
+            11,
+            11
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-preview-b-h.png": {
+      "v4": [
+        {
+          "opaque_colors": 1,
+          "colors": [
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            5,
+            10,
+            8
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            3,
+            4,
+            9,
+            8
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-preview-b-v.png": {
+      "v4": [
+        {
+          "opaque_colors": 1,
+          "colors": [
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            5,
+            2,
+            7,
+            11
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            4,
+            3,
+            8,
+            9
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-preview-b-ne.png": {
+      "v4": [
+        {
+          "opaque_colors": 1,
+          "colors": [
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            3,
+            10,
+            10
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            3,
+            3,
+            9,
+            9
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-preview-b-se.png": {
+      "v4": [
+        {
+          "opaque_colors": 1,
+          "colors": [
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            10,
+            9
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            3,
+            3,
+            9,
+            9
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-destination-b.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 3,
+          "isolated_pixels_8": 3,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            3,
+            2,
+            10,
+            9
+          ]
+        },
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 9,
+          "isolated_pixels_8": 3,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            11,
+            9
+          ]
+        },
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 2,
+          "isolated_pixels_8": 1,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            1,
+            11,
+            10
+          ]
+        },
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 6,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            10,
+            9
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#962828"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            1,
+            11,
+            11
+          ]
+        },
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#962828"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            0,
+            12,
+            12
+          ]
+        },
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            0,
+            12,
+            12
+          ]
+        },
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            1,
+            11,
+            11
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "v5_opaque_colors_in_file": 3
+    },
+    "map-v5-route-b.png": {
+      "v4": [
+        {
+          "opaque_colors": 3,
+          "colors": [
+            "#0E101A",
+            "#181E2E",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 13,
+          "isolated_pixels_8": 3,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            1,
+            10,
+            10
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#E85C34"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            0,
+            12,
+            12
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-c-e.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 6,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            11,
+            9
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#CFA24C"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            1,
+            12,
+            11
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-c-se.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 2,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            3,
+            2,
+            10,
+            9
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#CFA24C"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            1,
+            11,
+            11
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-c-s.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 6,
+          "isolated_pixels_8": 1,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            3,
+            2,
+            10,
+            10
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#CFA24C"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            0,
+            11,
+            12
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-c-sw.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 5,
+          "isolated_pixels_8": 1,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            3,
+            2,
+            10,
+            9
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#CFA24C"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            1,
+            11,
+            11
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-c-w.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 4,
+          "isolated_pixels_8": 1,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            10,
+            9
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#CFA24C"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            1,
+            12,
+            11
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-c-nw.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 8,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            3,
+            10,
+            9
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#CFA24C"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            1,
+            11,
+            11
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-c-n.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 5,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            9,
+            10
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#CFA24C"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            0,
+            11,
+            12
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-arrow-c-ne.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 5,
+          "isolated_pixels_8": 1,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            9,
+            10
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#CFA24C"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            1,
+            11,
+            11
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-preview-c-h.png": {
+      "v4": [
+        {
+          "opaque_colors": 1,
+          "colors": [
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            5,
+            10,
+            8
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#CFA24C"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            3,
+            4,
+            9,
+            8
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-preview-c-v.png": {
+      "v4": [
+        {
+          "opaque_colors": 1,
+          "colors": [
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            5,
+            2,
+            7,
+            11
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#CFA24C"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            4,
+            3,
+            8,
+            9
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-preview-c-ne.png": {
+      "v4": [
+        {
+          "opaque_colors": 1,
+          "colors": [
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            3,
+            10,
+            10
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#CFA24C"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            3,
+            3,
+            9,
+            9
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-preview-c-se.png": {
+      "v4": [
+        {
+          "opaque_colors": 1,
+          "colors": [
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            10,
+            9
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#CFA24C"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            3,
+            3,
+            9,
+            9
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    },
+    "map-v5-destination-c.png": {
+      "v4": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 3,
+          "isolated_pixels_8": 3,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            3,
+            2,
+            10,
+            9
+          ]
+        },
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 9,
+          "isolated_pixels_8": 3,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            11,
+            9
+          ]
+        },
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 2,
+          "isolated_pixels_8": 1,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            1,
+            11,
+            10
+          ]
+        },
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 6,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            10,
+            9
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#CFA24C"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            1,
+            11,
+            11
+          ]
+        },
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#CFA24C"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            0,
+            12,
+            12
+          ]
+        },
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            0,
+            12,
+            12
+          ]
+        },
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            1,
+            1,
+            11,
+            11
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "v5_opaque_colors_in_file": 3
+    },
+    "map-v5-route-c.png": {
+      "v4": [
+        {
+          "opaque_colors": 3,
+          "colors": [
+            "#0E101A",
+            "#7A5A2A",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 15,
+          "isolated_pixels_8": 2,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            2,
+            2,
+            10,
+            10
+          ]
+        }
+      ],
+      "v5": [
+        {
+          "opaque_colors": 2,
+          "colors": [
+            "#0E101A",
+            "#FDC749"
+          ],
+          "isolated_pixels_4": 0,
+          "isolated_pixels_8": 0,
+          "semi_transparent_pixels": 0,
+          "outside_palette_pixels": 0,
+          "opaque_bbox": [
+            0,
+            0,
+            12,
+            12
+          ]
+        }
+      ],
+      "normalized_singletons": [
+        0
+      ],
+      "v5_opaque_colors_in_file": 2
+    }
+  },
+  "arrow_rotation_or_reflection_mismatches": {
+    "a": 0,
+    "b": 0,
+    "c": 0
+  },
+  "summary": {
+    "sprite_files": 55,
+    "frames": 64,
+    "max_v5_opaque_colors_per_frame": 3,
+    "v4": {
+      "isolated_pixels_4": 262,
+      "isolated_pixels_8": 63,
+      "semi_transparent_pixels": 0,
+      "outside_palette_pixels": 0
+    },
+    "v5": {
+      "isolated_pixels_4": 0,
+      "isolated_pixels_8": 0,
+      "semi_transparent_pixels": 0,
+      "outside_palette_pixels": 0
+    }
+  }
+}
