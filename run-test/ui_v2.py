@@ -647,8 +647,11 @@ class View:
             a.panel_box(tray.x, tray.y, tray.w, tray.h, (16, 31, 30), (74, 108, 98), (38, 64, 58))
         self.record('asset', tray, name='ui-hand-tray.png', role='hand-tray')
         busy = bool(a.action or a.throw_until)
-        can_draw = self.phase == 'DRAW' and not busy and a.deck_reveal_started is None
-        a.draw_deck_cover(*DECK_COVER, clickable=can_draw, count=len(s['draw']))
+        # 첫 출전(덱 공개 중)에도 덱이 강조되고, 누르면 출전하면서 첫 패를 뽑는다.
+        revealing = a.deck_reveal_started is not None
+        can_draw = self.phase == 'DRAW' and not busy
+        a.draw_deck_cover(*DECK_COVER, clickable=can_draw, count=len(s['draw']),
+                          on_click=a.enter_and_draw if revealing else a.primary)
         self.record('asset', Rect(*DECK_COVER), name='yut-card-back.png', role='deck')
         if can_draw:
             # 뽑을 차례에는 덱에 강조 외곽선이 생긴다. 덱을 누르면 뽑는다.
@@ -961,13 +964,13 @@ class View:
                 self.v3_effect(effect, area.x + 168, area.y + 112)
 
     def play_actions(self):
-        """행동 줄. 뽑기는 덱, 던지기·다시 던지기는 레버, 이동은 도착 칸 클릭이 맡는다."""
+        """행동 줄(족보·추천·소지품 같은 보기 전용). 출전·뽑기는 덱, 던지기·다시 던지기는 레버, 이동은 도착 칸 클릭이 맡는다."""
         a, g, s = self.a, self.g, self.s
         self.use('action', PLAY['action'])
         busy = bool(a.action or a.throw_until)
         row = []
         if a.deck_reveal_started is not None:
-            row.append(('출전', a.enter_and_draw, True, True))
+            # 출전 버튼은 없앴다. 덱 클릭이 출전과 첫 뽑기를 맡는다.
             row.append(('출전 덱 보기', lambda: setattr(a, 'deck_summary_open', True), True, False))
         elif s['phase'] == 'RETHROW' or g.in_combat_stage('rethrow'):
             row.append(('확정', a.confirm_toss, True, True))

@@ -59,7 +59,7 @@ class UXHeuristicTests(unittest.TestCase):
     def test_primary_action_matches_click_stage(self):
         no_primary = {'deck', 'TRAIT', 'REVEAL', 'SELECT', 'MOVE', 'RESOLVE', 'COMBAT'}
         overrides = {
-            '05-deck-reveal': ['출전'],
+            '05-deck-reveal': ['덱 뽑기'],
             '09-play-selected': ['레버'],
             '09a-selected-ignite': ['레버'],
             '09b-selected-burn': ['레버'],
@@ -86,13 +86,13 @@ class UXHeuristicTests(unittest.TestCase):
             if 'action' not in trace['regions']:
                 continue
             row = [b['text'] for b in trace['buttons'] if b['region'] == 'action']
-            prefix = ['출전', '출전 덱 보기'] if name == '05-deck-reveal' else (
+            prefix = ['출전 덱 보기'] if name == '05-deck-reveal' else (
                 ['확정'] if trace['screen'] == 'RETHROW' or name == '11e-combat-rethrow' else [])
             with self.subTest(screen=name):
                 self.assertEqual(row[:-1], prefix + ['족보', '추천 켜짐'])
                 self.assertTrue(row[-1].startswith('소지품 '))
         frames = dict(self.frames)
-        for name in ('06-play-draw', '17-infinite-play'):
+        for name in ('05-deck-reveal', '06-play-draw', '17-infinite-play'):
             draw = frames[name]
             self.assertTrue(any(b['region'] == 'hand' and b['text'] == '덱 뽑기' and b['enabled']
                                 for b in draw['buttons']))

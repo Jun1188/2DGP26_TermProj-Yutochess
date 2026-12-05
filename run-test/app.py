@@ -238,7 +238,7 @@ class App:
         self.card_back = self.load_ui_asset('yut-card-back.png')
         return self.card_back
 
-    def draw_deck_cover(self, x, y, w, h, clickable=False, count=0):
+    def draw_deck_cover(self, x, y, w, h, clickable=False, count=0, on_click=None):
         hot = clickable and x <= self.mouse[0] <= x + w and y - 22 <= self.mouse[1] <= y + h
         for offset in (6, 3):
             self.box(x + offset, y - offset, w, h, (35, 52, 50))
@@ -256,7 +256,7 @@ class App:
             self.box(x - 1, y - 1, w + 2, h + 2, GOLD, False)
         self.text_center(x + w / 2, y - 14, ('뽑기' if clickable else '윷 덱') + f' · {count}장', GOLD if clickable else INK, bold=clickable, max_w=w + 24)
         if clickable:
-            self.buttons.append((x, y - 22, w + 6, h + 22, self.primary))
+            self.buttons.append((x, y - 22, w + 6, h + 22, on_click or self.primary))
 
     def toggle_map(self):
         # 규칙 v4: 확대 지도 기능을 없앴다. 항상 전체 보드 화면을 쓴다.
@@ -2950,7 +2950,6 @@ class App:
                 if s['round'] == 0 and s['turn'] == 0 and self.opening_cue_until > now:
                     self.text(204, 150, '! 1번 칸 도깨비', CORAL, big=True, max_w=492)
             self.quick_actions([
-                ('윷 뽑기 [Space]', self.primary, True),
                 ('족보 [J]', lambda: self.open_hands_help(''), True),
                 ('메뉴', lambda: self.pane('menu'), True),
             ], y=24, width=194, gap=12)
@@ -3093,7 +3092,7 @@ class App:
             self.text(56, 143, f"{s['risk']['name']}  ·  목표 {s['target']:,}점", GOLD, max_w=690)
             self.button(56, 57, 216, 44, f"출전 덱 {len(s['deck'])}장",
                         lambda: setattr(self, 'deck_summary_open', True))
-            self.button(883, 59, 314, 52, '윷 뽑기 [Space]', self.enter_and_draw, primary=True)
+            # 출전·뽑기 버튼은 없앴다. 강조된 덱을 눌러 출전하며 첫 패를 뽑는다.
             return
         self.dim_background()
         self.panel_box(190, 198, 900, 490)
@@ -3107,7 +3106,6 @@ class App:
             x, y = 228 + idx % 4 * 205, 557 - idx // 4 * 46
             self.text(x, y, f"{coin['name']} · {count}장", INK, max_w=192)
         self.button(232, 237, 205, 44, '닫기 [Esc]', lambda: setattr(self, 'deck_summary_open', False))
-        self.button(800, 237, 245, 44, '윷 뽑기 [Space]', self.enter_and_draw, primary=True)
 
     def enter_and_draw(self):
         self.continue_round()
