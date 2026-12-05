@@ -722,6 +722,59 @@ class View:
             value = live or a.vm.score_preview(g, a.slot_hand_id)
         return value, score_fx
 
+    def flame_hot(self, current):
+        """불꽃 규칙(사용자 요청 2026-12-05). 두 상자 각각 (가) 이번 턴 급상승, (나) 목표 돌파 유망이면 탄다.
+        (가) A: 이번 턴 시작보다 +surgeA 이상. B: 이번 턴 B가 지난 턴 평균의 surgeBRatio배 이상이고 surgeBMin 이상.
+             턴이 끝나면(다음 DRAW) 꺼진다.
+        (나) 예상 최종 점수 = 확정·보유 점수 + A × (이번 B + 턴당 평균 B × 남은 던지기)를 정규분포로 근사해
+             목표 이상일 확률 P를 구한다. P ≥ promiseP이고, 그 상자 값을 평소 수준(A=시작값, B=턴 평균)으로
+             되돌린 확률이 baselineP 미만이면 그 상자가 특출하다고 보고 탄다. 전투·함정 등으로 P가 떨어지면 꺼진다."""
+        a, g, s = self.a, self.g, self.s
+        cfg = dict(surgeA=.5, surgeBRatio=1.5, surgeBMin=60, promiseP=.7, baselineP=.4,
+                   fallbackBPerTurn=40, sigmaRatio=.6)
+        cfg.update(g.rules.get('scoringV4', {}).get('flame', {}))
+        A, B = current
+        context = (s['round'], s.get('demo_cycle', 0))
+        track = getattr(a, '_flame_track', None)
+        if not track or track['context'] != context:
+            track = dict(context=context, turn=s['turn'], start_a=s.get('round_mult', 1.0), hist=[], last_b=0)
+            a._flame_track = track
+        if s['turn'] != track['turn']:
+            if track['last_b'] > 0:
+                track['hist'].append(track['last_b'])
+            track.update(turn=s['turn'], start_a=s.get('round_mult', 1.0), last_b=0)
+        in_turn = self.phase not in ('DRAW', 'REVEAL')
+        if in_turn and B > 0:
+            track['last_b'] = B
+        hist = track['hist']
+        mean_b = sum(hist) / len(hist) if hist else cfg['fallbackBPerTurn']
+        hot = {'cell': False, 'yut': False}
+        if in_turn:
+            hot['cell'] = A - track['start_a'] >= cfg['surgeA'] - 1e-9
+            hot['yut'] = B >= max(cfg['surgeBMin'], cfg['surgeBRatio'] * mean_b) and bool(hist or B >= cfg['surgeBMin'])
+        target = s.get('target', 0)
+        if target > 0:
+            banked = s.get('score', 0) + sum(grp.get('carry', 0) for grp in g.living())
+            left = max(0, s.get('tosses', 0))
+            if len(hist) >= 2:
+                var = sum((b - mean_b) ** 2 for b in hist) / (len(hist) - 1)
+                sigma = max(var ** .5, 1.0)
+            else:
+                sigma = cfg['sigmaRatio'] * mean_b
+
+            def chance(a_value, b_now):
+                mean = banked + a_value * (b_now + mean_b * left)
+                sd = a_value * sigma * max(left, 1) ** .5
+                return .5 * (1 + math.erf((mean - target) / (sd * 2 ** .5))) if sd > 0 else float(mean >= target)
+            p = chance(A, B if in_turn else 0)
+            if p >= cfg['promiseP']:
+                base_a = g.rules.get('scoringV4', {}).get('aStart', 1.0)
+                if A > base_a and chance(base_a, B if in_turn else 0) < cfg['baselineP']:
+                    hot['cell'] = True
+                if in_turn and B > mean_b and chance(A, mean_b) < cfg['baselineP']:
+                    hot['yut'] = True
+        return hot
+
     def boxes(self, value, fx):
         a, s = self.a, self.s
         self.use('boxes', PLAY['boxes'])
@@ -746,13 +799,13 @@ class View:
         # 규칙 v4 §1: 왼쪽 빨강 상자는 A(배율), 오른쪽 파랑 상자는 B(이번 던지기 점수).
         current = (value.get('a_value', value.get('round_mult', value.get('yut_mult', 1.0))),
                    value.get('b_value', value.get('add_score', value.get('cell_value', 0))))
-        has_cards = bool(s['selected'] or s.get('rolled') or s.get('pending'))
-        preview = self.phase in ('SELECT', 'RETHROW', 'MOVE', 'COMBAT')
         jackpot = bool(value.get('jackpot') or s.get('turn_jackpot'))
+        hot = self.flame_hot(current)
         for kind, x, target, neutral, thresholds, is_mult in (
                 ('cell', 824, current[0], 1, MULT_FLAME_THRESHOLDS, True),
                 ('yut', 1048, current[1], 0, ADD_FLAME_THRESHOLDS, False)):
-            live = preview and has_cards and target > neutral
+            # 예전에는 'A > 1'이기만 하면 패를 고를 때마다 빨간 상자가 탔다. 이제 실제 급상승·돌파 유망일 때만 탄다.
+            live = hot[kind] and target > neutral
             tier = 3 if jackpot else 1 + sum(abs(target) >= threshold for threshold in thresholds)
             cell = state['cells'].get(kind)
             if cell is None:
@@ -761,15 +814,17 @@ class View:
                             start=self.now, duration=0, tier=1, live=False)
                 state['cells'][kind] = cell
             changed = target != cell['target']
+            rose = target > cell['target']
             if changed:
                 changed_at = min(self.now, fx['start']) if new_event else self.now
                 cell.update(previous=cell['number'], target=target, changed=changed_at)
             event_kind = fx.get('kind') if fx else None
-            event_for_cell = new_event and (event_kind not in ('mult-up', 'buff')
-                                           or kind == ('cell' if event_kind == 'mult-up' else 'yut'))
+            # 결과 이벤트도 그 상자 값이 실제로 오른 경우에만 점화한다.
+            event_for_cell = new_event and rose and (event_kind not in ('mult-up', 'buff')
+                                                    or kind == ('cell' if event_kind == 'mult-up' else 'yut'))
             ending = self.phase in ('DRAW', 'REVEAL') or target == neutral
             # 이미 타는 중이면 같은 단계의 값 변화(hover 등)로 다시 점화하지 않는다.
-            ignite = (event_for_cell or (changed and not ending and not cell['live'])
+            ignite = (event_for_cell or (rose and live and not ending and not cell['live'])
                       or (live and (not cell['live'] or tier > cell['tier'])))
             if a.reduced:
                 cell.update(start=self.now, duration=0, live=False, number=target, previous=target, tier=tier)

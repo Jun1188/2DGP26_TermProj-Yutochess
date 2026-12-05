@@ -126,7 +126,7 @@ class UXHeuristicTests(unittest.TestCase):
                         <= assets('12-score-burn'))
         for name, stage in (('09a-selected-ignite', 'ignite'), ('09b-selected-burn', 'burn')):
             with self.subTest(screen=name):
-                self.assertTrue(any(asset.startswith(f'scoremorph-{flame}-yut-{stage}-t') for asset in assets(name)))
+                self.assertTrue(any(asset.startswith(f'scoremorph-{flame}-cell-{stage}-t') for asset in assets(name)))
         move = assets('11a-play-move-preview')
         for color in ('a', 'b'):
             self.assertTrue(any(asset.startswith((f'map-v5-arrow-{color}-', f'map-v4-arrow-{color}-')) for asset in move))

@@ -84,11 +84,17 @@ def scenes(app):
     yield '09-play-selected'
     app.reduced = False
     app._v2_score_motion = None
+    # 불꽃 규칙 (가): 이번 턴 안에 배율 A가 +1 오른 상황(전투 승리 등)을 만들어 빨간 상자 점화를 본다.
+    round_mult = g.state.get('round_mult', 1.0)
+    g.state['round_mult'] = round_mult + 1.0
+    g.touch()
     now = time.monotonic()
     with patch('time.monotonic', return_value=now):
         yield '09a-selected-ignite'
     with patch('time.monotonic', return_value=now + .7):
         yield '09b-selected-burn'
+    g.state['round_mult'] = round_mult
+    g.touch()
     app.reduced = True
     g.toss('geol')
     yield '10-play-rethrow'

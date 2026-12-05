@@ -153,6 +153,16 @@
       },
       "rethrowPenalty": 5,
       "finishB": 100,
+      "flame": {
+        "comment": "점수 상자 불꽃: (가) 이번 턴 급상승, (나) 목표 돌파 유망(정규분포 근사 P). ui_v2.flame_hot",
+        "surgeA": 0.5,
+        "surgeBRatio": 1.5,
+        "surgeBMin": 60,
+        "promiseP": 0.7,
+        "baselineP": 0.4,
+        "fallbackBPerTurn": 40,
+        "sigmaRatio": 0.6
+      },
       "aStart": 1.0,
       "aMinTurn": 0.5,
       "aWinX": {
