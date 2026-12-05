@@ -1072,7 +1072,7 @@ class View:
         return effects
 
     def gm_overlay(self):
-        """규칙 v4 §6: 이벤트·예고를 반투명 오버레이와 각시탈 대사로 보여 준다."""
+        """규칙 v4 §6: 이벤트·예고를 반투명 오버레이와 게임마스터(하회탈) 대사로 보여 준다."""
         a = self.a
         fx = a.action_fx or {}
         voice = a.gm_voice
