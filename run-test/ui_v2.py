@@ -1005,8 +1005,7 @@ class View:
         self.frame('banner-alert.png' if fx.get('type') == 'battleEnd' else 'banner-info.png', rect, 4)
         if icon:
             # 16px 아이콘을 2배로 그려 38px 알림 띠 안에 둔다(겹침 4).
-            if not (self.image('gm-v6-icon.png', rect.x + 12, rect.y + 3, scale=2)
-                    or self.image('gm-v5-icon.png', rect.x + 12, rect.y + 3, scale=2)):
+            if not any(self.image(f'gm-v{v}-icon.png', rect.x + 12, rect.y + 3, scale=2) for v in (7, 6, 5)):
                 self.image('gm-icon.png', rect.x + 12, rect.y + 3, scale=2)
         self.text(rect.x + pad + (rect.w - pad - 24) / 2, rect.cy, fitted, rect.w - pad - 24, 18, INK, 'center', bold=True)
 
@@ -1058,8 +1057,8 @@ class View:
         self.gm_overlay()
 
     def gm_sheet(self, name):
-        """하회탈(gm-v6-*) → 각시탈+조커(gm-v5-*) → v4 순으로 있는 시안을 쓴다."""
-        for newer in ('gm-v6-', 'gm-v5-'):  # v6 = 하회탈 남자(광대 모자 없음)
+        """하회탈 흰 한복(gm-v7-*) → 1차 하회탈(gm-v6-*) → 각시탈(gm-v5-*) → v4 순으로 있는 시안을 쓴다."""
+        for newer in ('gm-v7-', 'gm-v6-', 'gm-v5-'):  # v7 = 하회탈 남자·흰 한복, v6 = 1차 하회탈
             candidate = name.replace('gm-v4-', newer)
             if self.asset(candidate) is not None:
                 return candidate
@@ -1092,11 +1091,11 @@ class View:
         img = self.asset('gm-v4-event-panel.png')
         try:
             if img is not None:
-                img.opacity(192 / 255)
+                img.opacify(192 / 255)
             self.frame('gm-v4-event-panel.png', panel, 12)
         finally:
             if img is not None:
-                img.opacity(1)
+                img.opacify(1)
         # 글자마다 한 음절씩 조잘거린다.
         line = voice['line']
         interval = a.sound.interval
