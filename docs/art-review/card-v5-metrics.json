@@ -1,0 +1,535 @@
+﻿{
+  "scope": "exported card-v5 PNGs only",
+  "summary": {
+    "rgb_outside_palette": 0,
+    "partial_alpha": 0,
+    "isolated_opaque_pixels_8_connected": 0,
+    "isolated_color_pixels_8_connected": 0,
+    "files": 15,
+    "source_pixels": 16620
+  },
+  "files": {
+    "card-v5-base.png": {
+      "size": [
+        32,
+        32
+      ],
+      "rgb_outside_palette": 0,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "partial_alpha": 0,
+      "transparent_pixels": 16,
+      "opaque_rgb": [
+        "#014346",
+        "#ABE2B9",
+        "#CFA24C"
+      ],
+      "isolated_opaque_pixels_8_connected": 0,
+      "isolated_color_pixels_8_connected": 0,
+      "cleanup_pixel_replacements": 9,
+      "enclosed_face_alpha_pixels_restored": 13,
+      "sha256": "8961fd96e4eba4dbc4c4d2e96b8feeb560782beb07a23de34be1d48c57e0a180",
+      "text_clear_rgb": [
+        "#014346"
+      ],
+      "text_clear_transparent_pixels": 0
+    },
+    "card-v5-picked.png": {
+      "size": [
+        32,
+        32
+      ],
+      "rgb_outside_palette": 0,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "partial_alpha": 0,
+      "transparent_pixels": 18,
+      "opaque_rgb": [
+        "#014346",
+        "#181E2E",
+        "#ABE2B9",
+        "#FDC749"
+      ],
+      "isolated_opaque_pixels_8_connected": 0,
+      "isolated_color_pixels_8_connected": 0,
+      "cleanup_pixel_replacements": 7,
+      "enclosed_face_alpha_pixels_restored": 211,
+      "sha256": "bb2c7f46202c48dd090d88841a2034cdb000865a4489516bacba96dced4b54a0",
+      "text_clear_rgb": [
+        "#014346"
+      ],
+      "text_clear_transparent_pixels": 0
+    },
+    "card-v5-selected.png": {
+      "size": [
+        32,
+        32
+      ],
+      "rgb_outside_palette": 0,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "partial_alpha": 0,
+      "transparent_pixels": 12,
+      "opaque_rgb": [
+        "#02464A",
+        "#0E101A",
+        "#181E2E",
+        "#ABE2B9",
+        "#CFA24C"
+      ],
+      "isolated_opaque_pixels_8_connected": 0,
+      "isolated_color_pixels_8_connected": 0,
+      "cleanup_pixel_replacements": 8,
+      "enclosed_face_alpha_pixels_restored": 101,
+      "sha256": "241706957c9aeaf1c497c2da36455f48cb7ac06818f13406b22f2bcdc9afbb82",
+      "text_clear_rgb": [
+        "#02464A"
+      ],
+      "text_clear_transparent_pixels": 0
+    },
+    "card-v5-sealed.png": {
+      "size": [
+        32,
+        32
+      ],
+      "rgb_outside_palette": 0,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "partial_alpha": 0,
+      "transparent_pixels": 12,
+      "opaque_rgb": [
+        "#0E101A",
+        "#447058",
+        "#82BB9D",
+        "#ABE2B9"
+      ],
+      "isolated_opaque_pixels_8_connected": 0,
+      "isolated_color_pixels_8_connected": 0,
+      "cleanup_pixel_replacements": 6,
+      "enclosed_face_alpha_pixels_restored": 0,
+      "sha256": "a7b5ae9031a85cbdf819b2eb14ff206f997f6e4b41d32b60ece20c5845d979fb",
+      "text_clear_rgb": [
+        "#0E101A"
+      ],
+      "text_clear_transparent_pixels": 0
+    },
+    "card-v5-joker.png": {
+      "size": [
+        32,
+        32
+      ],
+      "rgb_outside_palette": 0,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "partial_alpha": 0,
+      "transparent_pixels": 18,
+      "opaque_rgb": [
+        "#181E2E",
+        "#22304A",
+        "#962828",
+        "#FDC749"
+      ],
+      "isolated_opaque_pixels_8_connected": 0,
+      "isolated_color_pixels_8_connected": 0,
+      "cleanup_pixel_replacements": 9,
+      "enclosed_face_alpha_pixels_restored": 0,
+      "sha256": "cdba1ce78a1bcb4c84ac5e8e791ddd79d0454fb714dd3ee7d34858864211774b",
+      "text_clear_rgb": [
+        "#22304A"
+      ],
+      "text_clear_transparent_pixels": 0
+    },
+    "card-v5-marked.png": {
+      "size": [
+        32,
+        32
+      ],
+      "rgb_outside_palette": 0,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "partial_alpha": 0,
+      "transparent_pixels": 24,
+      "opaque_rgb": [
+        "#014346",
+        "#181E2E",
+        "#962828",
+        "#CFA24C",
+        "#E85C34",
+        "#FDC749"
+      ],
+      "isolated_opaque_pixels_8_connected": 0,
+      "isolated_color_pixels_8_connected": 0,
+      "cleanup_pixel_replacements": 4,
+      "enclosed_face_alpha_pixels_restored": 241,
+      "sha256": "e384cb8b4f31e941272d1f90ae8b48ee313ac6947a6fb2dff39e6910532b112b",
+      "text_clear_rgb": [
+        "#014346"
+      ],
+      "text_clear_transparent_pixels": 0
+    },
+    "card-v5-t2.png": {
+      "size": [
+        32,
+        32
+      ],
+      "rgb_outside_palette": 0,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "partial_alpha": 0,
+      "transparent_pixels": 24,
+      "opaque_rgb": [
+        "#014346",
+        "#0E101A",
+        "#181E2E",
+        "#CFA24C"
+      ],
+      "isolated_opaque_pixels_8_connected": 0,
+      "isolated_color_pixels_8_connected": 0,
+      "cleanup_pixel_replacements": 7,
+      "enclosed_face_alpha_pixels_restored": 515,
+      "sha256": "3d5fecd996886049aec611a343552423cdd6bd601e01e7af72c40c13b07ec1d0",
+      "text_clear_rgb": [
+        "#014346"
+      ],
+      "text_clear_transparent_pixels": 0
+    },
+    "card-v5-t3.png": {
+      "size": [
+        32,
+        32
+      ],
+      "rgb_outside_palette": 0,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "partial_alpha": 0,
+      "transparent_pixels": 24,
+      "opaque_rgb": [
+        "#014346",
+        "#E85C34",
+        "#FDC749"
+      ],
+      "isolated_opaque_pixels_8_connected": 0,
+      "isolated_color_pixels_8_connected": 0,
+      "cleanup_pixel_replacements": 4,
+      "enclosed_face_alpha_pixels_restored": 8,
+      "sha256": "46040942d06df4f7b9977201e34c7bbaab412aff7e3076cc69b9f06dbdd0a935",
+      "text_clear_rgb": [
+        "#014346"
+      ],
+      "text_clear_transparent_pixels": 0
+    },
+    "card-v5-t4.png": {
+      "size": [
+        32,
+        32
+      ],
+      "rgb_outside_palette": 0,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "partial_alpha": 0,
+      "transparent_pixels": 22,
+      "opaque_rgb": [
+        "#014346",
+        "#181E2E",
+        "#962828",
+        "#CFA24C"
+      ],
+      "isolated_opaque_pixels_8_connected": 0,
+      "isolated_color_pixels_8_connected": 0,
+      "cleanup_pixel_replacements": 0,
+      "enclosed_face_alpha_pixels_restored": 207,
+      "sha256": "621a654ea7d2ea033845151725ec669d8c45046c1bfd4011157e1f108c547355",
+      "text_clear_rgb": [
+        "#014346"
+      ],
+      "text_clear_transparent_pixels": 0
+    },
+    "card-v5-badge-recommend.png": {
+      "size": [
+        16,
+        16
+      ],
+      "rgb_outside_palette": 0,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "partial_alpha": 0,
+      "transparent_pixels": 120,
+      "opaque_rgb": [
+        "#014346",
+        "#02464A",
+        "#447058",
+        "#82BB9D",
+        "#ABE2B9",
+        "#F6EEDC"
+      ],
+      "isolated_opaque_pixels_8_connected": 0,
+      "isolated_color_pixels_8_connected": 0,
+      "cleanup_pixel_replacements": 18,
+      "enclosed_face_alpha_pixels_restored": 0,
+      "sha256": "0a193032636d2f77da1319f82d54942133a2e31b396799a43e4a6c2d7d54d930"
+    },
+    "card-v5-badge-pair.png": {
+      "size": [
+        16,
+        16
+      ],
+      "rgb_outside_palette": 0,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "partial_alpha": 0,
+      "transparent_pixels": 59,
+      "opaque_rgb": [
+        "#014346",
+        "#181E2E",
+        "#215950",
+        "#22304A",
+        "#447058",
+        "#787F96",
+        "#7A5A2A",
+        "#82BB9D",
+        "#CFA24C"
+      ],
+      "isolated_opaque_pixels_8_connected": 0,
+      "isolated_color_pixels_8_connected": 0,
+      "cleanup_pixel_replacements": 15,
+      "enclosed_face_alpha_pixels_restored": 0,
+      "sha256": "fe27a17af03cbc3e17b8944f499473e2c77478616a8ad4c59509667abc1f8daf"
+    },
+    "card-v5-badge-star.png": {
+      "size": [
+        10,
+        10
+      ],
+      "rgb_outside_palette": 0,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "partial_alpha": 0,
+      "transparent_pixels": 48,
+      "opaque_rgb": [
+        "#7A5A2A",
+        "#962828",
+        "#CFA24C"
+      ],
+      "isolated_opaque_pixels_8_connected": 0,
+      "isolated_color_pixels_8_connected": 0,
+      "cleanup_pixel_replacements": 4,
+      "enclosed_face_alpha_pixels_restored": 0,
+      "sha256": "16cd6f3d49df8366f2ed46c7fb6886cb819a5117c3efff9751bb40a61a24b664"
+    },
+    "card-v5-face-o.png": {
+      "size": [
+        14,
+        14
+      ],
+      "rgb_outside_palette": 0,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "partial_alpha": 0,
+      "transparent_pixels": 74,
+      "opaque_rgb": [
+        "#014346",
+        "#22304A",
+        "#447058",
+        "#CFA24C"
+      ],
+      "isolated_opaque_pixels_8_connected": 0,
+      "isolated_color_pixels_8_connected": 0,
+      "cleanup_pixel_replacements": 46,
+      "enclosed_face_alpha_pixels_restored": 0,
+      "sha256": "ffa6f9a01f8453f0090d269882069bdb0363803167ff339169a56523fe3c95a2"
+    },
+    "card-v5-face-x.png": {
+      "size": [
+        14,
+        14
+      ],
+      "rgb_outside_palette": 0,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "partial_alpha": 0,
+      "transparent_pixels": 49,
+      "opaque_rgb": [
+        "#962828",
+        "#E85C34"
+      ],
+      "isolated_opaque_pixels_8_connected": 0,
+      "isolated_color_pixels_8_connected": 0,
+      "cleanup_pixel_replacements": 0,
+      "enclosed_face_alpha_pixels_restored": 0,
+      "sha256": "fc5531f971f54114f537da78c5cdc15701c5a0726bef65ef8ec4b11da843f129"
+    },
+    "card-v5-glow-recommend.png": {
+      "size": [
+        160,
+        40
+      ],
+      "rgb_outside_palette": 0,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "partial_alpha": 0,
+      "transparent_pixels": 4868,
+      "opaque_rgb": [
+        "#02464A",
+        "#215950"
+      ],
+      "isolated_opaque_pixels_8_connected": 0,
+      "isolated_color_pixels_8_connected": 0,
+      "cleanup_pixel_replacements": 2,
+      "enclosed_face_alpha_pixels_restored": 0,
+      "sha256": "ba22143e026e883f87cfa312a201c57690dbe5d628c9d7d8b2dd86418924a466"
+    }
+  },
+  "glow_frames": [
+    {
+      "size": [
+        40,
+        40
+      ],
+      "rgb_outside_palette": 0,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "partial_alpha": 0,
+      "transparent_pixels": 1217,
+      "opaque_rgb": [
+        "#02464A",
+        "#215950"
+      ],
+      "isolated_opaque_pixels_8_connected": 0,
+      "isolated_color_pixels_8_connected": 0,
+      "alpha_bbox_xyxy": [
+        0,
+        0,
+        40,
+        40
+      ],
+      "center_opaque_pixels": 0
+    },
+    {
+      "size": [
+        40,
+        40
+      ],
+      "rgb_outside_palette": 0,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "partial_alpha": 0,
+      "transparent_pixels": 1217,
+      "opaque_rgb": [
+        "#02464A",
+        "#215950"
+      ],
+      "isolated_opaque_pixels_8_connected": 0,
+      "isolated_color_pixels_8_connected": 0,
+      "alpha_bbox_xyxy": [
+        0,
+        0,
+        40,
+        40
+      ],
+      "center_opaque_pixels": 0
+    },
+    {
+      "size": [
+        40,
+        40
+      ],
+      "rgb_outside_palette": 0,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "partial_alpha": 0,
+      "transparent_pixels": 1217,
+      "opaque_rgb": [
+        "#02464A",
+        "#215950"
+      ],
+      "isolated_opaque_pixels_8_connected": 0,
+      "isolated_color_pixels_8_connected": 0,
+      "alpha_bbox_xyxy": [
+        0,
+        0,
+        40,
+        40
+      ],
+      "center_opaque_pixels": 0
+    },
+    {
+      "size": [
+        40,
+        40
+      ],
+      "rgb_outside_palette": 0,
+      "alpha_values": [
+        0,
+        255
+      ],
+      "partial_alpha": 0,
+      "transparent_pixels": 1217,
+      "opaque_rgb": [
+        "#02464A",
+        "#215950"
+      ],
+      "isolated_opaque_pixels_8_connected": 0,
+      "isolated_color_pixels_8_connected": 0,
+      "alpha_bbox_xyxy": [
+        0,
+        0,
+        40,
+        40
+      ],
+      "center_opaque_pixels": 0
+    }
+  ],
+  "glow_changed_pixels_including_loop": [
+    8,
+    18,
+    15,
+    5
+  ],
+  "glow_changed_alpha_pixels_including_loop": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "glow_unique_frames": 4,
+  "sheet_size": [
+    1144,
+    1088
+  ]
+}

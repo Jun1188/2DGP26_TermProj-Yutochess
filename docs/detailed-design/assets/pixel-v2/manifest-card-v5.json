@@ -1,0 +1,420 @@
+﻿{
+  "version": 5,
+  "coordinate_origin": "top-left",
+  "palette": "palette.json",
+  "filter": "nearest",
+  "alpha": [
+    0,
+    255
+  ],
+  "corner_display_scale": 3,
+  "style_reference": "run-test/assets/yut-card-back.png",
+  "generation": {
+    "tool": "image_gen.imagegen (built-in)",
+    "folder": "01a24555-6325-7223-92d1-f637e422b9e8",
+    "sources": {
+      "base": {
+        "file": "exec-c3b34da4-98fc-4646-b787-050e2e1c79d5.png",
+        "prompt": "Use case: game asset. Create one new FRONT card sprite for the deck-back reference. Reference role: visual style only. Match its aged Korean lacquer / hwatu ornament, black-teal lacquer, jade and old brass, stepped geometric corner inlay. Orthographic face-on square sprite for a 32×32 game texture, drawn at an obvious integer pixel scale. Center one full rounded-stepped square card, nearly filling the canvas with equal transparent margin on every side. Strong solid silhouette. Thin doubled warm brass rim and small grouped jade-and-brass squared key fret ornaments restricted to the 8×8 corner patches. Top and bottom have straight uninterrupted middle sections identical across their length, and left/right have straight uninterrupted middle sections, for 9-slice. Center 16×16 completely blank matte solid black-teal #014346, no texture, line, motif, vignette or mark. Teal lacquer fill with only a few clustered flat colors. Surrounding pixels fully transparent. No pedestal, environment, shadows outside the silhouette, gradients, dithering, noise, glow, text, number or marks in the center.",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "sha256": "904d7b39387c25c5d40bdef16e116f92b7743b024685d9873acc6b7e448d74c6"
+      },
+      "picked": {
+        "file": "exec-ba3d7fe1-f24f-4f7a-a1c5-e979ef424851.png",
+        "prompt": "Game sprite, orthographic asset. Input reference is the exact matching front tile from this same deck. Create one new isolated card facing front, centered and square, with equal transparent margins. Preserve the reference stepped corners, square silhouette and inlaid Korean lacquer key fret language. The game scales this to 32×32 at nearest neighbor with 8 px 9-slice corners. Corner details stay within each outer quarter. Four straight edge middle strips are uniform along their length. Center 50% × 50% stays plain matte DARK solid color, fully opaque, for cream text. Hard crisp flat color pixel clusters, minimal detail, binary alpha. No print, letters, center decoration, implied lighting gradients, soft shadow, halos, checkerboard, extra items or external shadow. This variant is a card picked by hand and waiting for confirm/reroll. Blank dark teal face. One confident bright antique-gold double rim with small continuous brass corner knots, no glint, same apparent height as base.",
+        "references": [
+          "exec-c3b34da4-98fc-4646-b787-050e2e1c79d5.png"
+        ],
+        "sha256": "70a59f8987a3eaa19806229f792af91e4b7feffbcc61f35cf1abfccab2899e72"
+      },
+      "selected": {
+        "file": "exec-36781391-b075-451a-a0f5-551d2838a9a7.png",
+        "prompt": "Game sprite, orthographic asset. Input reference is the exact matching front tile from this same deck. Create one new isolated card facing front, centered and square, with equal transparent margins. Preserve the reference stepped corners, square silhouette and inlaid Korean lacquer key fret language. The game scales this to 32×32 at nearest neighbor with 8 px 9-slice corners. Corner details stay within each outer quarter. Four straight edge middle strips are uniform along their length. Center 50% × 50% stays plain matte DARK solid color, fully opaque, for cream text. Hard crisp flat color pixel clusters, minimal detail, binary alpha. No print, letters, center decoration, implied lighting gradients, soft shadow, halos, checkerboard, extra items or external shadow. This variant is a card already in a selection slot. Warm brass and jade double rim, bright flat jade support bevel at the TOP, thick inset dark lacquer base bevel only at the BOTTOM to imply lifted physical card, no off-card shadow. Dark teal blank face.",
+        "references": [
+          "exec-c3b34da4-98fc-4646-b787-050e2e1c79d5.png"
+        ],
+        "sha256": "a6011016df206f5e82a03a6d68a3836a17d5ef7398b5307926bb0b89a4b1eab4"
+      },
+      "sealed": {
+        "file": "exec-ccb8b935-28d1-4d03-9b7a-eb968b803add.png",
+        "prompt": "Game sprite, orthographic asset. Input reference is the exact matching front tile from this same deck. Create one new isolated card facing front, centered and square, with equal transparent margins. Preserve the reference stepped corners, square silhouette and inlaid Korean lacquer key fret language. The game scales this to 32×32 at nearest neighbor with 8 px 9-slice corners. Corner details stay within each outer quarter. Four straight edge middle strips are uniform along their length. Center 50% × 50% stays plain matte DARK solid color, fully opaque, for cream text. Hard crisp flat color pixel clusters, minimal detail, binary alpha. No print, letters, center decoration, implied lighting gradients, soft shadow, halos, checkerboard, extra items or external shadow. This variant is a sealed card rendered in very dark indigo lacquer and dark slate-teal inlay, muted gray-jade corner fret. The rim is intentionally dim. Retain large blank dark indigo center. No center stamp, no lock icon.",
+        "references": [
+          "exec-c3b34da4-98fc-4646-b787-050e2e1c79d5.png"
+        ],
+        "sha256": "e7e5f9ff4887e757caf29d210d431058039448b41c11a74d8f71861d7e36499f"
+      },
+      "joker": {
+        "file": "exec-f2d48ce3-2a0d-477b-9739-fb8c28185503.png",
+        "prompt": "Game sprite, orthographic asset. Input reference is the exact matching front tile from this same deck. Create one new isolated card facing front, centered and square, with equal transparent margins. Preserve the reference stepped corners, square silhouette and inlaid Korean lacquer key fret language. The game scales this to 32×32 at nearest neighbor with 8 px 9-slice corners. Corner details stay within each outer quarter. Four straight edge middle strips are uniform along their length. Center 50% × 50% stays plain matte DARK solid color, fully opaque, for cream text. Hard crisp flat color pixel clusters, minimal detail, binary alpha. No print, letters, center decoration, implied lighting gradients, soft shadow, halos, checkerboard, extra items or external shadow. This variant is a joker card with deep ink-indigo blank lacquer face #22304A, warm brass corner filigree shaped as small continuous stepped fans. Add small lacquer-cinnabar inlay blocks only at the corners, coarse angular pixel blocks.",
+        "references": [
+          "exec-c3b34da4-98fc-4646-b787-050e2e1c79d5.png"
+        ],
+        "sha256": "f009fc7d7ac647e033e5ddd318f2f41a173a8c72459a5333fa2791002db47888"
+      },
+      "marked": {
+        "file": "exec-eed4a663-df2d-4cbe-9bff-ad936f23ee92.png",
+        "prompt": "Game sprite, orthographic asset. Input reference is the exact matching front tile from this same deck. Create one new isolated card facing front, centered and square, with equal transparent margins. Preserve the reference stepped corners, square silhouette and inlaid Korean lacquer key fret language. The game scales this to 32×32 at nearest neighbor with 8 px 9-slice corners. Corner details stay within each outer quarter. Four straight edge middle strips are uniform along their length. Center 50% × 50% stays plain matte DARK solid color, fully opaque, for cream text. Hard crisp flat color pixel clusters, minimal detail, binary alpha. No print, letters, center decoration, implied lighting gradients, soft shadow, halos, checkerboard, extra items or external shadow. This variant is a marked yut card, deep teal blank lacquer with a thick rust-red lacquer inner rim #962828, with four discrete solid vermilion corner inlays integrated into the stepped edge. Leave the separate star mark for its own badge, no star in this asset.",
+        "references": [
+          "exec-c3b34da4-98fc-4646-b787-050e2e1c79d5.png"
+        ],
+        "sha256": "f31242e035e6ee1af8b099ca3d888b80091fc9fb4053a9a747c24daa5cd58a63"
+      },
+      "t2": {
+        "file": "exec-efa715f4-b317-49f9-8f48-b169ba15a1cd.png",
+        "prompt": "Game sprite, orthographic asset. Input reference is the exact matching front tile from this same deck. Create one new isolated card facing front, centered and square, with equal transparent margins. Preserve the reference stepped corners, square silhouette and inlaid Korean lacquer key fret language. The game scales this to 32×32 at nearest neighbor with 8 px 9-slice corners. Corner details stay within each outer quarter. Four straight edge middle strips are uniform along their length. Center 50% × 50% stays plain matte DARK solid color, fully opaque, for cream text. Hard crisp flat color pixel clusters, minimal detail, binary alpha. No print, letters, center decoration, implied lighting gradients, soft shadow, halos, checkerboard, extra items or external shadow. This variant is grade two with a single muted antique-gold small inlay ribbon #CFA24C, dark teal blank lacquer with stepped warm bronze corners. Only one continuous gold border.",
+        "references": [
+          "exec-c3b34da4-98fc-4646-b787-050e2e1c79d5.png"
+        ],
+        "sha256": "b759a305481882f3edcca60ddbf22ba29c0e27c8106e304ed2a282f8c96b6923"
+      },
+      "t3": {
+        "file": "exec-0ad86e62-8ae5-4a4d-8dbf-03a02c0bc8dc.png",
+        "prompt": "Game sprite, orthographic asset. Input reference is the exact matching front tile from this same deck. Create one new isolated card facing front, centered and square, with equal transparent margins. Preserve the reference stepped corners, square silhouette and inlaid Korean lacquer key fret language. The game scales this to 32×32 at nearest neighbor with 8 px 9-slice corners. Corner details stay within each outer quarter. Four straight edge middle strips are uniform along their length. Center 50% × 50% stays plain matte DARK solid color, fully opaque, for cream text. Hard crisp flat color pixel clusters, minimal detail, binary alpha. No print, letters, center decoration, implied lighting gradients, soft shadow, halos, checkerboard, extra items or external shadow. This variant is grade three with a warm cinnabar-orange #E85C34 inlay line framed by dark lacquer. Corners combine a small broad gold corner knot with orange lacquer edge, dark teal quiet blank center.",
+        "references": [
+          "exec-c3b34da4-98fc-4646-b787-050e2e1c79d5.png"
+        ],
+        "sha256": "668052b1e095ac2235acad5f3bd5140ac84c0e3c7373c859049f255171acee5c"
+      },
+      "t4": {
+        "file": "exec-7d190fc4-cce9-43ad-9da5-9d70063b41b7.png",
+        "prompt": "Game sprite, orthographic asset. Input reference is the exact matching front tile from this same deck. Create one new isolated card facing front, centered and square, with equal transparent margins. Preserve the reference stepped corners, square silhouette and inlaid Korean lacquer key fret language. The game scales this to 32×32 at nearest neighbor with 8 px 9-slice corners. Corner details stay within each outer quarter. Four straight edge middle strips are uniform along their length. Center 50% × 50% stays plain matte DARK solid color, fully opaque, for cream text. Hard crisp flat color pixel clusters, minimal detail, binary alpha. No print, letters, center decoration, implied lighting gradients, soft shadow, halos, checkerboard, extra items or external shadow. This variant is grade four with the deepest red lacquer outer ribbon #962828 and visible second fine continuous gold #CFA24C inner rim, dark teal blank lacquer face. Stepped warm red and brass corner clusters integrated into both bands.",
+        "references": [
+          "exec-c3b34da4-98fc-4646-b787-050e2e1c79d5.png"
+        ],
+        "sha256": "aa56fb164615764e71a86c6194f4d3bbd7601dda452a410328ea019e5420636e"
+      },
+      "badge-recommend": {
+        "file": "exec-78366eb7-af27-4dd5-a45b-ccd0d724648d.png",
+        "prompt": "One single hard-edge pixel game HUD sprite centered in the image on genuinely transparent background. Crop-safe equal margins. It will be shrunk to 16×16. A mint-jade four-direction stepped diamond stamp with a large clean dark-teal outer outline and single cream upward two-step chevron inside, symbol for recommended rank combination. The chevron must read when tiny. Korean lacquer inlay, traditional game token family, colors restricted to dark #181E2E, dark teal #014346, jade #215950 #447058 #82BB9D, old brass #CFA24C, ochre #FDC749, ivory #F6EEDC, rust #962828. Large bold contiguous silhouette, broad clustered pixels, even lighting, no gradient, dither, noise, dots, shadows, smears or unrelated shapes.",
+        "references": [],
+        "sha256": "e2a7a366170ae30cae58b7e9ad8ee8a51ecd91d0e63075fe5cc409a329f70432"
+      },
+      "badge-pair": {
+        "file": "exec-aaed9ed4-ac62-474c-894d-f0fb138b89b4.png",
+        "prompt": "One single hard-edge pixel game HUD sprite centered in the image on genuinely transparent background. Crop-safe equal margins. It will be shrunk to 16×16. A squat dark teal octagonal token with TWO adjacent chunky jade square pips of the same size, joined in one plaque with a single dark two-pixel gap. Pair hint glyph, no letters. Korean lacquer inlay, traditional game token family, colors restricted to dark #181E2E, dark teal #014346, jade #215950 #447058 #82BB9D, old brass #CFA24C, ochre #FDC749, ivory #F6EEDC, rust #962828. Large bold contiguous silhouette, broad clustered pixels, even lighting, no gradient, dither, noise, dots, shadows, smears or unrelated shapes.",
+        "references": [],
+        "sha256": "27174a2693632916d398ff8921523ae7bd402a954a6fb22577e1c7832f523af6"
+      },
+      "badge-star": {
+        "file": "exec-1fd996c6-9ba9-4e53-a5ac-1b4fe16d67dc.png",
+        "prompt": "One single hard-edge pixel game HUD sprite centered in the image on genuinely transparent background. Crop-safe equal margins. It will be shrunk to 10×10. A single solid old-brass five-point star with broad arms and compact dark-cinnabar edging, sufficiently bold to downsample, no circular plaque, no other marks. Korean lacquer inlay, traditional game token family, colors restricted to dark #181E2E, dark teal #014346, jade #215950 #447058 #82BB9D, old brass #CFA24C, ochre #FDC749, ivory #F6EEDC, rust #962828. Large bold contiguous silhouette, broad clustered pixels, even lighting, no gradient, dither, noise, dots, shadows, smears or unrelated shapes.",
+        "references": [],
+        "sha256": "e87dfe9a170b743570482d48e80155b395952be10c887518cd520b26294edcd2"
+      },
+      "face-o": {
+        "file": "exec-7f27002c-643d-465a-bc26-c50eb413fca7.png",
+        "prompt": "One single hard-edge pixel game HUD sprite centered in the image on genuinely transparent background. Crop-safe equal margins. It will be shrunk to 14×14. A bold squared-off jade and pale mint O, centered, with a truly open transparent center, large blocky 3-pixel-thick continuous ring, dark-teal one-pixel separation outline integrated into the ring, no plaque. One O symbol only. Korean lacquer inlay, traditional game token family, colors restricted to dark #181E2E, dark teal #014346, jade #215950 #447058 #82BB9D, old brass #CFA24C, ochre #FDC749, ivory #F6EEDC, rust #962828. Large bold contiguous silhouette, broad clustered pixels, even lighting, no gradient, dither, noise, dots, shadows, smears or unrelated shapes.",
+        "references": [],
+        "sha256": "0c84924312374c1f470d8cb3a8fd77d7783a9cbc95f2cf589510a943fb3a5c03"
+      },
+      "face-x": {
+        "file": "exec-e2ccf5d1-7632-48a5-93a7-14b312952a40.png",
+        "prompt": "One single hard-edge pixel game HUD sprite centered in the image on genuinely transparent background. Crop-safe equal margins. It will be shrunk to 14×14. A broad single cinnabar-red X mark carved in lacquer, both wide diagonal strokes fully connected in center, squared-off ends with dark-rust support outline, gaps and outside truly transparent. No plaque. One X symbol only. Korean lacquer inlay, traditional game token family, colors restricted to dark #181E2E, dark teal #014346, jade #215950 #447058 #82BB9D, old brass #CFA24C, ochre #FDC749, ivory #F6EEDC, rust #962828. Large bold contiguous silhouette, broad clustered pixels, even lighting, no gradient, dither, noise, dots, shadows, smears or unrelated shapes.",
+        "references": [],
+        "sha256": "c25178a25d45252e9ecce1c841134e8a742782beda8b9a02b0d5e39c8f682fdd"
+      },
+      "glow-recommend": {
+        "file": "exec-3d333dde-d3f6-4e57-8ee1-02c68f059f80.png",
+        "prompt": "Create a single 2×2 atlas on truly transparent background with four identical centered-size square hollow recommendation glows for a Korean dark teal lacquer card, using the provided front sprite as STEP-CORNER SILHOUETTE REFERENCE ONLY. Each quadrant contains exactly one continuous closed square jade lacquer outline halo with clipped stepped corners, large absolutely transparent center, and a clear transparent broad gutter on each side. Same registration, diameter and silhouette in all quadrants. These are four consecutive temporal frames downsampled to 40×40 each and assembled later as a strip. Flat, fat muted teal ribbon in #215950 and #447058, with only a minor subtle warm jade-green #447058 accent at the second/thrid frame, smooth shallow rise and fall; no pure whites, yellow, gradient, blur, shine, flare, spark, neon, text, cast shadow or interior artwork. Pixel sprite, coarse stair steps, opaque colors or transparent. Hue and outline position effectively static across all quarters. The middle half of each side is straight and pattern-free for a 12px 9-slice corner. All four frames must be present, in a precise 2 by 2 arrangement.",
+        "references": [
+          "exec-c3b34da4-98fc-4646-b787-050e2e1c79d5.png"
+        ],
+        "sha256": "bb8a2124ac1622bf768b09d2093705a9131865fab73af6da3be69737531aa305"
+      }
+    }
+  },
+  "assets": {
+    "base": {
+      "file": "card-v5-base.png",
+      "size": [
+        32,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "nine_slice_corner": 8,
+      "text_clear_xywh": [
+        8,
+        8,
+        16,
+        16
+      ],
+      "display_corner": 24
+    },
+    "picked": {
+      "file": "card-v5-picked.png",
+      "size": [
+        32,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "nine_slice_corner": 8,
+      "text_clear_xywh": [
+        8,
+        8,
+        16,
+        16
+      ],
+      "display_corner": 24
+    },
+    "selected": {
+      "file": "card-v5-selected.png",
+      "size": [
+        32,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "nine_slice_corner": 8,
+      "text_clear_xywh": [
+        8,
+        8,
+        16,
+        16
+      ],
+      "display_corner": 24
+    },
+    "sealed": {
+      "file": "card-v5-sealed.png",
+      "size": [
+        32,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "nine_slice_corner": 8,
+      "text_clear_xywh": [
+        8,
+        8,
+        16,
+        16
+      ],
+      "display_corner": 24
+    },
+    "joker": {
+      "file": "card-v5-joker.png",
+      "size": [
+        32,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "nine_slice_corner": 8,
+      "text_clear_xywh": [
+        8,
+        8,
+        16,
+        16
+      ],
+      "display_corner": 24
+    },
+    "marked": {
+      "file": "card-v5-marked.png",
+      "size": [
+        32,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "nine_slice_corner": 8,
+      "text_clear_xywh": [
+        8,
+        8,
+        16,
+        16
+      ],
+      "display_corner": 24
+    },
+    "t2": {
+      "file": "card-v5-t2.png",
+      "size": [
+        32,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "nine_slice_corner": 8,
+      "text_clear_xywh": [
+        8,
+        8,
+        16,
+        16
+      ],
+      "display_corner": 24
+    },
+    "t3": {
+      "file": "card-v5-t3.png",
+      "size": [
+        32,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "nine_slice_corner": 8,
+      "text_clear_xywh": [
+        8,
+        8,
+        16,
+        16
+      ],
+      "display_corner": 24
+    },
+    "t4": {
+      "file": "card-v5-t4.png",
+      "size": [
+        32,
+        32
+      ],
+      "frame_size": [
+        32,
+        32
+      ],
+      "frames": 1,
+      "nine_slice_corner": 8,
+      "text_clear_xywh": [
+        8,
+        8,
+        16,
+        16
+      ],
+      "display_corner": 24
+    },
+    "badge-recommend": {
+      "file": "card-v5-badge-recommend.png",
+      "size": [
+        16,
+        16
+      ],
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "nine_slice_corner": null,
+      "text_clear_xywh": null,
+      "anchor": "card top right",
+      "sheet_inset_px": [
+        12,
+        9
+      ]
+    },
+    "badge-pair": {
+      "file": "card-v5-badge-pair.png",
+      "size": [
+        16,
+        16
+      ],
+      "frame_size": [
+        16,
+        16
+      ],
+      "frames": 1,
+      "nine_slice_corner": null,
+      "text_clear_xywh": null,
+      "anchor": "card top right",
+      "sheet_inset_px": [
+        12,
+        9
+      ]
+    },
+    "badge-star": {
+      "file": "card-v5-badge-star.png",
+      "size": [
+        10,
+        10
+      ],
+      "frame_size": [
+        10,
+        10
+      ],
+      "frames": 1,
+      "nine_slice_corner": null,
+      "text_clear_xywh": null,
+      "anchor": "card top right",
+      "sheet_inset_px": [
+        12,
+        9
+      ]
+    },
+    "face-o": {
+      "file": "card-v5-face-o.png",
+      "size": [
+        14,
+        14
+      ],
+      "frame_size": [
+        14,
+        14
+      ],
+      "frames": 1,
+      "nine_slice_corner": null,
+      "text_clear_xywh": null
+    },
+    "face-x": {
+      "file": "card-v5-face-x.png",
+      "size": [
+        14,
+        14
+      ],
+      "frame_size": [
+        14,
+        14
+      ],
+      "frames": 1,
+      "nine_slice_corner": null,
+      "text_clear_xywh": null
+    },
+    "glow-recommend": {
+      "file": "card-v5-glow-recommend.png",
+      "size": [
+        160,
+        40
+      ],
+      "frame_size": [
+        40,
+        40
+      ],
+      "frames": 4,
+      "nine_slice_corner": 12,
+      "text_clear_xywh": null,
+      "fps": 6,
+      "orientation": "horizontal",
+      "display_corner": 28,
+      "display_outset": 4,
+      "draw_order": "behind card",
+      "transparent_center_xywh": [
+        12,
+        12,
+        16,
+        16
+      ]
+    }
+  }
+}
