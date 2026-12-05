@@ -471,6 +471,14 @@ class App:
         '…': '...', '—': '-', '–': '-',
     })
 
+    def find_pixel_font(self):
+        """assets/fonts의 갈무리 글꼴 3종이 모두 있으면 경로를 돌려준다. 하나라도 없으면 기존 글꼴을 쓴다."""
+        folder = ROOT / 'assets' / 'fonts'
+        files = {'9': folder / 'Galmuri9.ttf', '11': folder / 'Galmuri11.ttf', '11b': folder / 'Galmuri11-Bold.ttf'}
+        if all(path.is_file() for path in files.values()):
+            return {key: str(path) for key, path in files.items()}
+        return None
+
     def find_font(self):
         win_fonts = Path(os.environ.get('WINDIR', 'C:/Windows')) / 'Fonts'
         local_fonts = Path(os.environ.get('LOCALAPPDATA', '')) / 'Microsoft' / 'Windows' / 'Fonts'
@@ -4404,13 +4412,24 @@ class App:
         import sdl2
         sdl2.SDL_SetHint(b'SDL_RENDER_SCALE_QUALITY', b'0')  # 픽셀 아트는 보간 없이 확대해 또렷하게
         try:
-            reg_path, bold_path = self.find_font()
-            self.small = p.load_font(bold_path, 18)
-            self.font = p.load_font(reg_path, 20)
-            self.bold = p.load_font(bold_path, 20)
-            self.large = p.load_font(bold_path, 32)
-            self.hero = p.load_font(bold_path, 40)
-            self.wordmark = p.load_font(bold_path, 76)
+            pixel = None if self.font_path else self.find_pixel_font()
+            if pixel:
+                # 갈무리(SIL OFL 1.1) 픽셀 글꼴은 설계 크기의 정수배에서만 또렷하다.
+                # 18 → Galmuri9 ×2(18), 20 → Galmuri11 ×2(22), 32 → ×3(33), 40 → ×4(44), 로고 76 → ×7(77).
+                self.small = p.load_font(pixel['9'], 18)
+                self.font = p.load_font(pixel['11'], 22)
+                self.bold = p.load_font(pixel['11b'], 22)
+                self.large = p.load_font(pixel['11b'], 33)
+                self.hero = p.load_font(pixel['11b'], 44)
+                self.wordmark = p.load_font(pixel['11b'], 77)
+            else:
+                reg_path, bold_path = self.find_font()
+                self.small = p.load_font(bold_path, 18)
+                self.font = p.load_font(reg_path, 20)
+                self.bold = p.load_font(bold_path, 20)
+                self.large = p.load_font(bold_path, 32)
+                self.hero = p.load_font(bold_path, 40)
+                self.wordmark = p.load_font(bold_path, 76)
             self._build_glyph_map(self.font)
             if self.testing:
                 self.begin_loading()
