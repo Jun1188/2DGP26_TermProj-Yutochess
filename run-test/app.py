@@ -58,6 +58,16 @@ _UI_V2_PREFERRED = {
 }
 
 class App:
+    # 집은 패 목록(다중 선택). card_menu는 예전 한 장 API와의 호환용: 마지막에 집은 패, None을 넣으면 모두 놓는다.
+    @property
+    def card_menu(self):
+        picked = getattr(self, 'picked', None)
+        return picked[-1] if picked else None
+
+    @card_menu.setter
+    def card_menu(self, uid):
+        self.picked = [] if uid is None else [uid]
+
     def __init__(self, seed=20261109, font=None, data=None):
         self.game = Game(data=data, seed=seed)
         self.testing = False
@@ -2423,8 +2433,10 @@ class App:
         reroll = self.reroll_fx
         if reroll and now - reroll['start'] >= REROLL_FLIGHT:
             reroll = self.reroll_fx = None
+        # 묶음 리롤이면 새 패 여러 장이 함께 덱에 갔다 돌아온다.
+        reroll_new = {new for _, new in reroll.get('pairs', [(reroll['old'], reroll['new'])])} if reroll else set()
         for i, uid, x, y, width, height in self.hand_layout(uids):
-            if reroll and uid == reroll['new'] and not self.reduced:
+            if uid in reroll_new and not self.reduced:
                 # 앞 절반은 옛 패가 덱으로, 뒤 절반은 새 패가 덱에서 같은 자리로 온다.
                 half = REROLL_FLIGHT / 2
                 age = now - reroll['start']
@@ -2511,12 +2523,12 @@ class App:
                 border, outer_rim = (GOLD, (255, 218, 112)) if thrown[1] else ((107, 196, 245), (42, 138, 214))
             elif rolled:
                 border = (62, 74, 78)
-            if self.card_menu == uid and not thrown:
+            if uid in self.picked and not thrown:
                 border, outer_rim = GOLD, (255, 236, 170)
             # 카드 앞면: 상태별 card-v5 틀(덱 뒷면과 한 벌). 없으면 예전 틀과 테두리 색을 쓴다.
             if g.is_sealed(uid):
                 skin = 'sealed'
-            elif (self.card_menu == uid and not thrown) or (thrown and thrown[1]):
+            elif (uid in self.picked and not thrown) or (thrown and thrown[1]):
                 skin = 'picked'
             elif selected:
                 skin = f't{min(4, tier)}' if tier >= 2 else 'selected'
@@ -2649,9 +2661,72 @@ class App:
             sound.play(name)
 
     def open_card_menu(self, uid):
-        self.card_menu = None if self.card_menu == uid else uid
-        if self.card_menu is not None:
+        """패를 누르면 집은 목록에 넣거나 뺀다(여러 장 집기 가능). 행동은 조작 패널 버튼이 한다."""
+        if uid in self.picked:
+            self.picked.remove(uid)
+        else:
+            self.picked.append(uid)
             self.sfx('button-click')
+
+    def picked_options(self):
+        """집은 패 묶음에 대한 패널 버튼 상태. {종류: (글자, 가능 여부, 대상 패)}.
+        종류: select(넣기)·unselect(빼기)·reroll·lock·unlock. 여러 장이면 글자 뒤에 장수를 붙인다."""
+        g, s = self.game, self.game.state
+        if self.action or self.throw_until:
+            return {}
+        count = lambda word, uids: word + (f' {len(uids)}' if len(uids) > 1 else '')
+        rolled = s.get('rolled', [])
+        if s['phase'] == 'RETHROW' or g.in_combat_stage('rethrow'):
+            mine = [uid for uid in self.picked if uid in rolled]
+            if not mine:
+                return {}
+            unlocked = [uid for uid in mine if not s['locked'][rolled.index(uid)]]
+            if unlocked:
+                return {'lock': (count('잠금', unlocked), True, unlocked)}
+            return {'unlock': (count('풀기', mine), True, mine)}
+        if not (s['phase'] == 'SELECT' or g.in_combat_stage('select')):
+            return {}
+        mine = [uid for uid in self.picked if uid in s['hand']]
+        if not mine:
+            return {}
+        options = {}
+        waiting = [uid for uid in mine if uid not in s['selected']]
+        free = g.rules['sticksPerToss'] - len(s['selected'])
+        joinable = [uid for uid in waiting if not g.is_sealed(uid)]
+        if joinable:
+            options['select'] = (count('선택', joinable), free > 0, joinable)
+        elif waiting:
+            options['select'] = ('봉인', False, [])
+        else:
+            options['unselect'] = (count('해제', mine), True, mine)
+        if s['phase'] == 'SELECT' and waiting:
+            # 집은 패 전부를 리롤 1회로 바꾼다. 덱에 그만큼 패가 남아 있어야 한다.
+            options['reroll'] = (f"리롤 {s['swaps']}", s['swaps'] > 0 and len(s['draw']) >= len(waiting), waiting)
+        return options
+
+    def picked_action(self, kind):
+        """패널 버튼: 집은 패 묶음에 한 번에 적용한다. 슬롯이 모자라 못 넣은 패는 집은 채로 남는다."""
+        g, s = self.game, self.game.state
+        option = self.picked_options().get(kind)
+        if not option or not option[1]:
+            return
+        uids = option[2]
+        left = []
+        if kind == 'select':
+            for uid in uids:
+                if len(s['selected']) >= g.rules['sticksPerToss']:
+                    left.append(uid)
+                    continue
+                self.compact_pick(uid)
+        elif kind == 'unselect':
+            for uid in uids:
+                self.compact_pick(uid)
+        elif kind == 'reroll':
+            self.reroll_hand_cards(uids)
+        elif kind in ('lock', 'unlock'):
+            for uid in uids:
+                self.toggle_lock(s['rolled'].index(uid))
+        self.picked = left
 
     def card_menu_options(self, uid):
         """패 위 버튼 목록: (글자, 종류, 가능 여부). 종류는 select·reroll·lock·unlock."""
@@ -2683,14 +2758,18 @@ class App:
             self.toggle_lock(s['rolled'].index(uid))
 
     def reroll_hand_card(self, uid):
+        self.reroll_hand_cards([uid])
+
+    def reroll_hand_cards(self, uids):
         if self.action or self.throw_until:
             return
-        new = self.game.reroll_card(uid)
-        if new is None:
+        pairs = self.game.reroll_cards(uids)
+        if not pairs:
             return
-        self.reroll_fx = dict(old=uid, new=new, start=time.monotonic())
+        self.reroll_fx = dict(old=pairs[0][0], new=pairs[0][1], pairs=pairs, start=time.monotonic())
         self.sfx('card-reroll')
-        self.announce(f"리롤 · 남은 {self.game.state['swaps']}회")
+        what = f'{len(pairs)}장 ' if len(pairs) > 1 else ''
+        self.announce(f"리롤 {what}· 남은 {self.game.state['swaps']}회")
 
     def lever_ready(self):
         g, s = self.game, self.game.state

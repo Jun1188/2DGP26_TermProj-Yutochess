@@ -78,6 +78,12 @@ def scenes(app):
     app.advance_animation()
     g.state.update(gm_seal=None, gm_ban=None, gm_luck=None)
     g.touch()
+    # 여러 장 집기: 아직 넣지 않은 패 3장을 집으면 패널이 [선택 3]과 묶음 리롤을 보여 준다.
+    app.card_menu = None
+    for uid in [u for u in g.state['hand'] if u not in g.state['selected']][:3]:
+        app.open_card_menu(uid)
+    yield '08j-multi-pick'
+    app.card_menu = None
     app.reduced = True
     for uid in g.state['hand'][::2][:4]:
         g.select(uid)

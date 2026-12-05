@@ -25,7 +25,7 @@ class LayoutOverlapTests(unittest.TestCase):
     def test_review_scenes_have_live_trace(self):
         names = {name for name, _ in self.frames}
         self.assertTrue({'08a-play-card-menu', '08d-reroll-out', '08e-reroll-in', '08f-inventory',
-                         '08i-gm-overlay', '10-play-rethrow', '11a-play-move-preview',
+                         '08i-gm-overlay', '08j-multi-pick', '10-play-rethrow', '11a-play-move-preview',
                          '11f-combat-choose', '14a-shop-item'} <= names)
         for name, trace in self.frames:
             with self.subTest(screen=name):
@@ -101,6 +101,7 @@ class LayoutOverlapTests(unittest.TestCase):
             ('08a-play-card-menu', ('선택', '리롤', '확정'), (True, True, False)),
             ('08h-gm-sealed-menu', ('봉인', '리롤', '확정'), (False, None, False)),
             ('10a-play-unlock-menu', ('풀기', '리롤', '확정'), (True, False, True)),
+            ('08j-multi-pick', ('선택', '리롤', '확정'), (None, True, False)),
         ):
             trace = dict(self.frames)[name]
             buttons = [b for b in trace['buttons'] if b['region'] == 'controls']
@@ -108,6 +109,8 @@ class LayoutOverlapTests(unittest.TestCase):
             with self.subTest(screen=name):
                 self.assertFalse([b for b in trace['buttons'] if b['region'] == 'hand' and b['rect'].h == 27])
                 self.assertEqual(tuple(b['text'].split()[0] for b in buttons), labels)
+                if name == '08j-multi-pick':
+                    self.assertEqual(buttons[0]['text'], '선택 3')
                 self.assertEqual(tuple(None if want is None else b['enabled'] for b, want in zip(buttons, enabled)),
                                  enabled)
                 self.assertEqual([b['rect'] for b in buttons], [Rect(792 + i * 127, 300, 114, 51) for i in range(3)])

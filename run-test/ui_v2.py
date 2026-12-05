@@ -687,7 +687,7 @@ class View:
             if not dealing and not busy:
                 self.trace['buttons'].append(dict(rect=r, text=f'패 {i + 1}', enabled=True, primary=False,
                                                   region=self.region))
-            # 집은 패(card_menu)는 테두리로만 표시하고, 행동은 조작 패널 버튼이 맡는다.
+            # 집은 패(a.picked, 여러 장)는 '집음' 틀로만 표시하고, 행동은 조작 패널 버튼이 맡는다.
 
     def score_values(self):
         a, g, s = self.a, self.g, self.s
@@ -926,8 +926,8 @@ class View:
             label = ' · '.join(entry['name'] for entry in hands)
         elif self.phase == 'COMBAT':
             label = '발동한 족보 없음'
-        elif s['phase'] == 'SELECT' and a.card_menu is not None:
-            label = '고른 패 → [선택] 또는 [리롤]'
+        elif s['phase'] == 'SELECT' and a.picked:
+            label = f"집은 패 {len(a.picked)}장 → [선택] 또는 [리롤]"
         elif s['phase'] == 'SELECT' and len(s['selected']) < capacity:
             info = a.vm.hand_probabilities(g)
             label = ' · '.join(h['name'] + ' ' + a._fmt_prob(a.visible_hand_probability(info, h['id']))
@@ -975,19 +975,19 @@ class View:
             a.buttons.append((lever.x, lever.y, lever.w, lever.h, a.pull_lever))
 
     def panel_buttons(self):
-        """[선택][리롤][확정]. 집은 패가 있을 때 선택·리롤이, 다시 던지기 단계에서 확정이 반짝인다."""
+        """[선택][리롤][확정]. 집은 패(여러 장 가능)가 있을 때 선택·리롤이, 다시 던지기 단계에서 확정이 반짝인다.
+        선택 칸은 묶음 상태에 따라 선택 n·해제 n·잠금 n·풀기 n·봉인으로 바뀐다. 리롤은 집은 패 전부를 1회로 바꾼다."""
         a, g, s = self.a, self.g, self.s
         busy = bool(a.action or a.throw_until)
-        picked = a.card_menu
-        options = {} if picked is None or busy else {kind: (label, ok) for label, kind, ok in a.card_menu_options(picked)}
-        first_kind = next((k for k in ('select', 'lock', 'unlock') if k in options), 'select')
-        first_label, first_ok = options.get(first_kind, ('선택', False))
-        reroll_label, reroll_ok = options.get('reroll', (f"리롤 {s.get('swaps', 0)}", False))
+        options = {} if busy else a.picked_options()
+        first_kind = next((k for k in ('select', 'unselect', 'lock', 'unlock') if k in options), 'select')
+        first_label, first_ok, _ = options.get(first_kind, ('선택', False, []))
+        reroll_label, reroll_ok, _ = options.get('reroll', (f"리롤 {s.get('swaps', 0)}", False, []))
         rethrow = s['phase'] == 'RETHROW' or g.in_combat_stage('rethrow')
         self.use('controls', PLAY['controls'])
         for i, (kind, label, ok, callback, glow, primary) in enumerate((
-                ('select', first_label, first_ok, lambda: a.card_menu_action(picked, first_kind), True, False),
-                ('reroll', reroll_label, reroll_ok, lambda: a.card_menu_action(picked, 'reroll'), True, False),
+                ('select', first_label, first_ok, lambda: a.picked_action(first_kind), True, False),
+                ('reroll', reroll_label, reroll_ok, lambda: a.picked_action('reroll'), True, False),
                 ('confirm', '확정', rethrow and not busy, a.confirm_toss, rethrow, rethrow))):
             self.ctrl_button(kind, Rect(792 + i * 127, 300, 114, 51), label, ok, callback, glow, primary)
         self.use('tray', PLAY['tray'])

@@ -254,6 +254,48 @@ class ComboProbabilityTests(unittest.TestCase):
             self.assertIsNone(app.card_menu)
             self.assertEqual(app.card_menu_options(items[0]), [('해제', 'select', True)])
 
+    def test_group_reroll_uses_one_reroll_for_all_picked_cards(self):
+        # 사용자 결정(2026-12-05): 집은 패 전부를 리롤 1회로 바꾼다.
+        items = self.hand('coin1', 'coin2', 'coin3', 'coin4')
+        g = self.game
+        fresh = [g.add_item('coin5'), g.add_item('coin1'), g.add_item('coin5')]
+        g.state.update(selected=[], swaps=2, draw=list(fresh))
+        pairs = g.reroll_cards([items[0], items[2], items[3]])
+        self.assertEqual([old for old, _ in pairs], [items[0], items[2], items[3]])
+        self.assertEqual(sorted(new for _, new in pairs), sorted(fresh))
+        self.assertEqual(g.state['swaps'], 1)
+        self.assertEqual(g.state['hand'][1], items[1])
+        self.assertEqual(sorted(g.state['draw']), sorted([items[0], items[2], items[3]]))
+        # 덱이 모자라거나 선택된 패가 섞이면 아무것도 바꾸지 않는다.
+        g.state['selected'] = [g.state['hand'][0]]
+        self.assertEqual(g.reroll_cards([g.state['hand'][0], g.state['hand'][1]]), [])
+        g.state['selected'] = []
+        self.assertEqual(g.reroll_cards(list(g.state['hand'])), [])
+        self.assertEqual(g.state['swaps'], 1)
+
+    def test_picked_cards_join_slots_together_and_overflow_stays_picked(self):
+        items = self.hand('coin1', 'coin2', 'coin3', 'coin4', 'coin5', 'coin6')
+        g = self.game
+        g.state.update(selected=[items[0], items[1]])
+        app = App()
+        app.splash = None
+        app.game = g
+        app.sound.enabled = False
+        for uid in (items[2], items[3], items[4]):
+            app.open_card_menu(uid)
+        self.assertEqual(app.picked, [items[2], items[3], items[4]])
+        self.assertEqual(app.picked_options()['select'][0], '선택 3')
+        app.picked_action('select')
+        self.assertEqual(g.state['selected'], [items[0], items[1], items[2], items[3]])
+        self.assertEqual(app.picked, [items[4]])
+        app.open_card_menu(items[4])
+        app.open_card_menu(items[0])
+        app.open_card_menu(items[1])
+        self.assertEqual(app.picked_options()['unselect'][0], '해제 2')
+        app.picked_action('unselect')
+        self.assertEqual(g.state['selected'], [items[2], items[3]])
+        self.assertEqual(app.picked, [])
+
     def test_pico2d_reroll_overlay_replaces_card_in_the_same_slot(self):
         items = self.hand('coin1', 'coin2', 'coin3', 'coin4')
         g = self.game

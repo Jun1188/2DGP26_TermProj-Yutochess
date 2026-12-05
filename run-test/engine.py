@@ -457,18 +457,30 @@ class Game:
 
     def reroll_card(self, uid):
         """규칙 v4 §5: 패 한 장을 덱으로 돌려보내고 새 패를 같은 자리에 뽑는다."""
+        pairs = self.reroll_cards([uid])
+        return pairs[0][1] if pairs else None
+
+    def reroll_cards(self, uids):
+        """집은 패 여러 장을 한꺼번에 리롤한다. 장수와 관계없이 리롤 횟수는 1회만 쓴다(사용자 결정 2026-12-05).
+        새 패를 모두 뽑은 뒤에 옛 패를 덱에 넣고 섞으므로 방금 버린 패가 곧바로 다시 나오지 않는다.
+        돌려주는 값: [(옛 패, 새 패), ...]. 조건이 맞지 않으면 빈 목록."""
         s = self.state
-        if s['phase'] != 'SELECT' or uid not in s['hand'] or uid in s['selected'] or s['swaps'] <= 0 or not s['draw']:
-            return None
-        index = s['hand'].index(uid)
-        new = s['draw'].pop()
-        s['draw'] = self.shuffle(s['draw'] + [uid])
-        s['hand'][index] = new
+        uids = list(dict.fromkeys(uids))
+        if (s['phase'] != 'SELECT' or not uids or s['swaps'] <= 0 or len(s['draw']) < len(uids)
+                or any(uid not in s['hand'] or uid in s['selected'] for uid in uids)):
+            return []
+        pairs = []
+        for uid in uids:
+            index = s['hand'].index(uid)
+            new = s['draw'].pop()
+            s['hand'][index] = new
+            pairs.append((uid, new))
+        s['draw'] = self.shuffle(s['draw'] + uids)
         s['swaps'] -= 1
-        s['last_draw'] = [new]
-        s['last_reroll'] = dict(old=uid, new=new, index=index)
+        s['last_draw'] = [new for _, new in pairs]
+        s['last_reroll'] = dict(old=pairs[0][0], new=pairs[0][1], index=s['hand'].index(pairs[0][1]), pairs=pairs)
         self.touch()
-        return new
+        return pairs
 
     def is_sealed(self, uid):
         seal = self.state.get('gm_seal')
