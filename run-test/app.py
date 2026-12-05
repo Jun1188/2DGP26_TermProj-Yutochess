@@ -23,6 +23,7 @@ FLAME_RED = ((92, 18, 34), (226, 70, 58), (250, 176, 82), (255, 238, 196))
 FLAME_BLUE = ((16, 34, 92), (52, 118, 226), (128, 196, 255), (228, 246, 255))
 PIXEL_ASSETS = SHARED / 'assets' / 'pixel'
 LACQUER_ASSETS = SHARED / 'assets' / 'lacquer'
+PIXEL_V2_ASSETS = SHARED / 'assets' / 'pixel-v2'
 
 # Optional Meshy-generated v2 assets are preferred when present on disk; originals remain intact for fallback/HTML parity.
 _UI_V2_PREFERRED = {
@@ -229,9 +230,10 @@ class App:
             return None
         preferred = _UI_V2_PREFERRED.get(filename)
         names = (preferred, filename) if preferred else (filename,)
+        # pixel-v2(card-v5 등 v2 화면 전용 리소스)는 맨 뒤에서 찾는다. 예전 화면이 쓰는 같은 이름 파일을 가리지 않는다.
         paths = (LACQUER_ASSETS / filename, PIXEL_ASSETS / filename) + tuple(
             directory / name for name in names for directory in (ROOT / 'assets', SHARED / 'assets')
-        )
+        ) + (PIXEL_V2_ASSETS / filename,)
         for path in paths:
             if path.is_file():
                 try:
