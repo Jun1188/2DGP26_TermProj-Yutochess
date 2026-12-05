@@ -497,7 +497,8 @@ class View:
             x, y = self.xy(dest)
             if math.hypot(a.mouse[0] - x, a.mouse[1] - y) <= 22:
                 selected = route
-            path = a.preview_route(route)['path'] or [dest]
+            # preview()의 경로 단계는 {'pos': 칸} 사전이다.
+            path = [step['pos'] for step in a.preview_route(route)['path']] or [dest]
             plans.append((route, key, dest, x, y, path))
         for route, key, dest, x, y, path in plans:
             if route != selected:
