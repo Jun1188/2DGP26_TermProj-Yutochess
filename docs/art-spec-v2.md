@@ -135,7 +135,10 @@
 | 전투 | `battle-panel.png`, `battle-stage.png`, `bar-hp*.png`, `icon-heart.png`, `intent-*.png`, `btn-attack*.png`, `btn-defend*.png` | 기존 전투 자산을 연결한다. 확정 뒤 공격·방어 버튼 활성 상태와 각 막대 기준의 체력 아이콘을 확인한다. |
 | 효과음과 음성 | `run-test/assets/sfx/*.wav`(합성), `run-test/assets/voice/gm-babble-m-1..8.wav`(녹음 혼합), `sfx/gm-laugh.wav`, `sfx/gm-warning.wav` | `App.sfx()`와 `Sound`가 재생한다. 조잘거림 기본 음색은 `m`(A 60% + 남성 음절 40%), 한 글자 0.064초, `m`이 없으면 `a`, `voice`에 없으면 `sfx`로 대신한다. 웃음·경고는 기존 합성음을 먼저 쓰고 없을 때만 `voice/gm-{laugh,warning}-1.wav`를 쓴다. [CC0 음성 원본](art-review/sources/voice/SOURCES.md) |
 
-우선순위 요약: 불꽃 `scoremorph-v5x`(채택) > `scoremorph-v5`. 맵 부품 `map-v5` > `map-v4`(판·테두리는 v4 고정). 게임마스터 `gm-v6` > `gm-v5` > `gm-v4`.
+| 조작 패널 (2026-12-05) | `v5-ctrl-panel.png`(48×48, 모서리 12), `v5-ctrl-reel-{empty,filled,front-o,back-x,locked}.png`(28×40), `v5-ctrl-reel-spin.png`(4프레임), `v5-ctrl-lever-{idle,grab}.png`(24×76), `v5-ctrl-lever-ready.png`(4프레임 6fps), `-pull.png`(8프레임 16fps), `-return.png`(2프레임), `v5-ctrl-btn-{select,reroll,confirm}-{normal,hot,pressed,disabled}.png`(38×17), `v5-ctrl-btn-glow.png`(40×19 4프레임 6fps) | 모두 3배. 없으면 v4 슬롯 그림과 기본 버튼 틀로 대신한다. [리뷰 시트](art-review/ctrl-v5-sheet.png) |
+| 손패 카드 앞면 (2026-12-05) | `card-v5-{base,picked,selected,sealed,joker,marked,t2,t3,t4}.png`(32×32 9-slice, 모서리 8), `card-v5-badge-{recommend,pair}.png`(16×16), `card-v5-badge-star.png`(10×10), `card-v5-glow-recommend.png`(40×40 9-slice 모서리 12, 4프레임 6fps), `card-v5-face-{o,x}.png`(14×14) | `App.draw_pixel9()`가 모서리를 3·2·1배 중 들어가는 정수배로 그린다. 배지는 카드 높이 96 이상 2배, 그 아래 1배. 없으면 예전 `ui-round-ready` 틀과 테두리 색으로 대신한다. |
+
+우선순위 요약: 불꽃 `scoremorph-v5x`(채택) > `scoremorph-v5`. 맵 부품 `map-v5` > `map-v4`(판·테두리는 v4 고정). 게임마스터 `gm-v7` > `gm-v6` > `gm-v5` > `gm-v4`. 조작 패널 `v5-ctrl` > `v4-slot`. 카드 앞면 `card-v5` > `ui-round-ready`.
 
 `card-v4-*`, `v4-combo-*`, `v4-fx-card-land.png`, `v4-fx-recommend-ribbon.png`, `gm-v4-laugh.png`, `gm-v4-mask-badge.png`, `gm-v4-icon-reward.png`, 불꽃 v6·v7(미채택)은 검토용 파일로 보관한다. 현재 기본 Pico2D 화면의 연결 목록은 위 표를 기준으로 한다.
 
