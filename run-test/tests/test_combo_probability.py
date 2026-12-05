@@ -23,7 +23,7 @@ class ComboProbabilityTests(unittest.TestCase):
     def hand(self, *types):
         g = self.game
         items = [g.add_item(kind) for kind in types]
-        g.state.update(phase='SELECT', hand=items, selected=list(items), rolled=[], roll_faces=[], pending=None, tosses=5)
+        g.state.update(phase='SELECT', hand=list(items), selected=list(items), rolled=[], roll_faces=[], pending=None, tosses=5)
         return items
 
     def node(self, **request):
