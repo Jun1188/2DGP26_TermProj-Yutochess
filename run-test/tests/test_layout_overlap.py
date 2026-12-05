@@ -161,7 +161,7 @@ class LayoutOverlapTests(unittest.TestCase):
         self.assertTrue(all(speech.contains(line) for line in lines))
         notice = frames['08g-gm-interference']
         icon, = [e['rect'] for e in notice['elements']
-                 if e['region'] == 'notice' and e.get('name') in ('gm-v6-icon.png', 'gm-v5-icon.png', 'gm-icon.png')]
+                 if e['region'] == 'notice' and e.get('name') in ('gm-v7-icon.png', 'gm-v6-icon.png', 'gm-v5-icon.png', 'gm-icon.png')]
         self.assertEqual((icon.w, icon.h), (32, 32))
         self.assertTrue(notice['regions']['notice'].contains(icon))
 

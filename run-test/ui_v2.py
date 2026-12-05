@@ -879,7 +879,7 @@ class View:
         if ready:
             a.buttons.append((lever.x, lever.y, lever.w, lever.h, a.pull_lever))
         if self.phase == 'COMBAT':
-            label = f"전투 패 {len(s['hand'])}장"
+            label = ''  # 전투 패 수는 전투 패널 문구 "(c/4)"가 이미 보여 준다.
         elif s['phase'] == 'SELECT':
             info = a.vm.hand_probabilities(g)
             label = ' · '.join(h['name'] + ' ' + a._fmt_prob(a.visible_hand_probability(info, h['id']))

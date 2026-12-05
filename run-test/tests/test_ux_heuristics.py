@@ -111,7 +111,7 @@ class UXHeuristicTests(unittest.TestCase):
                         <= assets('10-play-rethrow'))
         self.assertIn('v4-icon-unlock.png', assets('10b-play-rethrow-ready'))
         self.assertIn('v4-item-potion-shop.png', assets('14a-shop-item'))
-        self.assertTrue({'gm-v6-talk.png', 'gm-v5-talk.png', 'gm-v4-talk.png'} & assets('08i-gm-overlay'))
+        self.assertTrue({'gm-v7-talk.png', 'gm-v6-talk.png', 'gm-v5-talk.png', 'gm-v4-talk.png'} & assets('08i-gm-overlay'))
         interference = frames['08g-gm-interference']
         notice = ' '.join(t['text'] for t in interference['texts'] if t['region'] == 'notice')
         for status in ('페어 금지', '패 봉인', '-15%p'):
