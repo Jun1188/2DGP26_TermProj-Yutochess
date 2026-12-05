@@ -189,11 +189,11 @@ class View:
         self.use('menu-head', Rect(304, 740, 960, 144))
         self.text(328, 828, text, width, 32)
 
-    def card(self, index, frame='frame-round.png', kind='normal'):
-        rect = CARDS[index]
+    def card(self, index, frame='frame-round.png', kind='normal', rect=None):
+        rect = rect or CARDS[index]
         self.use('card-' + str(index), rect)
         self.frame(frame, rect)
-        self.frame('card-band-' + kind + '.png', Rect(rect.x + 24, 636, 248, 48), 4)
+        self.frame('card-band-' + kind + '.png', Rect(rect.x + 24, 636, rect.w - 48, 48), 4)
         return rect
 
     def title(self):
@@ -289,28 +289,32 @@ class View:
         icons = {'stick': 'shop-stick.png', 'deckTrait': 'shop-trait.png', 'pieceTrait': 'shop-piece.png', 'charm': 'shop-charm.png'}
         item_art = {'potion': 'v4-item-potion', 'bigPotion': 'v4-item-potion-large', 'luck': 'v4-item-luck',
                     'power': 'v4-item-attack-charm', 'guard': 'v4-item-defense-charm'}
-        for i, offer in enumerate(s['shop'][:3]):
+        offers = s['shop'][:4]
+        # 규칙 v4: 소지품 상품이 4번째로 붙으면 같은 폭(960)을 4칸으로 나눈다.
+        gap = 332 if len(offers) <= 3 else 244
+        for i, offer in enumerate(offers):
             product = g.product(offer)
             enabled, reason, where, after, cost = a._shop_offer_status(offer)
-            r = self.card(i, 'frame-shop.png')
-            self.text(r.cx, 660, product['name'], 248, 32, align='center')
+            r = self.card(i, 'frame-shop.png', rect=Rect(304 + i * gap, 96, gap - 36, 620))
+            tw = r.w - 48
+            self.text(r.cx, 660, product['name'], tw, 32, align='center')
             if offer['kind'] == 'item':
-                if not self.image(item_art.get(offer['ref'], 'v4-item-potion') + '-shop.png', r.x + 100, 476):
-                    self.image('shop-charm.png', r.x + 124, 500)
+                if not self.image(item_art.get(offer['ref'], 'v4-item-potion') + '-shop.png', r.cx - 48, 476):
+                    self.image('shop-charm.png', r.cx - 24, 500)
             else:
-                self.image(icons.get(offer['kind'], 'shop-charm.png'), r.x + 124, 500)
-            self.text(r.cx, 436, f'{cost}냥', 248, 40, GOLD, 'center', role='price')
-            self.text(r.cx, 376, product.get('effect', ''), 248, 18, INK, 'center')
-            self.text(r.cx, 320, where, 248, 18, MUTED, 'center')
-            self.text(r.cx, 264, after, 248, 18, MINT, 'center', role='application')
-            self.text(r.cx, 208, reason if not enabled else f"구매 후 {s['coins'] - cost}냥", 248, 18, GOLD, 'center')
+                self.image(icons.get(offer['kind'], 'shop-charm.png'), r.cx - 24, 500)
+            self.text(r.cx, 436, f'{cost}냥', tw, 40, GOLD, 'center', role='price')
+            self.text(r.cx, 376, product.get('effect', ''), tw, 18, INK, 'center')
+            self.text(r.cx, 320, where, tw, 18, MUTED, 'center')
+            self.text(r.cx, 264, after, tw, 18, MINT, 'center', role='application')
+            self.text(r.cx, 208, reason if not enabled else f"구매 후 {s['coins'] - cost}냥", tw, 18, GOLD, 'center')
             def buy(ix=i, kind=offer['kind']):
                 if kind == 'pieceTrait':
                     a.shop_target = ix
                     a.pane('shop-target')
                 else:
                     a.compact_buy(ix)
-            self.control(Rect(r.x + 24, 120, 248, 56), '구매' if enabled else reason, buy, enabled)
+            self.control(Rect(r.x + 24, 120, r.w - 48, 56), '구매' if enabled else reason, buy, enabled)
         self.use('menu-action', MENU_ACTION)
         self.control(Rect(304, 24, 248, 48), '덱 편집', lambda: a.pane('shop-tree'))
         reroll_cost = g.data['economy']['rerollBase'] + s.get('rerolls', 0) * g.data['economy']['rerollStep']
@@ -882,7 +886,8 @@ class View:
         else:
             label = f"다시 던지기 {s.get('rethrows_left', 0)}회 남음" if rolled else ''
         if label:
-            self.text(area.x + 168, area.y + 16, label, 300, 18, INK, 'center')
+            # 릴 아래에는 패 숫자가 있으므로 상태 문구는 릴 위 띠(476~496)에 둔다.
+            self.text(area.x + 168, area.y + area.h - 12, label, 300, 18, INK, 'center')
         for effect in a.v3_fx:
             if effect['kind'] == 'jackpot':
                 self.v3_effect(effect, area.x + 168, area.y + 112)
@@ -939,6 +944,8 @@ class View:
                                               region=self.region))
             if not busy:
                 a.overlay_buttons.append((r.x, r.y, r.w, r.h, lambda ix=i: a.use_inventory_item(ix)))
+        # 창 안의 빈 곳을 눌러도 아래 버튼(레버 등)이 눌리지 않게 창 전체를 마지막 덮개로 등록한다.
+        a.overlay_buttons.append((panel.x, panel.y, panel.w, panel.h, lambda: None))
         if a.item_fx and not a.reduced:
             kind, start = a.item_fx
             age = self.now - start
