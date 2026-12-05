@@ -1,0 +1,484 @@
+﻿{
+  "schema": 1,
+  "palette": "palette.json",
+  "alpha": [
+    0,
+    255
+  ],
+  "display_scale": 3,
+  "filter": "nearest",
+  "frame_origin": "top-left",
+  "screen_origin": "bottom-left",
+  "screen_size": [
+    1280,
+    900
+  ],
+  "screen_rects": {
+    "panel": [
+      776,
+      284,
+      488,
+      256
+    ],
+    "status_text": [
+      792,
+      506,
+      368,
+      22
+    ],
+    "reels": [
+      [
+        792,
+        380,
+        84,
+        120
+      ],
+      [
+        886,
+        380,
+        84,
+        120
+      ],
+      [
+        980,
+        380,
+        84,
+        120
+      ],
+      [
+        1074,
+        380,
+        84,
+        120
+      ]
+    ],
+    "buttons": [
+      [
+        792,
+        300,
+        114,
+        51
+      ],
+      [
+        919,
+        300,
+        114,
+        51
+      ],
+      [
+        1046,
+        300,
+        114,
+        51
+      ]
+    ],
+    "lever": [
+      1172,
+      296,
+      72,
+      228
+    ]
+  },
+  "text_reservations": {
+    "origin": "top-left",
+    "reel_filled": [
+      0,
+      30,
+      28,
+      10
+    ],
+    "buttons": [
+      6,
+      4,
+      26,
+      9
+    ]
+  },
+  "button_glow_screen_offset": [
+    -3,
+    -3
+  ],
+  "assets": [
+    {
+      "file": "v5-ctrl-panel.png",
+      "source_frame_size": [
+        48,
+        48
+      ],
+      "strip_size": [
+        48,
+        48
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "fps": 0,
+      "loop": false,
+      "nine_slice": {
+        "left": 12,
+        "top": 12,
+        "right": 12,
+        "bottom": 12
+      }
+    },
+    {
+      "file": "v5-ctrl-reel-empty.png",
+      "source_frame_size": [
+        28,
+        40
+      ],
+      "strip_size": [
+        28,
+        40
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "fps": 0,
+      "loop": false
+    },
+    {
+      "file": "v5-ctrl-reel-filled.png",
+      "source_frame_size": [
+        28,
+        40
+      ],
+      "strip_size": [
+        28,
+        40
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "fps": 0,
+      "loop": false
+    },
+    {
+      "file": "v5-ctrl-reel-front-o.png",
+      "source_frame_size": [
+        28,
+        40
+      ],
+      "strip_size": [
+        28,
+        40
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "fps": 0,
+      "loop": false
+    },
+    {
+      "file": "v5-ctrl-reel-back-x.png",
+      "source_frame_size": [
+        28,
+        40
+      ],
+      "strip_size": [
+        28,
+        40
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "fps": 0,
+      "loop": false
+    },
+    {
+      "file": "v5-ctrl-reel-locked.png",
+      "source_frame_size": [
+        28,
+        40
+      ],
+      "strip_size": [
+        28,
+        40
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "fps": 0,
+      "loop": false
+    },
+    {
+      "file": "v5-ctrl-reel-spin.png",
+      "source_frame_size": [
+        28,
+        40
+      ],
+      "strip_size": [
+        112,
+        40
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "fps": 20,
+      "loop": true
+    },
+    {
+      "file": "v5-ctrl-lever-idle.png",
+      "source_frame_size": [
+        24,
+        76
+      ],
+      "strip_size": [
+        24,
+        76
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "fps": 0,
+      "loop": false
+    },
+    {
+      "file": "v5-ctrl-lever-ready.png",
+      "source_frame_size": [
+        24,
+        76
+      ],
+      "strip_size": [
+        96,
+        76
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "fps": 6,
+      "loop": true
+    },
+    {
+      "file": "v5-ctrl-lever-grab.png",
+      "source_frame_size": [
+        24,
+        76
+      ],
+      "strip_size": [
+        24,
+        76
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "fps": 0,
+      "loop": false
+    },
+    {
+      "file": "v5-ctrl-lever-pull.png",
+      "source_frame_size": [
+        24,
+        76
+      ],
+      "strip_size": [
+        192,
+        76
+      ],
+      "frames": 8,
+      "layout": "horizontal",
+      "fps": 16,
+      "loop": false
+    },
+    {
+      "file": "v5-ctrl-lever-return.png",
+      "source_frame_size": [
+        24,
+        76
+      ],
+      "strip_size": [
+        48,
+        76
+      ],
+      "frames": 2,
+      "layout": "horizontal",
+      "fps": 12,
+      "loop": false
+    },
+    {
+      "file": "v5-ctrl-btn-select-normal.png",
+      "source_frame_size": [
+        38,
+        17
+      ],
+      "strip_size": [
+        38,
+        17
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "fps": 0,
+      "loop": false
+    },
+    {
+      "file": "v5-ctrl-btn-select-hot.png",
+      "source_frame_size": [
+        38,
+        17
+      ],
+      "strip_size": [
+        38,
+        17
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "fps": 0,
+      "loop": false
+    },
+    {
+      "file": "v5-ctrl-btn-select-pressed.png",
+      "source_frame_size": [
+        38,
+        17
+      ],
+      "strip_size": [
+        38,
+        17
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "fps": 0,
+      "loop": false
+    },
+    {
+      "file": "v5-ctrl-btn-select-disabled.png",
+      "source_frame_size": [
+        38,
+        17
+      ],
+      "strip_size": [
+        38,
+        17
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "fps": 0,
+      "loop": false
+    },
+    {
+      "file": "v5-ctrl-btn-reroll-normal.png",
+      "source_frame_size": [
+        38,
+        17
+      ],
+      "strip_size": [
+        38,
+        17
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "fps": 0,
+      "loop": false
+    },
+    {
+      "file": "v5-ctrl-btn-reroll-hot.png",
+      "source_frame_size": [
+        38,
+        17
+      ],
+      "strip_size": [
+        38,
+        17
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "fps": 0,
+      "loop": false
+    },
+    {
+      "file": "v5-ctrl-btn-reroll-pressed.png",
+      "source_frame_size": [
+        38,
+        17
+      ],
+      "strip_size": [
+        38,
+        17
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "fps": 0,
+      "loop": false
+    },
+    {
+      "file": "v5-ctrl-btn-reroll-disabled.png",
+      "source_frame_size": [
+        38,
+        17
+      ],
+      "strip_size": [
+        38,
+        17
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "fps": 0,
+      "loop": false
+    },
+    {
+      "file": "v5-ctrl-btn-confirm-normal.png",
+      "source_frame_size": [
+        38,
+        17
+      ],
+      "strip_size": [
+        38,
+        17
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "fps": 0,
+      "loop": false
+    },
+    {
+      "file": "v5-ctrl-btn-confirm-hot.png",
+      "source_frame_size": [
+        38,
+        17
+      ],
+      "strip_size": [
+        38,
+        17
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "fps": 0,
+      "loop": false
+    },
+    {
+      "file": "v5-ctrl-btn-confirm-pressed.png",
+      "source_frame_size": [
+        38,
+        17
+      ],
+      "strip_size": [
+        38,
+        17
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "fps": 0,
+      "loop": false
+    },
+    {
+      "file": "v5-ctrl-btn-confirm-disabled.png",
+      "source_frame_size": [
+        38,
+        17
+      ],
+      "strip_size": [
+        38,
+        17
+      ],
+      "frames": 1,
+      "layout": "horizontal",
+      "fps": 0,
+      "loop": false
+    },
+    {
+      "file": "v5-ctrl-btn-glow.png",
+      "source_frame_size": [
+        40,
+        19
+      ],
+      "strip_size": [
+        160,
+        19
+      ],
+      "frames": 4,
+      "layout": "horizontal",
+      "fps": 6,
+      "loop": true
+    }
+  ]
+}
