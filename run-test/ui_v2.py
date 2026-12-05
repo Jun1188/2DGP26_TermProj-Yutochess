@@ -673,8 +673,12 @@ class View:
             if uid in thrown:
                 face, locked = thrown[uid]
                 # 결과는 앞면 O, 뒷면 X. 잠금은 패와 슬롯 양쪽에 표시한다.
-                self.text(x + 12, r.y + 18, 'O' if face == 'flat' else 'X', 24, 20,
-                          MINT if face == 'flat' else ORANGE, bold=True, role='card-face')
+                art = 'card-v5-face-o.png' if face == 'flat' else 'card-v5-face-x.png'
+                if self.image(art, x + 6, r.y + 6, scale=2):
+                    self.trace['elements'][-1]['role'] = 'card-face'
+                else:
+                    self.text(x + 12, r.y + 18, 'O' if face == 'flat' else 'X', 24, 20,
+                              MINT if face == 'flat' else ORANGE, bold=True, role='card-face')
                 self.image('v4-icon-lock.png' if locked else 'v4-icon-unlock.png', x + w - 40, r.y + 4)
             if g.is_sealed(uid) and not dealing:
                 # 게임마스터가 봉인한 패: 어둡게 덮고 자물쇠를 둔다.

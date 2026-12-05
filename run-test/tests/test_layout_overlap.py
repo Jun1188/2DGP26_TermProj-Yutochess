@@ -129,9 +129,12 @@ class LayoutOverlapTests(unittest.TestCase):
                                  [Rect(802 + i * 94, 392, 63, 96) for i in range(4)])
                 self.assertEqual(lever, Rect(1172, 296, 72, 228))
                 self.assertTrue(all(PLAY['tray'].contains(r) and not r.overlaps(lever) for r in reels))
+                # O/X는 card-v5 면 표시 그림이 있으면 그림, 없으면 글자로 그린다.
                 faces = [t for t in trace['texts'] if t['role'] == 'card-face']
-                self.assertEqual(len(faces), 4)
+                arts = [e for e in trace['elements'] if e.get('role') == 'card-face']
+                self.assertEqual(len(faces) + len(arts), 4)
                 self.assertTrue(all(t['text'] in ('O', 'X') for t in faces))
+                self.assertTrue(all(e['name'] in ('card-v5-face-o.png', 'card-v5-face-x.png') for e in arts))
         trace = frames['11f-combat-choose']
         hearts = [e['rect'] for e in trace['elements'] if e.get('name') == 'icon-heart.png']
         self.assertEqual(hearts, [Rect(bar.x, bar.y + 26, 36, 36)

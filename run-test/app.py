@@ -14,6 +14,7 @@ DEAL_FLIGHT, DEAL_STAGGER = .38, .065
 # 규칙 v4 §5: 리롤한 패가 덱으로 갔다가 새 패가 같은 자리로 돌아오는 시간.
 REROLL_FLIGHT = .5
 DECK_CENTER = (93, 155)
+CARD_GLOW_PAD = 12  # card-v5 추천 빛: 카드 바깥 원본 4px(화면 3배 12px)
 INK, MUTED, GOLD, RED, GREEN = (245, 233, 206), (187, 196, 212), (247, 196, 109), (251, 154, 135), (135, 224, 179)
 NAVY, PANEL, EDGE = (25, 30, 43), (35, 43, 58), (74, 89, 114)
 BLUE, CORAL, DARK_INK = (142, 198, 245), RED, (18, 21, 33)
@@ -697,6 +698,31 @@ class App:
             for sy, sh, dy, dh in ys:
                 if dw > 0 and dh > 0:
                     img.clip_draw(sx, sy, sw, sh, dx + dw / 2, dy + dh / 2, dw, dh)
+        return True
+
+    def draw_pixel9(self, filename, x, y, w, h, corner, frames=1, frame=0):
+        """픽셀아트 9-slice: 모서리는 정수배(3·2·1배 중 들어가는 가장 큰 배율), 변과 가운데만 늘린다."""
+        img = self.load_ui_asset(filename)
+        if img is None or not hasattr(img, 'clip_draw'):
+            return False
+        fw, ih = img.w // frames, img.h
+        ox = (frame % frames) * fw
+        scale = next((k for k in (3, 2, 1) if min(w, h) >= corner * k * 2 + k), 1)
+        t = corner * scale
+        xs = ((0, corner, x, t), (corner, fw - 2 * corner, x + t, w - 2 * t), (fw - corner, corner, x + w - t, t))
+        ys = ((0, corner, y, t), (corner, ih - 2 * corner, y + t, h - 2 * t), (ih - corner, corner, y + h - t, t))
+        for sx, sw, dx, dw in xs:
+            for sy, sh, dy, dh in ys:
+                if sw > 0 and sh > 0 and dw > 0 and dh > 0:
+                    img.clip_draw(ox + sx, sy, sw, sh, round(dx + dw / 2), round(dy + dh / 2), round(dw), round(dh))
+        return True
+
+    def draw_pixel_sprite(self, filename, x, y, scale):
+        """작은 픽셀 배지를 정수배로 그린다(x, y는 왼쪽 아래)."""
+        img = self.load_ui_asset(filename)
+        if img is None or not hasattr(img, 'draw'):
+            return False
+        img.draw(round(x + img.w * scale / 2), round(y + img.h * scale / 2), img.w * scale, img.h * scale)
         return True
 
     def panel_box(self, x, y, w, h, fill=PANEL, border=EDGE, inner=EDGE):
@@ -2447,8 +2473,12 @@ class App:
                 lift += round(math.sin((fresh_age / .26) * math.pi) * 10)
             cy_card = y + lift
             hot = selecting and x <= self.mouse[0] <= x + width and cy_card <= self.mouse[1] <= cy_card + height
-            # Luminous ambient card glow for combo cards (matching HTML Balatro glow)
-            if (selected and tier >= 2) or rec:
+            # 추천 패는 card-v5 전용 빛 테두리(4프레임 6fps), 없으면 예전 빛을 쓴다.
+            glow_frame = 0 if self.reduced else int(now * 6) % 4
+            if rec and self.draw_pixel9('card-v5-glow-recommend.png', x - CARD_GLOW_PAD, cy_card - CARD_GLOW_PAD,
+                                        width + 2 * CARD_GLOW_PAD, height + 2 * CARD_GLOW_PAD, 12, 4, glow_frame):
+                pass
+            elif (selected and tier >= 2) or rec:
                 self.draw_ui_img('fx-card-glow.png', x - 10, cy_card - 10, width + 20, height + 20)
             # Keep the number and name readable over the same quiet surface.
             self.box(x + 4, cy_card - 4, width, height, (8, 18, 19))
@@ -2483,15 +2513,40 @@ class App:
                 border = (62, 74, 78)
             if self.card_menu == uid and not thrown:
                 border, outer_rim = GOLD, (255, 236, 170)
-            if not is_joker and self.draw_frame9('ui-round-ready.png', x, cy_card, width, height, corner=.2):
-                self.box(x, cy_card, width, height, border, False)
+            # 카드 앞면: 상태별 card-v5 틀(덱 뒷면과 한 벌). 없으면 예전 틀과 테두리 색을 쓴다.
+            if g.is_sealed(uid):
+                skin = 'sealed'
+            elif (self.card_menu == uid and not thrown) or (thrown and thrown[1]):
+                skin = 'picked'
+            elif selected:
+                skin = f't{min(4, tier)}' if tier >= 2 else 'selected'
+            elif is_joker:
+                skin = 'joker'
+            elif is_marked:
+                skin = 'marked'
             else:
-                self.box(x, cy_card, width, height, fill)
-                self.box(x + 4, cy_card + 4, width - 8, height - 8, inner, False)
-                self.box(x, cy_card, width, height, border, False)
-            if outer_rim is not None:
-                self.box(x - 1, cy_card - 1, width + 2, height + 2, border, False)
-                self.box(x - 2, cy_card - 2, width + 4, height + 4, outer_rim, False)
+                skin = 'base'
+            if self.draw_pixel9(f'card-v5-{skin}.png', x, cy_card, width, height, 8):
+                if hot and skin in ('base', 'joker', 'marked'):
+                    self.box(x, cy_card, width, height, GOLD, False)
+            else:
+                if not is_joker and self.draw_frame9('ui-round-ready.png', x, cy_card, width, height, corner=.2):
+                    self.box(x, cy_card, width, height, border, False)
+                else:
+                    self.box(x, cy_card, width, height, fill)
+                    self.box(x + 4, cy_card + 4, width - 8, height - 8, inner, False)
+                    self.box(x, cy_card, width, height, border, False)
+                if outer_rim is not None:
+                    self.box(x - 1, cy_card - 1, width + 2, height + 2, border, False)
+                    self.box(x - 2, cy_card - 2, width + 4, height + 4, outer_rim, False)
+            # 배지: 위 모서리에는 숫자·강화 꼬리표가 있으므로 추천·페어 힌트는 위 가운데, 표시 윷 별은 왼쪽 아래.
+            badge_scale = 2 if height >= 96 else 1
+            if rec or open_pair:
+                art = 'card-v5-badge-recommend.png' if rec else 'card-v5-badge-pair.png'
+                self.draw_pixel_sprite(art, x + (width - 16 * badge_scale) // 2, cy_card + height - 16 * badge_scale - 4,
+                                       badge_scale)
+            if is_marked:
+                self.draw_pixel_sprite('card-v5-badge-star.png', x + 4, cy_card + 4, badge_scale)
             if selected:
                 c_id = syn['combo']['id'] if (is_matched and syn and syn.get('combo')) else None
                 if tier >= 4:
