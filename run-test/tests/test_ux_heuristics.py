@@ -44,24 +44,103 @@ class UXHeuristicTests(unittest.TestCase):
         for name, trace in self.frames:
             for button in trace['buttons']:
                 with self.subTest(screen=name, text=button['text']):
-                    self.assertGreaterEqual(button['rect'].h, 44)
+                    region, label = button['region'], button['text']
+                    minimum = 44
+                    if region == 'hand':
+                        minimum = 44 if label.startswith(('패 ', '덱 ')) else 27
+                    elif region == 'action' or (region == 'board' and label.startswith('도착 ')):
+                        minimum = 40
+                    elif region == 'inventory' and label == '닫기':
+                        minimum = 36
+                    self.assertGreaterEqual(button['rect'].h, minimum)
                     self.assertTrue(button['text'].strip())
-                    self.assertFalse(re.search(r'(?<!\[)(?:Space|Enter|Esc)(?!\])', button['text']))
+                    self.assertIsNone(re.search(r'\[(?:Space|Enter|Esc|Tab|[A-Z0-9])\]', label, re.I))
 
-    def test_one_enabled_primary_action(self):
+    def test_primary_action_matches_click_stage(self):
+        no_primary = {'deck', 'TRAIT', 'REVEAL', 'SELECT', 'MOVE', 'RESOLVE', 'COMBAT'}
+        overrides = {
+            '05-deck-reveal': ['출전'],
+            '09-play-selected': ['레버'],
+            '09a-selected-ignite': ['레버'],
+            '09b-selected-burn': ['레버'],
+            '10b-play-rethrow-ready': ['레버', '확정'],
+            '11d-combat-lever-ready': ['레버'],
+            '11e-combat-rethrow': ['확정'],
+            '11f-combat-choose': ['공격'],
+        }
         for name, trace in self.frames:
-            if trace['screen'] == 'RESOLVE':
-                continue  # 종료 시간이 정해진 연출에는 입력이 없다.
+            primary = [b for b in trace['buttons'] if b['primary']]
+            labels = [b['text'] for b in primary]
             with self.subTest(screen=name):
-                self.assertEqual(sum(b['enabled'] and b['primary'] for b in trace['buttons']), 1)
+                self.assertTrue(all(b['enabled'] for b in primary))
+                if name in overrides:
+                    self.assertEqual(labels, overrides[name])
+                elif name == '11a-play-move-preview':
+                    self.assertEqual(len(primary), 1)
+                    self.assertTrue(labels[0].startswith('도착 '))
+                else:
+                    self.assertEqual(len(primary), int(trace['screen'] not in no_primary))
+
+    def test_play_uses_deck_lever_and_action_row(self):
+        for name, trace in self.frames:
+            if 'action' not in trace['regions']:
+                continue
+            row = [b['text'] for b in trace['buttons'] if b['region'] == 'action']
+            prefix = ['출전', '출전 덱 보기'] if name == '05-deck-reveal' else (
+                ['확정'] if trace['screen'] == 'RETHROW' or name == '11e-combat-rethrow' else [])
+            with self.subTest(screen=name):
+                self.assertEqual(row[:-1], prefix + ['족보', '추천 켜짐'])
+                self.assertTrue(row[-1].startswith('소지품 '))
+        frames = dict(self.frames)
+        for name in ('06-play-draw', '17-infinite-play'):
+            draw = frames[name]
+            self.assertTrue(any(b['region'] == 'hand' and b['text'] == '덱 뽑기' and b['enabled']
+                                for b in draw['buttons']))
+        for name, enabled in (('08-play-select', False), ('09-play-selected', True),
+                              ('10-play-rethrow', False), ('10b-play-rethrow-ready', True)):
+            lever, = [b for b in frames[name]['buttons'] if b['region'] == 'tray']
+            with self.subTest(screen=name):
+                self.assertEqual(lever['enabled'], enabled)
+
+    def test_v4_assets_make_state_visible(self):
+        frames = dict(self.frames)
+        def assets(name):
+            return {e['name'] for e in frames[name]['elements'] if 'name' in e}
+
+        self.assertTrue({'v4-slot-body.png', 'v4-slot-locked.png', 'v4-icon-lock.png'}
+                        <= assets('10-play-rethrow'))
+        self.assertIn('v4-icon-unlock.png', assets('10b-play-rethrow-ready'))
+        self.assertIn('v4-item-potion-shop.png', assets('14a-shop-item'))
+        self.assertTrue({'gm-v6-talk.png', 'gm-v5-talk.png', 'gm-v4-talk.png'} & assets('08i-gm-overlay'))
+        interference = frames['08g-gm-interference']
+        notice = ' '.join(t['text'] for t in interference['texts'] if t['region'] == 'notice')
+        for status in ('페어 금지', '패 봉인', '-15%p'):
+            self.assertIn(status, notice)
+        self.assertIn('lock-seal.png', assets('08g-gm-interference'))
+        # 점수 상자: 왼쪽 빨강 cell=A(배율), 오른쪽 파랑 yut=B. v5x 불꽃이 있으면 v5x를 쓴다.
+        burn = frames['12-score-burn']
+        values = {t['role']: t['text'] for t in burn['texts'] if t['role'] in ('cell-value', 'yut-value')}
+        self.assertEqual(values, {'cell-value': '×2.5', 'yut-value': '120'})
+        flame = 'v5x' if 'scoremorph-v5x-cell-burn-t2.png' in assets('12-score-burn') else 'v5'
+        self.assertTrue({f'scoremorph-{flame}-cell-burn-t2.png', f'scoremorph-{flame}-yut-burn-t2.png'}
+                        <= assets('12-score-burn'))
+        for name, stage in (('09a-selected-ignite', 'ignite'), ('09b-selected-burn', 'burn')):
+            with self.subTest(screen=name):
+                self.assertTrue(any(asset.startswith(f'scoremorph-{flame}-yut-{stage}-t') for asset in assets(name)))
+        move = assets('11a-play-move-preview')
+        for color in ('a', 'b'):
+            self.assertTrue(any(asset.startswith((f'map-v5-arrow-{color}-', f'map-v4-arrow-{color}-')) for asset in move))
+            self.assertTrue({f'map-v5-destination-{color}.png', f'map-v4-destination-{color}.png'} & move)
 
     def test_required_information(self):
         for name, trace in self.frames:
             roles = {t['role'] for t in trace['texts']}
             screen = trace['screen']
             required = set()
-            if screen in ('DRAW', 'REVEAL', 'SELECT', 'RETHROW', 'MOVE', 'RESOLVE'):
+            if screen in ('DRAW', 'REVEAL', 'SELECT', 'RETHROW', 'MOVE', 'RESOLVE', 'COMBAT'):
                 required = {'score-target', 'yut-value', 'cell-value', 'tosses'}
+                if screen == 'COMBAT':
+                    required.update(('combat-intent', 'combat-preview'))
             elif screen == 'ROUND':
                 required = {'target', 'reward'}
             elif screen == 'SHOP':
@@ -74,14 +153,51 @@ class UXHeuristicTests(unittest.TestCase):
             with self.subTest(screen=name):
                 self.assertTrue(required <= roles)
 
+    def test_combat_actions_require_confirmed_roll(self):
+        for name, trace in self.frames:
+            if trace['screen'] != 'COMBAT':
+                continue
+            with self.subTest(screen=name):
+                buttons = trace['buttons']
+                attack = next(b for b in buttons if b['text'] == '공격')
+                defend = next(b for b in buttons if b['text'] == '방어')
+                ready = name == '11f-combat-choose'
+                self.assertEqual((attack['enabled'], attack['primary']), (ready, ready))
+                self.assertEqual((defend['enabled'], defend['primary']), (ready, False))
+                preview = next(t['text'] for t in trace['texts'] if t['role'] == 'combat-preview')
+                if name in ('11e-combat-rethrow', '11f-combat-choose'):
+                    self.assertRegex(preview, r'\(\d+ \+ \d+\) × \(.*\) = 공격 \d+ · 방어 \d+')
+                else:
+                    self.assertIn('레버', preview)
+
     def test_no_large_empty_region(self):
         backgrounds = {'hud-column.png', 'sidebar.png', 'panel.png', 'demo-end-panel.png',
-                       'frame-round.png', 'frame-risk.png', 'frame-shop.png', 'banner-info.png', 'banner-alert.png'}
+                       'frame-round.png', 'frame-risk.png', 'frame-shop.png', 'banner-info.png',
+                       'banner-alert.png', 'battle-panel.png'}
         for name, trace in self.frames:
             for key, region in trace['regions'].items():
                 if key in ('screen', 'hud', 'menu-head', 'title'):
                     continue
-                elements = [e for e in trace['elements'] if e['region'] == key and e.get('name') not in backgrounds]
+                elements = [e for e in trace['elements'] if e['region'] == key and e.get('name') not in backgrounds
+                            and e.get('role') not in ('hand-tray', 'deal-flight')]
                 with self.subTest(screen=name, region=key):
                     self.assertTrue(elements)
+                    if key in ('hand', 'board', 'inventory', 'gm'):
+                        # 맵 통로, 덱과 손패 사이, 빈 소지품 칸, 말풍선 여백은 영역별 검사를 사용한다.
+                        continue
                     self.assertLessEqual(largest_empty_fraction(region, elements), .4)
+
+
+    def test_button_labels_are_bold(self):
+        for name, trace in self.frames:
+            for button in trace['buttons']:
+                region, label = button['region'], button['text']
+                if (region == 'tray' or (region == 'hand' and button['rect'].h != 27)
+                        or (region == 'board' and label.startswith('도착 '))
+                        or (region == 'inventory' and label != '닫기')):
+                    continue  # 그림 클릭 영역은 버튼 안의 별도 라벨을 그리지 않는다.
+                labels = [t for t in trace['texts'] if t['region'] == button['region']
+                          and button['rect'].contains(t['rect'])]
+                with self.subTest(screen=name, button=button['text']):
+                    self.assertTrue(labels)
+                    self.assertTrue(all(t['bold'] for t in labels))

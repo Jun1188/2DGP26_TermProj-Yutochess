@@ -1,9 +1,11 @@
 ﻿"""Screen-independent flow checks without SDL or a game window."""
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 import unittest
 
 from app import App
+from sound import Sound, VOICE_GAIN
+from ui_v2 import View
 
 
 class _Keys(SimpleNamespace):
@@ -15,6 +17,8 @@ class ScreenFlowTests(unittest.TestCase):
     def setUp(self):
         self.app = App()
         self.app.splash = None
+        self.app.reduced = True
+        self.app.sound.enabled = False
         self.app.p = _Keys(SDLK_RETURN=13, SDLK_SPACE=32, SDLK_ESCAPE=27, SDLK_TAB=9, SDLK_m=109, SDLK_r=114)
         self.drawn = []
         def text(x, y, value, *args, **kwargs):
@@ -57,6 +61,151 @@ class ScreenFlowTests(unittest.TestCase):
         for key in (13, 32, 13, 32):
             self.app.handle_key(key)
             self.assertEqual(self.app.game.state['phase'], 'SHOP')
+
+    def start_turn(self):
+        a, g = self.app, self.app.game
+        a.choose_round(0)
+        a.choose_risk('standard')
+        a.enter_and_draw()
+        self.assertEqual(g.state['phase'], 'REVEAL')
+        a.primary()
+        self.assertEqual(g.state['phase'], 'SELECT')
+        return g.state
+
+    def test_draw_registers_deck_and_uses_outline_when_highlight_is_missing(self):
+        a = self.app
+        a.choose_round(0)
+        a.choose_risk('standard')
+        a.continue_round()
+        a.draw_deck_cover = Mock()
+        view = View(a, 1.0)
+        view.image = Mock(return_value=False)
+        view.hand()
+        view.image.assert_called_once_with('v4-fx-deck-ready.png', 42, 86, 4, 0, scale=1)
+        self.assertTrue(a.draw_deck_cover.call_args.kwargs['clickable'])
+        self.assertEqual(a.box.call_count, 2)
+
+    def test_slot_lever_uses_only_unlocked_sticks_and_confirm_opens_move(self):
+        a, g = self.app, self.app.game
+        s = self.start_turn()
+        for index, uid in enumerate(s['hand'][:4]):
+            self.assertFalse(a.lever_ready(), index)
+            a.open_card_menu(uid)
+            a.card_menu_action(uid, 'select')
+        self.assertTrue(a.lever_ready())
+        with patch.object(a, 'forced_hand', return_value='geol'):
+            a.pull_lever()
+        self.assertEqual(s['phase'], 'RETHROW')
+        a.tick_motion(a.throw_until)
+        self.assertEqual(s['locked'], [True] * 4)
+        self.assertFalse(a.lever_ready())
+        uid = s['rolled'][-1]
+        a.open_card_menu(uid)
+        self.assertEqual(a.card_menu_options(uid), [('풀기', 'unlock', True)])
+        a.card_menu_action(uid, 'unlock')
+        self.assertTrue(a.lever_ready())
+        before_faces = s['roll_faces'][:-1]
+        before_left = s['rethrows_left']
+        with patch.object(g, 'random', return_value=.999999):
+            a.pull_lever()
+        self.assertEqual(s['roll_batch']['items'], [uid])
+        self.assertEqual(s['roll_faces'][:-1], before_faces)
+        self.assertEqual(s['locked'], [True] * 4)
+        self.assertEqual(s['rethrows_left'], before_left - 1)
+        a.tick_motion(a.throw_until)
+        a.confirm_toss()
+        self.assertEqual(s['phase'], 'MOVE')
+        routes = g.route_options()
+        self.assertGreaterEqual(len(routes), 2)
+        route = routes[1]
+        with patch.object(a, 'move') as move:
+            a.pick_destination(route)
+            self.assertEqual(a.key_route, route)
+            move.assert_not_called()
+            a.pick_destination(route)
+            move.assert_called_once_with(route)
+        a.toggle_map()
+        a.toggle_map()
+        self.assertTrue(a.map_overview)
+
+    def test_combat_roll_has_to_be_confirmed(self):
+        a, g = self.app, self.app.game
+        s = self.start_turn()
+        guard = next(guard for guard in s['guards'] if guard['hp'] > 0)
+        self.assertTrue(g.start_combat(g.active(), guard))
+        for uid in s['hand'][:4]:
+            a.open_card_menu(uid)
+            a.card_menu_action(uid, 'select')
+        self.assertTrue(g.in_combat_stage('select'))
+        self.assertFalse(g.combat_preview()['ready'])
+        with patch.object(a, 'forced_hand', return_value='geol'):
+            a.pull_lever()
+        a.tick_motion(a.throw_until)
+        self.assertTrue(g.in_combat_stage('rethrow'))
+        self.assertFalse(g.combat_preview()['ready'])
+        uid = s['rolled'][0]
+        a.open_card_menu(uid)
+        a.card_menu_action(uid, 'unlock')
+        with patch.object(g, 'random', return_value=0.0):
+            a.pull_lever()
+        a.tick_motion(a.throw_until)
+        self.assertEqual(s['roll_batch']['items'], [uid])
+        a.confirm_toss()
+        self.assertTrue(g.in_combat_stage('choose'))
+        preview = g.combat_preview()
+        self.assertTrue(preview['ready'])
+        self.assertEqual(preview['attack_damage'], (preview['group_attack'] + preview['buff']) * preview['points'])
+        self.assertEqual(preview['defend_block'], preview['points'] * 2)
+
+    def test_inventory_entry_and_item_use_through_click_callbacks(self):
+        a = self.app
+        s = self.start_turn()
+        s['inventory'] = ['luck']
+        view = View(a, 1.0)
+        view.frame = view.text = Mock()
+        view.image = Mock(return_value=True)
+        view.play_actions()
+        callbacks = dict(zip((b['text'] for b in view.trace['buttons']), (b[4] for b in a.buttons)))
+        a.activate(callbacks['소지품 1'])
+        self.assertTrue(a.inventory_open)
+        view.inventory()
+        item_rect = next(b['rect'] for b in view.trace['buttons'] if b['region'] == 'inventory' and b['text'] != '닫기')
+        item = next(b[4] for b in a.overlay_buttons if b[:4] == (item_rect.x, item_rect.y, item_rect.w, item_rect.h))
+        a.activate(item)
+        self.assertEqual(s['inventory'], [])
+        self.assertAlmostEqual(s['turn_luck'], a.game.items['luck']['luck'])
+        self.assertFalse(a.inventory_open)
+
+    def test_gm_voice_and_babble_lookup_order(self):
+        sound = Sound(enabled=True)
+        self.assertEqual(sound.bank, 'm')
+        loaded = []
+        played = []
+        sound._play = lambda wav, gain: played.append((wav, gain))
+
+        def load_only(available):
+            def loader(rel):
+                loaded.append(rel)
+                return rel if rel in available else None
+            return loader
+
+        sound._load = load_only({'sfx/gm-laugh.wav', 'voice/gm-laugh-1.wav'})
+        sound.voice('gm-laugh')
+        self.assertEqual(loaded, ['sfx/gm-laugh.wav'])
+        self.assertEqual(played, [('sfx/gm-laugh.wav', VOICE_GAIN)])
+
+        loaded.clear()
+        played.clear()
+        sound._load = load_only({'voice/gm-babble-m-1.wav', 'voice/gm-babble-a-4.wav'})
+        sound.babble(' ')
+        sound.babble('.')
+        self.assertEqual(loaded, [])
+        sound.babble('가')
+        sound.babble('나')
+        self.assertEqual(loaded, ['voice/gm-babble-m-1.wav', 'voice/gm-babble-m-4.wav',
+                                  'sfx/gm-babble-m-4.wav', 'voice/gm-babble-a-4.wav'])
+        self.assertEqual(played, [('voice/gm-babble-m-1.wav', VOICE_GAIN),
+                                  ('voice/gm-babble-a-4.wav', VOICE_GAIN)])
 
     def test_hud_draws_before_round_starts(self):
         # 라운드 시작 전(투척·교체 값이 없는 상태)에도 HUD가 예외 없이 그려져야 한다.

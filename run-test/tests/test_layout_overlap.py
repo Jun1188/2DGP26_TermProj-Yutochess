@@ -2,8 +2,15 @@
 import unittest
 
 from capture_screens import boot, p
-from layout import SCREEN
+from layout import SCREEN, PLAY, BATTLE, NOTICE, BOARD_STEP, Rect, board_geometry
+from app import App
+from types import SimpleNamespace
 from ui_review_scenes import traces
+
+
+def text_layer(text):
+    # 소지품·GM은 배경 화면을 덮는다. 같은 레이어 안에서 충돌을 찾는다.
+    return text['region'] if text['region'] in ('inventory', 'gm') else 'base'
 
 
 class LayoutOverlapTests(unittest.TestCase):
@@ -16,7 +23,10 @@ class LayoutOverlapTests(unittest.TestCase):
             p.close_canvas()
 
     def test_review_scenes_have_live_trace(self):
-        self.assertGreaterEqual(len(self.frames), 13)
+        names = {name for name, _ in self.frames}
+        self.assertTrue({'08a-play-card-menu', '08d-reroll-out', '08e-reroll-in', '08f-inventory',
+                         '08i-gm-overlay', '10-play-rethrow', '11a-play-move-preview',
+                         '11f-combat-choose', '14a-shop-item'} <= names)
         for name, trace in self.frames:
             with self.subTest(screen=name):
                 self.assertIsNotNone(trace, 'v2 경로에서 빠진 화면')
@@ -35,16 +45,185 @@ class LayoutOverlapTests(unittest.TestCase):
             texts = trace['texts']
             for index, left in enumerate(texts):
                 for right in texts[index + 1:]:
+                    if text_layer(left) != text_layer(right):
+                        continue
                     with self.subTest(screen=name, left=left['text'], right=right['text']):
                         self.assertFalse(left['rect'].overlaps(right['rect']))
 
     def test_visual_line_budget(self):
         for name, trace in self.frames:
-            ys = sorted({round(t['rect'].cy) for t in trace['texts']})
+            ys = sorted({round(t['rect'].cy) for t in trace['texts'] if text_layer(t) == 'base'})
             lines = []
             for y in ys:
                 if not lines or y - lines[-1] > 12:
                     lines.append(y)
-            limit = 12 if trace['screen'] in ('DRAW', 'REVEAL', 'SELECT', 'RETHROW', 'MOVE', 'RESOLVE') else 18
+            limit = 12 if trace['screen'] in (
+                'DRAW', 'REVEAL', 'SELECT', 'RETHROW', 'MOVE', 'RESOLVE', 'COMBAT', 'SHOP'
+            ) else 18
             with self.subTest(screen=name):
                 self.assertLessEqual(len(lines), limit)
+
+
+    def test_hand_asset_geometry_and_role_overlap_exceptions(self):
+        seen_roles = set()
+        for name, trace in self.frames:
+            if 'hand' not in trace['regions']:
+                continue
+            assets = [e for e in trace['elements'] if e['region'] == 'hand']
+            with self.subTest(screen=name):
+                self.assertEqual(trace['regions']['hand'], Rect(24, 16, 1232, 256))
+                deck = [e['rect'] for e in assets if e.get('role') == 'deck']
+                self.assertEqual(deck, [Rect(46, 90, 94, 130)])
+                for asset in assets:
+                    seen_roles.add(asset.get('role'))
+                    self.assertTrue(PLAY['hand'].contains(asset['rect']))
+                    if asset.get('role') in ('hand-tray', 'deal-flight'):
+                        self.assertEqual(asset['rect'], PLAY['hand'])
+                cards = [e['rect'] for e in assets if e.get('role') == 'card']
+                for i, card in enumerate(cards):
+                    self.assertFalse(card.overlaps(deck[0]))
+                    self.assertFalse(card.overlaps(NOTICE))
+                    self.assertFalse(card.overlaps(PLAY['action']))
+                    self.assertTrue(all(not card.overlaps(other) for other in cards[i + 1:]))
+                for button in trace['buttons']:
+                    if button['region'] == 'hand' and button['text'].startswith('패 '):
+                        self.assertIn(button['rect'], cards)
+                if name == '08b-play-select-last-card':
+                    self.assertEqual(len(cards), 8)
+                    self.assertEqual(cards[-1], Rect(1106, 86, 126, 122))
+                if name == '08c-play-two-rows':
+                    self.assertEqual(len(cards), 16)
+        self.assertTrue({'hand-tray', 'deck', 'deal-flight', 'card'} <= seen_roles)
+
+    def test_card_menu_straddles_only_its_card(self):
+        for name, labels in (
+            ('08a-play-card-menu', ('선택', '리롤')),
+            ('08h-gm-sealed-menu', ('봉인', '리롤')),
+            ('10a-play-unlock-menu', ('풀기',)),
+        ):
+            trace = dict(self.frames)[name]
+            cards = [e['rect'] for e in trace['elements'] if e.get('role') == 'card']
+            deck = next(e['rect'] for e in trace['elements'] if e.get('role') == 'deck')
+            buttons = [b for b in trace['buttons'] if b['region'] == 'hand' and b['rect'].h == 27]
+            with self.subTest(screen=name):
+                self.assertEqual(tuple(b['text'].split()[0] for b in buttons), labels)
+                for b in buttons:
+                    r = b['rect']
+                    overlapping = [card for card in cards if card.overlaps(r)]
+                    self.assertEqual(len(overlapping), 1)
+                    self.assertEqual(r.y, overlapping[0].y + overlapping[0].h - 13)
+                    self.assertFalse(any(r.overlaps(area) for area in (deck, NOTICE, PLAY['action'])))
+                if len(buttons) == 2:
+                    self.assertFalse(buttons[0]['rect'].overlaps(buttons[1]['rect']))
+
+    def test_slot_rethrow_and_combat_geometry(self):
+        frames = dict(self.frames)
+        for name in ('10-play-rethrow', '10b-play-rethrow-ready', '11e-combat-rethrow', '11f-combat-choose'):
+            trace = frames[name]
+            reels = [e['rect'] for e in trace['elements']
+                     if e.get('name') in ('v4-slot-front-o.png', 'v4-slot-back-x.png')]
+            lever, = [b['rect'] for b in trace['buttons'] if b['region'] == 'tray']
+            with self.subTest(screen=name):
+                self.assertEqual(reels, [Rect(804 + i * 74, 376, 63, 96) for i in range(4)])
+                self.assertEqual(lever, Rect(1168, 346, 72, 144))
+                self.assertTrue(all(PLAY['tray'].contains(r) and not r.overlaps(lever) for r in reels))
+                faces = [t for t in trace['texts'] if t['role'] == 'card-face']
+                self.assertEqual(len(faces), 4)
+                self.assertTrue(all(t['text'] in ('O', 'X') for t in faces))
+        trace = frames['11f-combat-choose']
+        hearts = [e['rect'] for e in trace['elements'] if e.get('name') == 'icon-heart.png']
+        self.assertEqual(hearts, [Rect(bar.x, bar.y + 26, 36, 36)
+                                  for bar in (BATTLE['player_hp'], BATTLE['enemy_hp'])])
+        # 체력 숫자는 하트 오른쪽(x+44), 막대 위 y+44 줄에 둔다.
+        hp_texts = [t['rect'] for t in trace['texts'] if t['region'] == 'board'
+                    and t['text'].replace('/', '').isdigit() and '/' in t['text']]
+        self.assertEqual([r.x for r in hp_texts], [bar.x + 44 for bar in (BATTLE['player_hp'], BATTLE['enemy_hp'])])
+        for rect, bar in zip(hp_texts, (BATTLE['player_hp'], BATTLE['enemy_hp'])):
+            self.assertLessEqual(abs(rect.cy - (bar.y + 44)), 1)
+        for label, rect in (('공격', BATTLE['attack']), ('방어', BATTLE['defend'])):
+            self.assertIn(rect, [b['rect'] for b in trace['buttons'] if b['text'] == label])
+
+    def test_inventory_and_gm_overlay_regions(self):
+        frames = dict(self.frames)
+        inventory = frames['08f-inventory']
+        panel = inventory['regions']['inventory']
+        slots = [e['rect'] for e in inventory['elements'] if e.get('name') == 'v4-inventory-slot.png']
+        self.assertEqual(slots, [Rect(panel.x + 22 + i * 72, panel.y + 52, 68, 68) for i in range(6)])
+        buttons = [b['rect'] for b in inventory['buttons'] if b['region'] == 'inventory']
+        close, *items = buttons
+        self.assertEqual(items, slots[:3])
+        self.assertTrue(panel.contains(close))
+        self.assertTrue(all(panel.contains(slot) and not slot.overlaps(close) for slot in slots))
+        gm = frames['08i-gm-overlay']
+        speech, = [e['rect'] for e in gm['elements'] if e.get('name') == 'gm-v4-speech-bubble.png']
+        lines = [t['rect'] for t in gm['texts'] if t['role'] == 'gm-line']
+        self.assertTrue(lines)
+        self.assertTrue(all(speech.contains(line) for line in lines))
+        notice = frames['08g-gm-interference']
+        icon, = [e['rect'] for e in notice['elements']
+                 if e['region'] == 'notice' and e.get('name') in ('gm-v6-icon.png', 'gm-v5-icon.png', 'gm-icon.png')]
+        self.assertEqual((icon.w, icon.h), (32, 32))
+        self.assertTrue(notice['regions']['notice'].contains(icon))
+
+    def test_move_destinations_and_preview_stay_on_board(self):
+        frames = dict(self.frames)
+        draw_pieces = [e['rect'] for e in frames['06-play-draw']['elements']
+                       if e['region'] == 'board' and e.get('name') == 'piece-a.png']
+        self.assertEqual(draw_pieces, [Rect(48, 324, 48, 48)])
+        self.assertTrue(PLAY['board'].contains(draw_pieces[0]))
+        trace = frames['11a-play-move-preview']
+        buttons = [b for b in trace['buttons'] if b['region'] == 'board']
+        self.assertGreaterEqual(len(buttons), 2)
+        for i, b in enumerate(buttons):
+            self.assertTrue(PLAY['board'].contains(b['rect']))
+            self.assertTrue(all(not b['rect'].overlaps(other['rect']) for other in buttons[i + 1:]))
+        preview = [e for e in trace['elements']
+                   if e.get('name', '').startswith(('map-v5-preview-', 'map-v4-preview-'))]
+        self.assertTrue(preview)
+        self.assertTrue(all(PLAY['board'].contains(e['rect']) for e in preview))
+
+    def test_draw_flight_uses_tray_summary(self):
+        trace = dict(self.frames)['06b-play-deal-flight']
+        flights = [e for e in trace['elements'] if e.get('role') == 'deal-flight']
+        self.assertEqual([(e['region'], e['rect']) for e in flights], [('hand', PLAY['hand'])])
+        # 실제 회전 카드 외접 영역은 이 trace에 기록되지 않는다.
+
+    def test_action_row_geometry(self):
+        for name, trace in self.frames:
+            buttons = [b['rect'] for b in trace['buttons'] if b['region'] == 'action']
+            if not buttons:
+                continue
+            with self.subTest(screen=name):
+                area = PLAY['action']
+                left = round(area.cx - (len(buttons) * 194 + (len(buttons) - 1) * 12) / 2)
+                self.assertEqual(buttons, [Rect(left + i * 206, 20, 194, 40)
+                                          for i in range(len(buttons))])
+                self.assertTrue(all(area.contains(r) for r in buttons))
+                self.assertTrue(all(not r.overlaps(NOTICE) for r in buttons))
+
+    def test_card_lift_and_tags_clear_notice_and_actions(self):
+        # hand_cards의 꼬리표는 trace 밖이다. 두 줄의 아랫줄 꼬리표 겹침은 캡처에서 확인한다.
+        for count in (8, 16):
+            for selected in (False, True):
+                app = SimpleNamespace(game=SimpleNamespace(state={'hand': list(range(count))}))
+                layout = list(App.hand_layout(app))
+                if count == 16:
+                    self.assertEqual(layout[0][3] - (layout[8][3] + layout[8][5]), 10)
+                for i, _, x, y, w, h in layout:
+                    lift = (12 if count == 8 else 6) if selected else 0
+                    card = Rect(x, y + lift, w, h)
+                    tag = Rect(card.x - 2, card.y + card.h - 1, card.w + 4, 22)
+                    with self.subTest(count=count, selected=selected, card=i):
+                        self.assertFalse(tag.overlaps(NOTICE))
+                        self.assertFalse(tag.overlaps(PLAY['action']))
+                        if count == 16 and i >= 8:
+                            self.assertLess(card.y + card.h, layout[i - 8][3])
+
+    def test_board_geometry_matches_compact_area(self):
+        points, geometry = board_geometry({'nodes': [{'id': '0', 'x': 0, 'y': 0},
+                                                    {'id': '25', 'x': 5, 'y': 5}]})
+        self.assertEqual(PLAY['board'], Rect(16, 284, 744, 600))
+        self.assertEqual(BOARD_STEP, 100)
+        self.assertEqual(geometry, (138, 834, 0, 0, 100, 100))
+        self.assertEqual(points, {'0': (138, 834), '25': (638, 334),
+                                  'G': (588, 384), 'END': (538, 384)})

@@ -6,13 +6,13 @@ import json
 import math
 import shutil
 import subprocess
-from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
 from app import App
 from engine import Game
 from tests.helpers import scene
+from ui_v2 import View
 from view_model import FrameViewModel
 
 
@@ -69,25 +69,29 @@ class ComboProbabilityTests(unittest.TestCase):
     def test_two_pair(self):
         self.assertEqual(self.game.poker(self.hand('coin1', 'coin1', 'coin2', 'coin2'))['id'], 'twoPair')
 
-    def test_preview_hints_and_prob_bonus_share_poker(self):
+    def test_preview_hints_and_additive_score_share_poker(self):
         g = self.game
         items = self.hand('coin1', 'coin2', 'coin3', 'coin4')
         with patch.object(g, 'poker', wraps=g.poker) as detector:
             preview = g.score_preview()
             self.assertEqual(preview['combo']['id'], 'straight')
-            self.assertAlmostEqual(preview['prob_bonus'], .12)
+            self.assertAlmostEqual(preview['prob_bonus'], 0.0)
             self.assertEqual(g.hand_synergy()['combo']['id'], 'straight')
-            self.assertAlmostEqual(g.combo_prob_bonus(items), .12)
-            self.assertAlmostEqual(g.conditional_outcomes()['prob_bonus'], .12)
+            self.assertAlmostEqual(g.combo_prob_bonus(items), 0.0)
+            self.assertAlmostEqual(g.conditional_outcomes()['prob_bonus'], 0.0)
             before_calc = detector.call_count
-            self.assertGreaterEqual(before_calc, 4)
-            # v2: number combos only raise front probability and are excluded from settlement.
-            calc = g.calculate(dict(items=items, faces=['flat'] * 4, hand=g.hands['yut']), steps=4, arrival='4')
-            self.assertEqual(detector.call_count, before_calc)
+            self.assertGreaterEqual(before_calc, 2)
+            # v4: number combos add to B. Keep A fixed to isolate their contribution.
+            calc = g.calculate(dict(items=items, faces=['flat'] * 4, hand=g.hands['yut']), steps=4,
+                               arrival='4', special_score=0)
+            self.assertEqual(detector.call_count, before_calc + 1)
             self.assertNotIn('poker', calc)
         plain = [g.add_item(kind) for kind in ('coin1', 'coin2', 'coin4', 'coin6')]
-        plain_calc = g.calculate(dict(items=plain, faces=['flat'] * 4, hand=g.hands['yut']), steps=4, arrival='4')
-        self.assertEqual(calc, plain_calc)
+        plain_calc = g.calculate(dict(items=plain, faces=['flat'] * 4, hand=g.hands['yut']), steps=4,
+                                 arrival='4', special_score=0)
+        self.assertEqual(calc['a_value'], plain_calc['a_value'])
+        self.assertEqual(calc['b_value'] - plain_calc['b_value'], 80)
+        self.assertEqual(calc['prob_bonus'], 0)
         g.state['selected'] = items[:3]
         self.assertIn(items[3], g.hand_synergy()['recommended'])
 
@@ -96,7 +100,7 @@ class ComboProbabilityTests(unittest.TestCase):
         items = self.hand('marked', 'coin2', 'coin3', 'coin4')
         chances = dict(zip(items, [.1, .3, .5, .7]))
         bonus = g.combo_prob_bonus(items)
-        self.assertAlmostEqual(bonus, .12)
+        self.assertAlmostEqual(bonus, 0.0)
         expected_calls = [(uid, bonus) for uid in items]
         effective = [min(1.0, max(0.0, chances[uid] + bonus)) for uid in items]
         with patch.object(g, 'front_probability',
@@ -112,18 +116,23 @@ class ComboProbabilityTests(unittest.TestCase):
             probability.reset_mock()
             with patch.object(g, 'random', side_effect=[.3, .5, .6, .8]):
                 self.assertTrue(g.toss())
-            self.assertEqual([call.args for call in probability.call_args_list], expected_calls)
-            self.assertEqual(g.state['roll_faces'], ['back', 'back', 'flat', 'flat'])
+            self.assertEqual([call.args for call in probability.call_args_list], [(uid,) for uid in items])
+            self.assertEqual(g.state['roll_faces'], ['back', 'back', 'back', 'back'])
+            self.assertEqual(g.state['locked'], [True] * 4)
+            probability.reset_mock()
+            g.conditional_outcomes()
+            probability.assert_not_called()
             self.assertTrue(g.toggle_lock(0))
             self.assertTrue(g.toggle_lock(1))
             probability.reset_mock()
             g.conditional_outcomes()
-            self.assertEqual([call.args for call in probability.call_args_list], expected_calls[2:])
+            self.assertEqual([call.args for call in probability.call_args_list], expected_calls[:2])
             probability.reset_mock()
-            with patch.object(g, 'random', side_effect=[.7, .8]):
+            with patch.object(g, 'random', side_effect=[.05, .2]):
                 self.assertTrue(g.rethrow())
-            self.assertEqual([call.args for call in probability.call_args_list], expected_calls[2:])
-            self.assertEqual(g.state['roll_faces'], ['back', 'back', 'back', 'flat'])
+            self.assertEqual([call.args for call in probability.call_args_list], [(uid,) for uid in items[:2]])
+            self.assertEqual(g.state['roll_faces'], ['flat', 'flat', 'back', 'back'])
+            self.assertEqual(g.state['locked'], [True] * 4)
 
     def test_display_distribution_has_five_normalized_buckets(self):
         g = self.game
@@ -156,11 +165,11 @@ class ComboProbabilityTests(unittest.TestCase):
         with patch.object(g, 'front_probability', side_effect=lambda uid, b=0.0: chances4[uid] + b) as probability:
             info = g.conditional_outcomes()
             self.assertEqual([call.args for call in probability.call_args_list],
-                             [(four[1], .05), (four[2], .05), (four[3], .05)])
+                             [(four[1], 0.0), (four[2], 0.0), (four[3], 0.0)])
             self.assertEqual(info['assumed'], 0)
             self.assertTrue(info['is_exact'])
-            self.assertAlmostEqual(info['prob_bonus'], .05)
-            self.assertAlmostEqual(info['probs']['backdo'], .75 * .15 * .45)
+            self.assertAlmostEqual(info['prob_bonus'], 0.0)
+            self.assertAlmostEqual(info['probs']['backdo'], .8 * .2 * .5)
 
     def test_pending_backdo_displays_as_do_without_changing_scoring(self):
         g = self.game
@@ -170,10 +179,10 @@ class ComboProbabilityTests(unittest.TestCase):
         self.assertEqual(g.conditional_outcomes()['probs']['backdo'], 1)
         self.assertEqual(g.state['pending']['hand']['id'], 'backdo')
 
-    def test_probability_source_applies_combo_bonus_traits_and_clamps(self):
+    def test_probability_source_applies_luck_traits_and_clamps(self):
         g = self.game
         uid = self.hand('lead')[0]
-        # v2: stick upgrades do not alter front probability; deck traits and combo bonus do.
+        # v4 combines item luck and GM adjustment with the deck trait and explicit delta.
         g.item(uid)['level'] = 1
         g.data['stickUpgrade']['levels'][0]['bonus']['pFlatDelta'] = .15
         with patch.object(g, 'sum_trait', return_value=.1):
@@ -186,6 +195,10 @@ class ComboProbabilityTests(unittest.TestCase):
         self.assertEqual(g.front_probability(None), .5)
         self.assertAlmostEqual(g.front_probability(None, .2), .7)
         self.assertEqual(g.front_probability(None, 1.0), 1)
+        g.state.update(turn_luck=.15, gm_luck={'delta': -.1})
+        with patch.object(g, 'sum_trait', return_value=.1):
+            self.assertAlmostEqual(g.front_probability(uid), .45)
+            self.assertAlmostEqual(g.front_probability(None), .55)
         self.assertEqual(g.front_probability(None, -1.0), 0)
 
     def test_hints_off_hides_recommendations_and_invalidates_view_model(self):
@@ -216,28 +229,55 @@ class ComboProbabilityTests(unittest.TestCase):
         self.assertEqual(g.combo_table()[0]['condition'], 'custom condition')
         self.assertAlmostEqual(g.combo_table()[0]['probBonus'], .25)
 
-    def test_pico2d_double_click_retains_selection_and_opens_detail(self):
+    def test_pico2d_click_opens_menu_and_double_click_opens_detail(self):
         items = self.hand('coin1', 'coin2', 'coin3', 'coin4')
         app = App()
         app.game = self.game
         app.announce = Mock()
+        app.sound.enabled = False
         now = [1.0]
         with patch('app.time.monotonic', side_effect=lambda: now[0]):
             self.game.state['selected'] = []
             app.click_hand_card(items[0])
-            self.assertIn(items[0], self.game.state['selected'])
+            self.assertEqual(app.card_menu, items[0])
+            self.assertEqual(self.game.state['selected'], [])
             now[0] += .34
             app.click_hand_card(items[0])
-            self.assertIn(items[0], self.game.state['selected'])
+            self.assertEqual(self.game.state['selected'], [])
+            self.assertIsNone(app.card_menu)
             self.assertEqual(app.inspect_coin, items[0])
             app.inspect_coin = None
             now[0] += .4
             app.click_hand_card(items[0])
-            self.assertNotIn(items[0], self.game.state['selected'])
-            now[0] += .1
-            app.click_hand_card(items[0])
+            app.card_menu_action(items[0], 'select')
             self.assertIn(items[0], self.game.state['selected'])
-            self.assertEqual(app.inspect_coin, items[0])
+            self.assertIsNone(app.card_menu)
+            self.assertEqual(app.card_menu_options(items[0]), [('해제', 'select', True)])
+
+    def test_pico2d_reroll_overlay_replaces_card_in_the_same_slot(self):
+        items = self.hand('coin1', 'coin2', 'coin3', 'coin4')
+        g = self.game
+        new = g.add_item('coin5')
+        g.state.update(selected=[], swaps=2, draw=[new])
+        app = App()
+        app.splash = None
+        app.game = g
+        app.sound.enabled = False
+        app.draw_ui_img = Mock(return_value=True)
+        app.draw_deck_cover = app.hand_cards = Mock()
+        app.click_hand_card(items[1])
+        view = View(app, 1.0)
+        view.stretch = Mock(return_value=True)
+        view.text = Mock()
+        view.hand()
+        button = next(b for b in view.trace['buttons'] if b['text'] == '리롤 2')
+        r = button['rect']
+        overlay = next(b for b in app.overlay_buttons if b[:4] == (r.x, r.y, r.w, r.h))
+        app.activate(overlay[4])
+        self.assertEqual(g.state['hand'], [items[0], new, *items[2:]])
+        self.assertEqual(g.state['draw'], [items[1]])
+        self.assertEqual(g.state['swaps'], 1)
+        self.assertEqual((app.reroll_fx['old'], app.reroll_fx['new']), (items[1], new))
 
     def test_pico2d_recommendation_hook_uses_session_state(self):
         app = App()
@@ -247,20 +287,25 @@ class ComboProbabilityTests(unittest.TestCase):
         self.assertTrue(self.game.state['hints_off'])
         self.assertFalse(app.show_recommendations)
 
-    def test_pico2d_help_and_hints_are_reachable_from_play_keys(self):
+    def test_pico2d_help_and_hints_are_reachable_from_action_buttons(self):
         app = App()
         app.game = self.game
         self.hand('coin1', 'coin2', 'coin3', 'coin4')
         app.splash = ''
         app.announce = Mock()
-        app.p = SimpleNamespace(SDLK_RETURN=13, SDLK_SPACE=32, SDLK_m=ord('m'))
-        app.handle_key(ord('j'))
+        view = View(app, 1.0)
+        view.frame = view.text = Mock()
+        view.play_actions()
+        help_button, hints_button = app.buttons
+        app.activate(help_button[4])
         self.assertEqual(app.play_pane, 'hands')
-        app.handle_key(ord('j'))
+        app.step_back_pane()
         self.assertEqual(app.play_pane, '')
-        app.handle_key(ord('h'))
+        app.activate(hints_button[4])
         self.assertTrue(self.game.state['hints_off'])
-        app.handle_key(ord('g'))
+        view.play_actions()
+        self.assertIn('추천 꺼짐', [b['text'] for b in view.trace['buttons']])
+        app.activate(app.buttons[1][4])
         self.assertFalse(self.game.state['hints_off'])
 
     def test_pico2d_default_probability_table_uses_engine_display_accessor(self):

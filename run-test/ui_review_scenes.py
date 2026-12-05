@@ -1,6 +1,9 @@
 ﻿"""화면 검토용 고정 장면. 강제 정산은 실제 완주 검증을 대신하지 않는다."""
 import time
 from copy import deepcopy
+from unittest.mock import patch
+
+from app import DEAL_FLIGHT, DEAL_STAGGER, REROLL_FLIGHT
 
 
 def scenes(app):
@@ -10,6 +13,7 @@ def scenes(app):
     app.splash = 'deck'
     yield '02-deck'
     app.splash = None
+    app.toggle_map()
     app.starter = g.data['starterDecks'][0]['id']
     g.start(starter=app.starter, prepare=True, select_rounds=True)
     yield '03-round-select'
@@ -20,28 +24,113 @@ def scenes(app):
     app.continue_round()
     yield '06-play-draw'
     g.draw_hand()
+    now = time.monotonic()
+    app.reduced = False
+    app.drawing_until = now + DEAL_FLIGHT + DEAL_STAGGER * (len(g.state['last_draw']) - 1) - .22
+    # yield 중의 렌더·캡처도 같은 시각을 사용해 비행 오버레이를 보존한다.
+    with patch('time.monotonic', return_value=now):
+        yield '06b-play-deal-flight'
+    app.reduced = True
     app.drawing_until = 0
     yield '07-play-reveal'
     g.reveal_hand()
     yield '08-play-select'
-    app._v2_hand_page = 1
+    last = g.state['hand'][-1]
+    app.click_hand_card(last)
+    yield '08a-play-card-menu'
+    app.card_menu_action(last, 'select')
     yield '08b-play-select-last-card'
-    app._v2_hand_page = 0
-    for uid in list(g.state['hand'])[:4]:
+    g.select(last)
+    before_two_rows = deepcopy(g.state)
+    g.state['hand'] = list(g.state['deck'])[:16]
+    g.state['selected'] = [g.state['hand'][-1]]
+    yield '08c-play-two-rows'
+    g.state = before_two_rows
+    g.touch()
+    app.click_hand_card(g.state['hand'][0])
+    app.card_menu_action(g.state['hand'][0], 'reroll')
+    app.reduced = False
+    with patch('time.monotonic', return_value=app.reroll_fx['start'] + REROLL_FLIGHT / 4):
+        yield '08d-reroll-out'
+    with patch('time.monotonic', return_value=app.reroll_fx['start'] + REROLL_FLIGHT * 3 / 4):
+        yield '08e-reroll-in'
+    app.reroll_fx = None
+    app.reduced = True
+    g.state['inventory'] = ['potion', 'luck', 'power']
+    app.toggle_inventory()
+    yield '08f-inventory'
+    app.toggle_inventory()
+    seal = g.state['hand'][0]
+    g.state.update(gm_seal=dict(uid=seal, until=2), gm_ban=dict(combo='pair', name='페어', until=2),
+                   gm_luck=dict(delta=-.15, until=2))
+    g.touch()
+    app.notice_until = 0
+    yield '08g-gm-interference'
+    app.open_card_menu(seal)
+    yield '08h-gm-sealed-menu'
+    app.card_menu = None
+    app.reduced = False
+    event = dict(type='master', kind='announce', line='다음 턴에는 윷 하나를 봉인하겠다.')
+    app.action = (frame for frame in (event,))
+    app.advance_animation()
+    with patch('time.monotonic', return_value=app.gm_voice['start'] + .45):
+        yield '08i-gm-overlay'
+    app.advance_animation()
+    g.state.update(gm_seal=None, gm_ban=None, gm_luck=None)
+    g.touch()
+    app.reduced = True
+    for uid in g.state['hand'][::2][:4]:
         g.select(uid)
     yield '09-play-selected'
+    app.reduced = False
+    app._v2_score_motion = None
+    now = time.monotonic()
+    with patch('time.monotonic', return_value=now):
+        yield '09a-selected-ignite'
+    with patch('time.monotonic', return_value=now + .7):
+        yield '09b-selected-burn'
+    app.reduced = True
+    g.toss('geol')
+    yield '10-play-rethrow'
+    app.open_card_menu(g.state['rolled'][0])
+    yield '10a-play-unlock-menu'
+    app.card_menu_action(g.state['rolled'][0], 'unlock')
+    yield '10b-play-rethrow-ready'
+    g.rethrow('geol')
+    # 분기점에서 확정해 첫 걸음부터 다른 선택지가 나오게 한다.
+    g.place(g.active(), '5')
+    app.confirm_toss()
+    routes = g.route_options()
+    if len(routes) < 2:
+        raise RuntimeError('MOVE 검토 장면에는 도착 선택지가 2개 이상 필요합니다.')
+    yield '11-play-move'
+    app.pick_destination(routes[1])
+    yield '11a-play-move-preview'
+    app.key_route = None
+    before_score = deepcopy(g.state)
+    guard = next(b for b in g.state['guards'] if b['hp'] > 0)
+    g.start_combat(g.active(), guard)
+    yield '11b-combat'
+    for uid in g.state['hand'][:2]:
+        g.select(uid)
+    yield '11c-combat-selected'
+    for uid in g.state['hand'][2:4]:
+        g.select(uid)
+    yield '11d-combat-lever-ready'
     g.toss('geol')
     g.toggle_lock(0)
-    yield '10-play-rethrow'
-    g.confirm_toss()
-    yield '11-play-move'
-    before_score = deepcopy(g.state)
+    g.rethrow('yut')
+    yield '11e-combat-rethrow'
+    app.confirm_toss()
+    yield '11f-combat-choose'
+    g.state = deepcopy(before_score)
     g.state['phase'] = 'RESOLVE'
     app.reduced = False
-    app.action_fx = dict(type='score', start=time.monotonic() - .55, duration=1.55,
-                         title='점수', value=dict(yut_mult=3, cell_value=40, gain=120,
-                                               cell_label='일반 칸', hands=[dict(name='걸', mult=2)]))
-    yield '12-score-burn'
+    app.action_fx = dict(type='score', start=time.monotonic() - .85, duration=2.4,
+                         title='점수', value=dict(a_value=2.5, b_value=120, round_mult=2.5, add_score=120, gain=300,
+                                               hands=[dict(name='트리플'), dict(name='잭팟')]))
+    with patch('time.monotonic', return_value=app.action_fx['start'] + .85):
+        yield '12-score-burn'
     app.action_fx = None
     app._v2_score_motion = None
     app.reduced = True
@@ -51,6 +140,10 @@ def scenes(app):
     yield '13-reward'
     app.primary()
     yield '14-shop'
+    offers = g.state['shop'][:]
+    g.state['shop'] = [dict(kind='item', ref='potion', sold=False), *offers[1:]]
+    yield '14a-shop-item'
+    g.state['shop'] = offers
     for index in (1, 2):
         g.advance_round()
         app.choose_round(index)

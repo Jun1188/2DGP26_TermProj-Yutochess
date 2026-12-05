@@ -1,6 +1,6 @@
 ﻿"""창 없이 Pico2D 화면을 PNG로 저장한다.
 
-사용: python run-test/capture_screens.py [출력폴더]
+사용: python run-test/capture_screens.py [출력폴더] [--v4 | --v2 | --boards]
 SDL dummy 비디오 드라이버와 소프트웨어 렌더러로 그린 뒤, 화면 갱신 직전에 픽셀을 읽는다.
 """
 import ctypes
@@ -81,69 +81,18 @@ def boot():
             app.load_art(key)
         except (OSError, RuntimeError):
             pass
+    app.sound.enabled = False  # 캡처와 trace는 소리 장치를 사용하지 않는다.
     app.reduced = True  # 연출 대기 없이 최종 상태를 그린다.
     return app
 
 
 def shot(app, name, settle=3):
-    # 연출 타이머가 끝난 상태를 찍기 위해 몇 프레임 먼저 그린다.
+    # 몇 프레임 먼저 그린다. v4 고정 시각 장면은 비행·불꽃의 같은 프레임을 유지한다.
     for _ in range(settle):
         app.render()
     _pending['name'] = name
     app.render()
     print('  ', name, 'splash=', app.splash, 'phase=', app.game.state.get('phase'))
-
-
-def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    app = boot()
-    g = app.game
-    shot(app, '01-title')
-    app.splash = 'deck'
-    shot(app, '02-deck')
-    app.pick_starter(g.data['starterDecks'][0]['id'])
-    for _ in range(200):
-        app.tick_loading(time.monotonic() + 10)
-        if app.splash is None:
-            break
-    shot(app, '03-round-select')
-    app.choose_round(0)
-    shot(app, '04-risk')
-    app.choose_risk('standard')
-    shot(app, '05-deck-reveal')
-    app.continue_round()
-    shot(app, '06-play-draw')
-    g.draw_hand()
-    g.reveal_hand()
-    app.drawing_until = 0
-    shot(app, '07-play-select')
-    for uid in list(g.state['hand'])[:4]:
-        g.select(uid)
-    shot(app, '08-play-selected')
-    g.toss()
-    g.toggle_lock(0)
-    shot(app, '08b-play-rethrow')
-    g.state['score'] = g.state['target']
-    g.finish_turn(False)
-    shot(app, '09-reward')
-    app.primary()
-    shot(app, '10-shop')
-    # 1-2, 1-3을 점수 강제로 통과시켜 데모 종료 화면까지 간다.
-    for _ in range(2):
-        app.shop_exit_action('다음')[1]()
-        card = next(c for c in g.round_cards() if c.get('available', True))
-        app.choose_round(card['index']); app.choose_risk('standard'); app.continue_round()
-        g.state['score'] = g.state['target']; g.finish_turn(False)
-        app.primary()
-    shot(app, '11-demo-end')
-    app.continue_infinite()
-    app.shop_exit_action('다음')[1]()
-    card = next(c for c in g.round_cards() if c.get('available', True))
-    app.choose_round(card['index'])
-    shot(app, '12-infinite-round')
-    app.choose_risk('standard'); app.continue_round()
-    shot(app, '13-infinite-play')
-    p.close_canvas()
 
 
 def capture_boards():
@@ -169,23 +118,34 @@ def capture_boards():
             break
     p.close_canvas()
 
-def capture_v2():
+def capture_review(legacy_names=False):
     from ui_review_scenes import scenes
+
+    # 기본 명령의 기존 PNG 경로를 유지하면서 공통 검토 장면을 캡처한다.
+    old_names = {
+        '08-play-select': '07-play-select',
+        '08b-play-select-last-card': '07b-play-select-last-card',
+        '09-play-selected': '08-play-selected',
+        '10-play-rethrow': '08b-play-rethrow',
+        '13-reward': '09-reward',
+        '14-shop': '10-shop',
+        '15-demo-end': '11-demo-end',
+        '16-infinite-round': '12-infinite-round',
+        '17-infinite-play': '13-infinite-play',
+    }
     OUT.mkdir(parents=True, exist_ok=True)
     app = boot()
     try:
         for name in scenes(app):
-            shot(app, name)
+            output_name = old_names.get(name, name) if legacy_names else name
+            shot(app, output_name)
     finally:
         p.close_canvas()
 
 
 if __name__ == '__main__':
-    if '--v2' in sys.argv:
-        capture_v2()
-    elif '--boards' in sys.argv:
-        sys.argv.remove('--boards')
+    if '--boards' in sys.argv:
         OUT.mkdir(parents=True, exist_ok=True)
         capture_boards()
     else:
-        main()
+        capture_review(legacy_names='--v4' not in sys.argv and '--v2' not in sys.argv)
