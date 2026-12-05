@@ -998,7 +998,8 @@ class View:
         self.frame('banner-alert.png' if fx.get('type') == 'battleEnd' else 'banner-info.png', rect, 4)
         if icon:
             # 16px 아이콘을 2배로 그려 38px 알림 띠 안에 둔다(겹침 4).
-            if not self.image('gm-v5-icon.png', rect.x + 12, rect.y + 3, scale=2):
+            if not (self.image('gm-v6-icon.png', rect.x + 12, rect.y + 3, scale=2)
+                    or self.image('gm-v5-icon.png', rect.x + 12, rect.y + 3, scale=2)):
                 self.image('gm-icon.png', rect.x + 12, rect.y + 3, scale=2)
         self.text(rect.x + pad + (rect.w - pad - 24) / 2, rect.cy, fitted, rect.w - pad - 24, 18, INK, 'center', bold=True)
 
@@ -1050,9 +1051,12 @@ class View:
         self.gm_overlay()
 
     def gm_sheet(self, name):
-        """조커를 섞은 각시탈(gm-v5-*) 시안이 있으면 그것을, 없으면 v4를 쓴다."""
-        v5 = name.replace('gm-v4-', 'gm-v5-')
-        return v5 if self.asset(v5) is not None else name
+        """하회탈(gm-v6-*) → 각시탈+조커(gm-v5-*) → v4 순으로 있는 시안을 쓴다."""
+        for newer in ('gm-v6-', 'gm-v5-'):  # v6 = 하회탈 남자(광대 모자 없음)
+            candidate = name.replace('gm-v4-', newer)
+            if self.asset(candidate) is not None:
+                return candidate
+        return name
 
     def gm_effects(self):
         """지금 걸려 있는 게임마스터 패 간섭."""
