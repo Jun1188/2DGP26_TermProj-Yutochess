@@ -650,7 +650,8 @@ fx.setAttribute('aria-hidden','true');host.append(fx);
     if(core.rulesV2)return '<section class="yuto-pick yuto-wide"><h3>윷토체스 규칙</h3><p>윷 4개 선택 → 투척 → 고정과 다시 던지기 → 확정 → 이동</p>'+
       '<p>점수 = 윷 족보 배율 × 도착 칸 결과. 숫자 족보는 점수에 더하지 않고 앞면 확률을 높입니다.</p>'+
       '<p>'+D.coinRules.poker.map(c=>esc(c.name)+' +'+Math.round((c.probBonus||0)*100)+'%p').join(' · ')+'</p>'+
-      '<p>전투에서 지면 말은 출발 대기로 돌아갑니다. 목표 달성 또는 투척 소진으로 라운드가 끝납니다.</p>'+button('돌아가기','play-pane','',false,'box-primary')+'</section>';
+      '<p>전투에서 지면 말은 출발 대기로 돌아갑니다. 목표 달성 또는 투척 소진으로 라운드가 끝납니다.</p>'+
+      button(s().hints_off?'추천 켜기 [H/G]':'추천 끄기 [H/G]','toggle-hints')+button('돌아가기','play-pane','',false,'box-primary')+'</section>';
     const pokerRows=core.comboTable();
     const moveChips=D.hands.map(hand=>'<div class="yuto-move-chip"><b>'+esc(hand.name)+'</b><span>'+(hand.move<0?'뒤로 1칸':hand.move+'칸')+'</span><small>+'+hand.chips+' · ×'+hand.mult+'</small></div>').join('');
     const previous=s().lastTurn;
