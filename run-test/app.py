@@ -14,7 +14,7 @@ DEAL_FLIGHT, DEAL_STAGGER = .38, .065
 # 규칙 v4 §5: 리롤한 패가 덱으로 갔다가 새 패가 같은 자리로 돌아오는 시간.
 REROLL_FLIGHT = .5
 DECK_CENTER = (93, 155)
-CARD_GLOW_PAD = 12  # card-v5 추천 빛: 카드 바깥 원본 4px(화면 3배 12px)
+CARD_GLOW_PAD = 4  # card-v5 추천 빛: manifest-card-v5 display_outset(화면 4px), 카드 뒤에 그린다
 INK, MUTED, GOLD, RED, GREEN = (245, 233, 206), (187, 196, 212), (247, 196, 109), (251, 154, 135), (135, 224, 179)
 NAVY, PANEL, EDGE = (25, 30, 43), (35, 43, 58), (74, 89, 114)
 BLUE, CORAL, DARK_INK = (142, 198, 245), RED, (18, 21, 33)
