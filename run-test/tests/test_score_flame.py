@@ -89,6 +89,7 @@ class ScoreFlameTests(unittest.TestCase):
                     view.asset = Mock(return_value=has_v5x)
                     view.image = Mock(return_value=True)
                     view.digits = view.text = Mock()
+                    view.bonus_box = Mock()  # 금색 보너스 상자는 불꽃 리소스와 따로 검사한다.
                     view.boxes({'a_value': a_value, 'b_value': b_value}, None)
                     count = ignite_count if stage == 'ignite' else burn_count
                     with self.subTest(a=a_value, b=b_value):

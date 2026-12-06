@@ -123,11 +123,11 @@
       "pFlat": 0.5
     },
     "startingDeckMax": 28,
-    "minDeckSize": 20,
+    "minDeckSize": 8,
     "deckTraitSlots": 3,
     "pieceTraitSlots": 2,
     "deckReturn": "used_return_shuffle_end_of_turn",
-    "movementFormula": "전진 상한 = min(말의 이동 상한, max(1, 윷 이동 + 말 이동속도 - 1 + 말/판 전체 이동보너스)). 빽도는 직전 1칸.",
+    "movementFormula": "전진 칸수 = 윷 족보 칸수(도1·개2·걸3·윷4·모5). 빽도는 직전 1칸. (규칙 v5 정리: 말 이동속도·판 보너스 폐지)",
     "moveSelection": "네 윷의 결과로 이동 가능 범위를 구하고 도착 칸을 고릅니다. 대각선도 1칸입니다. 빽도는 직전 칸으로 돌아갑니다.",
     "handFlow": {
       "phases": [
@@ -185,6 +185,70 @@
       },
       "defendPerPoint": 2,
       "inventorySlots": 6
+    },
+    "scoringV5": {
+      "comment": "규칙 v5(docs/rules-v5.md). 득점 = A(빨강) × B(파랑) × 보너스(금색). 윷 상위=A 곱(이번 턴), 윷 하위=A 합(라운드 누적), 숫자 상위=B 곱(이번 턴), 숫자 하위=B 합(이번 턴)+쌓이는 B.",
+      "yutUpperX": {
+        "geol": 1.5,
+        "yut": 2,
+        "mo": 3
+      },
+      "yutLowerAdd": {
+        "do": 0.1,
+        "gae": 0.2,
+        "backdo": 0.1
+      },
+      "numUpperX": {
+        "three": 1.5,
+        "straight": 2,
+        "four": 3
+      },
+      "numLowerB": {
+        "pair": 20,
+        "twoPair": 40
+      },
+      "numLowerRoundB": {
+        "pair": 5,
+        "twoPair": 10
+      },
+      "comboHands": [
+        {
+          "id": "royal",
+          "name": "로얄 스트레이트",
+          "yut": "mo",
+          "num": "straight",
+          "x": 2
+        },
+        {
+          "id": "square",
+          "name": "사방 일치",
+          "yut": "yut",
+          "num": "four",
+          "x": 2
+        },
+        {
+          "id": "triad",
+          "name": "삼연",
+          "yut": "geol",
+          "num": "three",
+          "x": 1.5
+        },
+        {
+          "id": "twinUpper",
+          "name": "쌍상",
+          "x": 1.5
+        }
+      ],
+      "coinChance": 0.1,
+      "coinBonusX": {
+        "1": 1.3,
+        "2": 2
+      },
+      "jackpotX": 5,
+      "jackpotB": 300,
+      "jackpotHand": "mo",
+      "bustHand": "do",
+      "oneByOneStakeB": 1.0
     }
   },
   "boxing": {
@@ -355,7 +419,7 @@
       "addMult": 0,
       "xMult": 1,
       "trigger": "always",
-      "effect": "기본 윷가락.",
+      "effect": "숫자 1 · 앞면 확률 60%.",
       "icons": [
         "tree",
         "plus"
@@ -375,7 +439,7 @@
       "xMult": 1,
       "trigger": "always",
       "marked": true,
-      "effect": "이 윷만 배가 나오면 빽도. 빽도일 때 Mult +4.",
+      "effect": "숫자 1 · 이 윷만 앞면이면 빽도(뒤로 1칸).",
       "icons": [
         "mark",
         "reverse"
@@ -394,7 +458,7 @@
       "addMult": 2,
       "xMult": 1,
       "trigger": "back",
-      "effect": "등이 나오면 Mult +2.",
+      "effect": "숫자 2 · 앞면 확률 60%.",
       "icons": [
         "bamboo",
         "multiply"
@@ -413,7 +477,7 @@
       "addMult": 0,
       "xMult": 1,
       "trigger": "always",
-      "effect": "Chips +10.",
+      "effect": "숫자 5 · 앞면 확률 60%.",
       "icons": [
         "flame",
         "plus"
@@ -432,7 +496,7 @@
       "addMult": 0,
       "xMult": 1,
       "trigger": "always",
-      "effect": "무거워서 등이 잘 나온다. 모 확률이 오른다.",
+      "effect": "숫자 3 · 앞면 확률 30%.",
       "icons": [
         "iron",
         "moon"
@@ -451,7 +515,7 @@
       "addMult": 1,
       "xMult": 1,
       "trigger": "always",
-      "effect": "가벼워서 배가 잘 나온다. 윷 확률이 오른다.",
+      "effect": "숫자 6 · 앞면 확률 85%.",
       "icons": [
         "feather",
         "multiply"
@@ -472,7 +536,7 @@
       "trigger": "always",
       "special": "sameFaceChips",
       "specialValue": 10,
-      "effect": "같은 면이 나온 다른 윷가락 하나당 Chips +10.",
+      "effect": "숫자 4 · 앞면 확률 60%.",
       "icons": [
         "twin",
         "plus"
@@ -493,7 +557,7 @@
       "trigger": "flat",
       "special": "coin",
       "specialValue": 1,
-      "effect": "배가 나오면 엽전 +1 (라운드당 최대 3).",
+      "effect": "숫자 2 · 앞면 확률 60%.",
       "icons": [
         "coin",
         "plus"
@@ -512,7 +576,7 @@
       "addMult": 0,
       "xMult": 1,
       "trigger": "back",
-      "effect": "등이 나오면 Chips +20. 강화 실패 시 하락하지 않는다.",
+      "effect": "숫자 5 · 앞면 확률 40%.",
       "icons": [
         "anvil",
         "shield"
@@ -531,14 +595,15 @@
       "addMult": 1,
       "xMult": 1,
       "trigger": "always",
-      "effect": "Chips +15, Mult +1.",
+      "effect": "숫자 6 · 이 윷이 든 걸·윷·모의 A 곱 +0.5.",
       "icons": [
         "dragon",
         "plus",
         "multiply"
       ],
       "rank": 6,
-      "sprite": "gold"
+      "sprite": "gold",
+      "upperXAdd": 0.5
     },
     {
       "id": "galaxy",
@@ -551,7 +616,7 @@
       "addMult": 0,
       "xMult": 3,
       "trigger": "flat",
-      "effect": "배가 나오면 최종 Mult ×3.",
+      "effect": "숫자 4 · 앞면 확률 50%.",
       "icons": [
         "star",
         "multiply"
@@ -570,7 +635,7 @@
       "addMult": 0,
       "xMult": 1,
       "trigger": "always",
-      "effect": "기본 윷가락.",
+      "effect": "숫자 1 · 앞면 확률 50%.",
       "icons": [
         "tree",
         "plus"
@@ -589,7 +654,7 @@
       "addMult": 0,
       "xMult": 1,
       "trigger": "always",
-      "effect": "기본 윷가락.",
+      "effect": "숫자 2 · 앞면 확률 55%.",
       "icons": [
         "tree",
         "plus"
@@ -608,7 +673,7 @@
       "addMult": 0,
       "xMult": 1,
       "trigger": "always",
-      "effect": "기본 윷가락.",
+      "effect": "숫자 3 · 앞면 확률 45%.",
       "icons": [
         "tree",
         "plus"
@@ -627,7 +692,7 @@
       "addMult": 0,
       "xMult": 1,
       "trigger": "always",
-      "effect": "기본 윷가락.",
+      "effect": "숫자 4 · 앞면 확률 60%.",
       "icons": [
         "tree",
         "plus"
@@ -646,7 +711,7 @@
       "addMult": 0,
       "xMult": 1,
       "trigger": "always",
-      "effect": "기본 윷가락.",
+      "effect": "숫자 5 · 앞면 확률 40%.",
       "icons": [
         "tree",
         "plus"
@@ -665,13 +730,34 @@
       "addMult": 0,
       "xMult": 1,
       "trigger": "always",
-      "effect": "기본 윷가락.",
+      "effect": "숫자 6 · 앞면 확률 65%.",
       "icons": [
         "tree",
         "plus"
       ],
       "rank": 6,
       "sprite": "coin6"
+    },
+    {
+      "id": "goldYut",
+      "name": "황금 윷",
+      "family": "sky",
+      "rarity": "rare",
+      "price": 6,
+      "pFlat": 0.6,
+      "chips": 0,
+      "addMult": 0,
+      "xMult": 1,
+      "trigger": "coin",
+      "coinWeight": 0.1,
+      "coinBonusX": 1.5,
+      "effect": "숫자 5 · 코인 확률 +10%p, 이 윷이 코인이면 보너스 ×1.5.",
+      "icons": [
+        "coin",
+        "multiply"
+      ],
+      "rank": 5,
+      "sprite": "gold"
     },
     {
       "id": "joker",
@@ -684,7 +770,7 @@
       "addMult": 0,
       "xMult": 1,
       "trigger": "always",
-      "effect": "같은 숫자 족보에 필요한 숫자를 대신합니다. 앞뒷면은 일반 윷처럼 던져 이동 결과에 합칩니다.",
+      "effect": "어떤 숫자로도 쓰인다(숫자 족보 만능).",
       "icons": [
         "tree",
         "plus"
@@ -1180,7 +1266,7 @@
           {
             "id": "1-1",
             "type": "normal",
-            "target": 750,
+            "target": 450,
             "baseReward": 2,
             "bosses": [
               {
@@ -1243,7 +1329,8 @@
               "9",
               "14",
               "19"
-            ]
+            ],
+            "monsterHpX": 0.35
           },
           {
             "id": "1-2",
@@ -1285,8 +1372,7 @@
               "tax"
             ],
             "fieldTraits": [
-              "calm",
-              "leanWind"
+              "calm"
             ],
             "pulseDamage": 0,
             "monsters": [
@@ -1360,11 +1446,9 @@
               "thorns"
             ],
             "fieldTraits": [
-              "bloodMarch",
-              "leanWind",
-              "hotBoard"
+              "calm"
             ],
-            "pulseDamage": 5,
+            "pulseDamage": 0,
             "monsters": [
               {
                 "id": "trailScout",
@@ -1447,9 +1531,7 @@
               "thorns"
             ],
             "fieldTraits": [
-              "calm",
-              "leanWind",
-              "hotBoard"
+              "calm"
             ],
             "pulseDamage": 0,
             "monsters": [
@@ -1524,9 +1606,7 @@
               "thorns"
             ],
             "fieldTraits": [
-              "calm",
-              "leanWind",
-              "hotBoard"
+              "calm"
             ],
             "pulseDamage": 0,
             "monsters": [
@@ -1609,11 +1689,9 @@
               "thorns"
             ],
             "fieldTraits": [
-              "bloodMarch",
-              "leanWind",
-              "hotBoard"
+              "calm"
             ],
-            "pulseDamage": 10,
+            "pulseDamage": 0,
             "monsters": [
               {
                 "id": "trailScout",
@@ -1703,9 +1781,7 @@
               "thorns"
             ],
             "fieldTraits": [
-              "calm",
-              "leanWind",
-              "hotBoard"
+              "calm"
             ],
             "pulseDamage": 0,
             "monsters": [
@@ -1781,9 +1857,7 @@
               "thorns"
             ],
             "fieldTraits": [
-              "calm",
-              "leanWind",
-              "hotBoard"
+              "calm"
             ],
             "pulseDamage": 0,
             "monsters": [
@@ -1870,11 +1944,9 @@
               "thorns"
             ],
             "fieldTraits": [
-              "bloodMarch",
-              "leanWind",
-              "hotBoard"
+              "calm"
             ],
-            "pulseDamage": 15,
+            "pulseDamage": 0,
             "monsters": [
               {
                 "id": "trailScout",
@@ -1959,7 +2031,7 @@
     "startCoins": 3,
     "perRemainingToss": 0.25,
     "interestPer": 5,
-    "interestCap": 3,
+    "interestCap": 0,
     "removeStickCost": 3,
     "removeRerollCost": 2,
     "equipDeckCost": 1,
@@ -2000,7 +2072,8 @@
     "pieceTraitSlots": 2,
     "shopOfferCount": 3,
     "skipShopRule": "라운드 결과에서 기본 보상·이번 이자를 한 번 받은 뒤 선택한다. 상점 건너뛰기는 보상 수령 후 잔액 기준 이자(기본 상한+덱 특성 적용)를 추가 1회 지급하고 다음 라운드로 이동한다. 마지막 라운드는 선택 없이 런 결과로 간다.",
-    "firstShopJoker": true
+    "firstShopJoker": true,
+    "interestNote": "규칙 v5 정리(2026-12-06): 이자 폐지. 남은 투척 보너스만 준다."
   },
   "starterDecks": [
     {
@@ -3581,6 +3654,30 @@
         "star",
         "multiply"
       ]
+    },
+    {
+      "id": "straightHand",
+      "name": "곧은 손",
+      "price": 5,
+      "condition": "straight",
+      "bX": 1.5,
+      "effect": "숫자 스트레이트면 이번 턴 B ×1.5.",
+      "icons": [
+        "star",
+        "multiply"
+      ]
+    },
+    {
+      "id": "gambler",
+      "name": "도박꾼",
+      "price": 6,
+      "condition": "oneByOne",
+      "bonusX": 1.5,
+      "effect": "하나씩 던지기로 확정하면 보너스 ×1.5.",
+      "icons": [
+        "coin",
+        "multiply"
+      ]
     }
   ],
   "pieceTraits": [
@@ -3628,28 +3725,22 @@
       "bamboo",
       "dragon",
       "galaxy",
-      "joker"
+      "joker",
+      "goldYut"
     ],
     "deckTraits": [
-      "sturdy",
-      "featherMind",
-      "merchant",
-      "stackArt",
-      "hotHand",
-      "spark",
       "oddOnly",
       "evenFeast",
       "steadyHand",
-      "straightArt"
+      "straightArt",
+      "straightHand",
+      "gambler"
     ],
     "pieceTraits": [
       "vital",
-      "fury",
-      "echo"
+      "fury"
     ],
     "charms": [
-      "magpie",
-      "tortoise",
       "lucky"
     ],
     "items": [
@@ -3657,7 +3748,13 @@
       "bigPotion",
       "luck",
       "power",
-      "guard"
+      "guard",
+      "luckPouch"
+    ],
+    "relics": [
+      "clover",
+      "goldCoin",
+      "twinCoin"
     ]
   },
   "engagement333": {
@@ -3686,83 +3783,6 @@
       "downside": "목표 ×1.0"
     },
     {
-      "id": "safe",
-      "name": "안전 운행",
-      "risk": 0,
-      "targetX": 0.9,
-      "rewardX": 0.5,
-      "effect": "목표 ×0.9, 보상 ×0.5.",
-      "extraBosses": 0,
-      "bossGimmick": "none",
-      "icons": [
-        "shield"
-      ],
-      "upside": "목표 ×0.9",
-      "downside": "보상 ×0.5"
-    },
-    {
-      "id": "shortcut",
-      "name": "지름길 도전",
-      "risk": 1,
-      "targetX": 1.1,
-      "rewardX": 1.5,
-      "effect": "목표 ×1.1, 보상 ×1.5.",
-      "extraBosses": 0,
-      "bossGimmick": "none",
-      "icons": [
-        "gate"
-      ],
-      "upside": "보상 ×1.5",
-      "downside": "목표 ×1.1"
-    },
-    {
-      "id": "piggyback",
-      "name": "업고 달려",
-      "risk": 1,
-      "targetX": 1.1,
-      "rewardX": 1.5,
-      "effect": "목표 ×1.1, 보상 ×1.5.",
-      "extraBosses": 0,
-      "bossGimmick": "none",
-      "icons": [
-        "stack"
-      ],
-      "upside": "보상 ×1.5",
-      "downside": "목표 ×1.1"
-    },
-    {
-      "id": "hunt",
-      "name": "사냥 시즌",
-      "risk": 1,
-      "targetX": 1.15,
-      "rewardX": 1.5,
-      "effect": "목표 ×1.15, 보상 ×1.5.",
-      "extraBosses": 0,
-      "bossGimmick": "none",
-      "icons": [
-        "sword",
-        "star"
-      ],
-      "upside": "보상 ×1.5",
-      "downside": "목표 ×1.15"
-    },
-    {
-      "id": "backdoFest",
-      "name": "역전 한 판",
-      "risk": 1,
-      "targetX": 1.15,
-      "rewardX": 1.5,
-      "effect": "목표 ×1.15, 보상 ×1.5.",
-      "extraBosses": 0,
-      "bossGimmick": "none",
-      "icons": [
-        "reverse",
-        "multiply"
-      ],
-      "upside": "보상 ×1.5",
-      "downside": "목표 ×1.15"
-    },
-    {
       "id": "rush",
       "name": "질주",
       "risk": 1,
@@ -3776,68 +3796,6 @@
       ],
       "upside": "보상 ×1.5",
       "downside": "목표 ×1.25"
-    },
-    {
-      "id": "fall",
-      "name": "고위험 도전",
-      "risk": 2,
-      "targetX": 1.3,
-      "rewardX": 2.0,
-      "effect": "목표 ×1.3, 보상 ×2.0.",
-      "extraBosses": 0,
-      "bossGimmick": "none",
-      "icons": [
-        "reverse"
-      ],
-      "upside": "보상 ×2.0",
-      "downside": "목표 ×1.3"
-    },
-    {
-      "id": "allOrNothing",
-      "name": "모 아니면 도",
-      "risk": 2,
-      "targetX": 1.35,
-      "rewardX": 2.0,
-      "effect": "목표 ×1.35, 보상 ×2.0.",
-      "extraBosses": 0,
-      "bossGimmick": "none",
-      "icons": [
-        "plus",
-        "reverse"
-      ],
-      "upside": "보상 ×2.0",
-      "downside": "목표 ×1.35"
-    },
-    {
-      "id": "lastStand",
-      "name": "벼랑 끝",
-      "risk": 2,
-      "targetX": 1.3,
-      "rewardX": 2.0,
-      "effect": "목표 ×1.3, 보상 ×2.0.",
-      "extraBosses": 0,
-      "bossGimmick": "none",
-      "icons": [
-        "heart",
-        "sword"
-      ],
-      "upside": "보상 ×2.0",
-      "downside": "목표 ×1.3"
-    },
-    {
-      "id": "tightHand",
-      "name": "좁은 승부",
-      "risk": 2,
-      "targetX": 1.35,
-      "rewardX": 2.0,
-      "effect": "목표 ×1.35, 보상 ×2.0.",
-      "extraBosses": 0,
-      "bossGimmick": "none",
-      "icons": [
-        "square"
-      ],
-      "upside": "보상 ×2.0",
-      "downside": "목표 ×1.35"
     },
     {
       "id": "feast",
@@ -4041,6 +3999,12 @@
     "opening": {
       "firstHandJoker": true,
       "markedAfterOpening": true
+    },
+    "hooksV5": {
+      "comment": "초반 1~3분 훅(2026-12-06): 첫 하나씩 던지기 코인 1개 보장, 첫 손패 트리플+조커, 1-1 정찰병 약화, 첫 상점 네잎클로버 진열.",
+      "firstCoin": true,
+      "firstHandTriple": true,
+      "firstShopRelic": "clover"
     }
   },
   "modifierHierarchy": {
@@ -6256,6 +6220,56 @@
       "icons": [
         "shield"
       ]
+    },
+    {
+      "id": "luckPouch",
+      "name": "복주머니",
+      "price": 4,
+      "bustGuard": true,
+      "passive": true,
+      "effect": "코인 3개 벌칙을 1회 막고 코인 2개 보너스로 처리(자동 사용).",
+      "icons": [
+        "coin"
+      ],
+      "sprite": "item-v6-pouch.png"
+    }
+  ],
+  "relics": [
+    {
+      "id": "clover",
+      "name": "네잎클로버",
+      "price": 5,
+      "stack": true,
+      "coinChance": 0.05,
+      "effect": "코인 확률 +5%p. 겹쳐 살 수 있다.",
+      "icons": [
+        "clover"
+      ],
+      "sprite": "item-v6-clover.png"
+    },
+    {
+      "id": "goldCoin",
+      "name": "황금 엽전",
+      "price": 6,
+      "stack": false,
+      "jackpotXAdd": 3,
+      "effect": "잭팟 보너스 ×5 → ×8.",
+      "icons": [
+        "coin"
+      ],
+      "sprite": "item-v6-gold-coin.png"
+    },
+    {
+      "id": "twinCoin",
+      "name": "쌍엽전 부적",
+      "price": 5,
+      "stack": false,
+      "coin2X": 2.5,
+      "effect": "코인 2개 보너스 ×2 → ×2.5.",
+      "icons": [
+        "coin"
+      ],
+      "sprite": "item-v6-twin-coin.png"
     }
   ]
 }
