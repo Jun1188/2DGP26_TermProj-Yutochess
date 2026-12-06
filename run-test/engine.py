@@ -335,9 +335,8 @@ class Game:
         return True
 
     def offer_risks(self):
-        allowed = ('standard', 'safe', 'rush') if self.state['round'] == 0 else (
-            'standard', 'safe', 'shortcut', 'rush', 'fall', 'hunt', 'piggyback', 'feast', 'tightHand', 'allOrNothing')
-        pool = [r for r in self.data['riskChoices'] if r['id'] in allowed]
+        # 규칙 v5 정리(2026-12-06): 리스크는 정석·질주·잔칫날 3종만 남긴다.
+        pool = list(self.data['riskChoices'])
         offers = self.shuffle(pool)[:3]
         if all(r['risk'] for r in offers):
             offers[0] = next(r for r in pool if r['id'] == 'standard')
@@ -380,6 +379,20 @@ class Game:
             if opening.get('firstHandJoker') and joker is not None:
                 s['draw'].remove(joker)
                 s['draw'].append(joker)
+            if self.data['onboarding'].get('hooksV5', {}).get('firstHandTriple'):
+                # 초반 훅: 첫 손패에 같은 숫자 3장 + 조커가 들어와 숫자 상위 족보를 바로 만들 수 있다.
+                by_rank = {}
+                for uid in s['draw']:
+                    rank = kinds[uid].get('rank')
+                    if rank is not None and not kinds[uid].get('marked'):
+                        by_rank.setdefault(rank, []).append(uid)
+                triple = next((uids[:3] for _, uids in sorted(by_rank.items(), reverse=True) if len(uids) >= 3), None)
+                if triple:
+                    for uid in triple:
+                        s['draw'].remove(uid)
+                    # 손패는 덱 끝에서 뽑으므로 조커 바로 앞(끝 쪽)에 넣는다.
+                    at = len(s['draw']) - 1 if s['draw'] and s['draw'][-1] == joker else len(s['draw'])
+                    s['draw'][at:at] = triple
         s['pieces'] = []
         for t in s['templates']:
             p = dict(deepcopy(t), weight=t['baseWeight'] + self.sum_trait('initialWeight'), healthFactor=1, attackFactor=1, hp=1, dead=False, settled=False, moveBonus=0)
@@ -423,7 +436,8 @@ class Game:
         if b['kind'] == 'monster':
             m_scale = max(0.0, self.row.get('bossScale', 1) - 1)
             unit.update(baseHealth=b['baseHealth'], baseAttack=b['baseAttack'], healthCoeff=0, attackCoeff=0,
-                        baseHealthFactor=1 + m_scale * 0.55, baseAttackFactor=1 + m_scale * 0.45, visionRange=b['visionRange'])
+                        baseHealthFactor=(1 + m_scale * 0.55) * self.row.get('monsterHpX', 1),
+                        baseAttackFactor=1 + m_scale * 0.45, visionRange=b['visionRange'])
         unit['healthFactor'] = unit['baseHealthFactor'] * diff['enemyHpScale']
         unit['attackFactor'] = unit['baseAttackFactor'] * diff['enemyAttackScale']
         unit['hp'] = self.stats(unit)['maxHp']
@@ -1065,6 +1079,12 @@ class Game:
         faces = self._forced_faces(items, forced) if forced else [
             self.roll_face(uid, coin_ok=mode == 'one') for uid in items
         ]
+        if mode == 'one' and not forced and not s.get('first_coin_seen') and                 self.data['onboarding'].get('hooksV5', {}).get('firstCoin'):
+            # 초반 훅: 처음 하나씩 던지면 마지막 릴에 코인 1개를 보장한다.
+            if 'coin' not in faces:
+                faces[-1] = 'coin'
+        if 'coin' in faces:
+            s['first_coin_seen'] = True
         s['hand'] = [uid for uid in s['hand'] if uid not in items]
         s['rolled'] = list(items)
         s['roll_faces'] = list(faces)
@@ -1180,7 +1200,8 @@ class Game:
         if hand['move'] < 0:
             return {'back': [g['history'][-1]] if g['history'] else []}
         p = self.state['pieces'][self.carrier(g)]
-        distance = max(1, hand['move'] + p['moveSpeed'] - 1 + p['moveBonus'] + self.field()['speedBonus'])
+        # 규칙 v5 정리: 이동 칸수는 윷 족보 그대로(말 이동속도·판 보너스 폐지).
+        distance = max(1, hand['move'])
         paths = self.map_paths(g['pos'] or '0', limit=min(distance, self.move_limit(p)), player=True)
         return {path[-1]: [dict(pos=pos, route=g['route']) for pos in path[1:]] for path in paths[1:]}
 
@@ -2162,8 +2183,15 @@ class Game:
         kinds = [('stick', pools['sticks']), ('deckTrait', pools['deckTraits']), (third, pools['pieceTraits' if third == 'pieceTrait' else 'charms'])]
         # 4번째 칸: 소지품 또는 코인 유물(규칙 v5 §3)을 반반으로 진열한다(상점 4칸 배치 유지).
         fourth = 'relic' if pools.get('relics') and self.random() < .5 else 'item'
+        first_relic = self.data['onboarding'].get('hooksV5', {}).get('firstShopRelic')
+        if first_relic and not self.state.get('first_relic_offered') and first_relic in pools.get('relics', []):
+            fourth = 'relic'
         kinds.append((fourth, pools.get('relics' if fourth == 'relic' else 'items', [])))
         self.state['shop'] = [dict(kind=kind, ref=pool[int(self.random() * len(pool))], sold=False) for kind, pool in kinds if pool]
+        if fourth == 'relic' and first_relic and not self.state.get('first_relic_offered'):
+            # 초반 훅: 첫 상점에는 네잎클로버를 확정 진열한다.
+            self.state['shop'][-1]['ref'] = first_relic
+            self.state['first_relic_offered'] = True
         if opening and self.state['round'] == 0 and self.data['economy'].get('firstShopJoker') and 'joker' in pools['sticks']:
             self.state['shop'][0]['ref'] = 'joker'
 
@@ -2327,6 +2355,8 @@ class Game:
         self.touch(); return True
 
     def upgrade_stick(self, uid):
+        """규칙 v5 정리(2026-12-06): 옛 Chips·Mult 강화(실패·파괴 포함)는 폐지했다."""
+        return False
         s = self.state
         item = next((entry for entry in s['collection'] if entry['uid'] == uid), None)
         if s['phase'] != 'SHOP' or item is None:
