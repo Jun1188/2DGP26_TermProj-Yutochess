@@ -1085,10 +1085,12 @@ class App:
             self.sound.voice('gm-warning')
             self.announce('코인 3개! 확정하면 게임마스터가 가져갑니다' +
                           (' · 1개만 풀어 다시 던지기' if left else ''))
-        elif coins == 2:
-            self.announce('코인 2개 · 보너스 ×%g · 멈출까, 더 노릴까?' % g.coin_bonus(info))
-        elif coins == 1:
-            self.announce('코인 1개 · 보너스 ×%g' % g.coin_bonus(info))
+        elif coins in (1, 2) and left:
+            # 초반 훅: 게임마스터가 하나만 더 던져 보라고 부추긴다.
+            self.sound.voice('gm-laugh')
+            self.announce('게임마스터: 코인 %d개, 보너스 ×%g… 하나만 더 던져 보겠소?' % (coins, g.coin_bonus(info)))
+        elif coins in (1, 2):
+            self.announce('코인 %d개 · 보너스 ×%g' % (coins, g.coin_bonus(info)))
 
     def toggle_lock(self, index):
         if self.action or self.throw_until:
@@ -1185,6 +1187,11 @@ class App:
         elif pending.get('coin_guarded'):
             self.sfx('coin-gain-m')
             self.announce('복주머니가 게임마스터를 막았다 · 코인 2개 보너스')
+        elif (pending.get('hand') or {}).get('id') in g.rules['extraTossOn']:
+            # 초반 훅: 윷·모는 던지기 +1을 배너로 크게 알린다.
+            self.sfx('multiplier-up')
+            self.add_v3_fx('mult-up', tier=2)
+            self.announce('한 번 더! %s · 던지기 +1' % pending['hand']['name'])
         if self.compact:
             self.pane()
         self.key_route = None
@@ -2174,7 +2181,6 @@ class App:
                 self.button(x, 150, 115, 55, ('[출전] ' if equipped else f'[+{equip_cost}냥] ') + g.sticks[item['type']]['name'][:5], lambda uid=uid: g.toggle_deck(uid), not self.edit and can_toggle)
                 self.text(x, 135, f"#{uid} Lv{item['level']}" + (' [삭]' if uid in remove_offers else ''), GOLD if uid in remove_offers else INK)
                 if s['phase'] == 'SHOP':
-                    self.button(x, 96, 115, 26, '강화', lambda uid=uid: g.upgrade_stick(uid))
                     self.button(x, 63, 115, 26, f'판매 +{g.sale_refund(uid)}냥', lambda uid=uid: g.remove_stick(uid, True), len(s['collection']) > min_deck)
                     self.button(x, 31, 115, 26, f'삭제 {remove_cost}냥', lambda uid=uid: g.remove_stick(uid), uid in remove_offers and len(s['collection']) > min_deck and s['coins'] >= remove_cost)
             return
@@ -3836,7 +3842,8 @@ class App:
             level = next((r for r in g.data['stickUpgrade']['levels'] if r['level'] == item['level'] + 1), None)
             up_cost = g.price(level['cost']) if level else 0
             fail_note = ('실패 시 레벨 유지' if level['onFail'] == 'keep' else '실패 시 -1단계 하락') if level else '최대 단계 도달'
-            self.text(140, 546, ('출전 중' if equipped else '보관 중') + f" · Lv.{item['level']} · #{uid} · 다음 강화: " + (f"Lv.{item['level']}→{level['level']} ({level['success']:.0%}, {up_cost}냥, {fail_note})" if level else '최대'), GOLD, small=True, max_w=1000)
+            # 규칙 v5 정리: 옛 강화(실패·파괴)는 폐지했으므로 보관 상태만 보여 준다.
+            self.text(140, 546, ('출전 중' if equipped else '보관 중') + f" · #{uid} · {g.sticks[item['type']]['effect']}", GOLD, small=True, max_w=1000)
             def toggle():
                 if g.toggle_deck(uid):
                     self.announce(f"출전 윷 {len(s['deck'])} / {s['capacity']}장 · 잔액 {s['coins']}냥 (다음 라운드 반영)")
@@ -3861,7 +3868,6 @@ class App:
             self.text_center(640, 514, status_line, MUTED, small=True, max_w=960)
             self.quick_actions([
                 (toggle_lbl, toggle, can_unequip if equipped else can_equip),
-                (up_lbl, upgrade, up_ok),
                 (f'판매 · +{refund}냥' if stock else f'최소 {min_deck}장 제한', sell_it, stock),
                 ('윷 삭제 (랜덤 4장)', lambda: self.pane('shop-remove'), True),
             ], y=428, width=236, gap=14)
