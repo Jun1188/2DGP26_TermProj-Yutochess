@@ -1,5 +1,5 @@
 ﻿import unittest
-from tests.helpers import scene, ready
+from tests.helpers import v4_scene as scene, ready
 from scenes import next_player_hand
 
 class StepTests(unittest.TestCase):

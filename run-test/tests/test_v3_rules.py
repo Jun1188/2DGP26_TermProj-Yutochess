@@ -6,6 +6,7 @@ import json
 import unittest
 
 from engine import Game
+from tests.helpers import v4_baseline
 from view_model import FrameViewModel
 
 
@@ -16,7 +17,7 @@ FOUR = ('coin1',) * 4
 
 class V3RulesTests(unittest.TestCase):
     def game(self, pieces=1):
-        g = Game(seed=37)
+        g = v4_baseline(Game(seed=37))
         g.rules['startingPieces'] = pieces
         g.start(practice=True)
         self.guard_template = deepcopy(g.state['guards'][0])
@@ -166,10 +167,11 @@ class V3RulesTests(unittest.TestCase):
         self.assertFalse(any(e.get('type') == 'heal' for e in g.state['events']))
         self.assertFalse(any(e['metric'] == 'hp' for e in g.state['feedback']))
 
-    def test_jackpots_confirm_once_and_preview_never_awards_early(self):
+    def test_same_face_yut_mo_no_longer_award_jackpot(self):
+        # v5: 잭팟은 하나씩 던져 코인 4개가 나올 때만 터진다(test_v5_rules). 같은 숫자로 던진 윷·모는 A 배율을 쌓지 않는다.
         for hand in ('yut', 'mo'):
-            for kinds, jackpot, factor in ((PLAIN, 'jackpot', 1.5), (FOUR, 'grand', 2)):
-                with self.subTest(hand=hand, jackpot=jackpot):
+            for kinds in (PLAIN, FOUR):
+                with self.subTest(hand=hand, kinds=kinds):
                     g = self.game()
                     items = self.cards(g, kinds)
                     g.state.update(phase='SELECT', hand=items, selected=list(items), round_mult=1.5)
@@ -177,14 +179,9 @@ class V3RulesTests(unittest.TestCase):
                     self.assertEqual(g.score_preview()['round_mult'], 1.5)
                     self.assertIsNone(g.score_preview()['jackpot'])
                     self.assertTrue(g.confirm_toss())
-                    self.assertEqual(g.state['round_mult'], 1.5 * factor)
-                    for row in (g.state['pending'], g.state['roll_detail']):
-                        self.assertEqual((row['jackpot'], row['mult_gain']), (jackpot, factor))
-                    preview = g.score_preview()
-                    self.assertEqual(preview['jackpot'], jackpot)
-                    self.assertEqual(preview['hands'][-1]['id'], jackpot)
+                    self.assertEqual(g.state['round_mult'], 1.5)
+                    self.assertIsNone(g.state['pending']['jackpot'])
                     self.assertFalse(g.confirm_toss())
-                    self.assertEqual(g.state['round_mult'], 1.5 * factor)
         g = self.game()
         self.roll(g, FOUR, 'geol')
         self.assertIsNone(g.state['turn_jackpot'])

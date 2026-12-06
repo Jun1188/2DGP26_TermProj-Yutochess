@@ -130,7 +130,9 @@ class View:
         lines = self.a._wrap_lines(value or '', width, small=size == 18) or ['']
         if len(lines) > max_lines:
             lines = lines[:max_lines - 1] + [' '.join(lines[max_lines - 1:])]
-        step = size + 4
+        # 갈무리 픽셀 글꼴은 줄 높이가 설계 크기보다 커서, 실제 줄 높이만큼 띄워 줄끼리 겹치지 않게 한다.
+        flags = dict(big=size == 32, hero=size == 40, small=size == 18)
+        step = max(size + 4, self.a._text_size(lines[0] or '가', **flags)[1])
         top = cy + (len(lines) - 1) * step / 2
         for k, line in enumerate(lines):
             self.text(cx, top - k * step, line, width, size, color, 'center', role=role)
@@ -264,7 +266,7 @@ class View:
             r = self.card(i, 'frame-risk.png', ('normal', 'elite', 'boss')[tier])
             self.text(r.cx, 660, risk['name'], 248, 32, align='center')
             self.image('emblem-' + ('normal', 'elite', 'boss')[tier] + '.png', r.x + 76, 452)
-            self.text(r.cx, 412, '넘어야 할 목표', 248, 18, MUTED, 'center')
+            self.text(r.cx, 418, '넘어야 할 목표', 248, 18, MUTED, 'center')
             self.text(r.cx, 380, f"{math.floor(g.row['target'] * risk['targetX'] + .5):,}점 이상", 248, 32, INK, 'center', role='target')
             reward = max(1, math.floor(g.row['baseReward'] * risk['rewardX'] + .5))
             self.text(r.cx, 320, f'보상 +{reward}냥', 248, 20, GOLD, 'center', role='reward')

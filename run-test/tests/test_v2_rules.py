@@ -1,7 +1,7 @@
 ﻿import unittest
 from copy import deepcopy
 from engine import Game
-from tests.helpers import scene, ready
+from tests.helpers import v4_baseline, v4_scene as scene, ready
 
 
 class V2RulesTests(unittest.TestCase):
@@ -56,7 +56,7 @@ class V2RulesTests(unittest.TestCase):
         # Configurable rethrowsPerTurn in game-data
         data = deepcopy(g.data)
         data['rules']['rethrowsPerTurn'] = 1
-        g2 = Game(data=data, seed=1234)
+        g2 = v4_baseline(Game(data=data, seed=1234))
         g2.start()
         g2.draw_hand()
         g2.reveal_hand()
@@ -160,7 +160,7 @@ class V2RulesTests(unittest.TestCase):
 
     def test_removed_legacy_score_modifiers_have_no_effect(self):
         def run_gae(risk_id='standard', pollute=False):
-            g = Game(seed=20261109)
+            g = v4_baseline(Game(seed=20261109))
             g.start(risk=risk_id, practice=True)
             g.state['guards'] = [u for u in g.state['guards'] if u['role'] != 'monster']
             for plan in g.state['master']['plans']:
@@ -185,7 +185,8 @@ class V2RulesTests(unittest.TestCase):
             return g, g.preview('3')
 
         _, base = run_gae('standard', pollute=False)
-        for risk_id in ('standard', 'allOrNothing', 'feast', 'rush', 'piggyback', 'backdoFest'):
+        # 규칙 정리 뒤 남은 리스크는 표준·속공·만찬 세 가지다.
+        for risk_id in ('standard', 'feast', 'rush'):
             with self.subTest(risk=risk_id):
                 _, polluted = run_gae(risk_id, pollute=True)
                 # Isolate the two moved steps from each hand's number-combo score.
@@ -194,9 +195,9 @@ class V2RulesTests(unittest.TestCase):
                                  base['value']['gain'] - base['value']['combo_add'])
 
         # Risks keep targetX and rewardX multipliers
-        g_rush = Game(seed=20261109)
+        g_rush = v4_baseline(Game(seed=20261109))
         g_rush.start(risk='rush', practice=True)
-        self.assertEqual(g_rush.state['target'], 938)
+        self.assertEqual(g_rush.state['target'], 563)  # 1-1 목표 450 × 1.25
         g_rush.state['score'] = g_rush.state['target']
         g_rush.state['tosses'] = 0
         g_rush.finish_turn(run_enemies=False)
@@ -223,7 +224,7 @@ class V2RulesTests(unittest.TestCase):
         self.assertEqual(p_sp['value']['gain'], g_sp._round_score(1.5 * p_sp['value']['b_value']))
 
         # 3. Enemy cell won: scout (40) at [5, 3] (node '2') on 1-1.toml
-        g_win = Game(seed=20261109)
+        g_win = v4_baseline(Game(seed=20261109))
         g_win.start(practice=True)
         scout_pos = g_win.board['pos_to_id'][(5, 3)]
         self.assertEqual(scout_pos, '2')
@@ -236,7 +237,7 @@ class V2RulesTests(unittest.TestCase):
         self.assertEqual(p_win['value']['gain'], g_win._round_score((50 + p_win['value']['combo_add']) * 1.5))
 
         # 4. Enemy cell lost: 0
-        g_lose = Game(seed=20261109)
+        g_lose = v4_baseline(Game(seed=20261109))
         g_lose.start(practice=True)
         g_lose.place(g_lose.active(), '1')
         g_lose.state['pieces'][0]['hp'] = 1

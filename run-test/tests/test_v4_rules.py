@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import patch
 
-from tests.helpers import scene
+from tests.helpers import v4_scene as scene
 
 
 PLAIN = ('coin1', 'coin2', 'coin4', 'coin6')
@@ -84,23 +84,24 @@ class V4RulesTests(unittest.TestCase):
                 self.assertEqual(projection['state']['round_mult'], 1)
         self.assertEqual(g.score_parts([], steps=1, special_a=-1)['a_value'], .5)
 
-    def test_jackpot_and_trait_factors_accumulate_into_later_turns(self):
+    def test_trait_factors_accumulate_into_later_turns(self):
+        # v5: 같은 숫자 윷·모 잭팟은 없어지고, 덱 특성 A 배율만 다음 턴으로 누적된다.
         g = scene()
         g.state['deck_traits'] = [dict(id='evenFeast', level=1)]
         self.roll(g, 'yut', ('coin2', 'coin4', 'coin6', 'coin6'))
-        self.assertEqual(g.state['pending']['jackpot'], 'jackpot')
+        self.assertIsNone(g.state['pending']['jackpot'])
         self.assertEqual([hit['id'] for hit in g.state['pending']['trait_hits']], ['evenFeast'])
-        self.assertEqual(g.state['round_mult'], 2.25)
+        self.assertEqual(g.state['round_mult'], 1.5)
         self.assertTrue(g.commit(g.preview('2')))
 
         self.roll(g, 'mo', ('coin1',) * 4)
-        self.assertEqual(g.state['pending']['jackpot'], 'grand')
-        self.assertEqual(g.state['round_mult'], 4.5)
+        self.assertIsNone(g.state['pending']['jackpot'])
+        self.assertEqual(g.state['round_mult'], 1.5)
         self.assertTrue(g.commit(g.preview('3')))
 
         self.roll(g)
         self.assertIsNone(g.state['pending']['jackpot'])
-        self.assertEqual(g.score_preview()['a_value'], 4.5)
+        self.assertEqual(g.score_preview()['a_value'], 1.5)
 
     def test_carry_is_banked_only_at_finish(self):
         g = scene()

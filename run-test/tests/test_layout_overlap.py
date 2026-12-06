@@ -90,7 +90,8 @@ class LayoutOverlapTests(unittest.TestCase):
                         self.assertIn(button['rect'], cards)
                 if name == '08b-play-select-last-card':
                     self.assertEqual(len(cards), 8)
-                    self.assertEqual(cards[-1], Rect(1106, 86, 126, 122))
+                    # 덱 뒷면 비율 88×122 카드 8장을 가운데 정렬: 시작 320, 간격 96.
+                    self.assertEqual(cards[-1], Rect(992, 86, 88, 122))
                 if name == '08c-play-two-rows':
                     self.assertEqual(len(cards), 16)
         self.assertTrue({'hand-tray', 'deck', 'deal-flight', 'card'} <= seen_roles)

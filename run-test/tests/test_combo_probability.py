@@ -90,7 +90,8 @@ class ComboProbabilityTests(unittest.TestCase):
         plain_calc = g.calculate(dict(items=plain, faces=['flat'] * 4, hand=g.hands['yut']), steps=4,
                                  arrival='4', special_score=0)
         self.assertEqual(calc['a_value'], plain_calc['a_value'])
-        self.assertEqual(calc['b_value'] - plain_calc['b_value'], 80)
+        # v5: 스트레이트는 숫자 상위 족보라 B를 ×2 한다.
+        self.assertEqual(calc['b_value'], plain_calc['b_value'] * 2)
         self.assertEqual(calc['prob_bonus'], 0)
         g.state['selected'] = items[:3]
         self.assertIn(items[3], g.hand_synergy()['recommended'])

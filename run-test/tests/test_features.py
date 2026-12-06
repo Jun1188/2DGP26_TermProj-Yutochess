@@ -1,6 +1,6 @@
 ﻿import unittest
 from copy import deepcopy
-from tests.helpers import scene, ready
+from tests.helpers import v4_scene as scene, ready
 
 class FeatureTests(unittest.TestCase):
     @staticmethod
