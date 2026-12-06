@@ -375,6 +375,9 @@ class View:
                          lambda ix=i: setattr(a, 'shop_detail', None if getattr(a, 'shop_detail', None) == ix else ix))
             if open_:
                 panel = Rect(r.x + 8, 244, r.w - 16, 392)
+                card_region = self.region
+                # 자세히 창은 카드 위를 덮는 층이다(소지품·게임마스터 창처럼 따로 센다).
+                self.use('shop-detail', panel)
                 self.frame('panel.png', panel)
                 top = panel.y + panel.h - 28
                 for heading, body, color, lines, role in (('효과', effect, INK, 6, 'shop-detail'),
@@ -387,6 +390,7 @@ class View:
                     self.text_block(r.cx, top - 28 - (count - 1) * step / 2, body, tw, 18, color, lines,
                                     role=role)
                     top -= 28 + count * step + 16
+                self.region = card_region
             def buy(ix=i, kind=offer['kind']):
                 if kind == 'pieceTrait':
                     a.shop_target = ix

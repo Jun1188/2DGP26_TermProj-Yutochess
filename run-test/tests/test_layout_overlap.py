@@ -9,8 +9,8 @@ from ui_review_scenes import traces
 
 
 def text_layer(text):
-    # 소지품·GM은 배경 화면을 덮는다. 같은 레이어 안에서 충돌을 찾는다.
-    return text['region'] if text['region'] in ('inventory', 'gm') else 'base'
+    # 소지품·GM·상점 자세히 창은 배경 화면을 덮는다. 같은 레이어 안에서 충돌을 찾는다.
+    return text['region'] if text['region'] in ('inventory', 'gm', 'shop-detail') else 'base'
 
 
 class LayoutOverlapTests(unittest.TestCase):

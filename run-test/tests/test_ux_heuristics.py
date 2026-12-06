@@ -200,8 +200,8 @@ class UXHeuristicTests(unittest.TestCase):
                             and e.get('role') not in ('hand-tray', 'deal-flight')]
                 with self.subTest(screen=name, region=key):
                     self.assertTrue(elements)
-                    if key in ('hand', 'board', 'inventory', 'gm'):
-                        # 맵 통로, 덱과 손패 사이, 빈 소지품 칸, 말풍선 여백은 영역별 검사를 사용한다.
+                    if key in ('hand', 'board', 'inventory', 'gm', 'shop-detail'):
+                        # 맵 통로, 덱과 손패 사이, 빈 소지품 칸, 말풍선·상점 자세히 창 여백은 영역별 검사를 사용한다.
                         continue
                     self.assertLessEqual(largest_empty_fraction(region, elements), .4)
 
