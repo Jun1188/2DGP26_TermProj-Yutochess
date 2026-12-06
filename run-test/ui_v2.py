@@ -14,6 +14,8 @@ PLAY_PHASES = ('DRAW', 'REVEAL', 'SELECT', 'RETHROW', 'MOVE', 'RESOLVE', 'COMBAT
 ADD_FLAME_THRESHOLDS = (100, 300)
 MULT_FLAME_THRESHOLDS = (2.0, 4.0)
 HUD_COLUMN = Rect(776, 284, 488, 600)
+# 점수 세 상자(규칙 v5): 빨강 A, 파랑 B, 금색 보너스. 원래 두 상자(824·1048)를 왼쪽으로 당겨 금색 칸을 만든다.
+BOX_X = dict(cell=780, yut=972, bonus=1164)
 # 점수 상자 불꽃 세트. v5x(상자 전체를 감싸는 확장판)가 있으면 쓰고, 없으면 v5를 쓴다.
 FLAME_V5 = dict(prefix='scoremorph-v5', frames=(6, 8, 6), fps=(16, 10, 16), digits_y=554)
 FLAME_V5X = dict(prefix='scoremorph-v5x', frames=(8, 12, 8), fps=(12, 12, 12), digits_y=548)
@@ -298,7 +300,10 @@ class View:
             r = self.card(i, 'frame-shop.png', rect=Rect(304 + i * gap, 96, gap - 36, 620))
             tw = r.w - 48
             self.text(r.cx, 660, product['name'], tw, 32, align='center')
-            if offer['kind'] == 'item':
+            if offer['kind'] in ('item', 'relic') and product.get('sprite') and self.asset(product['sprite']):
+                # 코인 물건(coin-v6 아이콘 24×24 계열)
+                self.image(product['sprite'], r.cx - 36, 488)
+            elif offer['kind'] == 'item':
                 if not self.image(item_art.get(offer['ref'], 'v4-item-potion') + '-shop.png', r.cx - 48, 476):
                     self.image('shop-charm.png', r.cx - 24, 500)
             else:
@@ -623,7 +628,9 @@ class View:
             ax, ay = self.xy(fx['origin'])
             bx, by = self.xy(fx['pos'])
             t = 1 if self.a.reduced else self.a.effect_progress()
-            return round(ax + (bx - ax) * t), round(ay + (by - ay) * t)
+            # 한 칸마다 통통 튀며 이동한다(사용자 요청 2026-12-06).
+            hop = 0 if enemy or self.a.reduced else math.sin(math.pi * t) * 14
+            return round(ax + (bx - ax) * t), round(ay + (by - ay) * t + hop)
         return self.xy(pos)
 
     def hand(self):
@@ -672,8 +679,11 @@ class View:
             self.record('asset', r, name='ui-yut-card-v2.png', role='card')
             if uid in thrown:
                 face, locked = thrown[uid]
-                # 결과는 앞면 O, 뒷면 X. 잠금은 패와 슬롯 양쪽에 표시한다.
-                art = 'card-v5-face-o.png' if face == 'flat' else 'card-v5-face-x.png'
+                # 결과는 앞면 O, 뒷면 X, 코인. 잠금은 패와 슬롯 양쪽에 표시한다.
+                art = ('coin-v6-face.png' if face == 'coin' else
+                       'card-v5-face-o.png' if face == 'flat' else 'card-v5-face-x.png')
+                if face == 'coin' and not self.asset(art):
+                    art = 'card-v5-face-o.png'
                 if self.image(art, x + 6, r.y + 6, scale=2):
                     self.trace['elements'][-1]['role'] = 'card-face'
                 else:
@@ -788,8 +798,9 @@ class View:
         jackpot = bool(value.get('jackpot') or s.get('turn_jackpot'))
         hot = self.flame_hot(current)
         for kind, x, target, neutral, thresholds, is_mult in (
-                ('cell', 824, current[0], 1, MULT_FLAME_THRESHOLDS, True),
-                ('yut', 1048, current[1], 0, ADD_FLAME_THRESHOLDS, False)):
+                ('cell', BOX_X['cell'], current[0], 1, MULT_FLAME_THRESHOLDS, True),
+                ('yut', BOX_X['yut'], current[1], 0, ADD_FLAME_THRESHOLDS, False)):
+            bump = a.bump_offset(kind)
             # 예전에는 'A > 1'이기만 하면 패를 고를 때마다 빨간 상자가 탔다. 이제 실제 급상승·돌파 유망일 때만 탄다.
             live = hot[kind] and target > neutral
             tier = 3 if jackpot else 1 + sum(abs(target) >= threshold for threshold in thresholds)
@@ -841,15 +852,83 @@ class View:
             phase, index = morph_frame(elapsed, duration, cell['tier'], a.reduced, frames, fps)
             count = 1 if phase == 'box' else frames[1] if phase.startswith('burn') else frames[0] if phase.startswith('ignite') else frames[2]
             prefix = flame['prefix']
-            if not self.image(f'{prefix}-{kind}-{phase}.png', x, 548, count, index):
-                self.image(f'{prefix}-{kind}-box.png', x, 548)
+            if not self.image(f'{prefix}-{kind}-{phase}.png', x, 548 + bump, count, index):
+                self.image(f'{prefix}-{kind}-box.png', x, 548 + bump)
             # 숫자 영역을 고정하고 변형 중에는 값만 보간한다.
-            self.digits(score_text(cell['number'], is_mult), kind, Rect(x + 18, flame['digits_y'], 132, 48))
+            self.digits(score_text(cell['number'], is_mult), kind, Rect(x + 18, flame['digits_y'] + bump, 132, 48))
         a._v2_score_value = current
-        self.text(1020, 578, '×', 48, 32, INK, 'center', bold=True)
+        self.text(BOX_X['cell'] + 180, 578, '×', 24, 32, INK, 'center', bold=True)
+        self.text(BOX_X['yut'] + 180, 578, '×', 24, 32, INK, 'center', bold=True)
+        self.bonus_box(value)
+        self.coins()
         for effect in a.v3_fx:
             if effect['kind'] == 'mult-up':
                 self.v3_effect(effect, 908, 670)
+
+    def bonus_box(self, value):
+        """금색 보너스 상자(규칙 v5): 조합 족보와 코인 보너스를 곱한 한 숫자만 보여 준다."""
+        a = self.a
+        bonus = float(value.get('bonus', 1) or 1)
+        bump = a.bump_offset('bonus')
+        r = Rect(BOX_X['bonus'], 560 + bump, 96, 120)
+        skin = ('bonus-v6-box-jackpot.png' if value.get('coin_jackpot') else
+                'bonus-v6-box-hot.png' if bonus > 1 else 'bonus-v6-box.png')
+        if self.asset(skin):
+            self.frame(skin, r, self.slice_corner(skin, 8))
+        else:
+            # 리소스가 오기 전 임시 표시.
+            self.fill(r, (92, 64, 12) if bonus > 1 else (40, 34, 24))
+            a.box(r.x, r.y, r.w, r.h, GOLD, False)
+        text = '×' + (f'{bonus:.1f}'.rstrip('0').rstrip('.') if bonus < 10 else f'{bonus:.0f}')
+        self.text(r.cx, r.y + 46, text, r.w - 12, 30 if len(text) <= 4 else 24, GOLD if bonus > 1 else MUTED,
+                  'center', role='bonus-value', bold=True)
+        name = (value.get('combo_hand') or {}).get('name')
+        coins = value.get('coins', 0)
+        label = '잭팟' if value.get('coin_jackpot') else '벌칙' if value.get('bust') else name or (f'코인 {coins}' if coins else '보너스')
+        self.text(r.cx, r.y + 92, label, r.w - 8, 18, INK if bonus > 1 else MUTED, 'center', role='bonus-label')
+        self.record('asset', r, name=skin, role='bonus-box')
+
+    def slice_corner(self, name, default):
+        """v6 리소스 manifest의 9-slice 모서리(원본 px). 없으면 기본값."""
+        cache = getattr(self.a, '_v6_slices', None)
+        if cache is None:
+            import json
+            cache = {}
+            for manifest in ('manifest-card-v6.json', 'manifest-coin-v6.json'):
+                try:
+                    data = json.loads((ASSETS / manifest).read_text(encoding='utf-8-sig'))
+                except (OSError, ValueError):
+                    continue
+                rows = data.get('files') or data.get('assets') or []
+                for row in rows if isinstance(rows, list) else []:
+                    if isinstance(row, dict) and row.get('file') and row.get('slice_corner'):
+                        cache[row['file'].split('/')[-1]] = int(row['slice_corner'])
+            self.a._v6_slices = cache
+        return cache.get(name, default)
+
+    def coins(self):
+        """점수 연산·릴 정지 때 분출한 코인. 포물선으로 날아가며 회전한다."""
+        a = self.a
+        if not a.coin_particles:
+            return
+        now = self.now
+        small, big = self.asset('coin-v6-spin.png'), self.asset('coin-v6-spin-big.png')
+        for c in a.coin_particles:
+            t = now - c['start']
+            if t < 0:
+                continue
+            x = c['x'] + c['vx'] * t
+            y = c['y'] + c['vy'] * t - 900 * t * t / 2
+            img = big if (c['big'] and big) else small
+            if img is not None:
+                frames = max(1, img.w // max(1, img.h))
+                fw = img.w // frames
+                frame = int(t * c['spin']) % frames
+                scale = 3 if c['big'] else 2
+                img.clip_draw(frame * fw, 0, fw, img.h, round(x), round(y), fw * scale, img.h * scale)
+            else:
+                size = 10 if c['big'] else 7
+                a.box(round(x - size / 2), round(y - size / 2), size, size, GOLD)
 
     def digits(self, text, kind, rect):
         atlas = self.asset('digits-cream.png' if kind == 'yut' else 'digits-ink.png')
@@ -893,10 +972,17 @@ class View:
                         self.fill(Rect(x, reel_y, 84, 120), DARK)
                 continue
             coin = g.sticks[g.item(uid)['type']]
-            if rolled and spinning and uid in batch:
+            if rolled and uid in batch and (a.reel_spinning(i) if a.reel_stops else spinning):
                 if not self.image('v5-ctrl-reel-spin.png', x, reel_y, 4, int(self.now * 16) % 4):
                     if not self.image('v4-slot-reel-spin.png', x + 10, reel_y + 12, 8, int(self.now * 20) % 8):
                         self.image('stick-front.png', x + 18, reel_y + 36)
+            elif rolled and faces[i] == 'coin':
+                # 코인 칸: 전용 코인 릴(없으면 앞면 릴 위에 금색 표시).
+                if not self.image('coin-v6-reel.png', x + 6, reel_y + 18):
+                    self.image('v5-ctrl-reel-front-o.png', x, reel_y)
+                    self.text(x + 42, reel_y + 60, '코인', 72, 20, GOLD, 'center', bold=True)
+                if i < len(locked) and locked[i]:
+                    self.image('v5-ctrl-reel-locked.png', x, reel_y)
             elif rolled:
                 face = faces[i]
                 v5 = 'v5-ctrl-reel-front-o.png' if face == 'flat' else 'v5-ctrl-reel-back-x.png'
@@ -933,9 +1019,13 @@ class View:
             label = ' · '.join(h['name'] + ' ' + a._fmt_prob(a.visible_hand_probability(info, h['id']))
                                for h in g.data['hands'] if not h.get('markedOnly'))
         elif s['phase'] == 'SELECT':
-            label = '슬롯이 찼습니다 → 레버'
+            label = '레버: 한번에(안전) · [하나씩]: 코인 도박'
+        elif rolled and s['phase'] == 'RETHROW' and 'coin' in faces:
+            coins = faces.count('coin')
+            label = (f"코인 {coins}개! 확정하면 게임마스터 몫 · 1개만 풀어 다시 던지기" if coins == 3 else
+                     f"코인 {coins}개 · 1개만 풀어 다시 던지면 코인이 나올 수 있음")
         elif rolled:
-            label = f"다시 던지기 {s.get('rethrows_left', 0)}회 · 풀린 윷만 레버, 끝나면 [확정]"
+            label = f"다시 던지기 {s.get('rethrows_left', 0)}회 · 1개만 풀면 코인 가능, 끝나면 [확정]"
         else:
             label = ''
         if label:
@@ -984,11 +1074,15 @@ class View:
         first_label, first_ok, _ = options.get(first_kind, ('선택', False, []))
         reroll_label, reroll_ok, _ = options.get('reroll', (f"리롤 {s.get('swaps', 0)}", False, []))
         rethrow = s['phase'] == 'RETHROW' or g.in_combat_stage('rethrow')
+        # 세 번째 칸: 다시 던지기 단계엔 [확정], 슬롯이 찬 선택 단계엔 [하나씩](코인 도박, 레버는 한번에 던지기).
+        one_ok = s['phase'] == 'SELECT' and a.lever_ready()
+        third = (('confirm', '확정', rethrow and not busy, a.confirm_toss, rethrow, rethrow) if rethrow or not one_ok
+                 else ('one', '하나씩', True, a.toss_one_by_one, True, False))
         self.use('controls', PLAY['controls'])
         for i, (kind, label, ok, callback, glow, primary) in enumerate((
                 ('select', first_label, first_ok, lambda: a.picked_action(first_kind), True, False),
                 ('reroll', reroll_label, reroll_ok, lambda: a.picked_action('reroll'), True, False),
-                ('confirm', '확정', rethrow and not busy, a.confirm_toss, rethrow, rethrow))):
+                third)):
             self.ctrl_button(kind, Rect(792 + i * 127, 300, 114, 51), label, ok, callback, glow, primary)
         self.use('tray', PLAY['tray'])
 
@@ -998,7 +1092,12 @@ class View:
         pressed = getattr(a, '_ctrl_pressed', None)
         down = bool(pressed) and pressed[0] == kind and 0 <= self.now - pressed[1] < .15
         state = 'disabled' if not enabled else 'pressed' if down else 'hot' if hot else 'normal'
-        skinned = self.image(f'v5-ctrl-btn-{kind}-{state}.png', rect.x, rect.y)
+        if kind == 'one':
+            # 하나씩 던지기 전용 금빛 버튼(coin-v6). 없으면 기본 버튼 틀.
+            name = 'btn-v6-throw-one-hover.png' if hot or down else 'btn-v6-throw-one.png'
+            skinned = bool(self.asset(name)) and (self.frame(name, rect, self.slice_corner(name, 4)) or True)
+        else:
+            skinned = self.image(f'v5-ctrl-btn-{kind}-{state}.png', rect.x, rect.y)
         if not skinned:
             name = 'btn-disabled.png' if not enabled else 'btn-primary.png' if primary else 'btn-hot.png' if hot else 'btn.png'
             self.frame(name, rect, 4)

@@ -124,6 +124,11 @@ class App:
         self.gm_voice = None  # (대사, 시작 시각, 재생한 글자 수)
         self.throw_until = self.throw_started = 0
         self.route_defer = False
+        # 규칙 v5 연출: 연산마다 상자 튀기·코인 분출, 하나씩 던지기 릴 정지 시각.
+        self.score_ops = []
+        self.box_bump = {}
+        self.coin_particles = []
+        self.reel_stops = []
         self.layers = {name: True for name in LAYER_NAMES}
         self.buttons = []; self.mouse = (0, 0); self.hover_path = None
         self.key_focus = None
@@ -1006,11 +1011,11 @@ class App:
     def forced_hand(self):
         return None
 
-    def toss(self):
+    def toss(self, mode='all'):
         if self.action or self.throw_until:
             return
         g = self.game
-        if not g.toss(self.forced_hand()):
+        if not g.toss(self.forced_hand(), mode=mode):
             if len(g.state['selected']) < g.rules['sticksPerToss']:
                 self.announce(f"윷 {g.rules['sticksPerToss']}개를 고르세요.")
             return
@@ -1022,6 +1027,68 @@ class App:
         self.throw_until = self.throw_started + flight + .24
         self.roll_start = self.throw_started
         self.route_defer = False
+        self.schedule_reel_stops(flight, one_by_one=g.state.get('throw_mode') == 'one')
+
+    def toss_one_by_one(self):
+        """[하나씩 던지기]: 릴이 하나씩 멈추고 윷마다 코인이 나올 수 있다(규칙 v5 §2)."""
+        if not self.lever_ready() or self.game.state['phase'] != 'SELECT':
+            return
+        self.card_menu = None
+        self.lever_pulled = time.monotonic()
+        self.sfx('lever-pull')
+        self.toss('one')
+
+    def schedule_reel_stops(self, flight, one_by_one=False):
+        """릴마다 멈추는 시각. 하나씩 던지기는 한 칸씩 간격을 두고 멈춰 기대감을 만든다."""
+        s = self.game.state
+        batch = (s.get('roll_batch') or {}).get('items', [])
+        indices = [i for i, uid in enumerate(s.get('rolled', [])) if uid in batch]
+        gap = 0 if self.reduced else (.42 if one_by_one else 0)
+        start = self.throw_started + flight
+        self.reel_stops = [dict(index=i, at=start + k * gap, done=False) for k, i in enumerate(indices)]
+        if gap:
+            self.throw_until = start + gap * max(0, len(indices) - 1) + .3
+
+    def reel_spinning(self, index):
+        stop = next((r for r in self.reel_stops if r['index'] == index), None)
+        return stop is not None and not stop['done']
+
+    def tick_reels(self, now):
+        s = self.game.state
+        faces = s.get('roll_faces', [])
+        for stop in self.reel_stops:
+            if stop['done'] or now < stop['at']:
+                continue
+            stop['done'] = True
+            face = faces[stop['index']] if stop['index'] < len(faces) else 'back'
+            self.sfx('coin-reel-stop' if face == 'coin' else 'reel-stop-o' if face == 'flat' else 'reel-stop-x')
+            if face == 'coin':
+                self.spawn_coins('reel', 4, index=stop['index'])
+        if self.reel_stops and all(r['done'] for r in self.reel_stops):
+            self.reel_stops = []
+            self.announce_coins()
+
+    def announce_coins(self):
+        """코인 수에 따라 멈출지 더 노릴지 고르게 알려 준다(하이리스크 하이리턴)."""
+        g, s = self.game, self.game.state
+        if s['phase'] != 'RETHROW':
+            return
+        info = g.coin_info(s.get('roll_faces', []))
+        coins, left = info['coins'], s.get('rethrows_left', 0)
+        if coins == 4:
+            self.sfx('jackpot')
+            self.add_v3_fx('jackpot')
+            self.spawn_coins('bonus', 40, big=True)
+            self.announce('잭팟! 코인 4개')
+        elif coins == 3:
+            self.sfx('coin-danger')
+            self.sound.voice('gm-warning')
+            self.announce('코인 3개! 확정하면 게임마스터가 가져갑니다' +
+                          (' · 1개만 풀어 다시 던지기' if left else ''))
+        elif coins == 2:
+            self.announce('코인 2개 · 보너스 ×%g · 멈출까, 더 노릴까?' % g.coin_bonus(info))
+        elif coins == 1:
+            self.announce('코인 1개 · 보너스 ×%g' % g.coin_bonus(info))
 
     def toggle_lock(self, index):
         if self.action or self.throw_until:
@@ -1039,6 +1106,7 @@ class App:
         self.throw_until = self.throw_started + flight + .24
         self.roll_start = self.throw_started
         self.route_defer = False
+        self.schedule_reel_stops(flight)
 
     def add_v3_fx(self, kind, pos=None, *, tier=None):
         if self.reduced:
@@ -1108,11 +1176,15 @@ class App:
             # 전투 한 합의 확정: 공격·방어 선택 단계로 간다.
             self.card_menu = None
             return
-        jackpot = g.state.get('turn_jackpot')
-        if jackpot:
-            self.add_v3_fx('jackpot')
-            self.add_v3_fx('mult-up', tier=3)
-            self.announce('대잭팟!' if jackpot == 'grand' else '잭팟!')
+        pending = g.state.get('pending') or {}
+        if pending.get('bust'):
+            # 코인 3개로 확정: 게임마스터가 보너스를 빼앗고 도로 처리한다.
+            self.sfx('gm-bust')
+            self.sound.voice('gm-laugh')
+            self.announce('게임마스터: 코인 셋이면 내 몫이지! (도로 처리)')
+        elif pending.get('coin_guarded'):
+            self.sfx('coin-gain-m')
+            self.announce('복주머니가 게임마스터를 막았다 · 코인 2개 보너스')
         if self.compact:
             self.pane()
         self.key_route = None
@@ -1293,6 +1365,13 @@ class App:
         fx['duration'] = milliseconds / 1000
         if fx.get('value') and self.compact and not self.reduced:
             fx['duration'] = .75 + max(1, math.ceil((fx['duration'] - .75) / .8 - 1e-9)) * .8
+        if fx['type'] == 'step' and not fx.get('enemy'):
+            self.sfx('piece-step')
+        ops = (fx.get('value') or {}).get('ops') if fx['type'] in ('score', 'tile') else None
+        if ops and not fx.get('combat_result'):
+            # 연산 하나마다 0.45초: 상자가 튀어 오르고 코인이 분출된다.
+            fx['duration'] = max(fx['duration'], .5 + .45 * len(ops) + .3)
+            self.start_score_ops(ops, fx['start'])
         if fx['type'] == 'battleEnd' and not fx.get('win'):
             self.announce('잡힘! 출발로')
         if fx['type'] in ('score', 'tile', 'battleEnd', 'strike'):
@@ -1303,8 +1382,58 @@ class App:
             if 'delta' in fx and fx['delta'] and fx['type'] == 'score':
                 self.fx_rows = [dict(source=fx.get('title', '점수'), delta=fx['delta'], start=fx['start'], metric='settled')]
 
+    def start_score_ops(self, ops, start):
+        self.score_ops = [dict(op, at=start + .4 + i * .45, done=False) for i, op in enumerate(ops)]
+
+    def tick_score_ops(self, now):
+        for op in self.score_ops:
+            if op['done'] or now < op['at']:
+                continue
+            op['done'] = True
+            box = {'a': 'cell', 'b': 'yut'}.get(op['box'], 'bonus')
+            self.box_bump[box] = now
+            self.sfx('box-bump')
+            if op['op'] == 'bust':
+                self.sfx('gm-bust')
+                continue
+            before, after = max(1, op['before']), max(0, op['after'])
+            ratio = after / before
+            # 많이 얻을수록 코인이 많이 분출된다(3~40개, 소리 3단계).
+            count = max(3, min(40, round(4 + 10 * math.log2(max(1.0, ratio)) + (after - before) / 60)))
+            self.spawn_coins(box, count, big=count >= 30)
+            self.sfx('coin-gain-l' if count >= 24 else 'coin-gain-m' if count >= 10 else 'coin-gain-s')
+        if self.score_ops and all(op['done'] for op in self.score_ops):
+            self.score_ops = []
+
+    def spawn_coins(self, box, count, big=False, index=0):
+        if self.reduced:
+            return
+        import random
+        origin = {'cell': (864, 700), 'yut': (1056, 700), 'bonus': (1212, 690),
+                  'reel': (834 + index * 94, 470)}[box]
+        now = time.monotonic()
+        for _ in range(count):
+            angle = random.uniform(math.radians(55), math.radians(125))
+            speed = random.uniform(260, 520) * (1.25 if big else 1)
+            self.coin_particles.append(dict(x=origin[0] + random.uniform(-30, 30), y=origin[1],
+                                            vx=math.cos(angle) * speed, vy=math.sin(angle) * speed,
+                                            start=now, life=random.uniform(.7, 1.1), big=big,
+                                            spin=random.uniform(10, 18)))
+        del self.coin_particles[:-160]
+
+    def bump_offset(self, box):
+        """연산이 일어난 상자는 0.35초 동안 살짝 올라갔다 내려온다."""
+        start = self.box_bump.get(box)
+        if start is None or self.reduced:
+            return 0
+        t = (time.monotonic() - start) / .35
+        return round(math.sin(math.pi * t) * 12) if 0 <= t < 1 else 0
+
     def tick_motion(self, now):
         self.v3_fx[:] = [fx for fx in self.v3_fx if now < fx['start'] + fx['duration']]
+        self.tick_reels(now)
+        self.tick_score_ops(now)
+        self.coin_particles[:] = [c for c in self.coin_particles if now < c['start'] + c['life']]
         if self.throw_until and now >= self.throw_until:
             self.throw_until = 0
             if self.route_defer:
@@ -2540,7 +2669,9 @@ class App:
                 skin = 'marked'
             else:
                 skin = 'base'
-            if self.draw_pixel9(f'card-v5-{skin}.png', x, cy_card, width, height, 8):
+            # 화투풍 card-v6가 있으면 먼저 쓰고, 없으면 card-v5.
+            if (self.draw_pixel9(f'card-v6-{skin}.png', x, cy_card, width, height, self.v6_corner(f'card-v6-{skin}.png', 8))
+                    or self.draw_pixel9(f'card-v5-{skin}.png', x, cy_card, width, height, 8)):
                 if hot and skin in ('base', 'joker', 'marked'):
                     self.box(x, cy_card, width, height, GOLD, False)
             else:
@@ -2577,25 +2708,30 @@ class App:
                     st_lbl, st_bg, st_bd = '선택', (78, 93, 86), (217, 196, 150)
                 bw = min(width - 2, max(58, self._text_size(st_lbl, small=True)[0] + 16))
                 bx_s, by_s = x + (width - bw) // 2, cy_card + height - 1
-                self.box(bx_s, by_s, bw, 22, st_bg)
-                self.box(bx_s, by_s, bw, 22, st_bd, False)
-                self.text_in_box(bx_s, by_s, bw, 22, st_lbl, (255, 250, 238), small=True, pad=3)
+                plate = {4: 'four', 3: 'straight' if c_id == 'straight' else 'three'}.get(tier) or (
+                    'twoPair' if c_id == 'twoPair' else 'pair' if tier == 2 else 'select')
+                if not self.draw_combo_plate(plate, bx_s, by_s, bw, 22, st_lbl):
+                    self.box(bx_s, by_s, bw, 22, st_bg)
+                    self.box(bx_s, by_s, bw, 22, st_bd, False)
+                    self.text_in_box(bx_s, by_s, bw, 22, st_lbl, (255, 250, 238), small=True, pad=3)
             elif rec:
                 lbl = rec['label']
                 bw = min(width + 4, max(68, self._text_size(lbl, small=True)[0] + 14))
                 bx_s, by_s = x + (width - bw) // 2, cy_card + height - 1
                 rec_bg = (30, 128, 224) if rec['next'] >= 3 else (24, 112, 188)
-                self.box(bx_s, by_s, bw, 22, rec_bg)
-                self.box(bx_s, by_s, bw, 22, (150, 220, 255), False)
-                self.text_in_box(bx_s, by_s, bw, 22, lbl, (240, 249, 255), small=True, pad=4)
+                if not self.draw_combo_plate('recommend', bx_s, by_s, bw, 22, lbl):
+                    self.box(bx_s, by_s, bw, 22, rec_bg)
+                    self.box(bx_s, by_s, bw, 22, (150, 220, 255), False)
+                    self.text_in_box(bx_s, by_s, bw, 22, lbl, (240, 249, 255), small=True, pad=4)
             elif open_pair:
                 oh = syn['opening_hint']
                 lbl = f"{oh.get('combo_name', '짝')} 후보" if oh.get('combo_id') in ('straight', 'twoPair', 'three', 'four') else f"짝 {oh['count']}장"
                 bw = min(width + 2, max(66, self._text_size(lbl, small=True)[0] + 14))
                 bx_s, by_s = x + (width - bw) // 2, cy_card + height - 1
-                self.box(bx_s, by_s, bw, 21, (19, 64, 98))
-                self.box(bx_s, by_s, bw, 21, (116, 201, 247), False)
-                self.text_in_box(bx_s, by_s, bw, 21, lbl, (216, 242, 255), small=True, pad=3)
+                if not self.draw_combo_plate('candidate', bx_s, by_s, bw, 21, lbl):
+                    self.box(bx_s, by_s, bw, 21, (19, 64, 98))
+                    self.box(bx_s, by_s, bw, 21, (116, 201, 247), False)
+                    self.text_in_box(bx_s, by_s, bw, 21, lbl, (216, 242, 255), small=True, pad=3)
             rank = str(coin['rank'] or 'J') + ('★' if is_marked else '')
             rw_t = 34 if len(rank) > 1 else 26
             self.box(x + 6, cy_card + height - 28, rw_t, 22, tag_bg)
@@ -2656,6 +2792,43 @@ class App:
         elif self.game.state['phase'] == 'SELECT':
             self.activate(lambda: self.compact_pick(uid))
         self.card_click = (uid, now + .35, self.play_context)
+
+    def v6_manifest(self):
+        """card-v6·coin-v6 manifest(9-slice 모서리·글자 색). 없으면 빈 사전."""
+        cache = getattr(self, '_v6_manifest', None)
+        if cache is None:
+            import json
+            cache = {}
+            for name in ('manifest-card-v6.json', 'manifest-coin-v6.json'):
+                try:
+                    data = json.loads((PIXEL_V2_ASSETS / name).read_text(encoding='utf-8-sig'))
+                except (OSError, ValueError):
+                    continue
+                rows = data.get('files') or data.get('assets') or []
+                for row in rows if isinstance(rows, list) else []:
+                    if isinstance(row, dict) and row.get('file'):
+                        cache[row['file'].split('/')[-1]] = row
+            self._v6_manifest = cache
+        return cache
+
+    def v6_corner(self, name, default):
+        row = self.v6_manifest().get(name) or {}
+        try:
+            return int(row.get('slice_corner') or default)
+        except (TypeError, ValueError):
+            return default
+
+    def draw_combo_plate(self, kind, x, y, w, h, label):
+        """숫자 족보 꼬리표를 combo-v6 리소스로 그린다(사용자 요청: 일반 박스 → 리소스). 없으면 False."""
+        name = f'combo-v6-plate-{kind}.png'
+        if not self.draw_pixel9(name, x, y, w, h, self.v6_corner(name, 6)):
+            return False
+        row = self.v6_manifest().get(name) or {}
+        ink = row.get('ink') or row.get('text_color') or (255, 250, 238)
+        if isinstance(ink, str) and ink.startswith('#') and len(ink) == 7:
+            ink = tuple(int(ink[i:i + 2], 16) for i in (1, 3, 5))
+        self.text_in_box(x, y, w, h, label, tuple(ink)[:3], small=True, pad=3)
+        return True
 
     def sfx(self, name):
         sound = getattr(self, 'sound', None)
@@ -3300,6 +3473,10 @@ class App:
             slots = g.rules['scoringV4']['inventorySlots']
             where = f"소지품 ({len(s.get('inventory', []))}/{slots})"
             after_note = '라운드 중 소지품 버튼으로 사용'
+        elif kind == 'relic':
+            owned = s.get('relics', []).count(key)
+            where = f"코인 유물 · 보유 {owned}개" + (' · 겹쳐 살 수 있음' if product.get('stack') else '')
+            after_note = '다음 라운드부터 런 동안 상시 발동'
         else:
             where = f"부적 슬롯 즉시 적용 ({len(s['charms'])}/{g.rules['charmSlots']})"
             after_note = '다음 라운드부터 런 동안 상시 발동'
@@ -3322,6 +3499,9 @@ class App:
             slots = g.rules['scoringV4']['inventorySlots']
             if len(s.get('inventory', [])) >= slots:
                 return False, f"소지품 가득 ({slots}/{slots})", where, after_note, cost
+        elif kind == 'relic':
+            if key in s.get('relics', []) and not product.get('stack'):
+                return False, '이미 보유 중인 유물', where, after_note, cost
         elif kind == 'charm':
             if key in s['charms']:
                 return False, '이미 보유 중인 부적', where, after_note, cost
@@ -4545,6 +4725,7 @@ class App:
     def run(self):
         import pico2d as p
         self.p = p; p.open_canvas(W, H, sync=False)
+        self.sound.start_bgm()
         import sdl2
         sdl2.SDL_SetHint(b'SDL_RENDER_SCALE_QUALITY', b'0')  # 픽셀 아트는 보간 없이 확대해 또렷하게
         try:
@@ -4614,6 +4795,7 @@ class App:
                                          if b[0] <= mx <= b[0] + b[2] and b[1] <= my <= b[1] + b[3]), None)
                             if over and not input_used:
                                 input_used = True
+                                self.sfx('button-select')
                                 self.activate(over[4])
                                 continue
                             if card and (not input_used or (self.card_click and self.card_click[0] == card[4])):
@@ -4627,6 +4809,7 @@ class App:
                                         if b[0] <= mx <= b[0] + b[2] and b[1] <= my <= b[1] + b[3]), None)
                             if hit:
                                 input_used = True
+                                self.sfx('button-select')
                                 self.activate(hit[4])
                             elif self.inspect_coin is not None:
                                 input_used = True
