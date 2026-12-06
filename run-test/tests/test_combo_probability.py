@@ -230,7 +230,7 @@ class ComboProbabilityTests(unittest.TestCase):
         self.assertEqual(g.combo_table()[0]['condition'], 'custom condition')
         self.assertAlmostEqual(g.combo_table()[0]['probBonus'], .25)
 
-    def test_pico2d_click_opens_menu_and_double_click_opens_detail(self):
+    def test_pico2d_click_picks_and_double_click_inserts(self):
         items = self.hand('coin1', 'coin2', 'coin3', 'coin4')
         app = App()
         app.game = self.game
@@ -242,18 +242,19 @@ class ComboProbabilityTests(unittest.TestCase):
             app.click_hand_card(items[0])
             self.assertEqual(app.card_menu, items[0])
             self.assertEqual(self.game.state['selected'], [])
+            # 사용자 요청(2026-12-06): 더블클릭은 바로 슬롯에 넣는다. 설명 창은 오른쪽 클릭이 연다.
             now[0] += .34
             app.click_hand_card(items[0])
-            self.assertEqual(self.game.state['selected'], [])
+            self.assertEqual(self.game.state['selected'], [items[0]])
             self.assertIsNone(app.card_menu)
-            self.assertEqual(app.inspect_coin, items[0])
-            app.inspect_coin = None
+            self.assertIsNone(app.inspect_coin)
             now[0] += .4
-            app.click_hand_card(items[0])
-            app.card_menu_action(items[0], 'select')
-            self.assertIn(items[0], self.game.state['selected'])
+            app.click_hand_card(items[1])
+            self.assertEqual(app.card_menu, items[1])
+            app.card_menu_action(items[1], 'select')
+            self.assertIn(items[1], self.game.state['selected'])
             self.assertIsNone(app.card_menu)
-            self.assertEqual(app.card_menu_options(items[0]), [('해제', 'select', True)])
+            self.assertEqual(app.card_menu_options(items[1]), [('해제', 'select', True)])
 
     def test_group_reroll_uses_one_reroll_for_all_picked_cards(self):
         # 사용자 결정(2026-12-05): 집은 패 전부를 리롤 1회로 바꾼다.

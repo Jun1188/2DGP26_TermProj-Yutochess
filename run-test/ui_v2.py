@@ -3,7 +3,7 @@ import math
 
 from engine import SHARED
 from layout import (Rect, SCREEN, PLAY, BATTLE, SIDEBAR, CARDS, CARD_AREA, MENU_ACTION,
-                    RESULT, RESULT_ACTION, NOTICE, board_geometry, score_text, morph_frame)
+                    RESULT, RESULT_ACTION, NOTICE, PICK_LIFT, board_geometry, score_text, morph_frame)
 from view_model import snapshot_layers, visible_layers
 
 INK, MUTED, GOLD = (246, 238, 220), (120, 127, 150), (253, 199, 73)
@@ -141,6 +141,18 @@ class View:
                 skin=None, icon=None, overlay=False):
         a = self.a
         hot = enabled and rect.x <= a.mouse[0] <= rect.x + rect.w and rect.y <= a.mouse[1] <= rect.y + rect.h
+        hit = rect
+        if not round_button:
+            # 커서 반응(사용자 요청 2026-12-06): 올리면 3px 떠오르고 금테가 숨 쉬며, 들어올 때 한 번 소리가 난다.
+            # 누르는 영역(hit)은 그대로 두고 그림만 움직인다.
+            key = (title, rect.x, rect.y)
+            if hot and getattr(a, '_hover_control', None) != key:
+                a._hover_control = key
+                a.sfx('button-hover')
+            elif not hot and getattr(a, '_hover_control', None) == key:
+                a._hover_control = None
+            if hot and not a.reduced:
+                rect = Rect(rect.x, rect.y + 3, rect.w, rect.h)
         if round_button:
             state = 'disabled' if not enabled else 'hot' if hot else ''
             if not self.image('btn-throw' + ('-' + state if state else '') + '.png', rect.x, rect.y):
@@ -151,14 +163,19 @@ class View:
         else:
             name = 'btn-disabled.png' if not enabled else 'btn-primary.png' if primary else 'btn-hot.png' if hot else 'btn.png'
             self.frame(name, rect, 4)
+        if hot and not round_button:
+            pulse = 0 if a.reduced else round(1 + math.sin(self.now * 8))
+            for k in range(2):
+                a.box(rect.x - 2 - pulse - k, rect.y - 2 - pulse - k, rect.w + 4 + 2 * (pulse + k),
+                      rect.h + 4 + 2 * (pulse + k), (255, 236, 170) if k == 0 else GOLD, False)
         if icon:
             self.image(icon, rect.x + 12, rect.y + (rect.h - 48) // 2)
         inset = 60 if icon else 0
-        color = DARK if enabled and primary and not skin else INK
+        color = DARK if enabled and primary and not skin else (255, 244, 214) if hot else INK
         self.text(rect.cx + inset / 2, rect.cy, title, rect.w - 24 - inset, 20, color, 'center', bold=True)
-        self.trace['buttons'].append(dict(rect=rect, text=title, enabled=enabled, primary=primary, region=self.region))
+        self.trace['buttons'].append(dict(rect=hit, text=title, enabled=enabled, primary=primary, region=self.region))
         if enabled:
-            (a.overlay_buttons if overlay else a.buttons).append((rect.x, rect.y, rect.w, rect.h, callback))
+            (a.overlay_buttons if overlay else a.buttons).append((hit.x, hit.y, hit.w, hit.h, callback))
 
     def background(self, play=False):
         self.region = 'screen'
@@ -674,7 +691,8 @@ class View:
             # 비행 카드는 덱에서 출발해 트레이 안에서 끝난다.
             self.record('asset', tray, name='yut-card-back.png', role='deal-flight')
         for i, uid, x, y, w, h in a.hand_layout(uids):
-            lift = 16 if uid in thrown else 12 if uid in s['selected'] else 0
+            lift = (16 if uid in thrown else PICK_LIFT if uid in a.picked else
+                    12 if uid in s['selected'] else 0)
             if h < 96:
                 lift //= 2
             r = Rect(x, y + lift, w, h)
@@ -1131,7 +1149,7 @@ class View:
         a, g, s = self.a, self.g, self.s
         self.use('action', PLAY['action'])
         busy = bool(a.action or a.throw_until)
-        row = []
+        row = self.context_actions(busy)
         if a.deck_reveal_started is not None:
             # 출전 버튼은 없앴다. 덱 클릭이 출전과 첫 뽑기를 맡는다.
             row.append(('출전 덱 보기', lambda: setattr(a, 'deck_summary_open', True), True, False))
@@ -1145,6 +1163,42 @@ class View:
             ok = enabled and not busy
             self.control(Rect(left + i * (width + gap), area.y, width, area.h), label, callback, ok,
                          primary=primary and ok)
+
+    def context_actions(self, busy):
+        """손패 바로 아래 행동 줄의 앞쪽 버튼: 지금 단계의 다음 행동(사용자 요청 2026-12-06).
+        고른 패가 있으면 넣기·리롤, 슬롯이 차면 던지기 두 방식, 다시 던지기 단계엔 다시 던지기·확정."""
+        a, g, s = self.a, self.g, self.s
+        if busy or a.play_pane:
+            return []
+        rethrow = s['phase'] == 'RETHROW' or g.in_combat_stage('rethrow')
+        if rethrow:
+            left = s.get('rethrows_left', 0)
+            return [(f'다시 던지기 {left}회', a.pull_lever, a.lever_ready(), True),
+                    ('확정', a.confirm_toss, True, not a.lever_ready())]
+        if not (s['phase'] == 'SELECT' or g.in_combat_stage('select')):
+            return []
+        options = a.picked_options()
+        if options:
+            kind = next((k for k in ('select', 'unselect') if k in options), None)
+            row = []
+            if kind:
+                label, ok, uids = options[kind]
+                word = '슬롯에 넣기' if kind == 'select' else '슬롯에서 빼기'
+                if label == '봉인':
+                    word = '봉인된 패'
+                row.append((word + (f' {len(uids)}' if len(uids) > 1 else ''),
+                            lambda k=kind: a.picked_action(k), ok, True))
+            if 'reroll' in options:
+                _, ok, uids = options['reroll']
+                row.append((f"리롤 {len(uids)} · 남은 {s.get('swaps', 0)}",
+                            lambda: a.picked_action('reroll'), ok, False))
+            return row
+        if a.lever_ready():
+            row = [('한번에 던지기', a.pull_lever, True, True)]
+            if s['phase'] == 'SELECT':
+                row.append(('하나씩 (코인)', a.toss_one_by_one, True, False))
+            return row
+        return []
 
     def inventory(self):
         """규칙 v4 §3 소지품 창. 물건을 누르면 쓴다."""
@@ -1222,11 +1276,11 @@ class View:
             scout = next(b for b in s['guards'] if b['kind'] == 'scout' and b['hp'] > 0)
             text = '정찰병 · ' + a.label_pos(scout['pos'])
         elif s['phase'] == 'SELECT':
-            text = '패를 눌러 선택하세요 · 슬롯 4칸이 차면 레버'
+            text = self.select_guide()
         elif s['phase'] == 'MOVE':
             text = '도착 칸을 누르면 경로가 보이고, 한 번 더 누르면 이동합니다'
         else:
-            text = '패를 눌러 잠금을 풀면 그 윷만 레버로 다시 던집니다'
+            text = '패를 눌러 잠금/풀기 · 푼 윷만 다시 던집니다 · 1장만 풀면 코인이 나올 수 있어요'
         # 띠 폭을 문장 길이에 맞춰 짧은 안내에 빈 띠가 남지 않게 한다.
         icon = bool(text.startswith('게임마스터'))
         pad = 24 + (48 if icon else 0)
@@ -1240,6 +1294,16 @@ class View:
             if not any(self.image(f'gm-v{v}-icon.png', rect.x + 12, rect.y + 3, scale=2) for v in (7, 6, 5)):
                 self.image('gm-icon.png', rect.x + 12, rect.y + 3, scale=2)
         self.text(rect.x + pad + (rect.w - pad - 24) / 2, rect.cy, fitted, rect.w - pad - 24, 18, INK, 'center', bold=True)
+
+    def select_guide(self):
+        """선택 단계 알림 띠: 지금 할 일 하나만 알려 준다(고르기 → 넣기/리롤 → 던지기 방식)."""
+        a, g, s = self.a, self.g, self.s
+        need = g.rules['sticksPerToss']
+        if a.picked_options():
+            return '들어 올린 패를 [슬롯에 넣기] 또는 [리롤] · 더블클릭하면 바로 넣기'
+        if a.lever_ready():
+            return '[한번에]는 안전하게 · [하나씩]은 한 장씩 멈추며 코인: 1~2개 보너스 · 3개 벌칙 · 4개 잭팟'
+        return f"패를 눌러 들어 올리세요 · 슬롯 {len(s['selected'])}/{need}"
 
     def play(self):
         a, g, s = self.a, self.g, self.s

@@ -59,6 +59,9 @@ _UI_V2_PREFERRED = {
     'fx-finish-settle.png': 'fx-finish-settle-v2.png',
 }
 
+from layout import PICK_LIFT
+
+
 class App:
     # 집은 패 목록(다중 선택). card_menu는 예전 한 장 API와의 호환용: 마지막에 집은 패, None을 넣으면 모두 놓는다.
     @property
@@ -2616,6 +2619,9 @@ class App:
             open_pair = bool(self.show_recommendations and not selected and not rec and syn and syn['total'] == 0 and syn['opening_hint'] and uid in syn['opening_hint']['uids'])
             age = now - self.selection_fx[1] if self.selection_fx and self.selection_fx[0] == uid else 1
             lift = (12 if self.reduced else round(12 * min(1, age / .15))) if selected else 0
+            if uid in self.picked and not thrown:
+                # 집은 패는 넣은 패보다 조금 더 들어 올려 '지금 고른 패'가 한눈에 보이게 한다(사용자 요청 2026-12-06).
+                lift = PICK_LIFT
             if thrown:
                 lift = 16
             elif rolled:
@@ -2796,10 +2802,11 @@ class App:
             if uid == prev_uid and now < expiry and self.play_context == context:
                 self.card_click = None
                 state = self.game.state
-                if state['phase'] == 'SELECT' and uid not in state['selected'] and not self.map_overview:
+                # 더블클릭: 바로 슬롯에 넣거나 뺀다(설명 창은 오른쪽 클릭). 집은 표시는 거둔다.
+                if uid in self.picked:
+                    self.picked.remove(uid)
+                if state['phase'] == 'SELECT':
                     self.activate(lambda: self.compact_pick(uid))
-                self.card_menu = None
-                self.open_coin_detail(uid)
                 return
             self.finish_card_click(force=True)
         if self.map_overview:
@@ -2857,7 +2864,14 @@ class App:
             sound.play(name)
 
     def open_card_menu(self, uid):
-        """패를 누르면 집은 목록에 넣거나 뺀다(여러 장 집기 가능). 행동은 조작 패널 버튼이 한다."""
+        """패를 누르면 집은 목록에 넣거나 뺀다(여러 장 집기 가능). 행동은 손패 아래 행동 줄·조작 패널 버튼이 한다.
+        다시 던지기 단계에서 굴린 패를 누르면 바로 잠금/풀기를 바꾼다."""
+        g, s = self.game, self.game.state
+        rolled = s.get('rolled', [])
+        if uid in rolled and (s['phase'] == 'RETHROW' or g.in_combat_stage('rethrow')):
+            if not (self.action or self.throw_until):
+                self.toggle_lock(rolled.index(uid))
+            return
         if uid in self.picked:
             self.picked.remove(uid)
         else:
@@ -4652,9 +4666,22 @@ class App:
                     if index < len(state['hand']):
                         self.activate(lambda: self.compact_pick(state['hand'][index]))
                     return
+                picked_opts = self.picked_options()
                 if key == getattr(p, 'SDLK_r', ord('r')):
-                    if state['selected'] and state['swaps'] and not state.get('rolled'):
+                    if 'reroll' in picked_opts:
+                        self.activate(lambda: self.picked_action('reroll'))
+                    elif state['selected'] and state['swaps'] and not state.get('rolled'):
                         self.activate(self.compact_swap)
+                    return
+                if key == getattr(p, 'SDLK_o', ord('o')):
+                    # O: 하나씩 던지기(코인 도박).
+                    self.activate(self.toss_one_by_one)
+                    return
+                if key == p.SDLK_RETURN and self.key_focus is None and picked_opts:
+                    # Enter: 들어 올린 패를 슬롯에 넣거나 뺀다.
+                    kind = next((k for k in ('select', 'unselect') if k in picked_opts), None)
+                    if kind:
+                        self.activate(lambda k=kind: self.picked_action(k))
                     return
                 if confirm and self.key_focus is None:
                     self.activate(self.toss)
