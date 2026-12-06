@@ -10,6 +10,9 @@ BABBLE_INTERVAL = {'a': .064, 'b': .070, 'c': .076, 'm': .064}
 BANK_FALLBACK = {'m': 'a'}
 SFX_GAIN = 40
 VOICE_GAIN = 48
+BGM_GAIN = 36
+# 게임 시작부터 반복 재생할 BGM(사용자 요청 2026-12-06). 앞의 이름이 있으면 그것을 쓴다.
+BGM_FILES = ('bgm/bgm-main-loop.ogg', 'bgm/bgm-main-loop.wav', 'bgm/bgm-main-loop.mp3')
 
 
 class Sound:
@@ -18,6 +21,22 @@ class Sound:
         self.bank = bank
         self.cache = {}
         self.step = 0
+        self.music = None
+
+    def start_bgm(self):
+        """BGM을 무한 반복한다. 파일이나 소리 장치가 없으면 조용히 넘어간다."""
+        if not self.enabled or self.music is not None:
+            return
+        path = next((ROOT / name for name in BGM_FILES if (ROOT / name).exists()), None)
+        if path is None:
+            return
+        try:
+            from pico2d import load_music
+            self.music = load_music(str(path))
+            self.music.set_volume(BGM_GAIN)
+            self.music.repeat_play()
+        except Exception:
+            self.music = None
 
     def _load(self, relative):
         if relative in self.cache:
