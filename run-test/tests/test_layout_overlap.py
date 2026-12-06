@@ -236,7 +236,7 @@ class LayoutOverlapTests(unittest.TestCase):
         points, geometry = board_geometry({'nodes': [{'id': '0', 'x': 0, 'y': 0},
                                                     {'id': '25', 'x': 5, 'y': 5}]})
         self.assertEqual(PLAY['board'], Rect(16, 284, 744, 600))
-        self.assertEqual(BOARD_STEP, 100)
-        self.assertEqual(geometry, (138, 834, 0, 0, 100, 100))
-        self.assertEqual(points, {'0': (138, 834), '25': (638, 334),
-                                  'G': (588, 384), 'END': (538, 384)})
+        self.assertEqual(BOARD_STEP, 92)
+        self.assertEqual(geometry, (158, 814, 0, 0, 92, 92))
+        self.assertEqual(points, {'0': (158, 814), '25': (618, 354),
+                                  'G': (572, 400), 'END': (526, 400)})

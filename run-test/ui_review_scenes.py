@@ -155,6 +155,9 @@ def scenes(app):
     offers = g.state['shop'][:]
     g.state['shop'] = [dict(kind='item', ref='potion', sold=False), *offers[1:]]
     yield '14a-shop-item'
+    app.shop_detail = 0  # 첫 상품의 [자세히]를 펼친 상태(2026-12-07).
+    yield '14b-shop-detail'
+    app.shop_detail = None
     g.state['shop'] = offers
     for index in (1, 2):
         g.advance_round()

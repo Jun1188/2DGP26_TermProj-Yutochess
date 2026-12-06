@@ -694,6 +694,20 @@ class App:
         finally:
             canvas.SDL_SetRenderDrawBlendMode(canvas.renderer, canvas.SDL_BLENDMODE_NONE)
 
+    def shade(self, x, y, w, h, alpha=70):
+        """반투명 어둡게(사용자 요청 2026-12-07): 지금 단계에서 누를 것이 없는 영역을 살짝 가라앉힌다."""
+        if not getattr(self, 'p', None):
+            return
+        try:
+            from pico2d import pico2d as canvas
+            canvas.SDL_SetRenderDrawBlendMode(canvas.renderer, canvas.SDL_BLENDMODE_BLEND)
+        except Exception:
+            return
+        try:
+            self.p.draw_rectangle(round(x), round(y), round(x + w), round(y + h), 10, 21, 27, alpha, filled=True)
+        finally:
+            canvas.SDL_SetRenderDrawBlendMode(canvas.renderer, canvas.SDL_BLENDMODE_NONE)
+
     def rounded_box(self, x, y, w, h, r, color, top_only=False):
         """모서리가 둥근 단색 상자(외곽선 없음)."""
         r = max(0, min(r, w // 2, h // 2))
@@ -2050,6 +2064,7 @@ class App:
         s = self.game.state; e = self.game.data['economy']; cost = e['rerollBase'] + s['rerolls'] * e['rerollStep']
         if s['phase'] == 'SHOP' and s['coins'] >= cost:
             s['coins'] -= cost; s['rerolls'] += 1; self.game.roll_shop(); self.game.touch()
+            self.shop_detail = None  # 재진열하면 펼친 자세히 창을 닫는다.
             if self.compact:
                 self.announce(f"상점 재진열 · 잔액 {s['coins']}냥")
 

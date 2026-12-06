@@ -159,7 +159,10 @@ class UXHeuristicTests(unittest.TestCase):
             elif screen == 'ROUND':
                 required = {'target', 'reward'}
             elif screen == 'SHOP':
-                required = {'price', 'balance', 'application'}
+                # 2026-12-07: 카드에는 짧은 소개만, 구매 후 안내(application)는 [자세히]를 펼친 14b에서 본다.
+                required = {'price', 'balance', 'shop-intro'}
+                if name == '14b-shop-detail':
+                    required.update(('shop-detail', 'application'))
             elif screen == 'REWARD':
                 required = {'reward', 'balance'}
             elif screen == 'DEMO_END':

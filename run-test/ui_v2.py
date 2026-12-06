@@ -163,6 +163,9 @@ class View:
         else:
             name = 'btn-disabled.png' if not enabled else 'btn-primary.png' if primary else 'btn-hot.png' if hot else 'btn.png'
             self.frame(name, rect, 4)
+        if primary and enabled and not hot and not round_button:
+            # 주 버튼(지금 단계의 선택지)은 가만히 있어도 금테가 천천히 숨 쉰다(2026-12-07).
+            self.pulse_outline(rect, 2.0)
         if hot and not round_button:
             pulse = 0 if a.reduced else round(1 + math.sin(self.now * 8))
             for k in range(2):
@@ -176,6 +179,36 @@ class View:
         self.trace['buttons'].append(dict(rect=hit, text=title, enabled=enabled, primary=primary, region=self.region))
         if enabled:
             (a.overlay_buttons if overlay else a.buttons).append((hit.x, hit.y, hit.w, hit.h, callback))
+
+    def pulse_outline(self, rect, speed=3.0, color=GOLD, gap=3):
+        """선택지 강조용 금테. 움직임 줄이기에서는 고정 테두리만 그린다."""
+        pulse = 0 if self.a.reduced else round(1.5 + 1.5 * math.sin(self.now * speed))
+        d = gap + pulse
+        self.a.box(rect.x - d, rect.y - d, rect.w + 2 * d, rect.h + 2 * d, color, False)
+
+    def shade(self, rect):
+        self.a.shade(rect.x, rect.y, rect.w, rect.h)
+        self.record('shade', rect, region='shade')
+
+    def focus_dim(self):
+        """단계마다 누를 곳이 있는 영역만 밝게 두고 나머지를 살짝 어둡게 한다(2026-12-07).
+        알림 띠(손패 트레이 윗줄)는 늘 밝게 둔다."""
+        a, g, s = self.a, self.g, self.s
+        if a.action or a.throw_until or a.play_pane or getattr(a, 'inventory_open', False):
+            return
+        hand = Rect(PLAY['hand'].x, PLAY['hand'].y, PLAY['hand'].w, NOTICE.y - PLAY['hand'].y)
+        phase = s['phase']
+        stage = s['combat'].get('stage') if phase == 'COMBAT' and s.get('combat') else None
+        if phase == 'DRAW':
+            dim = [PLAY['tray']]
+        elif phase in ('SELECT', 'RETHROW') or stage in ('select', 'rethrow'):
+            dim = [PLAY['board']]
+        elif phase == 'MOVE' or stage == 'choose':
+            dim = [hand, PLAY['tray']]
+        else:
+            dim = []
+        for rect in dim:
+            self.shade(rect)
 
     def background(self, play=False):
         self.region = 'screen'
@@ -318,26 +351,50 @@ class View:
             enabled, reason, where, after, cost = a._shop_offer_status(offer)
             r = self.card(i, 'frame-shop.png', rect=Rect(304 + i * gap, 96, gap - 36, 620))
             tw = r.w - 48
+            if enabled:
+                # 살 수 있는 상품은 금테로 강조한다(2026-12-07). 못 사는 상품은 아래에서 어둡게 덮는다.
+                self.pulse_outline(r, 1.5, GOLD, 2)
             self.text(r.cx, 660, product['name'], tw, 32, align='center')
-            if offer['kind'] in ('item', 'relic') and product.get('sprite') and self.asset(product['sprite']):
-                # 코인 물건(coin-v6 아이콘 24×24 계열)
-                self.image(product['sprite'], r.cx - 36, 488)
-            elif offer['kind'] == 'item':
-                if not self.image(item_art.get(offer['ref'], 'v4-item-potion') + '-shop.png', r.cx - 48, 476):
-                    self.image('shop-charm.png', r.cx - 24, 500)
-            else:
-                self.image(icons.get(offer['kind'], 'shop-charm.png'), r.cx - 24, 500)
-            self.text(r.cx, 436, f'{cost}냥', tw, 40, GOLD, 'center', role='price')
-            self.text_block(r.cx, 372, product.get('effect', ''), tw, 18, INK, 2)
-            self.text(r.cx, 320, where, tw, 18, MUTED, 'center')
-            self.text(r.cx, 264, after, tw, 18, MINT, 'center', role='application')
-            self.text(r.cx, 208, reason if not enabled else f"구매 후 {s['coins'] - cost}냥", tw, 18, GOLD, 'center')
+            open_ = getattr(a, 'shop_detail', None) == i
+            effect = product.get('effect', '')
+            if not open_:  # 펼친 자세히 창이 덮는 그림·가격·소개는 그리지 않는다.
+                if offer['kind'] in ('item', 'relic') and product.get('sprite') and self.asset(product['sprite']):
+                    # 코인 물건(coin-v6 아이콘 24×24 계열)
+                    self.image(product['sprite'], r.cx - 36, 488)
+                elif offer['kind'] == 'item':
+                    if not self.image(item_art.get(offer['ref'], 'v4-item-potion') + '-shop.png', r.cx - 48, 476):
+                        self.image('shop-charm.png', r.cx - 24, 500)
+                else:
+                    self.image(icons.get(offer['kind'], 'shop-charm.png'), r.cx - 24, 500)
+                self.text(r.cx, 436, f'{cost}냥', tw, 40, GOLD, 'center', role='price')
+                # 카드에는 넘치지 않는 짧은 소개만 두고, 효과 전문·적용 위치·구매 후 안내는 [자세히]로 펼친다(2026-12-07).
+                self.text_block(r.cx, 372, self.shop_intro(effect, tw), tw, 18, INK, 2, role='shop-intro')
+                self.text_block(r.cx, 304, reason if not enabled else f"구매 후 {s['coins'] - cost}냥", tw, 18,
+                                GOLD if enabled else MUTED, 2)
+            self.control(Rect(r.x + 24, 190, r.w - 48, 44), '닫기' if open_ else '자세히',
+                         lambda ix=i: setattr(a, 'shop_detail', None if getattr(a, 'shop_detail', None) == ix else ix))
+            if open_:
+                panel = Rect(r.x + 8, 244, r.w - 16, 392)
+                self.frame('panel.png', panel)
+                top = panel.y + panel.h - 28
+                for heading, body, color, lines, role in (('효과', effect, INK, 6, 'shop-detail'),
+                                                           ('적용', where, MUTED, 2, 'shop-detail'),
+                                                           ('구매 후', after, MINT, 2, 'application')):
+                    self.text(r.cx, top, heading, tw, 18, GOLD, 'center', bold=True)
+                    wrapped = a._wrap_lines(body or '', tw, small=True) or ['']
+                    count = min(lines, len(wrapped))
+                    step = max(22, a._text_size('가', small=True)[1])
+                    self.text_block(r.cx, top - 28 - (count - 1) * step / 2, body, tw, 18, color, lines,
+                                    role=role)
+                    top -= 28 + count * step + 16
             def buy(ix=i, kind=offer['kind']):
                 if kind == 'pieceTrait':
                     a.shop_target = ix
                     a.pane('shop-target')
                 else:
                     a.compact_buy(ix)
+            if not enabled and getattr(a, 'shop_detail', None) != i:
+                self.shade(Rect(r.x, 240, r.w, r.h - 144))
             self.control(Rect(r.x + 24, 120, r.w - 48, 56), '구매' if enabled else reason, buy, enabled)
         self.use('menu-action', MENU_ACTION)
         self.control(Rect(304, 24, 248, 48), '덱 편집', lambda: a.pane('shop-tree'))
@@ -347,6 +404,20 @@ class View:
         label = '다음 ' + (g.rounds[next_index]['id'] if next_index is not None and next_index < len(g.rounds) else '라운드')
         title, callback, enabled = a.shop_exit_action(label)
         self.control(Rect(824, 24, 440, 48), title, callback, enabled, primary=enabled)
+
+    def shop_intro(self, text, width):
+        """상점 카드 소개: 2줄에 들어가면 그대로, 아니면 앞 문장·구절부터 2줄까지만 쓰고 '…'로 자세히가 있음을 알린다."""
+        wrap = lambda t: self.a._wrap_lines(t, width, small=True) or ['']
+        if len(wrap(text)) <= 2:
+            return text
+        parts = [p.strip() for p in text.replace('. ', '.|').replace(' · ', '|').split('|') if p.strip()]
+        intro = ''
+        for part in parts:
+            trial = (intro + ' · ' + part) if intro else part
+            if len(wrap(trial + ' …')) > 2:
+                break
+            intro = trial
+        return (intro or parts[0][:12]) + ' …'
 
     def results(self):
         a, g, s = self.a, self.g, self.s
@@ -458,6 +529,7 @@ class View:
                 kind = 'trap' if tile['type'] in ('tax', 'thorns', 'trap') else 'treasure' if tile['type'] in ('treasure', 'fortune') else 'bonus'
                 if not (v4 and self.image(f'map-v4-overlay-{kind}.png', x - cell, y - cell)):
                     self.image(f'special-{kind}.png', x - 24, y - 24)
+        self.goal_guide(cell)
         if s['phase'] == 'MOVE' and not a.action and not a.throw_until:
             self.routes(cell)
         if 'bosses' in layers:
@@ -505,6 +577,36 @@ class View:
             self.image(name, max(rect.x, min(x - 48, rect.x + rect.w - 96)),
                        max(rect.y, min(y - 48, rect.y + rect.h - 96)), 6, min(5, int(a.effect_progress() * 6)))
 
+    def goal_guide(self, cell):
+        """목표 안내(2026-12-07): 출발·관문·완주 이름표, 관문·완주 칸 금테, 지금 말에서 관문까지 가장 짧은 길을 점으로 잇는다.
+        이동 단계에는 도착 후보 표시가 길을 대신한다."""
+        a, g, s = self.a, self.g, self.s
+        for pos, label, dx, dy, align in (('0', '출발', 0, -cell - 12, 'center'), ('G', '관문', 0, -cell - 12, 'center'),
+                                          ('END', '완주', -cell - 8, 0, 'right')):
+            if not any(n['id'] == pos for n in g.board['nodes']):
+                continue
+            x, y = self.xy(pos)
+            if pos != '0':
+                self.pulse_outline(Rect(round(x - cell), round(y - cell), cell * 2, cell * 2), 3.0, GOLD, 1)
+            if s['phase'] != 'MOVE':  # 이동 단계에는 도착 후보의 '관문까지 n' 표시와 겹치지 않게 이름표를 숨긴다.
+                self.text(x + dx, y + dy, label, 64, 18, GOLD, align, role='goal-label', bold=True)
+        active = g.active()
+        if s['phase'] not in ('DRAW', 'SELECT', 'RETHROW') or not active or a.action or a.throw_until:
+            return
+        path = g.board_path(active['pos'] or '0', 'G')
+        if not path or len(path) < 2:
+            return
+        points = [self.xy(pos) for pos in path]
+        march = 0 if a.reduced else (self.now * 40) % 23
+        for (ax, ay), (bx, by) in zip(points, points[1:]):
+            length = math.hypot(bx - ax, by - ay)
+            t = march
+            while t < length:
+                px, py = ax + (bx - ax) * t / length, ay + (by - ay) * t / length
+                self.a.box(round(px - 2), round(py - 2), 4, 4, GOLD)
+                t += 23
+        self.record('goal-path', PLAY['board'], steps=len(path) - 1)
+
     def routes(self, cell):
         """이동 선택지마다 색(가·나·다)을 정해 첫 걸음 방향 화살표와 도착 표시를 둔다.
         가리키거나 고른 선택지는 지나는 칸을 점선으로 미리 보여 준다."""
@@ -549,6 +651,12 @@ class View:
                 self.image('cursor-select.png', x - 24, y - 24, 2, 1)
             if route == selected:
                 self.image(f'map-v4-route-{key}.png', x - cell, y - cell)
+            # 도착 후보마다 관문까지 남은 칸 수를 붙여 어디로 가야 하는지 비교하게 한다(2026-12-07).
+            left = g.board_path(dest, 'G') if dest not in ('G', 'END') else [dest]
+            if left:
+                tag = '관문 도착' if len(left) == 1 else f'관문까지 {len(left) - 1}'
+                self.text(x, y + cell + 12, tag, 96, 18, GOLD if route == selected else INK, 'center',
+                          role='route-distance', bold=True)
             hit = cell + 2
             a.buttons.append((x - hit, y - hit, hit * 2, hit * 2, lambda r=route: a.pick_destination(r)))
             self.trace['buttons'].append(dict(rect=Rect(round(x - hit), round(y - hit), hit * 2, hit * 2),
@@ -1272,7 +1380,8 @@ class View:
         elif self.gm_effects() and s['phase'] in ('DRAW', 'SELECT'):
             text = '게임마스터 · ' + ' · '.join(self.gm_effects())
         elif s['phase'] == 'DRAW':
-            text = '빛나는 덱을 눌러 패를 뽑으세요'
+            text = (f"목표: 말을 관문으로 보내 {s.get('target', 0):,}점 넘기기 · 금빛 점이 가장 짧은 길 · "
+                    '빛나는 덱을 눌러 패를 뽑으세요')
         elif s['turn'] == 0 and s['phase'] == 'SELECT' and any(b['kind'] == 'scout' and b['hp'] > 0 for b in s['guards']):
             scout = next(b for b in s['guards'] if b['kind'] == 'scout' and b['hp'] > 0)
             text = '정찰병 · ' + a.label_pos(scout['pos'])
@@ -1333,6 +1442,7 @@ class View:
         self.boxes(value, fx)
         self.tray(value, fx)
         self.play_actions()
+        self.focus_dim()
         self.notice()
         self.inventory()
         self.gm_overlay()
