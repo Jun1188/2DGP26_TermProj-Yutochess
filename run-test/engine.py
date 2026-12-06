@@ -366,9 +366,10 @@ class Game:
             feedback=[], enemies=[], events=[], last_draw=[], last_roll=None, roll_detail=None, reward=None,
             tosses=max(1, self.row.get('turnLimit', self.rules['tossesPerRound']) + delta + ('lucky' in s['charms'])),
             swaps=self.rules['swapsPerRound'], master=None, master_next=None,
-            round_mult=self.rules['scoringV4']['aStart'], turn_add=0, turn_buff=0, turn_jackpot=None, combat=None,
+            round_mult=self.rules['scoringV4']['aStart'], round_b=0, throw_mode='all', turn_add=0, turn_buff=0, turn_jackpot=None, combat=None,
             turn_luck=0.0, turn_power=0, turn_guard=0, gm_ban=None, gm_seal=None, gm_luck=None, gm_last=None)
         s.setdefault('inventory', [])
+        s.setdefault('relics', [])
         s['draw'] = self.shuffle(s['deck'])
         opening = self.data['onboarding'].get('opening', {})
         if s['round'] == 0 and not s.get('practice'):
@@ -526,7 +527,46 @@ class Game:
                     faces[idx] = face
                 yield faces, probability
 
+    # ── 규칙 v5 §2: 코인 ──
+    def relic_count(self, rid):
+        return list(self.state.get('relics', [])).count(rid)
+
+    @property
+    def relics(self):
+        return {x['id']: x for x in self.data.get('relics', [])}
+
+    def coin_chance(self, uid):
+        v5 = self.rules['scoringV5']
+        chance = float(v5['coinChance'])
+        chance += sum(self.relics[r].get('coinChance', 0) for r in self.state.get('relics', []) if r in self.relics)
+        if uid is not None:
+            chance += float(self.sticks[self.item(uid)['type']].get('coinWeight', 0))
+        return min(.9, max(0.0, chance))
+
+    def roll_face(self, uid, coin_ok=False):
+        """코인을 허용할 때만 난수를 한 번 더 쓴다(한번에 던지기는 예전 시드 결과와 같다)."""
+        if coin_ok and self.random() < self.coin_chance(uid):
+            return 'coin'
+        return 'flat' if self.random() < self.front_probability(uid) else 'back'
+
+    def coin_info(self, faces, guarded=None):
+        """코인 수에 따른 결과: 잭팟·벌칙·복주머니 방어를 정한다.
+        guarded: 확정 때 복주머니를 이미 썼으면 True(소지품에서 빠진 뒤에도 방어가 유지된다)."""
+        coins = list(faces or []).count('coin')
+        guard = coins == 3 and (bool(guarded) or 'luckPouch' in self.state.get('inventory', []))
+        return dict(coins=coins, effective=2 if guard else coins, jackpot=coins == 4,
+                    bust=coins == 3 and not guard, guarded=guard)
+
     def hand_for(self, items, faces):
+        v5 = self.rules['scoringV5']
+        info = self.coin_info(faces)
+        if info['jackpot']:
+            return self.hands[v5['jackpotHand']]
+        if info['bust']:
+            return self.hands[v5['bustHand']]
+        if info['coins']:
+            flats = max(1, faces.count('flat'))
+            return next(h for h in self.hands.values() if h['flats'] == flats and not h.get('markedOnly'))
         count = faces.count('flat')
         uid = items[faces.index('flat')] if count == 1 else None
         back = uid is not None and self.sticks[self.item(uid)['type']].get('marked', False)
@@ -748,9 +788,7 @@ class Game:
             chips.append(dict(id=combo['id'], name=combo['name'],
                               add=self.rules['scoringV4']['numberComboB'].get(combo['id'], 0), mult=1.0))
         if jackpot:
-            v4 = self.rules['scoringV4']
-            chips.append(dict(id=jackpot, name='대잭팟' if jackpot == 'grand' else '잭팟',
-                              mult=v4['aGrandJackpotX'] if jackpot == 'grand' else v4['aJackpotX']))
+            chips.append(dict(id=jackpot, name='잭팟', mult=self.rules['scoringV5']['jackpotX']))
         return chips
 
     def enemy_reward(self, guard):
@@ -795,41 +833,148 @@ class Game:
         per_step = int(scoring['normalPerStep'])
         return dict(kind='normal', label=f'일반 칸 ({steps}칸)', value=steps * per_step)
 
-    def trait_hits(self, items, faces=None, rethrows=0, combo=None):
-        """덱 특성 조건(규칙 v4 §1). aAdd는 이번 턴, aX는 라운드 누적."""
+    def trait_hits(self, items, faces=None, rethrows=0, combo=None, mode=None, hand=None):
+        """특성·특수 윷·조건 효과(규칙 v5 §4). aAdd·bAdd·bX·bonusX는 이번 턴, aX는 라운드 누적."""
         ranks = [self.sticks[self.item(uid)['type']]['rank'] for uid in items]
         cid = combo['id'] if combo else None
+        faces = list(faces or [])
         checks = dict(allOdd=all(r is None or r % 2 for r in ranks),
                       allEven=all(r is None or r % 2 == 0 for r in ranks),
-                      noRethrow=rethrows == 0, straight=cid == 'straight')
+                      noRethrow=rethrows == 0, straight=cid == 'straight',
+                      oneByOne=mode == 'one', anyCoin='coin' in faces)
         hits = []
+        full = len(items) == self.rules['sticksPerToss']
         for slot in self.state['deck_traits']:
             trait = self.traits[slot['id']]
             cond = trait.get('condition')
-            if cond and len(items) == self.rules['sticksPerToss'] and checks.get(cond):
-                hits.append(dict(id=trait['id'], name=trait['name'], aAdd=trait.get('aAdd', 0), aX=trait.get('aX', 1)))
+            if cond and full and checks.get(cond):
+                hits.append(dict(id=trait['id'], name=trait['name'], aAdd=trait.get('aAdd', 0), aX=trait.get('aX', 1),
+                                 bAdd=trait.get('bAdd', 0), bX=trait.get('bX', 1), bonusX=trait.get('bonusX', 1)))
+        upper = self.rules['scoringV5']['yutUpperX']
+        for i, uid in enumerate(items):
+            stick = self.sticks[self.item(uid)['type']]
+            if stick.get('coinBonusX') and i < len(faces) and faces[i] == 'coin':
+                hits.append(dict(id=stick['id'], name=stick['name'], aAdd=0, aX=1, bAdd=0, bX=1,
+                                 bonusX=stick['coinBonusX']))
+            if stick.get('upperXAdd') and hand is not None and hand['id'] in upper and full:
+                hits.append(dict(id=stick['id'], name=stick['name'], aAdd=0, aX=1, bAdd=0, bX=1, bonusX=1,
+                                 upperXAdd=stick['upperXAdd']))
         return hits
 
+    def combo_hand(self, hand_id, cid):
+        """조합 족보(윷 상위 + 숫자 상위)."""
+        v5 = self.rules['scoringV5']
+        if hand_id not in v5['yutUpperX'] or cid not in v5['numUpperX']:
+            return None
+        rows = v5['comboHands']
+        return next((r for r in rows if r.get('yut') == hand_id and r.get('num') == cid),
+                    next(r for r in rows if 'yut' not in r))
+
+    def coin_bonus(self, info):
+        v5 = self.rules['scoringV5']
+        if info['jackpot']:
+            return float(v5['jackpotX']) + sum(self.relics[r].get('jackpotXAdd', 0)
+                                                        for r in self.state.get('relics', []) if r in self.relics)
+        if info['effective'] == 2 and 'twinCoin' in self.state.get('relics', []):
+            return float(self.relics['twinCoin']['coin2X'])
+        return float(v5['coinBonusX'].get(str(info['effective']), 1)) if not info['bust'] else 1.0
+
     def score_parts(self, items, steps, rethrows=0, combo=None, arrival=None, reward=0, finish=0,
-                    trait_a_add=0.0, special_a=None, caught=False):
-        """득점 = A(빨강) × B(파랑). 미리보기와 정산이 함께 쓴다."""
-        v4 = self.rules['scoringV4']
+                    trait_a_add=0.0, special_a=None, caught=False, faces=None, hand=None, mode=None,
+                    hits=None, prospective=False, guarded=None):
+        """득점 = A(빨강) × B(파랑) × 보너스(금색). 미리보기와 정산이 함께 쓴다.
+
+        prospective=True면 아직 확정 전이라 이번 하위 족보의 누적분을 미리 더해 보여 준다.
+        ops는 연출 순서(윷 족보 → 숫자 족보 → 보너스)대로 연산 하나씩 담는다.
+        """
+        v4, v5 = self.rules['scoringV4'], self.rules['scoringV5']
+        s = self.state
         cid = combo['id'] if combo else None
-        combo_b = v4['numberComboB'].get(cid, 0)
-        move_b = abs(steps) * v4['movePerStep']
-        penalty = rethrows * v4['rethrowPenalty']
-        b_value = 0 if caught else max(0, move_b + combo_b - penalty + reward + finish)
+        info = self.coin_info(faces, guarded)
+        hand_id = hand['id'] if hand else None
+        hits = list(hits or [])
+        yut_rule = None if info['jackpot'] else hand_id
+        lower_add = float(v5['yutLowerAdd'].get(yut_rule, 0))
+        upper_x = float(v5['yutUpperX'].get(yut_rule, 1))
+        if upper_x != 1:
+            upper_x += sum(h.get('upperXAdd', 0) for h in hits)
+        round_mult = s.get('round_mult', 1.0)
+        round_b = s.get('round_b', 0)
+        num_round_b = int(v5['numLowerRoundB'].get(cid, 0))
+        if prospective:
+            round_mult = round_mult + lower_add
+            for h in hits:
+                round_mult *= h.get('aX', 1)
+            round_b += num_round_b
         tile = None
         if special_a is None:
             special = next((t for t in self.plan_now()['tiles']
                             if steps and arrival not in (None, 'END') and self.same(t['pos'], arrival)), None)
             tile = next(t for t in self.data['specialTiles'] if t['id'] == special['type']) if special else None
             special_a = float(tile.get('aAdd', 0)) if tile else 0.0
-        a_value = max(v4['aMinTurn'], self.state.get('round_mult', 1.0) + special_a + trait_a_add)
-        gain = 0 if caught else self._round_score(a_value * b_value)
-        return dict(a_value=round(a_value, 4), b_value=b_value, move_b=move_b, combo_b=combo_b,
+        a_base = max(v4['aMinTurn'], round_mult + special_a + trait_a_add)
+        a_value = a_base * upper_x
+        # B
+        combo_b = int(v5['numLowerB'].get(cid, 0))
+        num_x = float(v5['numUpperX'].get(cid, 1))
+        move_b = abs(steps) * v4['movePerStep']
+        penalty = rethrows * v4['rethrowPenalty']
+        b_add = sum(h.get('bAdd', 0) for h in hits)
+        b_x = math.prod(h.get('bX', 1) for h in hits)
+        stake = float(v5['oneByOneStakeB']) if mode == 'one' else 1.0
+        b_base = max(0, move_b + round_b + combo_b + b_add - penalty + reward + finish)
+        jackpot_b = int(v5['jackpotB']) if info['jackpot'] else 0
+        b_value = 0 if caught else self._round_score(b_base * num_x * b_x * stake) + jackpot_b
+        # 보너스
+        combo_row = None if info['bust'] else self.combo_hand(yut_rule, cid)
+        combo_x = float(combo_row['x']) if combo_row else 1.0
+        coin_x = self.coin_bonus(info)
+        trait_bonus = math.prod(h.get('bonusX', 1) for h in hits)
+        bonus = combo_x * coin_x * trait_bonus
+        gain = 0 if caught else self._round_score(a_value * b_value * bonus)
+        # 연출용 연산 목록: 각 연산 전후의 예상 득점으로 코인 분출량을 정한다.
+        ops = []
+        # 확정 전후 모두 a_base·b_base에는 이번 하위 족보 누적분이 들어 있으므로 빼서 출발점을 만든다.
+        a_run, b_run, x_run = a_base - lower_add, max(0, b_base - combo_b - num_round_b), 1.0
+
+        def push(box, op, value, label, a=None, b=None, x=None):
+            nonlocal a_run, b_run, x_run
+            before = a_run * b_run * x_run
+            a_run = a if a is not None else a_run
+            b_run = b if b is not None else b_run
+            x_run = x if x is not None else x_run
+            after = a_run * b_run * x_run
+            ops.append(dict(box=box, op=op, value=value, label=label,
+                            before=self._round_score(before), after=self._round_score(after)))
+        hand_name = hand['name'] if hand else ''
+        if lower_add:
+            push('a', '+', lower_add, hand_name, a=a_run + lower_add)
+        if upper_x != 1:
+            push('a', '×', upper_x, hand_name, a=a_run * upper_x)
+        if combo_b or num_round_b:
+            push('b', '+', combo_b + num_round_b, combo['name'], b=b_run + combo_b + num_round_b)
+        if num_x != 1:
+            push('b', '×', num_x, combo['name'], b=b_run * num_x)
+        if combo_row:
+            push('bonus', '×', combo_x, combo_row['name'], x=x_run * combo_x)
+        if info['coins']:
+            if info['bust']:
+                push('bonus', 'bust', 1, '게임마스터')
+            else:
+                label = '잭팟' if info['jackpot'] else f"코인 {info['coins']}개" + (' (복주머니)' if info['guarded'] else '')
+                push('bonus', '×', coin_x, label, x=x_run * coin_x,
+                     b=(b_run + jackpot_b) if info['jackpot'] else None)
+        for h in hits:
+            if h.get('bonusX', 1) != 1:
+                push('bonus', '×', h['bonusX'], h['name'], x=x_run * h['bonusX'])
+            if h.get('bX', 1) != 1:
+                push('b', '×', h['bX'], h['name'], b=b_run * h['bX'])
+        return dict(a_value=round(a_value, 4), b_value=b_value, bonus=round(bonus, 4), move_b=move_b, combo_b=combo_b,
                     rethrow_penalty=penalty, special_a=special_a, trait_a_add=trait_a_add,
-                    tile_name=tile['name'] if tile else None, gain=gain)
+                    tile_name=tile['name'] if tile else None, gain=gain, a_base=round(a_base, 4),
+                    yut_upper_x=upper_x, yut_lower_add=lower_add, num_upper_x=num_x, stake=stake,
+                    combo_hand=combo_row, coin_x=coin_x, coins=info['coins'], bust=info['bust'],
+                    coin_jackpot=info['jackpot'], coin_guarded=info['guarded'], round_b=round_b, ops=ops)
 
     def calculate(self, pending, piece=None, size=1, steps=0, arrival=None, origin=None,
                   battle=None, earned_rewards=None, caught=False, special_score=None):
@@ -839,7 +984,9 @@ class Game:
         finish = size * self.rules['scoringV4']['finishB'] if arrival == 'END' else 0
         caught = caught or bool(battle and not battle.get('win'))
         parts = self.score_parts(items, steps, pending.get('rethrows_used', 0), combo, arrival, reward, finish,
-                                 pending.get('trait_a_add', 0.0), special_score, caught)
+                                 pending.get('trait_a_add', 0.0), special_score, caught,
+                                 faces=pending.get('faces'), hand=pending.get('hand'), mode=pending.get('mode'),
+                                 hits=pending.get('trait_hits'), guarded=pending.get('coin_guarded'))
         cell = self.cell_result(arrival, steps=abs(steps), battle=None if arrival == 'END' else battle)
         jackpot = pending.get('jackpot')
         return dict(parts, add_score=parts['b_value'], cell_value=parts['b_value'], round_mult=parts['a_value'],
@@ -855,24 +1002,31 @@ class Game:
         jackpot = None
         rethrows = 0
         trait_a_add = 0.0
+        faces, mode, hits, prospective, guarded = None, None, None, True, None
         if pending and pending.get('hand'):
             hand, items = pending['hand'], list(pending['items'])
             jackpot = pending.get('jackpot')
             rethrows = pending.get('rethrows_used', 0)
             trait_a_add = pending.get('trait_a_add', 0.0)
+            faces, mode, hits, prospective = pending.get('faces'), pending.get('mode'), pending.get('trait_hits'), False
+            guarded = pending.get('coin_guarded')
         elif s['phase'] in ('RETHROW', 'COMBAT') and s.get('rolled') and s.get('roll_faces'):
             items = list(s['rolled'])
-            hand = self.hand_for(items, s['roll_faces'])
+            faces, mode = list(s['roll_faces']), s.get('throw_mode')
+            hand = self.hand_for(items, faces)
             rethrows = s.get('rethrows_used', 0)
         else:
             items = list(s['selected'])
             hand = self.hands.get(hand_id or 'geol') or self.hands['geol']
         combo = self.poker(items, partial=True) if items else None
         cid = combo['id'] if combo else None
-        if not (pending and pending.get('hand')) and len(items) == self.rules['sticksPerToss']:
-            trait_a_add = sum(h['aAdd'] for h in self.trait_hits(items, rethrows=rethrows, combo=combo))
+        if hits is None and len(items) == self.rules['sticksPerToss']:
+            hits = self.trait_hits(items, faces, rethrows=rethrows, combo=combo, mode=mode, hand=hand)
+            trait_a_add = sum(h['aAdd'] for h in hits)
         steps = abs(hand['move'])
-        parts = self.score_parts(items, steps, rethrows, combo, special_a=0.0, trait_a_add=trait_a_add)
+        parts = self.score_parts(items, steps, rethrows, combo, special_a=0.0, trait_a_add=trait_a_add,
+                                 faces=faces, hand=hand, mode=mode, hits=hits, prospective=prospective,
+                                 guarded=guarded)
         remain = max(1, s.get('target', 1) - s['score'])
         tier = 4 if cid == 'four' else 3 if cid in ('three', 'straight') else 2 if combo else (1 if items else 0)
         return dict(parts, hand=hand, combo=combo, combo_add=parts['combo_b'], combo_buff=0,
@@ -898,15 +1052,18 @@ class Game:
         combat = self.state.get('combat')
         return self.state['phase'] == 'COMBAT' and bool(combat) and combat.get('stage', 'select') == stage
 
-    def toss(self, forced=None):
+    def toss(self, forced=None, mode='all'):
+        """mode='all' 한번에 던지기(코인 없음), 'one' 하나씩 던지기(윷마다 코인 확률, B 판돈)."""
         s = self.state
         items = [uid for uid in s['hand'] if uid in s['selected']]
         count = self.rules['sticksPerToss']
         combat = self.in_combat_stage('select')
         if not (s['phase'] == 'SELECT' or combat) or len(items) != count or (not combat and s['tosses'] <= 0):
             return False
+        mode = 'all' if combat else mode
+        s['throw_mode'] = mode
         faces = self._forced_faces(items, forced) if forced else [
-            'flat' if self.random() < self.front_probability(uid) else 'back' for uid in items
+            self.roll_face(uid, coin_ok=mode == 'one') for uid in items
         ]
         s['hand'] = [uid for uid in s['hand'] if uid not in items]
         s['rolled'] = list(items)
@@ -946,8 +1103,10 @@ class Game:
             for i in unlocked:
                 s['roll_faces'][i] = forced_faces[i]
         else:
+            # 규칙 v5 §2: 윷을 1개만 풀어 던질 때만 코인이 나올 수 있다(전투 제외).
+            coin_ok = len(unlocked) == 1 and s['phase'] == 'RETHROW'
             for i in unlocked:
-                s['roll_faces'][i] = 'flat' if self.random() < self.front_probability(rolled[i]) else 'back'
+                s['roll_faces'][i] = self.roll_face(rolled[i], coin_ok=coin_ok)
         s['locked'] = [True] * len(rolled)
         s['rethrows_left'] -= 1
         s['rethrows_used'] += 1
@@ -971,26 +1130,35 @@ class Game:
         streak = prev_roll is not None and prev_roll == hand['id']
         combo = self.poker(items)
         cid = combo['id'] if combo else None
-        jackpot, factor = None, 1.0
-        if len(faces) == 4 and (all(f == 'flat' for f in faces) or all(f == 'back' for f in faces)):
-            jackpot = 'grand' if cid == 'four' else 'jackpot'
-            factor *= v4['aGrandJackpotX'] if jackpot == 'grand' else v4['aJackpotX']
-        hits = self.trait_hits(items, faces, rethrows, combo)
-        for hit in hits:
-            factor *= hit['aX']
-        if factor != 1.0:
-            s['round_mult'] = round(s.get('round_mult', 1.0) * factor, 4)
+        v5 = self.rules['scoringV5']
+        mode = s.get('throw_mode', 'all')
+        info = self.coin_info(faces)
+        # 규칙 v5: 예전 '같은 면 4개' 잭팟은 윷·모와 겹치므로 없애고, 코인 4개가 잭팟이다.
+        jackpot = 'jackpot' if info['jackpot'] else None
+        if info['guarded']:
+            s['inventory'].remove('luckPouch')
+            self.log('복주머니가 게임마스터의 벌칙을 막았다')
+        hits = self.trait_hits(items, faces, rethrows, combo, mode=mode, hand=hand)
+        # 쌓이는 A: 윷 하위 족보는 더하고, 어려운 조건(aX)은 곱한다. 쌓이는 B: 숫자 하위 족보.
+        lower_add = 0.0 if info['jackpot'] else float(v5['yutLowerAdd'].get(hand['id'], 0))
+        factor = math.prod(hit['aX'] for hit in hits)
+        before_mult = s.get('round_mult', 1.0)
+        s['round_mult'] = round((before_mult + lower_add) * factor, 4)
+        s['round_b'] = s.get('round_b', 0) + int(v5['numLowerRoundB'].get(cid, 0))
         mult_gain = factor if factor != 1.0 else 0
         buff = 0
         s.update(turn=s['turn'] + 1, tosses=s['tosses'] - 1, feedback=[], enemies=[], events=[],
                  turn_add=0, turn_buff=0, turn_jackpot=jackpot)
         s['pending'] = dict(items=items, faces=faces, hand=hand, route=None,
                             rethrows_used=rethrows, one_shot=one_shot, streak=streak,
-                            combo=combo, buff=0, jackpot=jackpot, mult_gain=mult_gain,
+                            combo=combo, buff=0, jackpot=jackpot, mult_gain=mult_gain, mode=mode,
+                            coins=info['coins'], bust=info['bust'], coin_guarded=info['guarded'],
+                            round_mult_before=before_mult, round_mult_after=s['round_mult'],
                             trait_hits=hits, trait_a_add=round(sum(hit['aAdd'] for hit in hits), 4))
         s['last_roll'] = hand['id']
         s['roll_detail'] = dict(turn=s['turn'], items=items, faces=faces, rethrows_used=s.get('rethrows_used', 0),
-                                combo=combo, combo_buff=buff, jackpot=jackpot, mult_gain=mult_gain, heal=0)
+                                combo=combo, combo_buff=buff, jackpot=jackpot, mult_gain=mult_gain, heal=0,
+                                mode=mode, coins=info['coins'], bust=info['bust'], coin_guarded=info['guarded'])
         if hand['id'] in self.rules['extraTossOn']:
             s['tosses'] += 1
         can_back = lambda g: g is not None and g['pos'] is not None and bool(g['history'])
@@ -1992,12 +2160,14 @@ class Game:
     def roll_shop(self, opening=False):
         pools = self.data['shopPool']; third = 'pieceTrait' if self.random() < .5 else 'charm'
         kinds = [('stick', pools['sticks']), ('deckTrait', pools['deckTraits']), (third, pools['pieceTraits' if third == 'pieceTrait' else 'charms'])]
-        kinds.append(('item', pools.get('items', [])))
+        # 4번째 칸: 소지품 또는 코인 유물(규칙 v5 §3)을 반반으로 진열한다(상점 4칸 배치 유지).
+        fourth = 'relic' if pools.get('relics') and self.random() < .5 else 'item'
+        kinds.append((fourth, pools.get('relics' if fourth == 'relic' else 'items', [])))
         self.state['shop'] = [dict(kind=kind, ref=pool[int(self.random() * len(pool))], sold=False) for kind, pool in kinds if pool]
         if opening and self.state['round'] == 0 and self.data['economy'].get('firstShopJoker') and 'joker' in pools['sticks']:
             self.state['shop'][0]['ref'] = 'joker'
 
-    def product(self, offer): return {'stick': self.sticks, 'deckTrait': self.traits, 'pieceTrait': self.piece_traits, 'charm': {x['id']: x for x in self.data['charms']}, 'item': self.items}[offer['kind']][offer['ref']]
+    def product(self, offer): return {'stick': self.sticks, 'deckTrait': self.traits, 'pieceTrait': self.piece_traits, 'charm': {x['id']: x for x in self.data['charms']}, 'item': self.items, 'relic': self.relics}[offer['kind']][offer['ref']]
 
     @property
     def items(self):
@@ -2025,6 +2195,8 @@ class Game:
         if not 0 <= index < len(inventory) or s['phase'] not in ('DRAW', 'SELECT', 'RETHROW', 'MOVE', 'COMBAT'):
             return None
         item = self.items[inventory[index]]
+        if item.get('passive'):
+            return None
         group = None
         if s.get('combat'):
             group = next(g for g in s['groups'] if g['id'] == s['combat']['group_id'])
@@ -2067,6 +2239,10 @@ class Game:
         elif kind == 'deckTrait':
             if len(s['deck_traits']) >= self.rules['deckTraitSlots'] or any(t['id'] == key for t in s['deck_traits']): return False
             s['deck_traits'].append(dict(id=key, level=1))
+        elif kind == 'relic':
+            relics = s.setdefault('relics', [])
+            if key in relics and not self.relics[key].get('stack'): return False
+            relics.append(key)
         elif kind == 'item':
             inventory = s.setdefault('inventory', [])
             if len(inventory) >= self.rules['scoringV4']['inventorySlots']: return False
