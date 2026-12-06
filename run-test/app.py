@@ -14,6 +14,7 @@ DEAL_FLIGHT, DEAL_STAGGER = .38, .065
 # 규칙 v4 §5: 리롤한 패가 덱으로 갔다가 새 패가 같은 자리로 돌아오는 시간.
 REROLL_FLIGHT = .5
 DECK_CENTER = (93, 155)
+CARD_RATIO = 94 / 130  # 덱 뒷면(DECK_COVER)과 같은 폭:높이
 CARD_GLOW_PAD = 4  # card-v5 추천 빛: manifest-card-v5 display_outset(화면 4px), 카드 뒤에 그린다
 INK, MUTED, GOLD, RED, GREEN = (245, 233, 206), (187, 196, 212), (247, 196, 109), (251, 154, 135), (135, 224, 179)
 NAVY, PANEL, EDGE = (25, 30, 43), (35, 43, 58), (74, 89, 114)
@@ -2522,16 +2523,19 @@ class App:
         count = len(uids)
         if not count:
             return
-        columns = min(count, 8)
-        rows = max(1, (count + 7) // 8)
+        # 손패 카드는 덱 뒷면(94×130)과 같은 세로 비율로 그린다(사용자 요청 2026-12-06).
+        # 세로 카드는 폭이 좁아 한 줄에 11장까지 들어가고, 그보다 많을 때만 두 줄로 나눈다.
+        per_row = 11
+        columns = min(count, per_row)
+        rows = max(1, (count + per_row - 1) // per_row)
         gap = 8
-        width = min(128, (1064 - gap * (columns - 1)) // max(1, columns))
-        total_w = columns * width + gap * (columns - 1)
-        start_x = 168 + max(0, (1064 - total_w) // 2)
         # 두 줄일 때는 줄 사이를 10px 띄워 올린 패·태그가 아랫줄과 겹치지 않게 한다.
         height = 122 if rows == 1 else (120 - 10 * (rows - 1)) // rows
+        width = min(round(height * CARD_RATIO), (1064 - gap * (columns - 1)) // max(1, columns))
+        total_w = columns * width + gap * (columns - 1)
+        start_x = 168 + max(0, (1064 - total_w) // 2)
         for i, uid in enumerate(uids):
-            col, row = i % 8, i // 8
+            col, row = i % per_row, i // per_row
             x = start_x + col * (width + gap)
             y = 74 if rows == 1 else (200 - height - row * (height + 10))
             yield i, uid, x, y, width, height
@@ -2744,11 +2748,12 @@ class App:
                     self.box(bx_s, by_s, bw, 21, (116, 201, 247), False)
                     self.text_in_box(bx_s, by_s, bw, 21, lbl, (216, 242, 255), small=True, pad=3)
             rank = str(coin['rank'] or 'J') + ('★' if is_marked else '')
-            rw_t = 34 if len(rank) > 1 else 26
+            rw_t = min(34 if len(rank) > 1 else 26, width - 12)
             self.box(x + 6, cy_card + height - 28, rw_t, 22, tag_bg)
             self.text_in_box(x + 6, cy_card + height - 28, rw_t, 22, rank, tag_ink, small=True, pad=2)
             badge = '만능' if is_joker else ('빽도' if is_marked else (f"+{item['level']}" if item['level'] else ''))
-            if badge:
+            # 두 줄 손패처럼 좁은 세로 카드에서는 숫자 꼬리표만 남긴다(만능·빽도는 J·★로 드러난다).
+            if badge and width >= 88:
                 bw_t = 40
                 self.box(x + width - bw_t - 6, cy_card + height - 28, bw_t, 22, (38, 76, 80) if is_joker else (194, 69, 52) if is_marked else (226, 211, 176))
                 self.text_in_box(x + width - bw_t - 6, cy_card + height - 28, bw_t, 22, badge, (255, 229, 163) if is_joker else (255, 244, 238) if is_marked else (31, 25, 19), small=True, pad=2)

@@ -215,8 +215,11 @@ class LayoutOverlapTests(unittest.TestCase):
             for selected in (False, True):
                 app = SimpleNamespace(game=SimpleNamespace(state={'hand': list(range(count))}))
                 layout = list(App.hand_layout(app))
+                # 세로 카드(덱 뒷면 비율)는 한 줄에 11장까지 둔다.
                 if count == 16:
-                    self.assertEqual(layout[0][3] - (layout[8][3] + layout[8][5]), 10)
+                    self.assertEqual(layout[0][3] - (layout[11][3] + layout[11][5]), 10)
+                for _, _, _, _, w, h in layout:
+                    self.assertLess(abs(w / h - 94 / 130), .02)
                 for i, _, x, y, w, h in layout:
                     lift = (12 if count == 8 else 6) if selected else 0
                     card = Rect(x, y + lift, w, h)
@@ -224,8 +227,8 @@ class LayoutOverlapTests(unittest.TestCase):
                     with self.subTest(count=count, selected=selected, card=i):
                         self.assertFalse(tag.overlaps(NOTICE))
                         self.assertFalse(tag.overlaps(PLAY['action']))
-                        if count == 16 and i >= 8:
-                            self.assertLess(card.y + card.h, layout[i - 8][3])
+                        if count == 16 and i >= 11:
+                            self.assertLess(card.y + card.h, layout[i - 11][3])
 
     def test_board_geometry_matches_compact_area(self):
         points, geometry = board_geometry({'nodes': [{'id': '0', 'x': 0, 'y': 0},
