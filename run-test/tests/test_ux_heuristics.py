@@ -198,6 +198,9 @@ class UXHeuristicTests(unittest.TestCase):
                     continue
                 elements = [e for e in trace['elements'] if e['region'] == key and e.get('name') not in backgrounds
                             and e.get('role') not in ('hand-tray', 'deal-flight')]
+                # 덮는 창(상점 자세히)이 놓인 자리는 아래 영역에서도 차 있는 것으로 센다.
+                elements += [dict(rect=rect) for over, rect in trace['regions'].items()
+                             if over == 'shop-detail' and over != key and region.contains(rect)]
                 with self.subTest(screen=name, region=key):
                     self.assertTrue(elements)
                     if key in ('hand', 'board', 'inventory', 'gm', 'shop-detail'):
