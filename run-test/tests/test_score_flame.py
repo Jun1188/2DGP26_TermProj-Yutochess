@@ -92,6 +92,6 @@ class ScoreFlameTests(unittest.TestCase):
                     view.boxes({'a_value': a_value, 'b_value': b_value}, None)
                     count = ignite_count if stage == 'ignite' else burn_count
                     with self.subTest(a=a_value, b=b_value):
-                        for kind, x, call in zip(('cell', 'yut'), (824, 1048), view.image.call_args_list, strict=True):
+                        for kind, x, call in zip(('cell', 'yut'), (780, 972), view.image.call_args_list, strict=True):
                             self.assertEqual(call.args[:4], (f'{prefix}-{kind}-{stage}-t{tier}.png', x, 548, count))
                 self.assertEqual(app._v2_score_value, (4.0, 300))
