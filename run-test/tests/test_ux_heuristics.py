@@ -63,6 +63,7 @@ class UXHeuristicTests(unittest.TestCase):
             '09-play-selected': ['레버'],
             '09a-selected-ignite': ['레버'],
             '09b-selected-burn': ['레버'],
+            '10a-play-unlock-menu': ['레버', '확정'],
             '10b-play-rethrow-ready': ['레버', '확정'],
             '11d-combat-lever-ready': ['레버'],
             '11e-combat-rethrow': ['확정'],
@@ -86,8 +87,21 @@ class UXHeuristicTests(unittest.TestCase):
             if 'action' not in trace['regions']:
                 continue
             row = [b['text'] for b in trace['buttons'] if b['region'] == 'action']
-            # 확정은 조작 패널로 옮겼다. 행동 줄에는 보기 전용 버튼만 남는다.
-            prefix = ['출전 덱 보기'] if name == '05-deck-reveal' else []
+            # 확정은 조작 패널에 있다. 2026-12-06부터 행동 줄 앞쪽에 지금 단계의 가까운 행동 버튼이 붙는다.
+            context = {
+                '08a-play-card-menu': ['슬롯에 넣기', '리롤 1 · 남은 3'],
+                '08h-gm-sealed-menu': ['봉인된 패', '리롤 1 · 남은 2'],
+                '08j-multi-pick': ['슬롯에 넣기 3', '리롤 3 · 남은 2'],
+                '09-play-selected': ['한번에 던지기', '하나씩 (코인)'],
+                '09a-selected-ignite': ['한번에 던지기', '하나씩 (코인)'],
+                '09b-selected-burn': ['한번에 던지기', '하나씩 (코인)'],
+                '10-play-rethrow': ['다시 던지기 2회', '확정'],
+                '10a-play-unlock-menu': ['다시 던지기 2회', '확정'],
+                '10b-play-rethrow-ready': ['다시 던지기 2회', '확정'],
+                '11d-combat-lever-ready': ['한번에 던지기'],
+                '11e-combat-rethrow': ['다시 던지기 1회', '확정'],
+            }
+            prefix = (['출전 덱 보기'] if name == '05-deck-reveal' else []) + context.get(name, [])
             with self.subTest(screen=name):
                 self.assertEqual(row[:-1], prefix + ['족보', '추천 켜짐'])
                 self.assertTrue(row[-1].startswith('소지품 '))

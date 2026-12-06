@@ -101,7 +101,8 @@ class LayoutOverlapTests(unittest.TestCase):
         for name, labels, enabled in (
             ('08a-play-card-menu', ('선택', '리롤', '확정'), (True, True, False)),
             ('08h-gm-sealed-menu', ('봉인', '리롤', '확정'), (False, None, False)),
-            ('10a-play-unlock-menu', ('풀기', '리롤', '확정'), (True, False, True)),
+            # 다시 던지기 단계의 패 클릭은 바로 잠금/풀기를 바꾸므로 집은 패가 없다.
+            ('10a-play-unlock-menu', ('선택', '리롤', '확정'), (False, False, True)),
             ('08j-multi-pick', ('선택', '리롤', '확정'), (None, True, False)),
         ):
             trace = dict(self.frames)[name]

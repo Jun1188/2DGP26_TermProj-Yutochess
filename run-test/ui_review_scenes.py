@@ -104,9 +104,9 @@ def scenes(app):
     app.reduced = True
     g.toss('geol')
     yield '10-play-rethrow'
+    # 다시 던지기 단계에서 패를 누르면 바로 잠금이 풀린다(2026-12-06). 메뉴 단계가 없어 10a와 10b가 같은 상태다.
     app.open_card_menu(g.state['rolled'][0])
     yield '10a-play-unlock-menu'
-    app.card_menu_action(g.state['rolled'][0], 'unlock')
     yield '10b-play-rethrow-ready'
     g.rethrow('geol')
     # 분기점에서 확정해 첫 걸음부터 다른 선택지가 나오게 한다.

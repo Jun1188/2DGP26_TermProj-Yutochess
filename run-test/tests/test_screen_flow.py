@@ -100,9 +100,10 @@ class ScreenFlowTests(unittest.TestCase):
         self.assertEqual(s['locked'], [True] * 4)
         self.assertFalse(a.lever_ready())
         uid = s['rolled'][-1]
+        # 다시 던지기 단계에서 패를 누르면 메뉴 없이 바로 잠금이 풀린다(2026-12-06).
         a.open_card_menu(uid)
-        self.assertEqual(a.card_menu_options(uid), [('풀기', 'unlock', True)])
-        a.card_menu_action(uid, 'unlock')
+        self.assertIsNone(a.card_menu)
+        self.assertFalse(s['locked'][-1])
         self.assertTrue(a.lever_ready())
         before_faces = s['roll_faces'][:-1]
         before_left = s['rethrows_left']
@@ -144,8 +145,7 @@ class ScreenFlowTests(unittest.TestCase):
         self.assertTrue(g.in_combat_stage('rethrow'))
         self.assertFalse(g.combat_preview()['ready'])
         uid = s['rolled'][0]
-        a.open_card_menu(uid)
-        a.card_menu_action(uid, 'unlock')
+        a.open_card_menu(uid)  # 누르면 바로 잠금/풀기가 바뀐다.
         with patch.object(g, 'random', return_value=0.0):
             a.pull_lever()
         a.tick_motion(a.throw_until)

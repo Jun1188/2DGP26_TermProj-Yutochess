@@ -1173,8 +1173,9 @@ class View:
         rethrow = s['phase'] == 'RETHROW' or g.in_combat_stage('rethrow')
         if rethrow:
             left = s.get('rethrows_left', 0)
-            return [(f'다시 던지기 {left}회', a.pull_lever, a.lever_ready(), True),
-                    ('확정', a.confirm_toss, True, not a.lever_ready())]
+            # 주 버튼(금색)은 조작 패널의 레버·확정이 맡는다. 손패 아래 줄은 같은 행동의 가까운 입구라 강조하지 않는다.
+            return [(f'다시 던지기 {left}회', a.pull_lever, a.lever_ready(), False),
+                    ('확정', a.confirm_toss, True, False)]
         if not (s['phase'] == 'SELECT' or g.in_combat_stage('select')):
             return []
         options = a.picked_options()
@@ -1187,14 +1188,14 @@ class View:
                 if label == '봉인':
                     word = '봉인된 패'
                 row.append((word + (f' {len(uids)}' if len(uids) > 1 else ''),
-                            lambda k=kind: a.picked_action(k), ok, True))
+                            lambda k=kind: a.picked_action(k), ok, False))
             if 'reroll' in options:
                 _, ok, uids = options['reroll']
                 row.append((f"리롤 {len(uids)} · 남은 {s.get('swaps', 0)}",
                             lambda: a.picked_action('reroll'), ok, False))
             return row
         if a.lever_ready():
-            row = [('한번에 던지기', a.pull_lever, True, True)]
+            row = [('한번에 던지기', a.pull_lever, True, False)]
             if s['phase'] == 'SELECT':
                 row.append(('하나씩 (코인)', a.toss_one_by_one, True, False))
             return row
