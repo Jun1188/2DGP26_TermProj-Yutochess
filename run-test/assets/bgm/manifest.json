@@ -1,0 +1,111 @@
+﻿{
+  "schema_version": 1,
+  "title": "윷토체스 BGM v6",
+  "seed": 20261206,
+  "generator": "docs/art-review/make_audio_v6.py",
+  "sample_rate_hz": 44100,
+  "channels": 2,
+  "bits_per_sample": 16,
+  "encoding": "signed little-endian PCM WAV",
+  "pcm_metrics": "Measurements and PCM hash use the signed 16-bit synthesis master.",
+  "loop_notes": "Both tracks loop over the entire file. Voices and short echoes wrap across the sample boundary.",
+  "external_audio_used": false,
+  "game_playback_tested": false,
+  "suggested_gain_range": "0..1 relative amplitude",
+  "generation": {
+    "tool": "procedural synthesis",
+    "prompt": "Korean yut tabletop music with a light reel rhythm, a D-minor pentatonic pluck motif, two-headed drum accents, and a restrained bowed response. Separate dry UI taps, three increasing coin showers, the third-coin warning, the GM's falling sting, and a four-coin festival cadence.",
+    "seed": 20261206
+  },
+  "file_count": 2,
+  "files": [
+    {
+      "file": "bgm-main-loop.wav",
+      "size": null,
+      "slice_corner": null,
+      "frames": 3136000,
+      "fps": null,
+      "text_area": null,
+      "purpose": "게임 시작부터 반복 · 32마디",
+      "suggested_gain": 0.38,
+      "loop": true,
+      "sample_frames": 3136000,
+      "duration_ms": 71111.1111,
+      "bytes": 12544044,
+      "sha256": "bd15151944f7457ef455a98a39a0fd4e3db211c55379bb76354fa1b80189ea08",
+      "pcm_sha256": "6331c4bb48810dbf9a9fc8fe05ab12f43eb95441ee1f4d06db2120f4ca8ee4a4",
+      "peak_dbfs": -6.000478,
+      "rms_dbfs": -25.8203,
+      "first_sample": [
+        -76,
+        -50
+      ],
+      "last_sample": [
+        -76,
+        -52
+      ],
+      "boundary_delta": [
+        0,
+        2
+      ],
+      "bpm": 108,
+      "bars": 32,
+      "loop_start_frame": 0,
+      "loop_end_frame_exclusive": 3136000
+    },
+    {
+      "file": "bgm-title-loop.wav",
+      "size": null,
+      "slice_corner": null,
+      "frames": 784000,
+      "fps": null,
+      "text_area": null,
+      "purpose": "타이틀 반복 · 8마디",
+      "suggested_gain": 0.34,
+      "loop": true,
+      "sample_frames": 784000,
+      "duration_ms": 17777.7778,
+      "bytes": 3136044,
+      "sha256": "dd7d997f00fbb4d532791e173dec718cfdb4759e343b7a0c40e9f17dde30c14f",
+      "pcm_sha256": "1f66184eba4d1cd48f2ed5de70694262576ef874d2ad81248994fc8624764e3c",
+      "peak_dbfs": -6.000478,
+      "rms_dbfs": -26.5013,
+      "first_sample": [
+        -86,
+        -19
+      ],
+      "last_sample": [
+        -77,
+        -13
+      ],
+      "boundary_delta": [
+        9,
+        6
+      ],
+      "bpm": 108,
+      "bars": 8,
+      "loop_start_frame": 0,
+      "loop_end_frame_exclusive": 784000
+    }
+  ],
+  "review_sheet": {
+    "file": "docs/art-review/audio-v6-sheet.png",
+    "size": [
+      1460,
+      1138
+    ],
+    "slice_corner": null,
+    "frames": 1,
+    "fps": null,
+    "text_area": null,
+    "generation": {
+      "tool": "built-in ImageGen",
+      "file": "docs/art-review/sources/audio-v6-generated.png",
+      "prompt": "Use case: game asset. Generate one isolated square pixel-art emblem for the audio review sheet of a Korean Yut game. The input deck-back image is a palette and style reference. Show a small stylized Korean hourglass drum janggu in warm honey brass and muted burnt orange with one jade knot below it. Front view, centered, strong connected silhouette and broad readable color clusters on a transparent background. Match the reference's dark teal outlines, mint jade knot, antique gold and orange accents. Design at an apparent 32 by 32 logical pixel grid with sharp stepped edges. Keep the entire emblem connected, with no detached details, no thin cords, no gradients, no dither, no texture, no glow, no highlights that look like a casino, no text, no numbers, no frame, no shadows around the emblem.",
+      "references": [
+        "run-test/assets/yut-card-back.png"
+      ],
+      "sha256": "53bb846c495e791b6d192c7344aa0fb438d51698126397d2517acce5732b89fd"
+    }
+  }
+}

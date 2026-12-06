@@ -1,0 +1,455 @@
+﻿{
+  "version": "coin-v6",
+  "units": "source px",
+  "coordinate_origin": "top-left",
+  "text_area_format": "[x, y, width, height]",
+  "style_reference": "run-test/assets/yut-card-back.png",
+  "score_box_references": [
+    "scoremorph-v5x-cell-box.png",
+    "scoremorph-v5x-yut-box.png"
+  ],
+  "rules": "docs/rules-v5.md",
+  "palette_reference": "palette.json",
+  "effect_colors": [
+    "#432C24",
+    "#694121",
+    "#B56B2B",
+    "#F8DE8B",
+    "#59252B",
+    "#F09165"
+  ],
+  "filter": "nearest",
+  "alpha": [
+    0,
+    255
+  ],
+  "frames_order": "horizontal, left to right",
+  "producer": "Built-in ImageGen",
+  "original_cache_id": "01a24b98-1819-75f1-92e3-b4df22a36578",
+  "reviews": [
+    "docs/art-review/coin-v6.md",
+    "docs/art-review/coin-v6-sheet.png"
+  ],
+  "generation": {
+    "coin-v6-reel.png": {
+      "prompt": "Create a single production sprite for the Korean Yutochess board game. Image 1 is the existing card-back style reference: deep teal outline, dark lacquer, antique yellow gold, amber and restrained mint. Pixel art with deliberately large crisp square clusters, a limited palette of solid colors, no smoothing, no gradients, no bloom, no scattered pixels. Center the subject on a clear transparent canvas with generous margins. No words, no lettering, no extra objects. A single bold round traditional Korean brass coin viewed exactly front-on with a small square dark teal hole in the center. Straight-on stepped circular silhouette, thick antique gold rim, broad flat warm gold face, pale-gold highlight on upper-left rim, burnt orange lower-right shaded rim, fine dark teal exterior keyline about one logical pixel thick. Mint may only appear as a modest four-pixel accent if needed. Use about 27 logical pixels across the coin. It must read at 32 by 32 output pixels. No extraneous marks inside or outside the coin.",
+      "original_file": "exec-0f069695-5e9d-4297-85b5-a0dedfa6bde4.png",
+      "sha256": "cf627829cf122d025eb786e1eb25ed6fe2104ef7f866edb473b3e1c3e407a6a2"
+    },
+    "coin-v6-face.png": {
+      "prompt": "Create a single production sprite for the Korean Yutochess board game. Image 1 is the existing card-back style reference: deep teal outline, dark lacquer, antique yellow gold, amber and restrained mint. Pixel art with deliberately large crisp square clusters, a limited palette of solid colors, no smoothing, no gradients, no bloom, no scattered pixels. Center the subject on a clear transparent canvas with generous margins. No words, no lettering, no extra objects. Image 2 is a scale reference for a 14 by 14 O/X mark. Make a compact circular gold brass coin pictogram that reads in 14 by 14 pixels. Face-on single brass disc with a clearly readable two-by-two dark teal square center hole. Broad amber/gold clusters, one pale gold upper-left rim block, dark teal outer keyline. Design about 12 logical pixels across, minimal interior detail.",
+      "original_file": "exec-229a4406-afdf-4454-bfeb-eafed031fab3.png",
+      "sha256": "db72bcf20077a41221d3b451fa93961bffe36864fb4d6f062afc4d1f9383cc0e"
+    },
+    "coin-v6-spin.png": {
+      "prompt": "Create a single production sprite for the Korean Yutochess board game. Image 1 is the existing card-back style reference: deep teal outline, dark lacquer, antique yellow gold, amber and restrained mint. Pixel art with deliberately large crisp square clusters, a limited palette of solid colors, no smoothing, no gradients, no bloom, no scattered pixels. Center the subject on a clear transparent canvas with generous margins. No words, no lettering, no extra objects. One source face pose for a tiny coin spin particle. A single face-on round gold Korean brass coin with one clear small square dark teal center hole, chunky amber lower-right rim and pale-gold upper-left rim. A very simple silhouette with at most 8 to 10 logical pixels across, like a 1994 handheld game particle. No montage or animation frames. Postprocessing will turn this source pose into a horizontal rotation sheet.",
+      "original_file": "exec-4fb4e876-7f99-4dcd-9b5d-43194556ff5d.png",
+      "sha256": "4201fd64ffcbc2177826215e819a2618b2b587068f7388bee36eaf4eba42c714"
+    },
+    "coin-v6-spin-big.png": {
+      "prompt": "Create a single production sprite for the Korean Yutochess board game. Image 1 is the existing card-back style reference: deep teal outline, dark lacquer, antique yellow gold, amber and restrained mint. Pixel art with deliberately large crisp square clusters, a limited palette of solid colors, no smoothing, no gradients, no bloom, no scattered pixels. Center the subject on a clear transparent canvas with generous margins. No words, no lettering, no extra objects. One source face pose for the larger jackpot spin sprite. A single face-on antique gold Korean brass coin, broad bright gold face, thick ochre/amber rim with a pale-gold raised ledge at upper left and a square dark teal center hole. Flat straight-on silhouette, restrained 16-bit pixel art, about 20 logical pixels across. No detached decorative shapes, no montage or animation frames. Postprocessing will turn this source pose into a horizontal rotation sheet.",
+      "original_file": "exec-99b8a31e-9bc0-4b30-9799-ac0ed431d29b.png",
+      "sha256": "44a26a7e75d78225d01eede85ab35f7163a53da4189e1ef8fa55fdfe5a421a5e"
+    },
+    "bonus-v6-box.png": {
+      "prompt": "Create a single production sprite for the Korean Yutochess board game. Image 1 is the existing card-back style reference: deep teal outline, dark lacquer, antique yellow gold, amber and restrained mint. Pixel art with deliberately large crisp square clusters, a limited palette of solid colors, no smoothing, no gradients, no bloom, no scattered pixels. Center the subject on a clear transparent canvas with generous margins. No words, no lettering, no extra objects. A pixel game UI 9-slice source tile: front view, exact horizontal and vertical geometry, no perspective, straight sides. Center the tile and make its width exactly twice its height. Near-square stepped/chamfered corners, consistent corner footprint. Have an opaque uninterrupted flat dark center with no texture or pattern. Only the fixed corner blocks have accents. Straight horizontal runs use flat continuous stripes, straight vertical runs use solid stripes. Keep enough empty background around the tile. Strong clean readable shape after pixel reduction. This is the normal small gold bonus score box beside two existing A/B box silhouettes in reference images 2 and 3. Match their low simple profile, about 48×24 effective px. Center dark brown lacquer, slim muted ochre upper rim, dark bronze lower lip, dark deep-teal shadow outline. A pair of very small squared brass corner fittings. Classic Korean woodcraft in quiet inactive state.",
+      "original_file": "exec-39a8e4f2-258a-4fdc-b601-a88b4cc64386.png",
+      "sha256": "45deafa264fa4cdca0b776cbc4b2621fb63f79f48521f52e3bfbb40fb1bd0688"
+    },
+    "bonus-v6-box-hot.png": {
+      "prompt": "Create a single production sprite for the Korean Yutochess board game. Image 1 is the existing card-back style reference: deep teal outline, dark lacquer, antique yellow gold, amber and restrained mint. Pixel art with deliberately large crisp square clusters, a limited palette of solid colors, no smoothing, no gradients, no bloom, no scattered pixels. Center the subject on a clear transparent canvas with generous margins. No words, no lettering, no extra objects. A pixel game UI 9-slice source tile: front view, exact horizontal and vertical geometry, no perspective, straight sides. Center the tile and make its width exactly twice its height. Near-square stepped/chamfered corners, consistent corner footprint. Have an opaque uninterrupted flat dark center with no texture or pattern. Only the fixed corner blocks have accents. Straight horizontal runs use flat continuous stripes, straight vertical runs use solid stripes. Keep enough empty background around the tile. Strong clean readable shape after pixel reduction. This is an active gold bonus score box beside existing A/B score boxes (images 2 and 3), about 48×24 effective px. Preserve the same silhouette, flat dark warm brown center, stepped corners and modest depth. Bright antique gold upper edge and amber bottom lip show that a multiplier is ready. Tiny symmetric gold corner fittings. Confine all gold to the rim.",
+      "original_file": "exec-1aced4f4-6c23-4464-bda9-84c9b5f49c21.png",
+      "sha256": "208d141cf2f8986cfe8dd78436eabaedb9da313d9521d74f7494356e6dc96863"
+    },
+    "bonus-v6-box-jackpot.png": {
+      "prompt": "Create a single production sprite for the Korean Yutochess board game. Image 1 is the existing card-back style reference: deep teal outline, dark lacquer, antique yellow gold, amber and restrained mint. Pixel art with deliberately large crisp square clusters, a limited palette of solid colors, no smoothing, no gradients, no bloom, no scattered pixels. Center the subject on a clear transparent canvas with generous margins. No words, no lettering, no extra objects. A pixel game UI 9-slice source tile: front view, exact horizontal and vertical geometry, no perspective, straight sides. Center the tile and make its width exactly twice its height. Near-square stepped/chamfered corners, consistent corner footprint. Have an opaque uninterrupted flat dark center with no texture or pattern. Only the fixed corner blocks have accents. Straight horizontal runs use flat continuous stripes, straight vertical runs use solid stripes. Keep enough empty background around the tile. Strong clean readable shape after pixel reduction. This is the jackpot state of the gold bonus score box. Reference images 2 and 3 define its low compact profile, about 48×24 effective px. Pale gold top, rich amber lower band, deep warm brown empty center. The four corner fittings use one clearly visible tiny mint block in each to distinguish jackpot from ready. Keep the exact same kind of low stepped outline, no outside ornamentation.",
+      "original_file": "exec-777b262c-fed0-4352-ab49-9dbde3d3a217.png",
+      "sha256": "95330ce713f50ba7d49290a4f050acecde3fc7065555c16a2d55581bd09b7b3e"
+    },
+    "btn-v6-throw-all.png": {
+      "prompt": "Create a single production sprite for the Korean Yutochess board game. Image 1 is the existing card-back style reference: deep teal outline, dark lacquer, antique yellow gold, amber and restrained mint. Pixel art with deliberately large crisp square clusters, a limited palette of solid colors, no smoothing, no gradients, no bloom, no scattered pixels. Center the subject on a clear transparent canvas with generous margins. No words, no lettering, no extra objects. A pixel game UI 9-slice source tile: front view, exact horizontal and vertical geometry, no perspective, straight sides. Center the tile and make its width exactly twice its height. Near-square stepped/chamfered corners, consistent corner footprint. Have an opaque uninterrupted flat dark center with no texture or pattern. Only the fixed corner blocks have accents. Straight horizontal runs use flat continuous stripes, straight vertical runs use solid stripes. Keep enough empty background around the tile. Strong clean readable shape after pixel reduction. A calm safe option throw button for a historical-Korean fantasy board game, about 52×26 effective px. Deep teal lacquer center, medium jade beveled border and deep teal shadow lip. Simple paired mint corner accents. A horizontal label will be drawn elsewhere, so keep the center empty and flat. Flat opaque color fills, clear chunky pixel steps.",
+      "original_file": "exec-a89298ee-d81f-48dd-895b-47baa1d7bbae.png",
+      "sha256": "db8a3e70d75f4cd3b43a21acdc43d881fafe080a12bfdc110fe1d76f0ad0c8d2"
+    },
+    "btn-v6-throw-one.png": {
+      "prompt": "Create a single production sprite for the Korean Yutochess board game. Image 1 is the existing card-back style reference: deep teal outline, dark lacquer, antique yellow gold, amber and restrained mint. Pixel art with deliberately large crisp square clusters, a limited palette of solid colors, no smoothing, no gradients, no bloom, no scattered pixels. Center the subject on a clear transparent canvas with generous margins. No words, no lettering, no extra objects. A pixel game UI 9-slice source tile: front view, exact horizontal and vertical geometry, no perspective, straight sides. Center the tile and make its width exactly twice its height. Near-square stepped/chamfered corners, consistent corner footprint. Have an opaque uninterrupted flat dark center with no texture or pattern. Only the fixed corner blocks have accents. Straight horizontal runs use flat continuous stripes, straight vertical runs use solid stripes. Keep enough empty background around the tile. Strong clean readable shape after pixel reduction. A higher-risk option throw button from the same game, about 52×26 effective px. Same structure as a restrained blue-green lacquer control but here dark amber lacquer center, ochre gold upper bevel, rich orange lower lip and small brass corner accents. A horizontal label will be drawn elsewhere, so keep the center empty and flat. Ceremonial and tempting; avoid casino chrome or star highlights.",
+      "original_file": "exec-c5c3bdb5-b812-4459-9005-575327937b28.png",
+      "sha256": "c1ed4cdc2506162b8fe236e7490233112943f2304b017c601b336431286e68c6"
+    },
+    "btn-v6-throw-all-hover.png": {
+      "prompt": "Create a single production sprite for the Korean Yutochess board game. Image 1 is the existing card-back style reference: deep teal outline, dark lacquer, antique yellow gold, amber and restrained mint. Pixel art with deliberately large crisp square clusters, a limited palette of solid colors, no smoothing, no gradients, no bloom, no scattered pixels. Center the subject on a clear transparent canvas with generous margins. No words, no lettering, no extra objects. A pixel game UI 9-slice source tile: front view, exact horizontal and vertical geometry, no perspective, straight sides. Center the tile and make its width exactly twice its height. Near-square stepped/chamfered corners, consistent corner footprint. Have an opaque uninterrupted flat dark center with no texture or pattern. Only the fixed corner blocks have accents. Straight horizontal runs use flat continuous stripes, straight vertical runs use solid stripes. Keep enough empty background around the tile. Strong clean readable shape after pixel reduction. The hovered state of a safe option throw button, about 52×26 effective px. Dark teal empty lacquer center, bright mint highlight on green-teal top and side bevel, dark jade bottom lip. Lifted visual contrast inside the same low outline; tiny mint corner fittings. No glow outside the tile.",
+      "original_file": "exec-c27d09ef-b237-40e9-9f5e-98edd361f617.png",
+      "sha256": "135dd4b4f516d8e8ccbaab7da2efb057138a4f84c353bdd7939fff103e1e1035"
+    },
+    "btn-v6-throw-one-hover.png": {
+      "prompt": "Create a single production sprite for the Korean Yutochess board game. Image 1 is the existing card-back style reference: deep teal outline, dark lacquer, antique yellow gold, amber and restrained mint. Pixel art with deliberately large crisp square clusters, a limited palette of solid colors, no smoothing, no gradients, no bloom, no scattered pixels. Center the subject on a clear transparent canvas with generous margins. No words, no lettering, no extra objects. A pixel game UI 9-slice source tile: front view, exact horizontal and vertical geometry, no perspective, straight sides. Center the tile and make its width exactly twice its height. Near-square stepped/chamfered corners, consistent corner footprint. Have an opaque uninterrupted flat dark center with no texture or pattern. Only the fixed corner blocks have accents. Straight horizontal runs use flat continuous stripes, straight vertical runs use solid stripes. Keep enough empty background around the tile. Strong clean readable shape after pixel reduction. The hovered state of the high-risk option throw button, about 52×26 effective px. Dark amber opaque empty lacquer center, pale gold highlight on ochre-gold top bevel, orange lower lip, squared golden corner fittings. Lifted visual contrast inside the same low outline. Avoid a glowing or flashy casino look.",
+      "original_file": "exec-9a87c629-a363-4ede-bebc-cecd50b9e357.png",
+      "sha256": "81bb4cca88a9f2bed3e9092b2a260b69d943d167c609c7366c53af9fd4905255"
+    },
+    "coin-v6-reel-stop.png": {
+      "prompt": "Create a single production sprite for the Korean Yutochess board game. Image 1 is the existing card-back style reference: deep teal outline, dark lacquer, antique yellow gold, amber and restrained mint. Pixel art with deliberately large crisp square clusters, a limited palette of solid colors, no smoothing, no gradients, no bloom, no scattered pixels. Center the subject on a clear transparent canvas with generous margins. No words, no lettering, no extra objects. Image 2 is the exact reel coin that will remain stationary under the effect. Generate ONLY one compact glint stamp for a one-shot settling animation, a connected traditional four-point gold and pale yellow pixel luster 7 to 9 logical pixels across, with compact pointed silhouette and amber perimeter. Do not draw the coin. No glow, no secondary glints or detached points. Postprocessing will position it on the coin rim and animate scaling.",
+      "original_file": "exec-439adb7a-dde8-451d-9ff5-f3191d2c1617.png",
+      "sha256": "bdc19878e7eeb303122f190f477eed895566ca78722389e56b8619dbe5d675a0"
+    },
+    "item-v6-clover.png": {
+      "prompt": "Create a single production sprite for the Korean Yutochess board game. Image 1 is the existing card-back style reference: deep teal outline, dark lacquer, antique yellow gold, amber and restrained mint. Pixel art with deliberately large crisp square clusters, a limited palette of solid colors, no smoothing, no gradients, no bloom, no scattered pixels. Center the subject on a clear transparent canvas with generous margins. No words, no lettering, no extra objects. One readable four-leaf clover shop relic icon, exactly four leaves and a short curved stem. Four distinctive heart-shaped broad jade leaves, dark teal outline, pale mint across the upper-left, one subdued yellow-gold knot at the lower stem like the card back. Adapted for a 24×24 pixel inventory slot, compact centered silhouette.",
+      "original_file": "exec-4e025fe2-8ddc-4c13-a061-6096d7834fe3.png",
+      "sha256": "ffe0b09c2b4ab6ce928e0002c2d8208bd8e8c8628ce8ef74131dbec9f8ffdee1"
+    },
+    "item-v6-gold-coin.png": {
+      "prompt": "Create a single production sprite for the Korean Yutochess board game. Image 1 is the existing card-back style reference: deep teal outline, dark lacquer, antique yellow gold, amber and restrained mint. Pixel art with deliberately large crisp square clusters, a limited palette of solid colors, no smoothing, no gradients, no bloom, no scattered pixels. Center the subject on a clear transparent canvas with generous margins. No words, no lettering, no extra objects. One golden yeopjeon shop relic in a 24×24 pixel inventory slot. Single thick antique Korean brass cash coin with square central hole. Face nearly straight on, just a short right-bottom edge to give depth. Wide pale-gold rim and deeply ochre bowl, subtle blocky marks as short ornament groups only. Read as one coin from its silhouette. No cord.",
+      "original_file": "exec-da846fb7-bc7d-482f-bdc3-ce399a5ddae5.png",
+      "sha256": "b112071ac09e77cbcc36b2bcc9ccf449421986d497bf4102c93d38326f9e72db"
+    },
+    "item-v6-pouch.png": {
+      "prompt": "Create a single production sprite for the Korean Yutochess board game. Image 1 is the existing card-back style reference: deep teal outline, dark lacquer, antique yellow gold, amber and restrained mint. Pixel art with deliberately large crisp square clusters, a limited palette of solid colors, no smoothing, no gradients, no bloom, no scattered pixels. Center the subject on a clear transparent canvas with generous margins. No words, no lettering, no extra objects. One Korean bokjumeoni drawstring lucky pouch shop icon in a 24×24 pixel inventory slot. Rounded full dark vermilion cloth bag with coral folds, a cinched mint/teal neck and a short ochre gold knotted cord resting on the bag. Sturdy deep teal outline. Visually distinguish cloth and knot with large readable clusters. No characters or embroidery text.",
+      "original_file": "exec-47b65f5a-d8c8-4b62-ba78-f878146d31d7.png",
+      "sha256": "efd39e379b45ac0974808c4def0f653406e50906d42b6fb5bd1bf2a79021ed24"
+    },
+    "item-v6-twin-coin.png": {
+      "prompt": "Create a single production sprite for the Korean Yutochess board game. Image 1 is the existing card-back style reference: deep teal outline, dark lacquer, antique yellow gold, amber and restrained mint. Pixel art with deliberately large crisp square clusters, a limited palette of solid colors, no smoothing, no gradients, no bloom, no scattered pixels. Center the subject on a clear transparent canvas with generous margins. No words, no lettering, no extra objects. One Korean twin cash coin talisman inventory icon in a 24×24 pixel slot. Exactly two visibly separate round discs with square holes connected by one distinctive jade cord knot above. Discs diagonally staggered side-by-side like a bound pendant. Antique gold on one disc and warm ochre gold on the other; mint knot and dark teal outline. No extra pendants.",
+      "original_file": "exec-892b548a-bb46-41c5-9218-35de8d9fcf60.png",
+      "sha256": "7d0846b33c745fbb8e1caf960ea279b551f6f7a3132f595f58a9a642cf181bcf"
+    },
+    "coin-v6-danger.png": {
+      "prompt": "Create a single production sprite for the Korean Yutochess board game. Image 1 is the existing card-back style reference: deep teal outline, dark lacquer, antique yellow gold, amber and restrained mint. Pixel art with deliberately large crisp square clusters, a limited palette of solid colors, no smoothing, no gradients, no bloom, no scattered pixels. Center the subject on a clear transparent canvas with generous margins. No words, no lettering, no extra objects. A single red warning emblem for the game master when three gold coins are shown. Render a narrow, watchful almond-shaped game master eye inside a small dark vermilion angular lozenge seal. Pale warm red sclera and a dark narrow pupil. Bold chunky silhouette readable at 20×16 pixels. Ominous, restrained, scarlet against deep burgundy. One connected emblem, no exclamation mark or lettering.",
+      "original_file": "exec-b0208cf5-c981-4f14-941f-0e4d2a2cd392.png",
+      "sha256": "501c9c27481faf77aa4ae9e5ef62615cb3803190be819d21f6accbeaf0171475"
+    },
+    "coin-v6-jackpot-banner.png": {
+      "prompt": "Create a single production sprite for the Korean Yutochess board game. Image 1 is the existing card-back style reference: deep teal outline, dark lacquer, antique yellow gold, amber and restrained mint. Pixel art with deliberately large crisp square clusters, a limited palette of solid colors, no smoothing, no gradients, no bloom, no scattered pixels. Center the subject on a clear transparent canvas with generous margins. No words, no lettering, no extra objects. One long horizontal traditional Korean lacquered nameplate, ratio about 3.7:1, for a jackpot banner. Endcaps have paired restrained mint-gold maedeup motifs inside a stepped antique-gold and amber perimeter, with a long completely flat dark teal open label area in the center. The game draws a Korean label over the center; leave the center solid and empty. Solid controlled palette, no outer flourish, no glare, no lighting effect. Strong contours that adapt to a 128 by 34 pixel sprite.",
+      "original_file": "exec-c09d2c53-fe7e-4b9d-8422-526f9528b044.png",
+      "sha256": "0227c7eb5952e5a1dde6e77b1710fd0c6aafd6325bf1e408094e8972861275ef"
+    }
+  },
+  "assets": [
+    {
+      "file": "coin-v6-reel.png",
+      "size": [
+        32,
+        32
+      ],
+      "slice_corner": null,
+      "frames": 1,
+      "frame_size": [
+        32,
+        32
+      ],
+      "fps": 0,
+      "loop": false,
+      "text_area": null
+    },
+    {
+      "file": "coin-v6-face.png",
+      "size": [
+        14,
+        14
+      ],
+      "slice_corner": null,
+      "frames": 1,
+      "frame_size": [
+        14,
+        14
+      ],
+      "fps": 0,
+      "loop": false,
+      "text_area": null
+    },
+    {
+      "file": "coin-v6-spin.png",
+      "size": [
+        96,
+        12
+      ],
+      "slice_corner": null,
+      "frames": 8,
+      "frame_size": [
+        12,
+        12
+      ],
+      "fps": 16,
+      "loop": true,
+      "text_area": null
+    },
+    {
+      "file": "coin-v6-spin-big.png",
+      "size": [
+        192,
+        24
+      ],
+      "slice_corner": null,
+      "frames": 8,
+      "frame_size": [
+        24,
+        24
+      ],
+      "fps": 16,
+      "loop": true,
+      "text_area": null
+    },
+    {
+      "file": "bonus-v6-box.png",
+      "size": [
+        48,
+        24
+      ],
+      "slice_corner": 6,
+      "frames": 1,
+      "frame_size": [
+        48,
+        24
+      ],
+      "fps": 0,
+      "loop": false,
+      "text_area": [
+        7,
+        6,
+        34,
+        12
+      ]
+    },
+    {
+      "file": "bonus-v6-box-hot.png",
+      "size": [
+        48,
+        24
+      ],
+      "slice_corner": 6,
+      "frames": 1,
+      "frame_size": [
+        48,
+        24
+      ],
+      "fps": 0,
+      "loop": false,
+      "text_area": [
+        7,
+        6,
+        34,
+        12
+      ]
+    },
+    {
+      "file": "bonus-v6-box-jackpot.png",
+      "size": [
+        48,
+        24
+      ],
+      "slice_corner": 6,
+      "frames": 1,
+      "frame_size": [
+        48,
+        24
+      ],
+      "fps": 0,
+      "loop": false,
+      "text_area": [
+        7,
+        6,
+        34,
+        12
+      ]
+    },
+    {
+      "file": "btn-v6-throw-all.png",
+      "size": [
+        52,
+        26
+      ],
+      "slice_corner": 7,
+      "frames": 1,
+      "frame_size": [
+        52,
+        26
+      ],
+      "fps": 0,
+      "loop": false,
+      "text_area": [
+        8,
+        7,
+        36,
+        12
+      ]
+    },
+    {
+      "file": "btn-v6-throw-one.png",
+      "size": [
+        52,
+        26
+      ],
+      "slice_corner": 7,
+      "frames": 1,
+      "frame_size": [
+        52,
+        26
+      ],
+      "fps": 0,
+      "loop": false,
+      "text_area": [
+        8,
+        7,
+        36,
+        12
+      ]
+    },
+    {
+      "file": "btn-v6-throw-all-hover.png",
+      "size": [
+        52,
+        26
+      ],
+      "slice_corner": 7,
+      "frames": 1,
+      "frame_size": [
+        52,
+        26
+      ],
+      "fps": 0,
+      "loop": false,
+      "text_area": [
+        8,
+        7,
+        36,
+        12
+      ]
+    },
+    {
+      "file": "btn-v6-throw-one-hover.png",
+      "size": [
+        52,
+        26
+      ],
+      "slice_corner": 7,
+      "frames": 1,
+      "frame_size": [
+        52,
+        26
+      ],
+      "fps": 0,
+      "loop": false,
+      "text_area": [
+        8,
+        7,
+        36,
+        12
+      ]
+    },
+    {
+      "file": "coin-v6-reel-stop.png",
+      "size": [
+        264,
+        40
+      ],
+      "slice_corner": null,
+      "frames": 6,
+      "frame_size": [
+        44,
+        40
+      ],
+      "fps": 16,
+      "loop": false,
+      "text_area": null
+    },
+    {
+      "file": "item-v6-clover.png",
+      "size": [
+        24,
+        24
+      ],
+      "slice_corner": null,
+      "frames": 1,
+      "frame_size": [
+        24,
+        24
+      ],
+      "fps": 0,
+      "loop": false,
+      "text_area": null
+    },
+    {
+      "file": "item-v6-gold-coin.png",
+      "size": [
+        24,
+        24
+      ],
+      "slice_corner": null,
+      "frames": 1,
+      "frame_size": [
+        24,
+        24
+      ],
+      "fps": 0,
+      "loop": false,
+      "text_area": null
+    },
+    {
+      "file": "item-v6-pouch.png",
+      "size": [
+        24,
+        24
+      ],
+      "slice_corner": null,
+      "frames": 1,
+      "frame_size": [
+        24,
+        24
+      ],
+      "fps": 0,
+      "loop": false,
+      "text_area": null
+    },
+    {
+      "file": "item-v6-twin-coin.png",
+      "size": [
+        24,
+        24
+      ],
+      "slice_corner": null,
+      "frames": 1,
+      "frame_size": [
+        24,
+        24
+      ],
+      "fps": 0,
+      "loop": false,
+      "text_area": null
+    },
+    {
+      "file": "coin-v6-danger.png",
+      "size": [
+        20,
+        16
+      ],
+      "slice_corner": null,
+      "frames": 1,
+      "frame_size": [
+        20,
+        16
+      ],
+      "fps": 0,
+      "loop": false,
+      "text_area": null
+    },
+    {
+      "file": "coin-v6-jackpot-banner.png",
+      "size": [
+        128,
+        34
+      ],
+      "slice_corner": null,
+      "frames": 1,
+      "frame_size": [
+        128,
+        34
+      ],
+      "fps": 0,
+      "loop": false,
+      "text_area": [
+        31,
+        11,
+        66,
+        11
+      ]
+    }
+  ]
+}
