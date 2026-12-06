@@ -978,9 +978,14 @@ class View:
                         self.image('stick-front.png', x + 18, reel_y + 36)
             elif rolled and faces[i] == 'coin':
                 # 코인 칸: 전용 코인 릴(없으면 앞면 릴 위에 금색 표시).
-                if not self.image('coin-v6-reel.png', x + 6, reel_y + 18):
+                # 릴 칸(84×120) 안에 32px 코인을 2배로 가운데 둔다.
+                self.image('v5-ctrl-reel-empty.png', x, reel_y)
+                if not self.image('coin-v6-reel.png', x + 10, reel_y + 28, scale=2):
                     self.image('v5-ctrl-reel-front-o.png', x, reel_y)
                     self.text(x + 42, reel_y + 60, '코인', 72, 20, GOLD, 'center', bold=True)
+                if faces.count('coin') == 3:
+                    # 코인 3개: 게임마스터가 노리는 경고 표식.
+                    self.image('coin-v6-danger.png', x + 62, reel_y + 92, scale=1)
                 if i < len(locked) and locked[i]:
                     self.image('v5-ctrl-reel-locked.png', x, reel_y)
             elif rolled:
@@ -1032,7 +1037,10 @@ class View:
             self.text(976, 517, label, 360, 18, GOLD if hands else INK, 'center', bold=bool(hands))
         for effect in a.v3_fx:
             if effect['kind'] == 'jackpot':
-                self.v3_effect(effect, 976, 440)
+                if s.get('roll_faces', []).count('coin') == 4 or (s.get('pending') or {}).get('coins') == 4:
+                    self.image('coin-v6-jackpot-banner.png', 976 - 192, 430, scale=3)
+                else:
+                    self.v3_effect(effect, 976, 440)
 
     def lever(self):
         a = self.a

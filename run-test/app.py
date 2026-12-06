@@ -2676,8 +2676,13 @@ class App:
             else:
                 skin = 'base'
             # 화투풍 card-v6가 있으면 먼저 쓰고, 없으면 card-v5.
-            if (self.draw_pixel9(f'card-v6-{skin}.png', x, cy_card, width, height, self.v6_corner(f'card-v6-{skin}.png', 8))
-                    or self.draw_pixel9(f'card-v5-{skin}.png', x, cy_card, width, height, 8)):
+            v6_skin = f'card-v6-{skin}.png'
+            v6_drawn = self.draw_pixel9(v6_skin, x, cy_card, width, height, self.v6_corner(v6_skin, 8))
+            if v6_drawn:
+                # card-v6는 한지색 면이므로 manifest의 어두운 글자 색을 쓴다.
+                name_ink = self.v6_color(v6_skin, 'ink', name_ink)
+                sub_ink = self.v6_color(v6_skin, 'sub_ink', sub_ink)
+            if v6_drawn or self.draw_pixel9(f'card-v5-{skin}.png', x, cy_card, width, height, 8):
                 if hot and skin in ('base', 'joker', 'marked'):
                     self.box(x, cy_card, width, height, GOLD, False)
             else:
@@ -2824,16 +2829,21 @@ class App:
         except (TypeError, ValueError):
             return default
 
+    def v6_color(self, name, key, default):
+        value = (self.v6_manifest().get(name) or {}).get(key)
+        if isinstance(value, str) and value.startswith('#') and len(value) == 7:
+            return tuple(int(value[i:i + 2], 16) for i in (1, 3, 5))
+        if isinstance(value, (list, tuple)) and len(value) >= 3:
+            return tuple(value[:3])
+        return default
+
     def draw_combo_plate(self, kind, x, y, w, h, label):
         """숫자 족보 꼬리표를 combo-v6 리소스로 그린다(사용자 요청: 일반 박스 → 리소스). 없으면 False."""
         name = f'combo-v6-plate-{kind}.png'
         if not self.draw_pixel9(name, x, y, w, h, self.v6_corner(name, 6)):
             return False
-        row = self.v6_manifest().get(name) or {}
-        ink = row.get('ink') or row.get('text_color') or (255, 250, 238)
-        if isinstance(ink, str) and ink.startswith('#') and len(ink) == 7:
-            ink = tuple(int(ink[i:i + 2], 16) for i in (1, 3, 5))
-        self.text_in_box(x, y, w, h, label, tuple(ink)[:3], small=True, pad=3)
+        ink = self.v6_color(name, 'ink', self.v6_color(name, 'text_color', (255, 250, 238)))
+        self.text_in_box(x, y, w, h, label, ink, small=True, pad=3)
         return True
 
     def sfx(self, name):
