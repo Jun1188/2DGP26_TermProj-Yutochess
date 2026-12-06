@@ -60,12 +60,12 @@ class V5RulesTests(unittest.TestCase):
         self.assertEqual((value['a_value'], value['b_value'], value['bonus'], value['gain']), (3, 100, 2, 600))
         self.assertEqual([op['box'] for op in value['ops']], ['a', 'b', 'bonus'])
 
-    def test_two_coins_double_bonus_with_one_by_one_stake(self):
+    def test_two_coins_double_bonus(self):
         g = scene()
         self.roll(g, faces=['coin', 'coin', 'flat', 'back'], mode='one', confirm=False)
         value = g.score_preview()
         self.assertEqual(value['hand']['id'], 'do')
-        self.assertEqual((value['coins'], value['bonus'], value['b_value'], value['gain']), (2, 2, 8, 18))
+        self.assertEqual((value['coins'], value['bonus'], value['b_value'], value['gain']), (2, 2, 10, 22))
 
     def test_three_coins_bust_and_pouch_guard(self):
         g = scene()
@@ -85,7 +85,7 @@ class V5RulesTests(unittest.TestCase):
         self.roll(g, faces=['coin'] * 4, mode='one', confirm=False)
         value = g.score_preview()
         self.assertTrue(value['coin_jackpot'])
-        self.assertEqual((value['hand']['id'], value['a_value'], value['b_value'], value['bonus']), ('mo', 1, 340, 5))
+        self.assertEqual((value['hand']['id'], value['a_value'], value['b_value'], value['bonus']), ('mo', 1, 350, 5))
         g.state['relics'] = ['goldCoin']
         self.assertEqual(g.score_preview()['bonus'], 8)
         self.assertTrue(g.confirm_toss())
@@ -112,6 +112,37 @@ class V5RulesTests(unittest.TestCase):
                 g.select(uid)
             self.assertTrue(g.toss(mode='one'))
             self.assertEqual(g.state['roll_faces'], ['coin'] * 4)
+
+    def test_first_one_by_one_throw_guarantees_a_coin(self):
+        g = scene()
+        g.state.pop('first_coin_seen', None)
+        with patch.object(g, 'random', return_value=.99):
+            g.draw_hand(); g.reveal_hand()
+            items = self.cards(g, PLAIN)
+            g.state['hand'][:4] = items
+            for uid in items:
+                g.select(uid)
+            self.assertTrue(g.toss(mode='one'))
+        self.assertEqual(g.state['roll_faces'][-1], 'coin')
+        self.assertTrue(g.state['first_coin_seen'])
+
+    def test_move_distance_is_yut_steps_only(self):
+        g = scene()
+        self.roll(g, 'geol')
+        g.state['pieces'][0]['moveBonus'] = 2
+        self.assertTrue(all(len(path) <= 3 for path in g.destinations().values()))
+
+    def test_first_shop_offers_clover(self):
+        g = scene()
+        g.state.pop('first_relic_offered', None)
+        g.roll_shop()
+        self.assertEqual((g.state['shop'][-1]['kind'], g.state['shop'][-1]['ref']), ('relic', 'clover'))
+        g.roll_shop()
+        self.assertTrue(g.state['first_relic_offered'])
+
+    def test_only_three_risks_remain(self):
+        g = scene()
+        self.assertEqual([r['id'] for r in g.data['riskChoices']], ['standard', 'rush', 'feast'])
 
     def test_clover_relic_stacks_coin_chance(self):
         g = scene()

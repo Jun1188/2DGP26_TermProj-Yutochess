@@ -139,11 +139,11 @@ class StepTests(unittest.TestCase):
         self.assertNotIn(uid, g.state['deck'])
         g.toggle_deck(uid)
         g.advance_round()
-        g.set_risk('safe')
+        g.set_risk('rush')
         g.start_round()
         g.draw_hand()
-        # 현재 1-2 기본 목표 1000 × 안전 운행 0.9.
-        self.assertEqual((g.row['id'], g.state['target']), ('1-2', 900))
+        # 규칙 v5 정리: 리스크는 정석·질주·잔칫날 3종. 1-2 기본 목표 1000 × 질주 1.25.
+        self.assertEqual((g.row['id'], g.state['target']), ('1-2', 1250))
         self.assertIn(uid, g.state['hand'] + g.state['draw'])
 
     def test_skip_shop_grants_one_extra_interest(self):
