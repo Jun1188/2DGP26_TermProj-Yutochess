@@ -1,0 +1,815 @@
+﻿{
+  "version": 6,
+  "revision": "deck-matched",
+  "rules_reference": "docs/rules-v5.md",
+  "style_reference": "run-test/assets/yut-card-back.png",
+  "style_reference_sha256": "44a194a0134095b2a87f72f47b881a41b370f607c9f8ebe7341f8e009104ce02",
+  "palette_reference": "run-test/assets/yut-card-back.png",
+  "palette": [
+    "#00333A",
+    "#003D45",
+    "#014648",
+    "#30685F",
+    "#81BA9E",
+    "#AFE6BB",
+    "#FFC649",
+    "#CFAF4C",
+    "#BE8343",
+    "#CF8E47",
+    "#A66D33",
+    "#E6D783"
+  ],
+  "added_palette_colors": [],
+  "coordinate_origin": "top-left",
+  "text_area_format": "[x, y, width, height] in source pixels",
+  "slice_corner_unit": "source px",
+  "frames_fps_note": "Static asset: one frame, fps 0.",
+  "filter": "nearest",
+  "alpha": [
+    0,
+    255
+  ],
+  "generation": {
+    "tool": "image_gen.imagegen (built-in)",
+    "cache_folder": "01a24bb0-82fa-7973-9439-bd90a3e840e5",
+    "sources": {
+      "card-base": {
+        "prompt": "Create the shared portrait FRONT frame master for Yutochess, an original Korean Yut game. The attached PNG is the project's deck BACK and the sole style reference. Deliver a single flat orthographic portrait game sprite with an exact 2:3 outer rectangle, centered, on a flat key magenta backdrop (#FF00FF), with comfortable space around all edges. Keep the composition on a deliberate low-resolution 40 by 60 pixel grid, rendered as crisp square pixels. Use a deep petrol-teal solid lacquer field, a thin hard stepped old-gold double outline of exactly the same apparent weight and inset as the reference, and brushless squared corners. The body is a hwatu front: narrow teal border bands following the perimeter, miniature Korean knot or four-petal mint and muted-ochre corner ornaments, and a big single-color dark teal blank field for printing a number and a Korean name later. The blank central field must occupy at least 60 percent of the width and 65 percent of the height. Place ornament only in the four small corner blocks, connected compact color clusters; keep straight edge midsections perfectly straight and free of interruptions for 9-slice. Restrained warmth at the bottom, original reference's teal, pale mint, butter gold and a tiny orange accent only. Do not place a central knot, sticks, illustration, text, numbers, labels, center separator, marks, gradients, outlines outside the silhouette, noise, texture, glow, rim light, reflections, shadows, anti-aliasing or semi-transparent pixels. Aim for the face mate of the reference card, simple enough to read at 88×122 px.",
+        "file": "exec-547c5845-88e3-4a00-8732-78f1eaf4c7b0.png",
+        "cache_folder": "01a24bb0-82fa-7973-9439-bd90a3e840e5",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "sha256": "30caa4be2e1b28cd3167cf622af63358de07383fc001e23746bc2328fa26c534"
+      },
+      "card-picked": {
+        "prompt": "Edit image 1, the portrait Yutochess front frame on magenta. Image 2 is the deck back and the shared palette reference. Create a single picked front variant. Hand-picked awaiting confirmation: a restrained but clear antique yellow gold inset on all four sides and chunky stepped old-gold corner keys with orange tips. No glow. Preserve the 2:3 silhouette, dimensions and positioning precisely, and keep the same straight border skeleton in the same place, including the exact square outer corners. Keep all ornaments in their respective corner blocks (up to 22% of the width on each side). Make the center a single completely empty dark petrol teal field without marks. Keep all four straight edges clean and uninterrupted away from corners for 9-slice. Pixel art, clean contiguous color blocks, strictly dark teal, mint, matte antique gold and restrained ochre orange. No text, perspective, scattered pixels, noise, gradient, bevel, shadow, shininess or particle effects. Keep the exterior solid magenta.",
+        "file": "exec-5d846ef0-6e10-4c8b-91ee-8ac24aab7971.png",
+        "cache_folder": "01a24bb0-82fa-7973-9439-bd90a3e840e5",
+        "references": [
+          "exec-547c5845-88e3-4a00-8732-78f1eaf4c7b0.png",
+          "run-test/assets/yut-card-back.png"
+        ],
+        "sha256": "9a1414a3200c06f5c840de56cee1678d4ca2b4f20d14937bd553fd371d4d813d"
+      },
+      "card-selected": {
+        "prompt": "Edit image 1, the portrait Yutochess front frame on magenta. Image 2 is the deck back and the shared palette reference. Create a single selected front variant. Already chosen into a slot: replace the inset with pale jade mint and make the two lower corner keys each resemble a compact two-stepped mint-and-jade bracket. Keep the outer gold line narrow. Preserve the 2:3 silhouette, dimensions and positioning precisely, and keep the same straight border skeleton in the same place, including the exact square outer corners. Keep all ornaments in their respective corner blocks (up to 22% of the width on each side). Make the center a single completely empty dark petrol teal field without marks. Keep all four straight edges clean and uninterrupted away from corners for 9-slice. Pixel art, clean contiguous color blocks, strictly dark teal, mint, matte antique gold and restrained ochre orange. No text, perspective, scattered pixels, noise, gradient, bevel, shadow, shininess or particle effects. Keep the exterior solid magenta.",
+        "file": "exec-a94e334f-f910-4bb7-b1f8-837dbca792b3.png",
+        "cache_folder": "01a24bb0-82fa-7973-9439-bd90a3e840e5",
+        "references": [
+          "exec-547c5845-88e3-4a00-8732-78f1eaf4c7b0.png",
+          "run-test/assets/yut-card-back.png"
+        ],
+        "sha256": "f083ad0607c9ba5aab39fc2c9dce558fe7acef0621b9b047bea3cf1435bcf9f3"
+      },
+      "card-sealed": {
+        "prompt": "Edit the attached portrait Yutochess FRONT frame master (first image, magenta surround) for the sealed card. The second image is the same game's deck back, shared visual reference. Keep the first image's framing, portrait 2:3 card, straight slim square border, unbroken teal blank interior, perimeter position, scale and exact magenta exterior. Replace only the ornament shapes in the top-left and diagonally opposite bottom-right corner blocks. Use compact orange-and-antique-gold closed square padlocks in the top left and bottom right. Give each a simple squared dark shackle hole and a bold orange body, a silhouette clear at tiny sizes. Fit ornament in the existing 9 by 9 pixel corner blocks on a 40×60 grid. Connected solid pixel color clusters; use the shared back's exact visual colors: dark petrol teal, mint, antique gold and warm orange. Keep the top right and bottom left ornaments restrained. Do not put anything in the central area or along the midpoints of the straight edges. Flat raster pixel art, no text, gradient, glow, half opacity, texture, scattered pixels, border extension, drop shadow or bevel.",
+        "file": "exec-dc607ffd-4a64-40f9-8223-39ccf9d54cdd.png",
+        "cache_folder": "01a24bb0-82fa-7973-9439-bd90a3e840e5",
+        "references": [
+          "exec-547c5845-88e3-4a00-8732-78f1eaf4c7b0.png",
+          "run-test/assets/yut-card-back.png"
+        ],
+        "sha256": "5ce5b3669ef8cf458343e344043d5b8f4ceaa13b5a48b65a5a2937d57ea58976"
+      },
+      "card-joker": {
+        "prompt": "Edit the attached portrait Yutochess FRONT frame master (first image, magenta surround) for the joker card. The second image is the same game's deck back, shared visual reference. Keep the first image's framing, portrait 2:3 card, straight slim square border, unbroken teal blank interior, perimeter position, scale and exact magenta exterior. Replace only the ornament shapes in the top-left and diagonally opposite bottom-right corner blocks. Use one compact pale mint and sea-green double-scroll cloud in the top left and another in the bottom right. Give each a broad blocky shape with a curled edge and a tiny warm gold attachment. Fit ornament in the existing 9 by 9 pixel corner blocks on a 40×60 grid. Connected solid pixel color clusters; use the shared back's exact visual colors: dark petrol teal, mint, antique gold and warm orange. Keep the top right and bottom left ornaments restrained. Do not put anything in the central area or along the midpoints of the straight edges. Flat raster pixel art, no text, gradient, glow, half opacity, texture, scattered pixels, border extension, drop shadow or bevel.",
+        "file": "exec-8d2ac984-7899-48ce-a3c8-af189e59f942.png",
+        "cache_folder": "01a24bb0-82fa-7973-9439-bd90a3e840e5",
+        "references": [
+          "exec-547c5845-88e3-4a00-8732-78f1eaf4c7b0.png",
+          "run-test/assets/yut-card-back.png"
+        ],
+        "sha256": "68f72af0234071fce744b0b171a7cc92130e598050668957ef71eda61a9e0efb"
+      },
+      "card-marked": {
+        "prompt": "Edit the attached portrait Yutochess FRONT frame master (first image, magenta surround) for the marked card. The second image is the same game's deck back, shared visual reference. Keep the first image's framing, portrait 2:3 card, straight slim square border, unbroken teal blank interior, perimeter position, scale and exact magenta exterior. Replace only the ornament shapes in the top-left and diagonally opposite bottom-right corner blocks. Use two compact muted-orange square seal-stamp shapes, top left and bottom right. Each is a thick solid orange stepping diamond with a small connected muted-gold center of a seal, no lettering. Fit ornament in the existing 9 by 9 pixel corner blocks on a 40×60 grid. Connected solid pixel color clusters; use the shared back's exact visual colors: dark petrol teal, mint, antique gold and warm orange. Keep the top right and bottom left ornaments restrained. Do not put anything in the central area or along the midpoints of the straight edges. Flat raster pixel art, no text, gradient, glow, half opacity, texture, scattered pixels, border extension, drop shadow or bevel.",
+        "file": "exec-c7239498-91e6-4528-bd87-1467acc7acb9.png",
+        "cache_folder": "01a24bb0-82fa-7973-9439-bd90a3e840e5",
+        "references": [
+          "exec-547c5845-88e3-4a00-8732-78f1eaf4c7b0.png",
+          "run-test/assets/yut-card-back.png"
+        ],
+        "sha256": "ede8edd9bf10561e9aad809a7fb3168085302d747d70ea16eecb33a794f13af8"
+      },
+      "card-t2": {
+        "prompt": "Edit image 1, the portrait Yutochess front frame on magenta. Image 2 is the deck back and the shared palette reference. Create a single t2 front variant. Pair grade: keep an old-gold frame and give each corner two linked small squared mint and antique gold loops, similar to the deck back's corner knot, with no orange except a very small corner accent. Preserve the 2:3 silhouette, dimensions and positioning precisely, and keep the same straight border skeleton in the same place, including the exact square outer corners. Keep all ornaments in their respective corner blocks (up to 22% of the width on each side). Make the center a single completely empty dark petrol teal field without marks. Keep all four straight edges clean and uninterrupted away from corners for 9-slice. Pixel art, clean contiguous color blocks, strictly dark teal, mint, matte antique gold and restrained ochre orange. No text, perspective, scattered pixels, noise, gradient, bevel, shadow, shininess or particle effects. Keep the exterior solid magenta.",
+        "file": "exec-eebe29d5-cda0-4ab3-8b73-ea58accb9c04.png",
+        "cache_folder": "01a24bb0-82fa-7973-9439-bd90a3e840e5",
+        "references": [
+          "exec-547c5845-88e3-4a00-8732-78f1eaf4c7b0.png",
+          "run-test/assets/yut-card-back.png"
+        ],
+        "sha256": "1169293c8a66af8827bfaadc2c7664d6a8e8e1a9c415ee5ed32ba661f1bf2b79"
+      },
+      "card-t3": {
+        "prompt": "Edit image 1, the portrait Yutochess front frame on magenta. Image 2 is the deck back and the shared palette reference. Create a single t3 front variant. Triple grade: dark teal center; keep the thin antique gold outer line and emphasize a warmer ochre inset. Give each corner a chunky small warm orange three-tile stepped knot with a pale-gold accent. Preserve the 2:3 silhouette, dimensions and positioning precisely, and keep the same straight border skeleton in the same place, including the exact square outer corners. Keep all ornaments in their respective corner blocks (up to 22% of the width on each side). Make the center a single completely empty dark petrol teal field without marks. Keep all four straight edges clean and uninterrupted away from corners for 9-slice. Pixel art, clean contiguous color blocks, strictly dark teal, mint, matte antique gold and restrained ochre orange. No text, perspective, scattered pixels, noise, gradient, bevel, shadow, shininess or particle effects. Keep the exterior solid magenta.",
+        "file": "exec-71e28716-858c-4ebe-8189-620e0491fd85.png",
+        "cache_folder": "01a24bb0-82fa-7973-9439-bd90a3e840e5",
+        "references": [
+          "exec-547c5845-88e3-4a00-8732-78f1eaf4c7b0.png",
+          "run-test/assets/yut-card-back.png"
+        ],
+        "sha256": "af70473234181d2e43c498623f2843145a7723273b1f2017330511a3bcef3112"
+      },
+      "card-t4": {
+        "prompt": "Edit image 1, the portrait Yutochess front frame on magenta. Image 2 is the deck back and the shared palette reference. Create a single t4 front variant. Four grade: the most ornate but still restrained. Give each corner a compact interlocked squared gold and pale mint knot with a small solid orange joint. Give the frame two thin separated gold inlays for a double-gold silhouette. Preserve the 2:3 silhouette, dimensions and positioning precisely, and keep the same straight border skeleton in the same place, including the exact square outer corners. Keep all ornaments in their respective corner blocks (up to 22% of the width on each side). Make the center a single completely empty dark petrol teal field without marks. Keep all four straight edges clean and uninterrupted away from corners for 9-slice. Pixel art, clean contiguous color blocks, strictly dark teal, mint, matte antique gold and restrained ochre orange. No text, perspective, scattered pixels, noise, gradient, bevel, shadow, shininess or particle effects. Keep the exterior solid magenta.",
+        "file": "exec-0980d7de-f212-496e-bbc5-cd9f515bec36.png",
+        "cache_folder": "01a24bb0-82fa-7973-9439-bd90a3e840e5",
+        "references": [
+          "exec-547c5845-88e3-4a00-8732-78f1eaf4c7b0.png",
+          "run-test/assets/yut-card-back.png"
+        ],
+        "sha256": "d1a4d8a7b0f809aae011e4e856b6372188c02f6222f919f2e7d88692351a8a0a"
+      },
+      "plate-pair": {
+        "file": "exec-7e9f9f15-85b1-4806-851a-94200d9d1bd2.png",
+        "prompt": "Make one isolated original game HUD ribbon sprite from the same hand-crafted Korean lacquer playset as the reference card back. PAIR is the most modest rank: one low and wide dark blue-teal jade plaque with a deep teal outline and muted jade end caps, one simple cut step on each end and a narrow solid cream-gold inset line at the top, restrained. Exact orthographic straight front view, horizontal width-height ratio 2:1, centered in transparent space. Coarse logical 48 by 24 pixel grid, use large crisp flat pixel clusters. Reserve the central 58% of the width as a completely unmarked single dark teal fill #014346, at least 55% of the height, for later Korean font. Keep the top and bottom moldings perfectly straight and uninterrupted across the middle 58% for 9-slice. All decoration restricted to broad clusters in the end caps. The outline has clipped squared corners, with one contiguous silhouette. No writing, symbols in the central field, mechanical icons, sparkle, gradients, bloom, effects, checkerboard, cast shadow, noisy texture, thin noise, detached pixels, real metal reflections. A quiet matte inlaid game token that visually shares a palette with the backing card. Exactly one sprite, no other objects.",
+        "references": [
+          "run-test/assets/yut-card-back.png"
+        ],
+        "sha256": "67368c1e99deac06bbe0c94540532c30f59147d6df62077b82dfab9d055b30eb",
+        "cache_folder": "01a24b98-16d5-7712-925e-5091d0f1cd89",
+        "recolor_input_sha256": "a078eabfc3158aa6974a221017f423e88ac1b9fd9e1b09026fc174460a9522e4",
+        "rgb_mapping": {
+          "#014346": "#014648",
+          "#BDD9C7": "#81BA9E",
+          "#CFA24C": "#CFAF4C",
+          "#345C68": "#003D45",
+          "#82BB9D": "#30685F"
+        }
+      },
+      "plate-twoPair": {
+        "file": "exec-ae2760b0-bc7d-42be-bab0-4ec3c1a7e99d.png",
+        "prompt": "Create one isolated pixel game HUD nameplate sprite. First reference is the same playset's plain pair plaque, use its compact broad center, hard stair-stepped outline and straight parallel top and bottom, and second reference is the matching deck's art. Use Korean lacquer shapes. This is a low wide strip in a face-on orthographic front view, approximately 3:1 full physical silhouette ratio, using a coarse logical 56 wide by 24 high square-pixel grid with large clusters. Use one completely flat dark blank opaque central band for later Korean captions, spanning at least the center 58% of width and about 62% of height. Nothing overlays that central band. Top and bottom edges are absolutely straight and uninterrupted across middle 58% for 9-slice. Put all individual motifs in the far left and far right end caps, largely mirror-symmetric. Use a single united sprite silhouette, truly transparent outside. Matte antique gold, dark jade, mint, warm cinnabar, black-plum or ink as indicated, a few big opaque flat color clusters. No lettering, typographic marks, internal center motif, detached pixels, sheen, gleam, sparkles, glow, gradients, photos, cast shadow, dithering or presentation. Style of this specific new variant: TWO PAIR. An understated dark jade-blue caption band, restrained jade ends, stepped pair-of-square inlays in dull gold at both caps, wider two-notch shoulders than the plain pair, modest turquoise and gold top rails. Rank 2 decoration only.",
+        "references": [
+          "exec-7e9f9f15-85b1-4806-851a-94200d9d1bd2.png",
+          "run-test/assets/yut-card-back.png"
+        ],
+        "sha256": "a796c5623354f12742f21fb26e93fe2d22b036b455457427a1454c9afe5bb6ac",
+        "cache_folder": "01a24b98-16d5-7712-925e-5091d0f1cd89",
+        "recolor_input_sha256": "100d62c5925fb0db7a5aabe494cd873f40317ee4810ce308f2e23dc9e4849c29",
+        "rgb_mapping": {
+          "#215950": "#014648",
+          "#014346": "#003D45",
+          "#BDD9C7": "#81BA9E",
+          "#ABE2B9": "#AFE6BB",
+          "#FDC749": "#CFAF4C",
+          "#82BB9D": "#30685F"
+        }
+      },
+      "plate-three": {
+        "file": "exec-567c984b-a0c9-4c06-a321-a92ee4752d37.png",
+        "prompt": "Create one isolated pixel game HUD nameplate sprite. First reference is the same playset's plain pair plaque, use its compact broad center, hard stair-stepped outline and straight parallel top and bottom, and second reference is the matching deck's art. Use Korean lacquer shapes. This is a low wide strip in a face-on orthographic front view, approximately 3:1 full physical silhouette ratio, using a coarse logical 56 wide by 24 high square-pixel grid with large clusters. Use one completely flat dark blank opaque central band for later Korean captions, spanning at least the center 58% of width and about 62% of height. Nothing overlays that central band. Top and bottom edges are absolutely straight and uninterrupted across middle 58% for 9-slice. Put all individual motifs in the far left and far right end caps, largely mirror-symmetric. Use a single united sprite silhouette, truly transparent outside. Matte antique gold, dark jade, mint, warm cinnabar, black-plum or ink as indicated, a few big opaque flat color clusters. No lettering, typographic marks, internal center motif, detached pixels, sheen, gleam, sparkles, glow, gradients, photos, cast shadow, dithering or presentation. Style of this specific new variant: TRIPLE. Deep indigo face, a paired deep vermilion and antique brass stepped frame with exactly a broad three-petal plum fan in each end, red orange leaves joining each solid mid-height cap at its base. Mid-rank rich end caps and amber rim.",
+        "references": [
+          "exec-7e9f9f15-85b1-4806-851a-94200d9d1bd2.png",
+          "run-test/assets/yut-card-back.png"
+        ],
+        "sha256": "d1b0407ab399e24318f9b90772e53461e6d2755757e3af9e85f202e33abfcf84",
+        "cache_folder": "01a24b98-16d5-7712-925e-5091d0f1cd89",
+        "recolor_input_sha256": "e9259447adcfa9aa03691197a206be125674038a7ae5172e11254204126253c0",
+        "rgb_mapping": {
+          "#22304A": "#003D45",
+          "#CFA24C": "#CFAF4C",
+          "#B62E21": "#A66D33",
+          "#181E2E": "#00333A",
+          "#D4492C": "#CF8E47"
+        }
+      },
+      "plate-straight": {
+        "file": "exec-1e54e715-7046-4f73-8cbb-f8c376a15c00.png",
+        "prompt": "Create one isolated pixel game HUD nameplate sprite. First reference is the same playset's plain pair plaque, use its compact broad center, hard stair-stepped outline and straight parallel top and bottom, and second reference is the matching deck's art. Use Korean lacquer shapes. This is a low wide strip in a face-on orthographic front view, approximately 3:1 full physical silhouette ratio, using a coarse logical 56 wide by 24 high square-pixel grid with large clusters. Use one completely flat dark blank opaque central band for later Korean captions, spanning at least the center 58% of width and about 62% of height. Nothing overlays that central band. Top and bottom edges are absolutely straight and uninterrupted across middle 58% for 9-slice. Put all individual motifs in the far left and far right end caps, largely mirror-symmetric. Use a single united sprite silhouette, truly transparent outside. Matte antique gold, dark jade, mint, warm cinnabar, black-plum or ink as indicated, a few big opaque flat color clusters. No lettering, typographic marks, internal center motif, detached pixels, sheen, gleam, sparkles, glow, gradients, photos, cast shadow, dithering or presentation. Style of this specific new variant: STRAIGHT. Dark blue-teal caption area, double copper-brass edge strips, distinctive bright jade angular keywork on both end faces that climbs in four broad connected staircase steps to the outer ends like a woven meander. Wider stepped shoulders than the Triple. Richer copper, jade and gold, without glare.",
+        "references": [
+          "exec-7e9f9f15-85b1-4806-851a-94200d9d1bd2.png",
+          "run-test/assets/yut-card-back.png"
+        ],
+        "sha256": "62e47f919ac068f7bb1b6c7613f512258659df8058002ecaf4bda32ee72136c8",
+        "cache_folder": "01a24b98-16d5-7712-925e-5091d0f1cd89",
+        "recolor_input_sha256": "33bafebe9aa9fe41f42b8382d5da7c60eefb124844488bcca91edd17d11abb1b",
+        "rgb_mapping": {
+          "#173D48": "#003D45",
+          "#014346": "#014648",
+          "#C23A27": "#BE8343",
+          "#ABE2B9": "#AFE6BB",
+          "#FDC749": "#FFC649"
+        }
+      },
+      "plate-four": {
+        "file": "exec-a628264f-bc88-4c3a-be5b-b37434cedf1e.png",
+        "prompt": "Create one isolated pixel game HUD nameplate sprite. First reference is the same playset's plain pair plaque, use its compact broad center, hard stair-stepped outline and straight parallel top and bottom, and second reference is the matching deck's art. Use Korean lacquer shapes. This is a low wide strip in a face-on orthographic front view, approximately 3:1 full physical silhouette ratio, using a coarse logical 56 wide by 24 high square-pixel grid with large clusters. Use one completely flat dark blank opaque central band for later Korean captions, spanning at least the center 58% of width and about 62% of height. Nothing overlays that central band. Top and bottom edges are absolutely straight and uninterrupted across middle 58% for 9-slice. Put all individual motifs in the far left and far right end caps, largely mirror-symmetric. Use a single united sprite silhouette, truly transparent outside. Matte antique gold, dark jade, mint, warm cinnabar, black-plum or ink as indicated, a few big opaque flat color clusters. No lettering, typographic marks, internal center motif, detached pixels, sheen, gleam, sparkles, glow, gradients, photos, cast shadow, dithering or presentation. Style of this specific new variant: FOUR OF A KIND. Highest number rank. A deep burgundy blank central face, doubled antique gold rails, heavy cinnabar setting with richly interlocked mirrored jade and gold knot end pieces backed by solid vermilion lacquer as short angular ribbon folds. Ornament clearly fuller than Triple or Straight, an heirloom carved tile with emphatic clustered end caps.",
+        "references": [
+          "exec-7e9f9f15-85b1-4806-851a-94200d9d1bd2.png",
+          "run-test/assets/yut-card-back.png"
+        ],
+        "sha256": "3b7ca24e6153568d6ee458a602d6521094c436e5565997c32e834125c6205f44",
+        "cache_folder": "01a24b98-16d5-7712-925e-5091d0f1cd89",
+        "recolor_input_sha256": "c7a3dbe0393359a41d5586a1bca772750c863cdf8bcc8325f32cb9a2d913d0a9",
+        "rgb_mapping": {
+          "#591E29": "#00333A",
+          "#FDC749": "#FFC649",
+          "#163C35": "#014648",
+          "#701E28": "#BE8343",
+          "#44141D": "#003D45",
+          "#E85C34": "#CF8E47",
+          "#962828": "#CFAF4C"
+        }
+      },
+      "plate-select": {
+        "file": "exec-c9aea00b-6341-4279-81bf-65888f973976.png",
+        "prompt": "Create one isolated pixel game HUD nameplate sprite. First reference is the same playset's plain pair plaque, use its compact broad center, hard stair-stepped outline and straight parallel top and bottom, and second reference is the matching deck's art. Use Korean lacquer shapes. This is a low wide strip in a face-on orthographic front view, approximately 3:1 full physical silhouette ratio, using a coarse logical 56 wide by 24 high square-pixel grid with large clusters. Use one completely flat dark blank opaque central band for later Korean captions, spanning at least the center 58% of width and about 62% of height. Nothing overlays that central band. Top and bottom edges are absolutely straight and uninterrupted across middle 58% for 9-slice. Put all individual motifs in the far left and far right end caps, largely mirror-symmetric. Use a single united sprite silhouette, truly transparent outside. Matte antique gold, dark jade, mint, warm cinnabar, black-plum or ink as indicated, a few big opaque flat color clusters. No lettering, typographic marks, internal center motif, detached pixels, sheen, gleam, sparkles, glow, gradients, photos, cast shadow, dithering or presentation. Style of this specific new variant: SELECTED control marker. A dark teal matte center and a solid mint jade rail along the top, matching jade indented square buckles and short blocky end scoops. Mint and dark teal only with modest single pale green inlays, a clean control label density, very simple matte hardware.",
+        "references": [
+          "exec-7e9f9f15-85b1-4806-851a-94200d9d1bd2.png",
+          "run-test/assets/yut-card-back.png"
+        ],
+        "sha256": "4190af57b2359f2a7c76771a339d3097ecfe49491a0e62c9623c96eaffde53fb",
+        "cache_folder": "01a24b98-16d5-7712-925e-5091d0f1cd89",
+        "recolor_input_sha256": "1e5764c348d8e3e00892eab57f8f3da2b376927ed61881fdbed32eb18d80ec0d",
+        "rgb_mapping": {
+          "#163C35": "#003D45",
+          "#014346": "#014648",
+          "#ABE2B9": "#81BA9E",
+          "#02464A": "#30685F",
+          "#F6EEDC": "#AFE6BB"
+        }
+      },
+      "plate-recommend": {
+        "file": "exec-4306db4b-8210-408e-a6e2-e27dd85518eb.png",
+        "prompt": "Create one isolated pixel game HUD nameplate sprite. First reference is the same playset's plain pair plaque, use its compact broad center, hard stair-stepped outline and straight parallel top and bottom, and second reference is the matching deck's art. Use Korean lacquer shapes. This is a low wide strip in a face-on orthographic front view, approximately 3:1 full physical silhouette ratio, using a coarse logical 56 wide by 24 high square-pixel grid with large clusters. Use one completely flat dark blank opaque central band for later Korean captions, spanning at least the center 58% of width and about 62% of height. Nothing overlays that central band. Top and bottom edges are absolutely straight and uninterrupted across middle 58% for 9-slice. Put all individual motifs in the far left and far right end caps, largely mirror-symmetric. Use a single united sprite silhouette, truly transparent outside. Matte antique gold, dark jade, mint, warm cinnabar, black-plum or ink as indicated, a few big opaque flat color clusters. No lettering, typographic marks, internal center motif, detached pixels, sheen, gleam, sparkles, glow, gradients, photos, cast shadow, dithering or presentation. Style of this specific new variant: RECOMMENDATION control marker. A deep blue-green blank matte center, more gold-ochre than the Selected marker. Small broad orange-amber upward-folding chevrons integrated into both solid jade endcaps, pointing up and inward at the ends, muted antique gold bands. Simple matte clue token, not a high rank.",
+        "references": [
+          "exec-7e9f9f15-85b1-4806-851a-94200d9d1bd2.png",
+          "run-test/assets/yut-card-back.png"
+        ],
+        "sha256": "fb0192303b3cd22fe5dd0a43cb9c7b65877d898dc181cc4cfc83ac9f70d40c84",
+        "cache_folder": "01a24b98-16d5-7712-925e-5091d0f1cd89",
+        "recolor_input_sha256": "88cba8d63c5fae3262d1408badb26a9e0933d6f91274ed3d970fa7d69fe940f1",
+        "rgb_mapping": {
+          "#014346": "#014648",
+          "#215950": "#003D45",
+          "#FDC749": "#FFC649",
+          "#CFA24C": "#CFAF4C",
+          "#E6B957": "#BE8343",
+          "#ABE2B9": "#AFE6BB"
+        }
+      },
+      "plate-candidate": {
+        "file": "exec-23dbffcf-fc9d-476c-869c-9edcd04fb397.png",
+        "prompt": "Create one isolated pixel game HUD nameplate sprite. First reference is the same playset's plain pair plaque, use its compact broad center, hard stair-stepped outline and straight parallel top and bottom, and second reference is the matching deck's art. Use Korean lacquer shapes. This is a low wide strip in a face-on orthographic front view, approximately 3:1 full physical silhouette ratio, using a coarse logical 56 wide by 24 high square-pixel grid with large clusters. Use one completely flat dark blank opaque central band for later Korean captions, spanning at least the center 58% of width and about 62% of height. Nothing overlays that central band. Top and bottom edges are absolutely straight and uninterrupted across middle 58% for 9-slice. Put all individual motifs in the far left and far right end caps, largely mirror-symmetric. Use a single united sprite silhouette, truly transparent outside. Matte antique gold, dark jade, mint, warm cinnabar, black-plum or ink as indicated, a few big opaque flat color clusters. No lettering, typographic marks, internal center motif, detached pixels, sheen, gleam, sparkles, glow, gradients, photos, cast shadow, dithering or presentation. Style of this specific new variant: PAIR CANDIDATE control marker. A very quiet desaturated pine-ink blank center with muted sage outlines, with each end sculpted like an inset connector tab of two linked muted mint stepped blocks. Use only cool muted dark teal and mint-sage, clearly lower emphasis than the selected indicator. Simple and utilitarian.",
+        "references": [
+          "exec-7e9f9f15-85b1-4806-851a-94200d9d1bd2.png",
+          "run-test/assets/yut-card-back.png"
+        ],
+        "sha256": "6c22344da21760f011f6ac753b657a74af0b78a137c08792e6eeb6951957167f",
+        "cache_folder": "01a24b98-16d5-7712-925e-5091d0f1cd89",
+        "recolor_input_sha256": "05d2acfb68c12377be0db4c5c8ae48b1130952fd98097738c4dd84f3afbdf151",
+        "rgb_mapping": {
+          "#283F3B": "#00333A",
+          "#163C35": "#003D45",
+          "#82BB9D": "#81BA9E",
+          "#173D48": "#30685F"
+        }
+      },
+      "plate-combo": {
+        "file": "exec-48b09529-39d8-473f-8a92-8b3dc78d7122.png",
+        "prompt": "Create one isolated pixel game HUD nameplate sprite. First reference is the same playset's plain pair plaque, use its compact broad center, hard stair-stepped outline and straight parallel top and bottom, and second reference is the matching deck's art. Use Korean lacquer shapes. This is a low wide strip in a face-on orthographic front view, approximately 3:1 full physical silhouette ratio, using a coarse logical 56 wide by 24 high square-pixel grid with large clusters. Use one completely flat dark blank opaque central band for later Korean captions, spanning at least the center 58% of width and about 62% of height. Nothing overlays that central band. Top and bottom edges are absolutely straight and uninterrupted across middle 58% for 9-slice. Put all individual motifs in the far left and far right end caps, largely mirror-symmetric. Use a single united sprite silhouette, truly transparent outside. Matte antique gold, dark jade, mint, warm cinnabar, black-plum or ink as indicated, a few big opaque flat color clusters. No lettering, typographic marks, internal center motif, detached pixels, sheen, gleam, sparkles, glow, gradients, photos, cast shadow, dithering or presentation. Style of this specific new variant: STANDARD combination headline. A warm black-teal blank center, broad aged gold rectangular moldings, shaped compact inward-facing single mint-jade and brass connected cloud curl on each end. Clearly gold by its broad flat molding and short cut brown-amber shoulders. Less elaborate than a royal badge, richer in gold than standard number ranks.",
+        "references": [
+          "exec-7e9f9f15-85b1-4806-851a-94200d9d1bd2.png",
+          "run-test/assets/yut-card-back.png"
+        ],
+        "sha256": "4824932b780cbeae930a5a7750483784f853e8f8a99342dca3bcc2b6a934fc4d",
+        "cache_folder": "01a24b98-16d5-7712-925e-5091d0f1cd89",
+        "recolor_input_sha256": "04ceda2376a11d614fe8f12777f08bd755eb4788109b9b9e93770c8c23801c1e",
+        "rgb_mapping": {
+          "#3A3327": "#003D45",
+          "#FDC749": "#FFC649",
+          "#163C35": "#00333A",
+          "#014346": "#014648",
+          "#ABE2B9": "#81BA9E",
+          "#7A5A2A": "#A66D33"
+        }
+      },
+      "plate-royal": {
+        "file": "exec-6dbedcd1-39e0-4336-9b3c-c547bc036bd1.png",
+        "prompt": "Create one isolated pixel game HUD nameplate sprite. First reference is the same playset's plain pair plaque, use its compact broad center, hard stair-stepped outline and straight parallel top and bottom, and second reference is the matching deck's art. Use Korean lacquer shapes. This is a low wide strip in a face-on orthographic front view, approximately 3:1 full physical silhouette ratio, using a coarse logical 56 wide by 24 high square-pixel grid with large clusters. Use one completely flat dark blank opaque central band for later Korean captions, spanning at least the center 58% of width and about 62% of height. Nothing overlays that central band. Top and bottom edges are absolutely straight and uninterrupted across middle 58% for 9-slice. Put all individual motifs in the far left and far right end caps, largely mirror-symmetric. Use a single united sprite silhouette, truly transparent outside. Matte antique gold, dark jade, mint, warm cinnabar, black-plum or ink as indicated, a few big opaque flat color clusters. No lettering, typographic marks, internal center motif, detached pixels, sheen, gleam, sparkles, glow, gradients, photos, cast shadow, dithering or presentation. Style of this specific new variant: ROYAL combination headline. Grandest sprite of the set, broad antique gold and bronze border doubled with a light cream-gold top rail, rich dark ink-plum blank caption center, ceremonial and visibly thicker stepped gold end crests made of wide inward-turning wind-cloud keys with jade nuggets, restrained cinnabar outer corner bases. Substantial stepped end ears forming a ceremonial Korean brass sign. Richest matte crown-like geometry on the end caps and no ornament across the stretch center.",
+        "references": [
+          "exec-7e9f9f15-85b1-4806-851a-94200d9d1bd2.png",
+          "run-test/assets/yut-card-back.png"
+        ],
+        "sha256": "ec485256e808cb0248dde712031e2b9337f0f6f48f00aaf792c2aaeee0b8f3c3",
+        "cache_folder": "01a24b98-16d5-7712-925e-5091d0f1cd89",
+        "recolor_input_sha256": "228b21e7b2a2f571c20be248cf6e3c5c8b1de569a51505afcc8ed622de1cdb2b",
+        "rgb_mapping": {
+          "#361D26": "#00333A",
+          "#7A5A2A": "#BE8343",
+          "#FDC749": "#FFC649",
+          "#163C35": "#014648",
+          "#F6EEDC": "#E6D783",
+          "#B62E21": "#CF8E47",
+          "#CFA24C": "#CFAF4C",
+          "#ABE2B9": "#AFE6BB",
+          "#E6B957": "#A66D33"
+        }
+      }
+    }
+  },
+  "postprocessing": {
+    "card": "Chroma-key crop, area sample to 48×72, exact deck RGB palette, registered one-pixel bands and corner motifs, solid text field.",
+    "plate": "Recolor previous ImageGen-derived end caps and bands with explicit mappings, retaining their silhouettes and grade details.",
+    "shared": "Merge isolated 8-connected opaque color pixels. Retain constant 9-slice edge cross-sections. Transparent padding uses deck RGB with alpha 0."
+  },
+  "files": [
+    {
+      "file": "card-v6-base.png",
+      "size": [
+        48,
+        72
+      ],
+      "slice_corner": 16,
+      "frames": 1,
+      "fps": 0,
+      "text_area": [
+        11,
+        11,
+        26,
+        50
+      ],
+      "matte": "#014648",
+      "ink": "#E6D783",
+      "sub_ink": "#AFE6BB",
+      "usage": "기본",
+      "source": "card-base",
+      "contrast": {
+        "ink": 7.313,
+        "sub_ink": 7.539
+      },
+      "sha256": "820821157e89279190bc823f6e8e5398b70870039fb3b87fb11b4b54da7350e9"
+    },
+    {
+      "file": "card-v6-picked.png",
+      "size": [
+        48,
+        72
+      ],
+      "slice_corner": 16,
+      "frames": 1,
+      "fps": 0,
+      "text_area": [
+        11,
+        11,
+        26,
+        50
+      ],
+      "matte": "#014648",
+      "ink": "#E6D783",
+      "sub_ink": "#AFE6BB",
+      "usage": "집음",
+      "source": "card-picked",
+      "contrast": {
+        "ink": 7.313,
+        "sub_ink": 7.539
+      },
+      "sha256": "88149ed511a8931343975e8054c5fe5602005c5385f475746ed9f6fe154795ca"
+    },
+    {
+      "file": "card-v6-selected.png",
+      "size": [
+        48,
+        72
+      ],
+      "slice_corner": 16,
+      "frames": 1,
+      "fps": 0,
+      "text_area": [
+        11,
+        11,
+        26,
+        50
+      ],
+      "matte": "#003D45",
+      "ink": "#E6D783",
+      "sub_ink": "#AFE6BB",
+      "usage": "슬롯 선택",
+      "source": "card-selected",
+      "contrast": {
+        "ink": 8.22,
+        "sub_ink": 8.474
+      },
+      "sha256": "16342bd9da5f04c5d420c495f1df48079997d5e4e6aee29eac87181dd5fb99b8"
+    },
+    {
+      "file": "card-v6-sealed.png",
+      "size": [
+        48,
+        72
+      ],
+      "slice_corner": 16,
+      "frames": 1,
+      "fps": 0,
+      "text_area": [
+        11,
+        11,
+        26,
+        50
+      ],
+      "matte": "#00333A",
+      "ink": "#E6D783",
+      "sub_ink": "#AFE6BB",
+      "usage": "봉인",
+      "source": "card-sealed",
+      "contrast": {
+        "ink": 9.392,
+        "sub_ink": 9.683
+      },
+      "sha256": "a7e61be78a58851c47b7dc3a5adbdee66edf43b8bda7c83ebb1ccf1fb12c259d"
+    },
+    {
+      "file": "card-v6-joker.png",
+      "size": [
+        48,
+        72
+      ],
+      "slice_corner": 16,
+      "frames": 1,
+      "fps": 0,
+      "text_area": [
+        11,
+        11,
+        26,
+        50
+      ],
+      "matte": "#014648",
+      "ink": "#E6D783",
+      "sub_ink": "#AFE6BB",
+      "usage": "조커",
+      "source": "card-joker",
+      "contrast": {
+        "ink": 7.313,
+        "sub_ink": 7.539
+      },
+      "sha256": "fe3fcad58b6633c590a0a03a8fc9fe7a48912c0f76f2b754bafaf5ef465d108c"
+    },
+    {
+      "file": "card-v6-marked.png",
+      "size": [
+        48,
+        72
+      ],
+      "slice_corner": 16,
+      "frames": 1,
+      "fps": 0,
+      "text_area": [
+        11,
+        11,
+        26,
+        50
+      ],
+      "matte": "#014648",
+      "ink": "#E6D783",
+      "sub_ink": "#AFE6BB",
+      "usage": "표시 윷",
+      "source": "card-marked",
+      "contrast": {
+        "ink": 7.313,
+        "sub_ink": 7.539
+      },
+      "sha256": "552adfb135c664175477417cfd29a66e343a86257c8ec3050dbd13090bb11e81"
+    },
+    {
+      "file": "card-v6-t2.png",
+      "size": [
+        48,
+        72
+      ],
+      "slice_corner": 16,
+      "frames": 1,
+      "fps": 0,
+      "text_area": [
+        11,
+        11,
+        26,
+        50
+      ],
+      "matte": "#014648",
+      "ink": "#E6D783",
+      "sub_ink": "#AFE6BB",
+      "usage": "등급 2",
+      "source": "card-t2",
+      "contrast": {
+        "ink": 7.313,
+        "sub_ink": 7.539
+      },
+      "sha256": "487f5d427e3212f8fe0c3adaeec85a50b9d25c7927d2af350ca1fb348f65b399"
+    },
+    {
+      "file": "card-v6-t3.png",
+      "size": [
+        48,
+        72
+      ],
+      "slice_corner": 16,
+      "frames": 1,
+      "fps": 0,
+      "text_area": [
+        11,
+        11,
+        26,
+        50
+      ],
+      "matte": "#003D45",
+      "ink": "#E6D783",
+      "sub_ink": "#AFE6BB",
+      "usage": "등급 3",
+      "source": "card-t3",
+      "contrast": {
+        "ink": 8.22,
+        "sub_ink": 8.474
+      },
+      "sha256": "553fe761084fdd8844dc8e29a1e80c731ec4e186dbefdba9f29e6eba6ca17251"
+    },
+    {
+      "file": "card-v6-t4.png",
+      "size": [
+        48,
+        72
+      ],
+      "slice_corner": 16,
+      "frames": 1,
+      "fps": 0,
+      "text_area": [
+        11,
+        11,
+        26,
+        50
+      ],
+      "matte": "#00333A",
+      "ink": "#E6D783",
+      "sub_ink": "#AFE6BB",
+      "usage": "등급 4",
+      "source": "card-t4",
+      "contrast": {
+        "ink": 9.392,
+        "sub_ink": 9.683
+      },
+      "sha256": "018c0cd75b53edad58f8841f792a890bf6c6f61dd7c1b128eb3f763cdb4c9afd"
+    },
+    {
+      "file": "combo-v6-plate-pair.png",
+      "size": [
+        56,
+        24
+      ],
+      "slice_corner": 10,
+      "frames": 1,
+      "fps": 0,
+      "text_area": [
+        11,
+        5,
+        34,
+        14
+      ],
+      "matte": "#014648",
+      "ink": "#E6D783",
+      "sub_ink": "#AFE6BB",
+      "usage": "페어",
+      "source": "plate-pair",
+      "contrast": {
+        "ink": 7.313,
+        "sub_ink": 7.539
+      },
+      "sha256": "6a7de8e35041d8dc51e702564b42b89d6fb29954041db362a516eca5c31cc3b7"
+    },
+    {
+      "file": "combo-v6-plate-twoPair.png",
+      "size": [
+        56,
+        24
+      ],
+      "slice_corner": 10,
+      "frames": 1,
+      "fps": 0,
+      "text_area": [
+        11,
+        5,
+        34,
+        14
+      ],
+      "matte": "#014648",
+      "ink": "#E6D783",
+      "sub_ink": "#AFE6BB",
+      "usage": "투페어",
+      "source": "plate-twoPair",
+      "contrast": {
+        "ink": 7.313,
+        "sub_ink": 7.539
+      },
+      "sha256": "49e145b4c2758fd0ea51ba1cc8cde5f2b0b9bd63a15697ad2799b21f8118169a"
+    },
+    {
+      "file": "combo-v6-plate-three.png",
+      "size": [
+        56,
+        24
+      ],
+      "slice_corner": 10,
+      "frames": 1,
+      "fps": 0,
+      "text_area": [
+        11,
+        5,
+        34,
+        14
+      ],
+      "matte": "#003D45",
+      "ink": "#E6D783",
+      "sub_ink": "#AFE6BB",
+      "usage": "트리플",
+      "source": "plate-three",
+      "contrast": {
+        "ink": 8.22,
+        "sub_ink": 8.474
+      },
+      "sha256": "cc14877a2b5343baa619405fe3f7c171e397cdd91208b6c26aec4598df97abfd"
+    },
+    {
+      "file": "combo-v6-plate-straight.png",
+      "size": [
+        56,
+        24
+      ],
+      "slice_corner": 10,
+      "frames": 1,
+      "fps": 0,
+      "text_area": [
+        11,
+        5,
+        34,
+        14
+      ],
+      "matte": "#003D45",
+      "ink": "#E6D783",
+      "sub_ink": "#AFE6BB",
+      "usage": "스트레이트",
+      "source": "plate-straight",
+      "contrast": {
+        "ink": 8.22,
+        "sub_ink": 8.474
+      },
+      "sha256": "65290a755a7e7a776d223e3bba435ad014cbf7f19664e74c3047a79954ac13a1"
+    },
+    {
+      "file": "combo-v6-plate-four.png",
+      "size": [
+        56,
+        24
+      ],
+      "slice_corner": 10,
+      "frames": 1,
+      "fps": 0,
+      "text_area": [
+        11,
+        5,
+        34,
+        14
+      ],
+      "matte": "#00333A",
+      "ink": "#E6D783",
+      "sub_ink": "#AFE6BB",
+      "usage": "포카드",
+      "source": "plate-four",
+      "contrast": {
+        "ink": 9.392,
+        "sub_ink": 9.683
+      },
+      "sha256": "13bc64c508417a4d207584c4c35fd98939f929c93c64c01da36f3dfa89cc1396"
+    },
+    {
+      "file": "combo-v6-plate-select.png",
+      "size": [
+        56,
+        24
+      ],
+      "slice_corner": 10,
+      "frames": 1,
+      "fps": 0,
+      "text_area": [
+        11,
+        5,
+        34,
+        14
+      ],
+      "matte": "#003D45",
+      "ink": "#E6D783",
+      "sub_ink": "#AFE6BB",
+      "usage": "선택",
+      "source": "plate-select",
+      "contrast": {
+        "ink": 8.22,
+        "sub_ink": 8.474
+      },
+      "sha256": "5771ed77c3b15b281d81ff3648e278fd3feaee43890a1f0911f51cac19be4761"
+    },
+    {
+      "file": "combo-v6-plate-recommend.png",
+      "size": [
+        56,
+        24
+      ],
+      "slice_corner": 10,
+      "frames": 1,
+      "fps": 0,
+      "text_area": [
+        11,
+        5,
+        34,
+        14
+      ],
+      "matte": "#014648",
+      "ink": "#E6D783",
+      "sub_ink": "#AFE6BB",
+      "usage": "추천",
+      "source": "plate-recommend",
+      "contrast": {
+        "ink": 7.313,
+        "sub_ink": 7.539
+      },
+      "sha256": "0d196f8477d1b0994497cb61057e27eaf636c23457046bb8631a5f5c3dc039c4"
+    },
+    {
+      "file": "combo-v6-plate-candidate.png",
+      "size": [
+        56,
+        24
+      ],
+      "slice_corner": 10,
+      "frames": 1,
+      "fps": 0,
+      "text_area": [
+        11,
+        5,
+        34,
+        14
+      ],
+      "matte": "#00333A",
+      "ink": "#E6D783",
+      "sub_ink": "#AFE6BB",
+      "usage": "후보",
+      "source": "plate-candidate",
+      "contrast": {
+        "ink": 9.392,
+        "sub_ink": 9.683
+      },
+      "sha256": "b2f6d82d98cb2980683c573e0e90624d1072bdb9999acb4ca0414b3105f9f8fe"
+    },
+    {
+      "file": "combo-v6-plate-combo.png",
+      "size": [
+        56,
+        24
+      ],
+      "slice_corner": 10,
+      "frames": 1,
+      "fps": 0,
+      "text_area": [
+        11,
+        5,
+        34,
+        14
+      ],
+      "matte": "#003D45",
+      "ink": "#E6D783",
+      "sub_ink": "#AFE6BB",
+      "usage": "삼연 · 쌍상",
+      "source": "plate-combo",
+      "contrast": {
+        "ink": 8.22,
+        "sub_ink": 8.474
+      },
+      "sha256": "165844e0d4c09e19c30b4c0f75004ff18451ecf40bbc496bdd66767c71fbeb65"
+    },
+    {
+      "file": "combo-v6-plate-royal.png",
+      "size": [
+        56,
+        24
+      ],
+      "slice_corner": 10,
+      "frames": 1,
+      "fps": 0,
+      "text_area": [
+        11,
+        5,
+        34,
+        14
+      ],
+      "matte": "#00333A",
+      "ink": "#E6D783",
+      "sub_ink": "#AFE6BB",
+      "usage": "로얄 스트레이트 · 사방 일치",
+      "source": "plate-royal",
+      "contrast": {
+        "ink": 9.392,
+        "sub_ink": 9.683
+      },
+      "sha256": "43fa03bc69527dcd2158723184c06bea17b58f152d1f38c1c9e7b84fc479e0b9"
+    }
+  ]
+}
