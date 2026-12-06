@@ -302,7 +302,12 @@ def main():
     parser.add_argument('--font')
     parser.add_argument('--data')
     parser.add_argument('--list-scenes', action='store_true')
+    parser.add_argument('--tests', action='store_true', help='unittest GUI 실행기(실패 원인·해결 방향·복사)')
     args = parser.parse_args()
+    if args.tests:
+        import test_gui
+        test_gui.main()
+        return
     try:
         data = load_data(args.data)
         if args.list_scenes:
