@@ -3,6 +3,8 @@ from copy import deepcopy
 from math import ceil
 from pathlib import Path
 import json
+from unittest.mock import patch
+from itertools import chain, repeat
 import unittest
 
 from engine import Game
@@ -76,10 +78,12 @@ class V3RulesTests(unittest.TestCase):
         self.assertEqual(scoring['numberComboB'], dict(pair=20, twoPair=40, three=60, straight=80, four=120))
         self.assertEqual(scoring['aWinX'], dict(scout=1.5, elite=2, boss=3))
         self.assertEqual(scoring['combatComboBonus'], dict(pair=3, twoPair=5, three=7, straight=9, four=14))
-        self.assertEqual(data['rules']['combatV3'], dict(
+        combat = data['rules']['combatV3']
+        self.assertEqual({k: v for k, v in combat.items() if not k.endswith('Comment')}, dict(
             drawOnStart=2, comboBonus=dict(pair=3, twoPair=5, three=7, straight=9, four=14),
-            intents=dict(scout=['attack', 'attack', 'defend'], elite=['attack', 'defend'],
-                         boss=['attack', 'defend', 'heavy']), heavyX=2))
+            # 2026-12-07: 적은 매 합 공격한다(방어 의도 없음). 윷·모 ×2, 꽝이면 적 피해 ×2.
+            intents=dict(scout=['attack'], elite=['attack'], boss=['attack', 'attack', 'heavy']),
+            heavyX=2, bigOn=['yut', 'mo'], bigX=2, bustX=2))
         self.assertIn('bonusHands', data['rules']['scoring'])
         self.assertTrue(all('probBonus' in row for row in data['coinRules']['poker']))
 
@@ -230,12 +234,12 @@ class V3RulesTests(unittest.TestCase):
     def test_tiers_intent_cycles_heavy_and_half_hp_gimmick(self):
         g = self.game()
         for kind, role, tier, pattern in (
-                ('scout', 'extra', 'scout', ['attack', 'attack', 'defend']),
-                ('trailScout', 'monster', 'elite', ['attack', 'defend']),
-                ('goblin', 'monster', 'elite', ['attack', 'defend']),
-                ('tiger', 'gatekeeper', 'boss', ['attack', 'defend', 'heavy']),
-                ('reaper', 'monster', 'boss', ['attack', 'defend', 'heavy']),
-                ('shortcutKeeper', 'shortcut', 'boss', ['attack', 'defend', 'heavy'])):
+                ('scout', 'extra', 'scout', ['attack']),
+                ('trailScout', 'monster', 'elite', ['attack']),
+                ('goblin', 'monster', 'elite', ['attack']),
+                ('tiger', 'gatekeeper', 'boss', ['attack', 'attack', 'heavy']),
+                ('reaper', 'monster', 'boss', ['attack', 'attack', 'heavy']),
+                ('shortcutKeeper', 'shortcut', 'boss', ['attack', 'attack', 'heavy'])):
             with self.subTest(kind=kind, role=role):
                 enemy = self.enemy(g, kind=kind, role=role, hp=100, attack=10)
                 self.assertEqual(g.combat_tier(enemy), tier)
@@ -295,23 +299,111 @@ class V3RulesTests(unittest.TestCase):
                 self.assertEqual(value['combo']['id'], cid)
                 self.assertEqual(value['combo']['jokerRanks'], replacements)
 
-    def test_defend_shield_damage_expiry_and_enemy_block(self):
+    # 적 윷: 0.9 → 뒤(X), 0.1 → 앞(O). 뒤따르는 난수(패 섞기)는 0.5로 채운다. 개(OOXX 섞임)는 보통, 윷(OOOO)은 ×2.
+    ENEMY_GAE = [.1, .1, .9, .9]
+    ENEMY_YUT = [.1, .1, .1, .1]
+
+    def test_defend_block_absorbs_enemy_attack_then_shield_expires(self):
         g = self.game()
-        enemy = self.open_battle(g, kinds=('coin6', 'coin6', 'coin1', 'coin2'),
-                                 kind='tiger', role='gatekeeper', hp=1000, attack=20)
+        self.open_battle(g, kinds=('coin6', 'coin6', 'coin1', 'coin2'),
+                         kind='tiger', role='gatekeeper', hp=1000, attack=20)
         before = g.state['pieces'][0]['hp']
-        self.play(g, 'defend')
-        self.assertEqual(g.state['pieces'][0]['hp'], before - 10)
+        self.confirm_battle_roll(g)
+        with patch.object(g, 'random', side_effect=chain(self.ENEMY_GAE, repeat(.5))):
+            action = g.combat_action('defend')
+        self.assertEqual(action['enemy_action']['kind'], 'attack')
+        self.assertEqual(g.state['pieces'][0]['hp'], before - (20 - action['player_block']))
         self.assertEqual(g.state['combat']['player_block'], 0)
-        self.assertEqual(g.state['combat']['intent']['kind'], 'defend')
-        self.play(g, 'defend')
-        self.assertEqual(g.state['combat']['enemy_block'], 20)
-        self.assertEqual(g.state['combat']['intent'], dict(kind='heavy', value=40))
-        expected = self.confirm_battle_roll(g)['attack_damage']
-        self.assertTrue(g.combat_action('attack'))
-        self.assertEqual(enemy['hp'], 1000 - max(0, expected - 20))
-        self.assertEqual(g.state['combat']['enemy_block'], 0)
-        self.assertEqual(g.state['combat']['last_action']['enemy_damage'], 40)
+        self.assertEqual(g.state['combat']['intent'], dict(kind='attack', value=20))
+
+    def test_enemy_attacks_every_exchange_and_yut_doubles_its_damage(self):
+        g = self.game()
+        enemy = self.open_battle(g, kinds=('coin6', 'coin6', 'coin1', 'coin2'), hp=1000, attack=5)
+        self.confirm_battle_roll(g)
+        with patch.object(g, 'random', side_effect=chain(self.ENEMY_YUT, repeat(.5))):
+            action = g.combat_action('attack')
+        self.assertTrue(action['enemy_action']['big'])
+        self.assertEqual(action['enemy_action']['faces'], ['flat'] * 4)
+        self.assertEqual(action['taken'], 10)
+        self.assertEqual([e['side'] for e in g.state['combat']['events']], ['player', 'enemy'])
+        self.assertLess(enemy['hp'], 1000)
+
+    def test_player_yut_doubles_damage_and_takes_another_turn(self):
+        g = self.game()
+        enemy = self.open_battle(g, kinds=('coin6', 'coin6', 'coin1', 'coin2'), hp=1000, attack=5)
+        normal = self.confirm_battle_roll(g, 'geol')['attack_damage']
+        g.state['combat'].update(stage='rethrow', roll=None)
+        preview = self.confirm_battle_roll_again(g, 'yut')
+        self.assertTrue(preview['big'])
+        hp = g.state['pieces'][0]['hp']
+        action = g.combat_action('attack')
+        self.assertTrue(action['extra_turn'])
+        self.assertIsNone(action['enemy_action'])
+        self.assertEqual(g.state['pieces'][0]['hp'], hp)
+        self.assertEqual(enemy['hp'], 1000 - preview['attack_damage'])
+        self.assertGreater(preview['attack_damage'], normal)
+        self.assertEqual(g.state['combat']['turn'], 0)
+
+    def confirm_battle_roll_again(self, g, hand):
+        """이미 던진 윷을 다른 결과로 바꿔 확정한다(같은 패로 족보만 바꿔 비교)."""
+        g.state['roll_faces'] = g._forced_faces(g.state['rolled'], hand)
+        self.assertTrue(g.confirm_toss())
+        return g.combat_preview()
+
+    def test_bust_face_voids_my_action_and_doubles_enemy_damage(self):
+        g = self.game()
+        enemy = self.open_battle(g, kinds=('coin6', 'coin6', 'coin1', 'coin2'), hp=1000, attack=5)
+        for uid in g.auto_combat_pick():
+            g.select(uid)
+        self.assertTrue(g.toss('gae'))
+        g.state['roll_faces'][0] = 'bust'
+        self.assertTrue(g.confirm_toss())
+        preview = g.combat_preview()
+        self.assertTrue(preview['bust'])
+        self.assertEqual((preview['attack_damage'], preview['defend_block']), (0, 0))
+        with patch.object(g, 'random', side_effect=chain(self.ENEMY_GAE, repeat(.5))):
+            action = g.combat_action('attack')
+        self.assertEqual((action['kind'], action['player_damage']), ('bust', 0))
+        self.assertEqual(enemy['hp'], 1000)
+        self.assertEqual(action['taken'], 10)
+
+    def test_enemy_first_combat_opens_with_strike_and_player_first_does_not(self):
+        g = self.game()
+        enemy = self.enemy(g, hp=1000, attack=5)
+        g.state.update(hand=self.cards(g, PLAIN), draw=[], phase='SELECT')
+        hp = g.state['pieces'][0]['hp']
+        with patch.object(g, 'random', side_effect=chain(self.ENEMY_GAE, repeat(.5))):
+            combat = g.start_combat(g.active(), enemy, True)
+        self.assertEqual(combat['opening']['taken'], 5)
+        self.assertEqual(g.state['pieces'][0]['hp'], hp - 5)
+        self.assertEqual(combat['turn'], 1)
+        g = self.game()
+        enemy = self.enemy(g, hp=1000, attack=5)
+        g.state.update(hand=self.cards(g, PLAIN), draw=[], phase='SELECT')
+        hp = g.state['pieces'][0]['hp']
+        combat = g.start_combat(g.active(), enemy, False)
+        self.assertNotIn('opening', combat)
+        self.assertEqual((g.state['pieces'][0]['hp'], combat['events']), (hp, []))
+
+    def test_enemy_opening_strike_never_knocks_out(self):
+        g = self.game()
+        enemy = self.enemy(g, hp=1000, attack=500)
+        g.state.update(hand=self.cards(g, PLAIN), draw=[], phase='SELECT')
+        with patch.object(g, 'random', side_effect=chain(self.ENEMY_YUT, repeat(.5))):
+            g.start_combat(g.active(), enemy, True)
+        self.assertEqual(sum(g.state['pieces'][i]['hp'] for i in g.active()['ids']), 1)
+        self.assertEqual(g.state['phase'], 'COMBAT')
+
+    def test_one_by_one_toss_is_allowed_in_combat(self):
+        g = self.game()
+        self.open_battle(g, kinds=('coin6', 'coin6', 'coin1', 'coin2'), hp=1000)
+        for uid in g.auto_combat_pick():
+            g.select(uid)
+        with patch.object(g, 'random', return_value=0.0):
+            self.assertTrue(g.toss(mode='one'))
+        self.assertEqual(g.state['throw_mode'], 'one')
+        self.assertEqual(g.state['roll_faces'], ['coin'] * 4)
+        self.assertTrue(g.in_combat_stage('rethrow'))
 
     def test_victory_immediately_multiplies_same_turn_and_returns_cards(self):
         for kind, role, factor in (('scout', 'monster', 1.5), ('trailScout', 'monster', 2), ('tiger', 'gatekeeper', 3)):

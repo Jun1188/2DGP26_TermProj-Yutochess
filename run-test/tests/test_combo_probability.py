@@ -129,7 +129,8 @@ class ComboProbabilityTests(unittest.TestCase):
             g.conditional_outcomes()
             self.assertEqual([call.args for call in probability.call_args_list], expected_calls[:2])
             probability.reset_mock()
-            with patch.object(g, 'random', side_effect=[.05, .2]):
+            # 일부만 다시 던지면 윷마다 꽝 판정(.5 → 통과)을 먼저 한다(2026-12-07).
+            with patch.object(g, 'random', side_effect=[.5, .05, .5, .2]):
                 self.assertTrue(g.rethrow())
             self.assertEqual([call.args for call in probability.call_args_list], [(uid,) for uid in items[:2]])
             self.assertEqual(g.state['roll_faces'], ['flat', 'flat', 'back', 'back'])

@@ -146,7 +146,7 @@ class ScreenFlowTests(unittest.TestCase):
         self.assertFalse(g.combat_preview()['ready'])
         uid = s['rolled'][0]
         a.open_card_menu(uid)  # 누르면 바로 잠금/풀기가 바뀐다.
-        with patch.object(g, 'random', return_value=0.0):
+        with patch.object(g, 'random', return_value=0.5):  # 꽝(0.12)·코인(0.1) 없이 다시 던진다.
             a.pull_lever()
         a.tick_motion(a.throw_until)
         self.assertEqual(s['roll_batch']['items'], [uid])

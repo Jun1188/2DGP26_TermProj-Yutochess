@@ -60,25 +60,38 @@ class V5RulesTests(unittest.TestCase):
         self.assertEqual((value['a_value'], value['b_value'], value['bonus'], value['gain']), (3, 100, 2, 600))
         self.assertEqual([op['box'] for op in value['ops']], ['a', 'b', 'bonus'])
 
-    def test_two_coins_double_bonus(self):
+    def test_two_coins_add_b_instead_of_multiplying(self):
+        # 2026-12-07: 코인 1~3개는 B 합점수(+15/+30/+50). 기본 B 10 + 30 = 40.
         g = scene()
         self.roll(g, faces=['coin', 'coin', 'flat', 'back'], mode='one', confirm=False)
         value = g.score_preview()
         self.assertEqual(value['hand']['id'], 'do')
-        self.assertEqual((value['coins'], value['bonus'], value['b_value'], value['gain']), (2, 2, 10, 22))
+        self.assertEqual((value['coins'], value['bonus'], value['coin_b'], value['b_value']), (2, 1, 30, 40))
+        self.assertIn(('b', '+', 30), [(op['box'], op['op'], op['value']) for op in value['ops']])
 
-    def test_three_coins_bust_and_pouch_guard(self):
+    def test_three_coins_no_longer_bust_and_stay_below_jackpot(self):
         g = scene()
         self.roll(g, faces=['coin', 'coin', 'coin', 'flat'], mode='one', confirm=False)
+        three = g.score_preview()
+        self.assertFalse(three['bust'])
+        self.assertEqual((three['bonus'], three['coin_b'], three['b_value']), (1, 50, 60))
+        g = scene()
+        self.roll(g, faces=['coin'] * 4, mode='one', confirm=False)
+        self.assertGreater(g.score_preview()['gain'], three['gain'])
+
+    def test_bust_face_takes_bonus_and_pouch_guards_it(self):
+        g = scene()
+        self.roll(g, faces=['bust', 'coin', 'flat', 'flat'], mode='one', confirm=False)
         value = g.score_preview()
         self.assertTrue(value['bust'])
-        self.assertEqual((value['hand']['id'], value['bonus']), ('do', 1))
+        self.assertEqual((value['hand']['id'], value['bonus'], value['coin_b']), ('do', 1, 0))
         g = scene()
         g.state.setdefault('inventory', []).append('luckPouch')
-        self.roll(g, faces=['coin', 'coin', 'coin', 'flat'], mode='one')
+        self.roll(g, faces=['bust', 'coin', 'flat', 'flat'], mode='one')
         self.assertTrue(g.state['pending']['coin_guarded'])
+        self.assertFalse(g.state['pending']['bust'])
         self.assertNotIn('luckPouch', g.state['inventory'])
-        self.assertEqual(g.score_preview()['bonus'], 2)
+        self.assertEqual(g.state['pending']['hand']['id'], 'gae')
 
     def test_four_coins_jackpot_and_gold_coin_relic(self):
         g = scene()
@@ -91,18 +104,22 @@ class V5RulesTests(unittest.TestCase):
         self.assertTrue(g.confirm_toss())
         self.assertEqual(g.state['turn_jackpot'], 'jackpot')
 
-    def test_coins_only_on_one_by_one_or_single_rethrow(self):
+    def test_coins_on_single_rethrow_and_bust_only_from_partial_rethrow(self):
         g = scene()
         with patch.object(g, 'random', return_value=0.0):
             self.roll(g, None, confirm=False)
-            self.assertNotIn('coin', g.state['roll_faces'])
-            g.toggle_lock(0)
-            g.toggle_lock(1)
+            # 첫 던지기(한번에)에는 코인도 꽝도 없다.
+            self.assertFalse({'coin', 'bust'} & set(g.state['roll_faces']))
+        g.toggle_lock(0)
+        g.toggle_lock(1)
+        with patch.object(g, 'random', return_value=0.0):
             self.assertTrue(g.rethrow())
-            self.assertNotIn('coin', g.state['roll_faces'])
-            g.toggle_lock(2)
+        # 일부만 풀어 다시 던지면 꽝이 나올 수 있고, 2개 이상이면 코인은 없다.
+        self.assertEqual(g.state['roll_faces'][:2], ['bust', 'bust'])
+        g.toggle_lock(2)
+        with patch.object(g, 'random', side_effect=[.5, .0]):  # 꽝 판정 통과 → 코인
             self.assertTrue(g.rethrow())
-            self.assertEqual(g.state['roll_faces'][2], 'coin')
+        self.assertEqual(g.state['roll_faces'][2], 'coin')
         g = scene()
         with patch.object(g, 'random', return_value=0.0):
             g.draw_hand(); g.reveal_hand()

@@ -51,7 +51,8 @@ class FeatureTests(unittest.TestCase):
         self.assertEqual(combat['intent']['kind'], 'attack')
         g.auto_resolve_combat()
         result = next(e for e in g.state['events'] if e.get('type') == 'combat')
-        self.assertEqual(result['events'][0]['side'], 'player')
+        # 2026-12-07: 적이 다가온 전투는 적 선턴이다.
+        self.assertEqual(result['events'][0]['side'], 'enemy')
         self.assertGreater(result['player_after'], 0)
 
     def test_regular_tile_positive_feedback(self):

@@ -1055,7 +1055,8 @@ class App:
 
     def toss_one_by_one(self):
         """[하나씩 던지기]: 릴이 하나씩 멈추고 윷마다 코인이 나올 수 있다(규칙 v5 §2)."""
-        if not self.lever_ready() or self.game.state['phase'] != 'SELECT':
+        g = self.game
+        if not self.lever_ready() or not (g.state['phase'] == 'SELECT' or g.in_combat_stage('select')):
             return
         self.card_menu = None
         self.lever_pulled = time.monotonic()
@@ -1085,7 +1086,8 @@ class App:
                 continue
             stop['done'] = True
             face = faces[stop['index']] if stop['index'] < len(faces) else 'back'
-            self.sfx('coin-reel-stop' if face == 'coin' else 'reel-stop-o' if face == 'flat' else 'reel-stop-x')
+            self.sfx('coin-reel-stop' if face == 'coin' else 'coin-danger' if face == 'bust'
+                     else 'reel-stop-o' if face == 'flat' else 'reel-stop-x')
             if face == 'coin':
                 self.spawn_coins('reel', 4, index=stop['index'])
         if self.reel_stops and all(r['done'] for r in self.reel_stops):
@@ -1095,26 +1097,25 @@ class App:
     def announce_coins(self):
         """코인 수에 따라 멈출지 더 노릴지 고르게 알려 준다(하이리스크 하이리턴)."""
         g, s = self.game, self.game.state
-        if s['phase'] != 'RETHROW':
+        if not (s['phase'] == 'RETHROW' or g.in_combat_stage('rethrow')):
             return
         info = g.coin_info(s.get('roll_faces', []))
         coins, left = info['coins'], s.get('rethrows_left', 0)
-        if coins == 4:
+        if 'bust' in s.get('roll_faces', []):
+            # 꽝(하회탈, 2026-12-07): 게임마스터가 웃는다. 꽝 윷을 풀어 다시 던질 수 있다.
+            self.sound.voice('gm-laugh')
+            self.announce('꽝! 게임마스터의 하회탈' + (' · 꽝을 풀어 다시 던지기' if left else ''))
+        elif coins == 4:
             self.sfx('jackpot')
             self.add_v3_fx('jackpot')
             self.spawn_coins('bonus', 40, big=True)
             self.announce('잭팟! 코인 4개')
-        elif coins == 3:
-            self.sfx('coin-danger')
-            self.sound.voice('gm-warning')
-            self.announce('코인 3개! 확정하면 게임마스터가 가져갑니다' +
-                          (' · 1개만 풀어 다시 던지기' if left else ''))
-        elif coins in (1, 2) and left:
-            # 초반 훅: 게임마스터가 하나만 더 던져 보라고 부추긴다.
+        elif coins and left:
+            # 초반 훅: 게임마스터가 하나만 더 던져 보라고 부추긴다(다시 던지면 꽝 위험).
             self.sound.voice('gm-laugh')
-            self.announce('게임마스터: 코인 %d개, 보너스 ×%g… 하나만 더 던져 보겠소?' % (coins, g.coin_bonus(info)))
-        elif coins in (1, 2):
-            self.announce('코인 %d개 · 보너스 ×%g' % (coins, g.coin_bonus(info)))
+            self.announce('게임마스터: 코인 %d개, B +%d… 하나만 더 던져 보겠소?' % (coins, g.coin_add_b(info)))
+        elif coins:
+            self.announce('코인 %d개 · B +%d' % (coins, g.coin_add_b(info)))
 
     def toggle_lock(self, index):
         if self.action or self.throw_until:
@@ -1152,9 +1153,9 @@ class App:
         result = g.combat_action(kind)
         if not result:
             return
-        if result.get('type') != 'combat' or result['last_action']:
-            self.add_v3_fx('slash' if kind == 'attack' else 'guard', combat['pos'])
-            self.sfx('battle-hit' if kind == 'attack' else 'battle-guard')
+        action = result if result.get('type') != 'combat' else result['last_action']
+        if action:
+            self.combat_feedback(action, combat['pos'])
         if result.get('type') == 'combat':
             self.sfx('battle-victory' if result['win'] else 'battle-defeat')
         if result.get('type') != 'combat':
@@ -1178,6 +1179,41 @@ class App:
                 self.action = (frame for frame in (event,))
                 self.advance_animation()
 
+    def combat_feedback(self, action, pos):
+        """한 합의 결과를 효과·소리·알림으로 보여 준다(2026-12-07: 적 공격도 보이게)."""
+        if action.get('bust'):
+            self.sfx('gm-bust')
+            self.sound.voice('gm-laugh')
+        elif action['kind'] == 'attack':
+            self.add_v3_fx('slash', pos)
+            self.sfx('battle-hit')
+        else:
+            self.add_v3_fx('guard', pos)
+            self.sfx('battle-guard')
+        enemy = action.get('enemy_action')
+        if enemy and enemy.get('kind') in ('attack', 'heavy'):
+            self.add_v3_fx('hit', pos)
+            self.sfx('battle-hit')
+        self.announce(self.combat_line(action))
+
+    def combat_line(self, action):
+        mine = ('꽝! 내 행동 무효' if action.get('bust') else
+                f"내 공격 {action['player_damage']}" if action['kind'] == 'attack' else '내 방어')
+        if action.get('big'):
+            mine += ' (×2)'
+        enemy = action.get('enemy_action')
+        if action.get('extra_turn'):
+            return mine + ' · 윷·모! 한 번 더'
+        if not enemy:
+            return mine
+        return mine + ' · ' + self.enemy_line(enemy)
+
+    @staticmethod
+    def enemy_line(enemy):
+        marks = ''.join('O' if f == 'flat' else 'X' for f in enemy.get('faces', []))
+        tags = (' ×2' if enemy.get('big') else '') + (' 꽝 ×2' if enemy.get('mult', 1) > 1 else '')
+        return f"적 윷 {marks} {enemy.get('hand', '')}{tags} → 피해 {enemy['taken']}"
+
     def combat_ready(self):
         self._v2_hand_page = 0
         self.key_focus = None
@@ -1199,18 +1235,20 @@ class App:
             return
         self.sfx('arrival-confirm')
         if g.state['phase'] == 'COMBAT':
-            # 전투 한 합의 확정: 공격·방어 선택 단계로 간다.
+            # 전투 한 합의 확정: 공격·방어 선택 단계로 간다. 꽝이면 고를 것 없이 바로 적 차례다.
             self.card_menu = None
+            if g.combat_preview()['bust']:
+                self.combat_action('attack')
             return
         pending = g.state.get('pending') or {}
         if pending.get('bust'):
-            # 코인 3개로 확정: 게임마스터가 보너스를 빼앗고 도로 처리한다.
+            # 꽝으로 확정: 게임마스터가 보너스를 빼앗고 도로 처리한다.
             self.sfx('gm-bust')
             self.sound.voice('gm-laugh')
-            self.announce('게임마스터: 코인 셋이면 내 몫이지! (도로 처리)')
+            self.announce('게임마스터: 꽝이오! (보너스 없이 도)')
         elif pending.get('coin_guarded'):
             self.sfx('coin-gain-m')
-            self.announce('복주머니가 게임마스터를 막았다 · 코인 2개 보너스')
+            self.announce('복주머니가 꽝을 막았다')
         elif (pending.get('hand') or {}).get('id') in g.rules['extraTossOn']:
             # 초반 훅: 윷·모는 던지기 +1을 배너로 크게 알린다.
             self.sfx('multiplier-up')
@@ -1349,6 +1387,15 @@ class App:
         fx = self.action_fx
         if fx['type'] == 'combatStart':
             self.action = self.action_fx = self.battle_view = None
+            combat = self.game.state.get('combat') or {}
+            opening = combat.get('opening')
+            if opening:
+                # 적이 다가온 전투: 적 선턴 공격을 먼저 보여 준다.
+                self.add_v3_fx('hit', combat['pos'])
+                self.sfx('battle-hit')
+                self.announce('적 선공! ' + self.enemy_line(opening))
+            else:
+                self.announce('내 선공! 패 4장을 골라 던지시오')
             self.combat_ready()
             return
         if fx['type'] == 'heal':

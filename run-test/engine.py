@@ -557,19 +557,25 @@ class Game:
             chance += float(self.sticks[self.item(uid)['type']].get('coinWeight', 0))
         return min(.9, max(0.0, chance))
 
-    def roll_face(self, uid, coin_ok=False):
-        """코인을 허용할 때만 난수를 한 번 더 쓴다(한번에 던지기는 예전 시드 결과와 같다)."""
+    def roll_face(self, uid, coin_ok=False, bust_ok=False):
+        """코인·꽝을 허용할 때만 난수를 한 번 더 쓴다(한번에 던지기는 예전 시드 결과와 같다).
+        꽝(하회탈, 2026-12-07)은 일부만 풀어 다시 던질 때만 나온다."""
+        if bust_ok and self.random() < float(self.rules['scoringV5'].get('bustChance', 0)):
+            return 'bust'
         if coin_ok and self.random() < self.coin_chance(uid):
             return 'coin'
         return 'flat' if self.random() < self.front_probability(uid) else 'back'
 
     def coin_info(self, faces, guarded=None):
-        """코인 수에 따른 결과: 잭팟·벌칙·복주머니 방어를 정한다.
+        """코인 수와 꽝(하회탈) 면에 따른 결과: 잭팟·꽝·복주머니 방어를 정한다.
+        2026-12-07: 코인 3개 벌칙을 없애고, 꽝 면이 벌칙을 맡는다. 복주머니는 꽝을 1회 막는다.
         guarded: 확정 때 복주머니를 이미 썼으면 True(소지품에서 빠진 뒤에도 방어가 유지된다)."""
-        coins = list(faces or []).count('coin')
-        guard = coins == 3 and (bool(guarded) or 'luckPouch' in self.state.get('inventory', []))
-        return dict(coins=coins, effective=2 if guard else coins, jackpot=coins == 4,
-                    bust=coins == 3 and not guard, guarded=guard)
+        faces = list(faces or [])
+        coins = faces.count('coin')
+        masked = 'bust' in faces
+        guard = masked and (bool(guarded) or 'luckPouch' in self.state.get('inventory', []))
+        return dict(coins=coins, effective=coins, jackpot=coins == 4,
+                    bust=masked and not guard, guarded=guard)
 
     def hand_for(self, items, faces):
         v5 = self.rules['scoringV5']
@@ -578,7 +584,7 @@ class Game:
             return self.hands[v5['jackpotHand']]
         if info['bust']:
             return self.hands[v5['bustHand']]
-        if info['coins']:
+        if info['coins'] or 'bust' in faces:
             flats = max(1, faces.count('flat'))
             return next(h for h in self.hands.values() if h['flats'] == flats and not h.get('markedOnly'))
         count = faces.count('flat')
@@ -889,9 +895,15 @@ class Game:
         if info['jackpot']:
             return float(v5['jackpotX']) + sum(self.relics[r].get('jackpotXAdd', 0)
                                                         for r in self.state.get('relics', []) if r in self.relics)
-        if info['effective'] == 2 and 'twinCoin' in self.state.get('relics', []):
-            return float(self.relics['twinCoin']['coin2X'])
-        return float(v5['coinBonusX'].get(str(info['effective']), 1)) if not info['bust'] else 1.0
+        return 1.0
+
+    def coin_add_b(self, info):
+        """코인 1~3개는 곱이 아닌 B 합점수(2026-12-07). 꽝이면 없다."""
+        if info['jackpot'] or info['bust'] or not info['coins']:
+            return 0
+        if info['coins'] == 2 and 'twinCoin' in self.state.get('relics', []):
+            return int(self.relics['twinCoin']['coin2B'])
+        return int(self.rules['scoringV5'].get('coinAddB', {}).get(str(info['coins']), 0))
 
     def score_parts(self, items, steps, rethrows=0, combo=None, arrival=None, reward=0, finish=0,
                     trait_a_add=0.0, special_a=None, caught=False, faces=None, hand=None, mode=None,
@@ -938,7 +950,8 @@ class Game:
         stake = float(v5['oneByOneStakeB']) if mode == 'one' else 1.0
         b_base = max(0, move_b + round_b + combo_b + b_add - penalty + reward + finish)
         jackpot_b = int(v5['jackpotB']) if info['jackpot'] else 0
-        b_value = 0 if caught else self._round_score(b_base * num_x * b_x * stake) + jackpot_b
+        coin_b = self.coin_add_b(info)
+        b_value = 0 if caught else self._round_score(b_base * num_x * b_x * stake) + jackpot_b + coin_b
         # 보너스
         combo_row = None if info['bust'] else self.combo_hand(yut_rule, cid)
         combo_x = float(combo_row['x']) if combo_row else 1.0
@@ -971,13 +984,12 @@ class Game:
             push('b', '×', num_x, combo['name'], b=b_run * num_x)
         if combo_row:
             push('bonus', '×', combo_x, combo_row['name'], x=x_run * combo_x)
-        if info['coins']:
-            if info['bust']:
-                push('bonus', 'bust', 1, '게임마스터')
-            else:
-                label = '잭팟' if info['jackpot'] else f"코인 {info['coins']}개" + (' (복주머니)' if info['guarded'] else '')
-                push('bonus', '×', coin_x, label, x=x_run * coin_x,
-                     b=(b_run + jackpot_b) if info['jackpot'] else None)
+        if info['bust']:
+            push('bonus', 'bust', 1, '꽝')
+        elif info['jackpot']:
+            push('bonus', '×', coin_x, '잭팟', x=x_run * coin_x, b=b_run + jackpot_b)
+        elif coin_b:
+            push('b', '+', coin_b, f"코인 {info['coins']}개", b=b_run + coin_b)
         for h in hits:
             if h.get('bonusX', 1) != 1:
                 push('bonus', '×', h['bonusX'], h['name'], x=x_run * h['bonusX'])
@@ -987,7 +999,7 @@ class Game:
                     rethrow_penalty=penalty, special_a=special_a, trait_a_add=trait_a_add,
                     tile_name=tile['name'] if tile else None, gain=gain, a_base=round(a_base, 4),
                     yut_upper_x=upper_x, yut_lower_add=lower_add, num_upper_x=num_x, stake=stake,
-                    combo_hand=combo_row, coin_x=coin_x, coins=info['coins'], bust=info['bust'],
+                    combo_hand=combo_row, coin_x=coin_x, coin_b=coin_b, coins=info['coins'], bust=info['bust'],
                     coin_jackpot=info['jackpot'], coin_guarded=info['guarded'], round_b=round_b, ops=ops)
 
     def calculate(self, pending, piece=None, size=1, steps=0, arrival=None, origin=None,
@@ -1074,12 +1086,11 @@ class Game:
         combat = self.in_combat_stage('select')
         if not (s['phase'] == 'SELECT' or combat) or len(items) != count or (not combat and s['tosses'] <= 0):
             return False
-        mode = 'all' if combat else mode
         s['throw_mode'] = mode
         faces = self._forced_faces(items, forced) if forced else [
             self.roll_face(uid, coin_ok=mode == 'one') for uid in items
         ]
-        if mode == 'one' and not forced and not s.get('first_coin_seen') and                 self.data['onboarding'].get('hooksV5', {}).get('firstCoin'):
+        if mode == 'one' and not forced and not combat and not s.get('first_coin_seen') and                 self.data['onboarding'].get('hooksV5', {}).get('firstCoin'):
             # 초반 훅: 처음 하나씩 던지면 마지막 릴에 코인 1개를 보장한다.
             if 'coin' not in faces:
                 faces[-1] = 'coin'
@@ -1123,10 +1134,12 @@ class Game:
             for i in unlocked:
                 s['roll_faces'][i] = forced_faces[i]
         else:
-            # 규칙 v5 §2: 윷을 1개만 풀어 던질 때만 코인이 나올 수 있다(전투 제외).
-            coin_ok = len(unlocked) == 1 and s['phase'] == 'RETHROW'
+            # 규칙 v5 §2: 윷을 1개만 풀어 던질 때만 코인이 나올 수 있다(2026-12-07 전투 포함).
+            # 꽝(하회탈)은 일부만 풀어 다시 던질 때(턴의 2번째 던지기부터) 나올 수 있다.
+            coin_ok = len(unlocked) == 1
+            bust_ok = len(unlocked) < len(rolled)
             for i in unlocked:
-                s['roll_faces'][i] = self.roll_face(rolled[i], coin_ok=coin_ok)
+                s['roll_faces'][i] = self.roll_face(rolled[i], coin_ok=coin_ok, bust_ok=bust_ok)
         s['locked'] = [True] * len(rolled)
         s['rethrows_left'] -= 1
         s['rethrows_used'] += 1
@@ -1350,6 +1363,9 @@ class Game:
                            last_action=None, resume=deepcopy(resume) if resume is not None else dict(kind='standalone', phase=before_phase),
                            player_before=sum(s['pieces'][i]['hp'] for i in group['ids']), boss_before=guard['hp'],
                            events=[], drawn=drawn)
+        # 2026-12-07: 적이 다가와 시작한 전투는 적 선턴. 첫 공격으로는 말이 쓰러지지 않는다(최소 HP 1).
+        if boss_first:
+            s['combat']['opening'] = self._enemy_turn(group, guard, opening=True)
         # 규칙 v4 §4: 한 합은 평소 던지기와 같으므로 손패를 4장 이상으로 채워 둔다.
         self._combat_refill()
         self.touch()
@@ -1404,10 +1420,17 @@ class Game:
             roll = self.combat_roll(s['rolled'], s['roll_faces'])
         points = roll['points'] if roll else 0
         base = attack + power + carry_bonus
+        # 2026-12-07: 윷·모·잭팟이면 피해·방어 ×bigX와 한 번 더, 꽝이면 내 행동이 무효(적 피해 ×bustX).
+        cfg = self.rules['combatV3']
+        info = self.coin_info(roll['faces']) if roll else self.coin_info([])
+        bust = info['bust']
+        big = bool(roll) and not bust and (roll['hand']['id'] in cfg.get('bigOn', ()) or info['jackpot'])
+        x = 0 if bust else cfg.get('bigX', 2) if big else 1
         return dict(group_attack=attack, buff=power + carry_bonus, carry_bonus=carry_bonus, power=power,
                     base=base, points=points, roll=roll, combo=roll['combo'] if roll else None,
                     card_sum=points, combo_bonus=roll['combo_bonus'] if roll else 0,
-                    attack_damage=self.attack_damage(base, points), defend_block=points * v4['defendPerPoint'],
+                    attack_damage=self.attack_damage(base, points) * x, defend_block=points * v4['defendPerPoint'] * x,
+                    big=big, bust=bust, big_x=cfg.get('bigX', 2) if big else 1,
                     ready=roll is not None and bool(combat) and combat.get('stage') == 'choose')
 
     def attack_damage(self, base, points):
@@ -1506,50 +1529,81 @@ class Game:
         group = next(g for g in s['groups'] if g['id'] == combat['group_id'])
         boss = next(b for b in s['guards'] if b['id'] == combat['boss_id'])
         preview = self.combat_preview()
+        info = self.coin_info(combat['roll']['faces'])
+        if info['guarded']:
+            s['inventory'].remove('luckPouch')
+            self.log('복주머니가 꽝을 막았다')
+        bust, big = preview['bust'], preview['big']
+        attack_damage, defend_block = preview['attack_damage'], preview['defend_block']
         selected = list(s.get('rolled', []))
         combat['discard'].extend(selected)
         s.update(rolled=[], roll_faces=[], locked=[], rethrows_left=0, rethrows_used=0)
         combat['roll'] = None
         combat['stage'] = 'select'
-        action = dict(kind=kind, preview=preview, items=selected, player_damage=0, enemy_damage=0,
-                      blocked=0, enemy_action=None, pos=combat['pos'])
-        if kind == 'attack':
-            blocked = min(combat['enemy_block'], preview['attack_damage'])
+        action = dict(kind='bust' if bust else kind, preview=preview, items=selected, player_damage=0, enemy_damage=0,
+                      blocked=0, enemy_action=None, pos=combat['pos'], bust=bust, big=big, extra_turn=big)
+        if bust:
+            combat['events'].append(dict(type='bust', side='player', pos=boss['pos']))
+        elif kind == 'attack':
+            blocked = min(combat['enemy_block'], attack_damage)
             combat['enemy_block'] -= blocked
-            damage = preview['attack_damage'] - blocked
+            damage = attack_damage - blocked
             before = boss['hp']
             boss['hp'] = max(0, boss['hp'] - damage)
             action.update(player_damage=before - boss['hp'], blocked=blocked)
             combat['events'].append(dict(type='strike', side='player', damage=before - boss['hp'],
                                          before=before, after=boss['hp'], pos=boss['pos']))
         else:
-            combat['player_block'] += preview['defend_block']
+            combat['player_block'] += defend_block
         combat['last_action'] = action
         if boss['hp'] <= 0:
             return self._end_combat(True)
-        # 앞선 적 방어막은 적의 다음 행동이 시작될 때 사라진다.
-        combat['enemy_block'] = 0
-        intent = combat['intent']
-        action['enemy_action'] = dict(intent)
-        if intent['kind'] in ('attack', 'heavy'):
-            before = sum(s['pieces'][i]['hp'] for i in group['ids'])
-            taken = max(0, intent['value'] - combat['player_block'])
-            self.damage(group, taken)
-            after = sum(s['pieces'][i]['hp'] for i in group['ids'])
-            action.update(enemy_damage=before - after, taken=taken, player_block=combat['player_block'])
-            combat['events'].append(dict(type='strike', side='enemy', damage=before - after,
-                                         before=before, after=after, pos=boss['pos']))
-        else:
-            combat['enemy_block'] = intent['value']
-        combat['player_block'] = 0
+        if action['extra_turn']:
+            # 윷·모·잭팟: 한 번 더. 적은 이번 합을 건너뛴다.
+            if not self._combat_refill():
+                return self._end_combat(False, 'cards_exhausted')
+            self.touch()
+            return action
+        action['enemy_action'] = self._enemy_turn(group, boss, mult=self.rules['combatV3'].get('bustX', 2) if action['bust'] else 1)
+        action.update(enemy_damage=action['enemy_action']['damage'], taken=action['enemy_action']['taken'],
+                      player_block=action['enemy_action']['player_block'])
         if sum(s['pieces'][i]['hp'] for i in group['ids']) <= 0:
             return self._end_combat(False, 'hp_depleted')
-        combat['turn'] += 1
-        combat['intent'] = self._combat_intent(boss, combat['turn'])
         if not self._combat_refill():
             return self._end_combat(False, 'cards_exhausted')
         self.touch()
         return action
+
+    def _enemy_turn(self, group, boss, mult=1, opening=False):
+        """적의 한 합(2026-12-07): 적도 윷 4개를 자동으로 던진다. 윷·모면 피해 ×bigX.
+        mult: 내가 꽝을 내면 ×bustX. opening=True(적 선턴 첫 공격)는 말을 쓰러뜨리지 않는다."""
+        s, combat, cfg = self.state, self.state['combat'], self.rules['combatV3']
+        combat['enemy_block'] = 0
+        intent = dict(combat['intent'])
+        faces = ['flat' if self.random() < .5 else 'back' for _ in range(self.rules['sticksPerToss'])]
+        flats = faces.count('flat')
+        big = flats in (0, len(faces))
+        hand = self.hands['mo' if flats == 0 else next(h['id'] for h in self.hands.values()
+                                                       if h['flats'] == flats and not h.get('markedOnly'))]
+        before = sum(s['pieces'][i]['hp'] for i in group['ids'])
+        result = dict(intent, faces=faces, hand=hand['name'], big=big, mult=mult, damage=0, taken=0,
+                      opening=opening, player_block=combat['player_block'])
+        if intent['kind'] in ('attack', 'heavy'):
+            value = intent['value'] * (cfg.get('bigX', 2) if big else 1) * mult
+            taken = max(0, value - combat['player_block'])
+            if opening:
+                taken = min(taken, max(0, before - 1))
+            self.damage(group, taken)
+            after = sum(s['pieces'][i]['hp'] for i in group['ids'])
+            result.update(value=value, damage=before - after, taken=taken)
+            combat['events'].append(dict(type='strike', side='enemy', damage=before - after, before=before,
+                                         after=after, pos=boss['pos'], big=big, mult=mult, faces=faces))
+        else:
+            combat['enemy_block'] = intent['value']
+        combat['player_block'] = 0
+        combat['turn'] += 1
+        combat['intent'] = self._combat_intent(boss, combat['turn'])
+        return result
 
     def auto_combat_pick(self):
         """시뮬레이션용: 숫자가 큰 4장을 고른다."""
