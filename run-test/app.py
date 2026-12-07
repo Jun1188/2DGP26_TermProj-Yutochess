@@ -1047,8 +1047,8 @@ class App:
             return
         g = self.game
         if not g.toss(self.forced_hand(), mode=mode):
-            if len(g.state['selected']) < g.rules['sticksPerToss']:
-                self.announce(f"윷 {g.rules['sticksPerToss']}개를 고르세요.")
+            if not g.state['selected']:
+                self.announce('던질 윷을 1개 이상 슬롯에 넣으세요.')
             return
         if self.compact:
             self.pane()
@@ -1061,9 +1061,10 @@ class App:
         self.schedule_reel_stops(flight, one_by_one=g.state.get('throw_mode') == 'one')
 
     def toss_one_by_one(self):
-        """[하나씩 던지기]: 릴이 하나씩 멈추고 윷마다 코인이 나올 수 있다(규칙 v5 §2)."""
-        g = self.game
-        if not self.lever_ready() or not (g.state['phase'] == 'SELECT' or g.in_combat_stage('select')):
+        """[하나씩 던지기]: 4칸을 한 번에 채웠을 때 릴이 하나씩 멈추고 코인 10%·2번째부터 꽝 12%."""
+        g, s = self.game, self.game.state
+        if (not self.lever_ready() or not (s['phase'] == 'SELECT' or g.in_combat_stage('select'))
+                or s.get('rolled') or len(s['selected']) != g.rules['sticksPerToss']):
             return
         self.card_menu = None
         self.lever_pulled = time.monotonic()
@@ -1108,16 +1109,17 @@ class App:
             return
         info = g.coin_info(s.get('roll_faces', []))
         coins, left = info['coins'], s.get('rethrows_left', 0)
+        can_more = left > 0 and g.rethrow_pool() >= g.rethrow_cost()
         if 'bust' in s.get('roll_faces', []):
             # 꽝(하회탈, 2026-12-07): 게임마스터가 웃는다. 꽝 윷을 풀어 다시 던질 수 있다.
             self.sound.voice('gm-laugh')
-            self.announce('꽝! 게임마스터의 하회탈' + (' · 꽝을 풀어 다시 던지기' if left else ''))
+            self.announce('꽝! 게임마스터의 하회탈' + (' · 꽝을 풀어 다시 던지기' if can_more else ''))
         elif coins == 4:
             self.sfx('jackpot')
             self.add_v3_fx('jackpot')
             self.spawn_coins('bonus', 40, big=True)
             self.announce('잭팟! 코인 4개')
-        elif coins and left:
+        elif coins and can_more:
             # 초반 훅: 게임마스터가 하나만 더 던져 보라고 부추긴다(다시 던지면 꽝 위험).
             self.sound.voice('gm-laugh')
             self.announce('게임마스터: 코인 %d개, B +%d… 하나만 더 던져 보겠소?' % (coins, g.coin_add_b(info)))
@@ -1127,14 +1129,25 @@ class App:
     def toggle_lock(self, index):
         if self.action or self.throw_until:
             return
-        if self.game.toggle_lock(index):
-            self.sfx('card-lock' if self.game.state['locked'][index] else 'card-unlock')
+        g, s = self.game, self.game.state
+        if g.toggle_lock(index):
+            self.sfx('card-lock' if s['locked'][index] else 'card-unlock')
+            if not s['locked'][index] and g.rethrow_pool() < g.rethrow_cost():
+                self.announce(f"점수 부족 · 다시 던지기는 {g.rethrow_cost()}점이 필요합니다")
 
     def rethrow(self):
         if self.action or self.throw_until:
             return
-        if not self.game.rethrow():
+        g, s = self.game, self.game.state
+        if not g.rethrow():
+            if (s['phase'] == 'RETHROW' or g.in_combat_stage('rethrow')) and s.get('rethrows_left', 0) > 0 and g.rethrow_pool() < g.rethrow_cost():
+                self.announce(f"점수 부족 · 다시 던지기는 {g.rethrow_cost()}점이 필요합니다")
             return
+        cost = g.rethrow_cost()
+        if cost > 0:
+            if s['phase'] == 'COMBAT':
+                self.combat_popup('player', f'점수 -{cost}', GOLD, size=20)
+            self.announce(f"다시 던지기 -{cost}점 · 남은 {s['rethrows_left']}회")
         self.throw_started = time.monotonic()
         flight = .10 if self.reduced else self.motion_config['tossMs'] / 1000
         self.throw_until = self.throw_started + flight + .24
@@ -1325,7 +1338,7 @@ class App:
         if combat['buff']:
             self.add_v3_fx('buff', combat['pos'])
         g, s = self.game, self.game.state
-        if g.in_combat_stage('select') and sum(1 for uid in s['hand'] if not g.is_sealed(uid)) < g.rules['sticksPerToss']:
+        if g.in_combat_stage('select') and len(s.get('rolled', ())) + sum(1 for uid in s['hand'] if not g.is_sealed(uid)) < g.rules['sticksPerToss']:
             # 덱과 버린 패로도 4장을 채우지 못하면 패 소진 패배다.
             g._end_combat(False, 'cards_exhausted')
             self.sfx('battle-defeat')
@@ -2280,7 +2293,7 @@ class App:
                 self.lines(900, 636, summary, color=INK, max_w=350, line_h=22, small=True)
             if s['phase'] == 'RETHROW':
                 rem = s.get('rethrows_left', 0)
-                can_rethrow = rem > 0 and not all(s.get('locked', []))
+                can_rethrow = g.can_rethrow()
                 self.button(900, 560, 170, 34, f'다시 던지기 ({rem})', self.rethrow, can_rethrow and not self.throw_until)
                 self.button(1080, 560, 170, 34, '확정 [Enter]', self.confirm_toss, not self.throw_until, primary=True)
                 return
@@ -2376,7 +2389,7 @@ class App:
             rolled, faces, locked = s.get('rolled', []), s.get('roll_faces', []), s.get('locked', [])
             hand = g.hand_for(rolled, faces) if len(rolled) == g.rules['sticksPerToss'] else None
             self.text(277, 231, f"{hand['name'] if hand else ''} · 고정할 윷을 누르세요 (1~4)", GOLD)
-            can_rethrow = rem > 0 and not all(locked) and not self.throw_until and not self.edit
+            can_rethrow = g.can_rethrow() and not self.throw_until and not self.edit
             self.button(785, 215, 214, 32, f'다시 던지기 ({rem})', self.rethrow, can_rethrow)
             self.button(1010, 215, 233, 32, '확정 [Enter]', self.confirm_toss, not self.throw_until and not self.edit, primary=True)
             for i, (uid, face) in enumerate(zip(rolled, faces)):
@@ -2972,6 +2985,9 @@ class App:
         self.card_click = None
 
     def click_hand_card(self, uid):
+        if uid in self.game.state.get('rolled', ()):
+            self.open_card_menu(uid)
+            return
         if self.game.state['phase'] == 'COMBAT':
             self.compact_pick(uid)
             return
@@ -3049,8 +3065,8 @@ class App:
         다시 던지기 단계에서 굴린 패를 누르면 바로 잠금/풀기를 바꾼다."""
         g, s = self.game, self.game.state
         rolled = s.get('rolled', [])
-        if uid in rolled and (s['phase'] == 'RETHROW' or g.in_combat_stage('rethrow')):
-            if not (self.action or self.throw_until):
+        if uid in rolled:
+            if (s['phase'] == 'RETHROW' or g.in_combat_stage('rethrow')) and not (self.action or self.throw_until):
                 self.toggle_lock(rolled.index(uid))
             return
         if uid in self.picked:
@@ -3082,7 +3098,7 @@ class App:
             return {}
         options = {}
         waiting = [uid for uid in mine if uid not in s['selected']]
-        free = g.rules['sticksPerToss'] - len(s['selected'])
+        free = g.rules['sticksPerToss'] - len(s.get('rolled', ())) - len(s['selected'])
         joinable = [uid for uid in waiting if not g.is_sealed(uid)]
         if joinable:
             options['select'] = (count('선택', joinable), free > 0, joinable)
@@ -3105,7 +3121,7 @@ class App:
         left = []
         if kind == 'select':
             for uid in uids:
-                if len(s['selected']) >= g.rules['sticksPerToss']:
+                if len(s.get('rolled', ())) + len(s['selected']) >= g.rules['sticksPerToss']:
                     left.append(uid)
                     continue
                 self.compact_pick(uid)
@@ -3132,7 +3148,7 @@ class App:
             return []
         if uid in s['selected']:
             return [('해제', 'select', True)]
-        full = len(s['selected']) >= g.rules['sticksPerToss']
+        full = len(s.get('rolled', ())) + len(s['selected']) >= g.rules['sticksPerToss']
         options = [('봉인' if g.is_sealed(uid) else '선택', 'select', not full and not g.is_sealed(uid))]
         if s['phase'] == 'SELECT':
             options.append((f"리롤 {s['swaps']}", 'reroll', s['swaps'] > 0 and bool(s['draw'])))
@@ -3168,10 +3184,15 @@ class App:
                 or self.combat_dealing_now()):
             return False
         if s['phase'] == 'SELECT' or g.in_combat_stage('select'):
-            return (len(s['selected']) == g.rules['sticksPerToss'] and bool(g.active() or s['phase'] == 'COMBAT')
+            already = len(s.get('rolled', ()))
+            sel = len(s['selected'])
+            usable_rest = sum(1 for u in s['hand'] if u not in s['selected'] and not g.is_sealed(u))
+            return (1 <= sel <= g.rules['sticksPerToss'] - already
+                    and already + sel + usable_rest >= g.rules['sticksPerToss']
+                    and bool(g.active() or s['phase'] == 'COMBAT')
                     and (s['phase'] == 'COMBAT' or s['tosses'] > 0))
         if s['phase'] == 'RETHROW' or g.in_combat_stage('rethrow'):
-            return s.get('rethrows_left', 0) > 0 and not all(s.get('locked', []))
+            return g.can_rethrow(require_unlocked=True)
         return False
 
     def pull_lever(self):
@@ -4838,7 +4859,7 @@ class App:
                     self.activate(self.confirm_toss)
                     return
                 if key in (p.SDLK_SPACE, getattr(p, 'SDLK_r', ord('r'))) and self.key_focus is None:
-                    if state.get('rethrows_left', 0) > 0 and not all(state.get('locked', [])):
+                    if game.can_rethrow():
                         self.activate(self.rethrow)
                     else:
                         self.activate(self.confirm_toss)

@@ -37,18 +37,21 @@ class V4RulesTests(unittest.TestCase):
             self.assertEqual((value['move_b'], value['combo_b']), (10, 20))
 
     def test_rethrow_deducts_five_from_b_and_relocks(self):
+        # 2026-12-07: 다시 던지기 비용 5점은 보유·확정 점수에서 즉시 차감하고 B에서 중복 감점하지 않는다.
         g = scene()
+        g.state['score'] = 10
         self.roll(g, confirm=False)
         self.assertEqual(g.score_preview()['b_value'], 10)
         self.assertFalse(g.rethrow())
-        for penalty in (5, 10):
+        for step, penalty in enumerate((5, 10), 1):
             self.assertTrue(g.toggle_lock(1))
             self.assertTrue(g.rethrow('do'))
             self.assertEqual(g.state['locked'], [True] * 4)
             preview = g.score_preview()
-            self.assertEqual((preview['rethrow_penalty'], preview['b_value']), (penalty, 10 - penalty))
+            self.assertEqual((preview['rethrow_penalty'], preview['b_value']), (penalty, 10))
+            self.assertEqual(g.state['score'], 10 - step * 5)
         self.assertTrue(g.confirm_toss())
-        self.assertEqual(g.preview('2')['value']['gain'], 0)
+        self.assertEqual(g.preview('2')['value']['gain'], 10)
         self.assertEqual(g.score_parts([], steps=0, rethrows=2)['b_value'], 0)
 
     def test_number_combos_only_add_to_b_in_movement(self):
@@ -237,8 +240,10 @@ class V4RulesTests(unittest.TestCase):
         value = g.combat_preview()
         attack = g.stats(g.state['pieces'][0])['attack']
         self.assertTrue(value['ready'])
-        self.assertEqual((value['carry_bonus'], value['power'], value['points']), (3, 5, 5))
-        damage = int((attack + 8) * 5 / g.rules['scoringV4']['combatDamageDiv'] + .5)  # 공격력 환산 ÷ combatDamageDiv
+        # 2026-12-07: 전투 중 다시 던지기 1회로 carry 150 → 145가 되어 carry_bonus는 2(145 // 50).
+        self.assertEqual(group['carry'], 145)
+        self.assertEqual((value['carry_bonus'], value['power'], value['points']), (2, 5, 5))
+        damage = int((attack + 7) * 5 / g.rules['scoringV4']['combatDamageDiv'] + .5)  # 공격력 환산 ÷ combatDamageDiv
         self.assertEqual((value['attack_damage'], value['defend_block']), (damage, 10))
 
         action = g.combat_action('attack')

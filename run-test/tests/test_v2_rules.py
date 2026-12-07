@@ -10,9 +10,12 @@ class V2RulesTests(unittest.TestCase):
         g.draw_hand()
         g.reveal_hand()
         picks = g.state['hand'][:4]
+        # 2026-12-07: 다시 던지기는 회당 5점이 필요하다.
+        g.state['score'] = 10
         for uid in picks[:3]:
             g.select(uid)
-        self.assertFalse(g.toss())
+        # 2026-12-07: 슬롯 일부(3장)만 채워도 부분 투척 가능하지만, 이 테스트는 4장 일괄 투척 흐름을 확인한다.
+        self.assertEqual(len(g.state['selected']), 3)
         self.assertEqual(g.state['phase'], 'SELECT')
 
         g.select(picks[3])
@@ -58,6 +61,7 @@ class V2RulesTests(unittest.TestCase):
         data['rules']['rethrowsPerTurn'] = 1
         g2 = v4_baseline(Game(data=data, seed=1234))
         g2.start()
+        g2.state['score'] = 10
         g2.draw_hand()
         g2.reveal_hand()
         for uid in g2.state['hand'][:4]:
@@ -102,6 +106,7 @@ class V2RulesTests(unittest.TestCase):
         self.assertAlmostEqual(merged['do'], odds['do']['probability'] + odds['backdo']['probability'])
 
         # RETHROW respects locked sticks without a number-combo probability bonus.
+        g.state['score'] = 10  # 2026-12-07: 다시 던지기 가능 상태(5점 이상)에서의 조건부 확률 확인.
         g.draw_hand()
         g.reveal_hand()
         g.state['hand'][:4] = four_c1
@@ -137,8 +142,9 @@ class V2RulesTests(unittest.TestCase):
         self.assertEqual(p1['value']['cell_value'], 30 + p1['value']['combo_add'])
         self.assertEqual(p1['value']['gain'], 30 + p1['value']['combo_add'])
 
-        # Rethrowing lowers B by five and leaves A unchanged.
+        # 2026-12-07: 다시 던지기는 점수에서 5점을 차감하며 B에서 중복 감점하지 않는다.
         g2 = scene('normal:gain', pieces=2)
+        g2.state['score'] = 10
         g2.state['groups'] = [dict(id=0, ids=[0, 1], pos='2', route='outer',
                                    history=[dict(pos=None, route='outer'), dict(pos='1', route='outer')])]
         for plan in g2.state['master']['plans']:
@@ -156,7 +162,8 @@ class V2RulesTests(unittest.TestCase):
         p2 = g2.preview('5')
         self.assertAlmostEqual(p2['value']['yut_mult'], 1.0)
         self.assertEqual(p2['value']['rethrow_penalty'], 5)
-        self.assertEqual(p2['value']['gain'], 25 + p2['value']['combo_add'])
+        self.assertEqual(p2['value']['gain'], 30 + p2['value']['combo_add'])
+        self.assertEqual(g2.state['score'], 5)
 
     def test_removed_legacy_score_modifiers_have_no_effect(self):
         def run_gae(risk_id='standard', pollute=False):

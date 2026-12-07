@@ -89,16 +89,17 @@ class ScreenFlowTests(unittest.TestCase):
         a, g = self.app, self.app.game
         s = self.start_turn()
         for index, uid in enumerate(s['hand'][:4]):
-            self.assertFalse(a.lever_ready(), index)
             a.open_card_menu(uid)
             a.card_menu_action(uid, 'select')
-        self.assertTrue(a.lever_ready())
+            # 2026-12-07: 1칸 이상 선택하면 레버로 부분 투척이 가능하다.
+            self.assertTrue(a.lever_ready(), index)
         with patch.object(a, 'forced_hand', return_value='geol'):
             a.pull_lever()
         self.assertEqual(s['phase'], 'RETHROW')
         a.tick_motion(a.throw_until)
         self.assertEqual(s['locked'], [True] * 4)
         self.assertFalse(a.lever_ready())
+        g.active()['carry'] = 10  # 2026-12-07: 다시 던지기는 보유/확정 점수 5점이 필요하다.
         uid = s['rolled'][-1]
         # 다시 던지기 단계에서 패를 누르면 메뉴 없이 바로 잠금이 풀린다(2026-12-06).
         a.open_card_menu(uid)
@@ -151,6 +152,7 @@ class ScreenFlowTests(unittest.TestCase):
         self.assertTrue(g.in_combat_stage('rethrow'))
         self.assertFalse(g.combat_preview()['ready'])
         uid = s['rolled'][0]
+        g.active()['carry'] = 10  # 2026-12-07: 전투 다시 던지기도 5점이 필요하다.
         a.open_card_menu(uid)  # 누르면 바로 잠금/풀기가 바뀐다.
         with patch.object(g, 'random', return_value=0.5):  # 꽝(0.12)·코인(0.1) 없이 다시 던진다.
             a.pull_lever()
@@ -240,6 +242,38 @@ class ScreenFlowTests(unittest.TestCase):
         for phase in ('ROUND', 'TRAIT', 'PREP', 'SHOP'):
             state['phase'] = phase
             self.app.metrics()
+
+    def test_partial_slot_toss_renders_tray_and_requires_score_for_rethrow(self):
+        # 2026-12-07: 부분 슬롯 투척 상태의 tray 렌더와 다시 던지기 점수 부족 시 레버 잠금 확인.
+        a, g = self.app, self.app.game
+        s = self.start_turn()
+        a.open_card_menu(s['hand'][0])
+        a.picked_action('select')
+        self.assertTrue(a.lever_ready())
+        a.pull_lever()
+        a.tick_motion(a.throw_until)
+        self.assertEqual(s['phase'], 'SELECT')
+        self.assertEqual(len(s['rolled']), 1)
+
+        a.open_card_menu(s['hand'][0])
+        a.picked_action('select')
+        self.assertTrue(a.lever_ready())
+        view = View(a, 1.0)
+        view.frame = view.text = Mock()
+        view.image = Mock(return_value=True)
+        view.tray()
+        labels = [b['text'] for b in view.trace['buttons'] if b['region'] == 'controls']
+        self.assertEqual(labels[2], '확정')
+
+        for uid in [u for u in s['hand'] if u not in s['selected']][:2]:
+            g.select(uid)
+        a.pull_lever()
+        a.tick_motion(a.throw_until)
+        self.assertEqual(s['phase'], 'RETHROW')
+        g.toggle_lock(0)
+        self.assertFalse(a.lever_ready())  # 점수 0 < 5점이므로 레버 비활성
+        g.state['score'] = 5
+        self.assertTrue(a.lever_ready())
 
 
 if __name__ == '__main__':

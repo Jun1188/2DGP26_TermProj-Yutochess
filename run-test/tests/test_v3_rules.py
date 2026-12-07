@@ -57,6 +57,21 @@ class V3RulesTests(unittest.TestCase):
         self.assertTrue(g.start_combat(g.active(), enemy))
         return enemy
 
+    def test_combat_rethrow_cost_survives_move_resettlement(self):
+        # 2026-12-07: 이동 정산 뒤 추격 전투에서 다시 던지기로 쓴 점수가 전투 후 재정산에서 되살아나지 않는다.
+        g = self.game()
+        group = g.active()
+        group['carry'] = 3
+        g.state['score'] = 20
+        move = dict(kind='move', group_id=group['id'], before_carry=3, before_score=20)
+        enemy = self.enemy(g)
+        g.state.update(hand=self.cards(g, PLAIN), draw=[], phase='SELECT')
+        self.assertTrue(g.start_combat(group, enemy, resume=dict(kind='enemy', reports=[{}], after=move)))
+        self.assertTrue(g.spend_rethrow_score())
+        after = g.state['combat']['resume']['after']
+        self.assertEqual((group['carry'], g.state['score']), (0, 18))
+        self.assertEqual((after['before_carry'], after['before_score']), (0, 18))
+
     def confirm_battle_roll(self, g, hand='gae'):
         for uid in g.auto_combat_pick():
             g.select(uid)
@@ -625,6 +640,38 @@ class V3RulesTests(unittest.TestCase):
         g = self.game()
         g.state.update(phase='SHOP', coins=0)
         self.assertFalse(g.buy_piece())
+
+    def test_combat_partial_toss_and_rethrow_score_cost(self):
+        # 2026-12-07: 전투에서도 슬롯 일부(1~3칸)만 채워 투척 가능, 다시 던지기는 점수 5점 소모.
+        g = self.game()
+        g.active()['carry'] = 8
+        self.open_battle(g, kinds=('coin1', 'coin2', 'coin3', 'coin4', 'coin5', 'coin6'), hp=1000)
+        hand = list(g.state['hand'])
+        g.select(hand[0])
+        with patch.object(g, 'random', return_value=0.0):
+            self.assertTrue(g.toss())
+        self.assertTrue(g.in_combat_stage('select'))
+        self.assertEqual(g.state['rolled'], [hand[0]])
+        self.assertEqual(g.state['roll_faces'], ['coin'])
+
+        for uid in hand[1:4]:
+            g.select(uid)
+        with patch.object(g, 'random', return_value=0.5):
+            self.assertTrue(g.toss())
+        self.assertTrue(g.in_combat_stage('rethrow'))
+        self.assertEqual(len(g.state['rolled']), 4)
+
+        self.assertTrue(g.toggle_lock(1))
+        self.assertTrue(g.can_rethrow())
+        with patch.object(g, 'random', return_value=0.5):
+            self.assertTrue(g.rethrow())
+        self.assertEqual((g.active()['carry'], g.state['score'], g.state['rethrows_left']), (3, 0, 1))
+
+        # 보유+확정 3점(< 5점)이므로 전투에서도 추가 다시 던지기 불가.
+        self.assertTrue(g.toggle_lock(1))
+        self.assertFalse(g.can_rethrow())
+        self.assertFalse(g.rethrow())
+        self.assertEqual((g.active()['carry'], g.state['rethrows_left']), (3, 1))
 
 
 if __name__ == '__main__':

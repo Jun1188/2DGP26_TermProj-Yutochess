@@ -64,14 +64,13 @@ class StepTests(unittest.TestCase):
 
     def test_yahtzee_lock_rethrow_confirm_and_return_coins(self):
         g = scene()
+        g.state['score'] = 10  # 2026-12-07: 다시 던지기 2회 비용(10점) 확보.
         g.draw_hand()
         g.reveal_hand()
         used = g.state['hand'][:4]
         start_turn = g.state['turn']
-        for uid in used[:3]:
+        for uid in used:
             g.select(uid)
-        self.assertFalse(g.toss())
-        g.select(used[3])
         self.assertTrue(g.toss('do'))
         self.assertEqual(g.state['phase'], 'RETHROW')
         self.assertEqual(g.state['locked'], [True] * 4)

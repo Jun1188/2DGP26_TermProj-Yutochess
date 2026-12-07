@@ -94,14 +94,16 @@ def play_round(seed, round_index, stats):
         if ph == 'SELECT':
             hand = [uid for uid in s['hand'] if not g.is_sealed(uid)]
             rng.shuffle(hand)
-            for uid in hand[:g.rules['sticksPerToss']]:
+            need = g.rules['sticksPerToss'] - len(s.get('rolled', ()))
+            count = need if rng.random() < .7 else rng.randint(1, need)
+            for uid in hand[:count]:
                 g.select(uid)
             if not g.toss():
                 stats['issue'][rid]['toss_refused'] += 1
                 break
             continue
         if ph == 'RETHROW' or g.in_combat_stage('rethrow'):
-            if s['rethrows_left'] > 0 and rng.random() < .5:
+            if g.can_rethrow(require_unlocked=False) and rng.random() < .5:
                 for index, locked in enumerate(s['locked']):
                     if locked and rng.random() < .5:
                         g.toggle_lock(index)
@@ -117,10 +119,12 @@ def play_round(seed, round_index, stats):
         if ph == 'COMBAT':
             if g.in_combat_stage('select'):
                 picks = g.auto_combat_pick()
-                if len(picks) < g.rules['sticksPerToss']:
+                need = g.rules['sticksPerToss'] - len(s.get('rolled', ()))
+                if len(picks) < need:
                     g.auto_resolve_combat(max_turns=1)
                     continue
-                for uid in picks:
+                count = need if rng.random() < .7 else rng.randint(1, need)
+                for uid in picks[:count]:
                     g.select(uid)
                 if not g.toss():
                     stats['issue'][rid]['combat_toss_refused'] += 1

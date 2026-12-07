@@ -466,7 +466,7 @@ class Game:
         if self.is_sealed(uid) and uid not in s['selected']: return
         if s['phase'] == 'COMBAT' and (s.get('combat') or {}).get('stage', 'select') != 'select': return
         if uid in s['selected']: s['selected'].remove(uid)
-        elif len(s['selected']) < self.rules['sticksPerToss']: s['selected'].append(uid)
+        elif len(s.get('rolled', ())) + len(s['selected']) < self.rules['sticksPerToss']: s['selected'].append(uid)
         self.touch()
 
     def swap(self):
@@ -639,9 +639,7 @@ class Game:
         order = {row['id']: i for i, row in enumerate(poker_rows)}
         matches_only = rules.get('matchCountOnly', False)
         capacity = self.rules['sticksPerToss']
-        chosen = list(s.get('selected', []))
-        if s['phase'] != 'COMBAT':
-            chosen = list(s.get('rolled', [])) + chosen
+        chosen = list(s.get('rolled', ())) + list(s.get('selected', ()))
         unselected = [uid for uid in s['hand'] if uid not in s['selected']]
         rank_of = lambda uid: self.sticks[self.item(uid)['type']]['rank']
         counts, jokers = {}, 0
@@ -949,11 +947,12 @@ class Game:
         combo_b = int(v5['numLowerB'].get(cid, 0))
         num_x = float(v5['numUpperX'].get(cid, 1))
         move_b = abs(steps) * v4['movePerStep']
+        # 2026-12-07: 다시 던지기 비용은 보유·확정 점수에서 즉시 차감하므로 B에서 중복 감점하지 않는다.
         penalty = rethrows * v4['rethrowPenalty']
         b_add = sum(h.get('bAdd', 0) for h in hits)
         b_x = math.prod(h.get('bX', 1) for h in hits)
         stake = float(v5['oneByOneStakeB']) if mode == 'one' else 1.0
-        b_base = max(0, move_b + round_b + combo_b + b_add - penalty + reward + finish)
+        b_base = max(0, move_b + round_b + combo_b + b_add + reward + finish)
         jackpot_b = int(v5['jackpotB']) if info['jackpot'] else 0
         coin_b = self.coin_add_b(info)
         b_value = 0 if caught else self._round_score(b_base * num_x * b_x * stake) + jackpot_b + coin_b
@@ -1041,13 +1040,14 @@ class Game:
             trait_a_add = pending.get('trait_a_add', 0.0)
             faces, mode, hits, prospective = pending.get('faces'), pending.get('mode'), pending.get('trait_hits'), False
             guarded = pending.get('coin_guarded')
-        elif s['phase'] in ('RETHROW', 'COMBAT') and s.get('rolled') and s.get('roll_faces'):
+        elif (s['phase'] in ('RETHROW', 'COMBAT') and len(s.get('rolled', ())) == self.rules['sticksPerToss']
+              and s.get('roll_faces')):
             items = list(s['rolled'])
             faces, mode = list(s['roll_faces']), s.get('throw_mode')
             hand = self.hand_for(items, faces)
             rethrows = s.get('rethrows_used', 0)
         else:
-            items = list(s['selected'])
+            items = list(s.get('rolled', ())) + list(s['selected'])
             hand = self.hands.get(hand_id or 'geol') or self.hands['geol']
         combo = self.poker(items, partial=True) if items else None
         cid = combo['id'] if combo else None
@@ -1084,38 +1084,124 @@ class Game:
         return self.state['phase'] == 'COMBAT' and bool(combat) and combat.get('stage', 'select') == stage
 
     def toss(self, forced=None, mode='all'):
-        """mode='all' 한번에 던지기(코인 없음), 'one' 하나씩 던지기(윷마다 코인 확률, B 판돈)."""
+        """mode='all' 한번에 던지기(4칸 일괄은 코인/꽝 없음), 'one' 하나씩 던지기.
+        2026-12-07: 전투·이동 모두 1~3칸만 채워 레버로 부분 투척 가능. 첫 슬롯은 꽝 없음, 2번째 슬롯부터 꽝 12%, 1개 투척은 코인 10%."""
         s = self.state
-        items = [uid for uid in s['hand'] if uid in s['selected']]
         count = self.rules['sticksPerToss']
         combat = self.in_combat_stage('select')
-        if not (s['phase'] == 'SELECT' or combat) or len(items) != count or (not combat and s['tosses'] <= 0):
+        already = len(s.get('rolled', ()))
+        if not (s['phase'] == 'SELECT' or combat) or (not combat and s['tosses'] <= 0):
             return False
-        s['throw_mode'] = mode
-        # 하나씩 던지기는 2번째 윷부터 꽝(하회탈)이 나올 수 있다(2026-12-07).
-        faces = self._forced_faces(items, forced) if forced else [
-            self.roll_face(uid, coin_ok=mode == 'one', bust_ok=mode == 'one' and k > 0) for k, uid in enumerate(items)
-        ]
-        if mode == 'one' and not forced and not combat and not s.get('first_coin_seen') and                 self.data['onboarding'].get('hooksV5', {}).get('firstCoin'):
+        selected = list(s.get('selected', ()))
+        if not selected or len(set(selected)) != len(selected) or any(uid not in s['hand'] or self.is_sealed(uid) for uid in selected):
+            return False
+        items = [uid for uid in s['hand'] if uid in selected]
+        if not (1 <= len(items) <= count - already):
+            return False
+        usable_rest = sum(1 for uid in s['hand'] if uid not in selected and not self.is_sealed(uid))
+        if already + len(items) + usable_rest < count:
+            return False
+        partial = already > 0 or len(items) < count
+        if already == 0:
+            s['throw_mode'] = 'one' if (mode == 'one' or partial) else 'all'
+        elif partial:
+            s['throw_mode'] = 'one'
+        if forced in ('flat', 'back', 'coin', 'bust'):
+            faces = [forced] * len(items)
+        elif forced:
+            if already == 0 and len(items) == count:
+                faces = self._forced_faces(items, forced)
+            elif already + len(items) == count:
+                faces = self._forced_faces(list(s.get('rolled', ())) + items, forced)[already:]
+            else:
+                flats = self.hands[forced]['flats']
+                faces = ['flat' if k < flats else 'back' for k in range(len(items))]
+        else:
+            # 하나씩/부분 던지기는 2번째 슬롯(slot_idx >= 1)부터 꽝(하회탈)이 나올 수 있고, 1개 투척·하나씩은 코인 10%.
+            coin_ok = (mode == 'one') or (partial and len(items) == 1)
+            faces = [
+                self.roll_face(uid, coin_ok=coin_ok, bust_ok=(already + k > 0) and (mode == 'one' or partial))
+                for k, uid in enumerate(items)
+            ]
+        all_faces = list(s.get('roll_faces', ())) + list(faces)
+        if (s['throw_mode'] == 'one' and (mode == 'one' or len(items) == 1) and not forced and not combat
+                and not s.get('first_coin_seen') and already + len(items) == count
+                and self.data['onboarding'].get('hooksV5', {}).get('firstCoin')):
             # 초반 훅: 처음 하나씩 던지면 마지막 릴에 코인 1개를 보장한다.
-            if 'coin' not in faces:
+            if 'coin' not in all_faces:
                 faces[-1] = 'coin'
         if 'coin' in faces:
             s['first_coin_seen'] = True
         s['hand'] = [uid for uid in s['hand'] if uid not in items]
-        s['rolled'] = list(items)
-        s['roll_faces'] = list(faces)
+        s['rolled'] = list(s.get('rolled', ())) + list(items)
+        s['roll_faces'] = list(s.get('roll_faces', ())) + list(faces)
         # 규칙 v4 §5: 던진 윷은 모두 잠긴 채 시작하고, 패에서 풀어 다시 던질 윷을 고른다.
-        s['locked'] = [True] * count
-        s['rethrows_left'] = max(0, int(self.rules.get('rethrowsPerTurn', 2)))
-        s['rethrows_used'] = 0
+        s['locked'] = [True] * len(s['rolled'])
         s.update(selected=[], last_draw=[], roll_batch=dict(items=list(items), faces=list(faces)))
-        if combat:
-            s['combat']['stage'] = 'rethrow'
-        else:
+        if not combat:
             s['used'].extend(items)
-            s['phase'] = 'RETHROW'
+        if len(s['rolled']) == count:
+            s['rethrows_left'] = max(0, int(self.rules.get('rethrowsPerTurn', 2)))
+            s['rethrows_used'] = 0
+            if combat:
+                s['combat']['stage'] = 'rethrow'
+            else:
+                s['phase'] = 'RETHROW'
+        else:
+            s['rethrows_left'] = 0
+            s['rethrows_used'] = 0
         self.touch()
+        return True
+
+    def rethrow_cost(self):
+        return max(0, int(self.rules['scoringV4'].get('rethrowPenalty', 5)))
+
+    def rethrow_pool(self):
+        return sum(max(0, int(g.get('carry', 0))) for g in self.living()) + max(0, int(self.state.get('score', 0)))
+
+    def can_rethrow(self, require_unlocked=True):
+        s = self.state
+        if not (s['phase'] == 'RETHROW' or self.in_combat_stage('rethrow')) or s.get('rethrows_left', 0) <= 0:
+            return False
+        if self.rethrow_pool() < self.rethrow_cost():
+            return False
+        if require_unlocked and (not s.get('rolled') or all(s.get('locked', ()))):
+            return False
+        return True
+
+    def spend_rethrow_score(self):
+        cost = self.rethrow_cost()
+        if self.rethrow_pool() < cost:
+            return False
+        s = self.state
+        combat = s.get('combat')
+        primary = (next((g for g in self.living() if g['id'] == combat['group_id']), None)
+                   if combat else self.active())
+        groups = ([primary] if primary else []) + [g for g in self.living() if g is not primary]
+        # 전투 뒤 이동을 다시 정산할 때 기준값이 차감 전 점수를 되살리지 않게 함께 줄인다(2026-12-07).
+        resume = combat.get('resume') if combat else None
+        move = None
+        if resume and resume.get('kind') == 'move':
+            move = resume
+        elif resume and resume.get('kind') == 'enemy' and (resume.get('after') or {}).get('kind') == 'move':
+            move = resume['after']
+        rem = cost
+        for g in groups:
+            if rem <= 0:
+                break
+            carry = max(0, int(g.get('carry', 0)))
+            take = min(rem, carry)
+            if take:
+                g['carry'] = carry - take
+                rem -= take
+                if move and move.get('group_id') == g['id'] and 'before_carry' in move:
+                    move['before_carry'] -= take
+        if rem > 0:
+            s['score'] = max(0, int(s.get('score', 0)) - rem)
+            if move and 'before_score' in move:
+                move['before_score'] = max(0, move['before_score'] - rem)
+        if cost > 0:
+            self.log(f'다시 던지기 -{cost}점')
         return True
 
     def toggle_lock(self, index):
@@ -1128,12 +1214,12 @@ class Game:
 
     def rethrow(self, forced=None):
         s = self.state
-        if not (s['phase'] == 'RETHROW' or self.in_combat_stage('rethrow')) or s.get('rethrows_left', 0) <= 0:
+        if not self.can_rethrow(require_unlocked=True):
             return False
         rolled = s.get('rolled', [])
         locked = s.get('locked', [])
         unlocked = [i for i in range(len(rolled)) if not locked[i]]
-        if not unlocked:
+        if not self.spend_rethrow_score():
             return False
         if forced:
             forced_faces = self._forced_faces(rolled, forced)
@@ -1359,9 +1445,8 @@ class Game:
             if s['draw']:
                 drawn.append(s['draw'].pop())
         s['hand'].extend(drawn)
-        s['selected'] = []
+        s.update(selected=[], rolled=[], roll_faces=[], locked=[], rethrows_left=0, rethrows_used=0, roll_batch=None)
         s['phase'] = 'COMBAT'
-        s['rethrows_left'] = 0
         s['combat'] = dict(group_id=group['id'], boss_id=guard['id'], boss_name=guard['name'],
                            boss_kind=guard['kind'], boss_role=guard['role'], boss_tier=self.combat_tier(guard),
                            pos=guard['pos'], boss_first=boss_first, turn=0, intent=self._combat_intent(guard, 0),
@@ -1462,9 +1547,9 @@ class Game:
         return True
 
     def _combat_refill(self):
-        """다음 합을 위해 손패를 4장 이상으로 채운다. 못 채우면 False."""
+        """다음 합을 위해 손패를 남은 슬롯 수 이상으로 채운다. 못 채우면 False."""
         s, combat = self.state, self.state['combat']
-        need = self.rules['sticksPerToss']
+        need = max(0, self.rules['sticksPerToss'] - len(s.get('rolled', ())))
         # 봉인된 패는 쓸 수 없으므로 세지 않는다.
         while sum(1 for uid in s['hand'] if not self.is_sealed(uid)) < need:
             if not s['draw'] and combat['discard']:
@@ -1662,12 +1747,13 @@ class Game:
         return result
 
     def auto_combat_pick(self):
-        """시뮬레이션용: 숫자가 큰 4장을 고른다."""
+        """시뮬레이션용: 숫자가 큰 남은 슬롯 장수를 고른다."""
         if self.state['phase'] != 'COMBAT':
             return []
         rank = lambda uid: self.sticks[self.item(uid)['type']]['rank'] or 6
         hand = [uid for uid in self.state['hand'] if not self.is_sealed(uid)]
-        return sorted(hand, key=lambda uid: (-rank(uid), uid))[:self.rules['sticksPerToss']]
+        need = max(0, self.rules['sticksPerToss'] - len(self.state.get('rolled', ())))
+        return sorted(hand, key=lambda uid: (-rank(uid), uid))[:need]
 
     def auto_resolve_combat(self, max_turns=40):
         for _ in range(max(0, max_turns)):
@@ -2569,7 +2655,7 @@ class Game:
                 selected=0,
                 assumed=0,
             )
-        if s['phase'] == 'RETHROW' and s.get('rolled'):
+        if (s['phase'] == 'RETHROW' or self.in_combat_stage('rethrow')) and s.get('rolled'):
             rolled = list(s['rolled'])
             roll_faces = list(s['roll_faces'])[:len(rolled)]
             locked = list(s.get('locked', [False] * len(rolled)))
@@ -2577,6 +2663,9 @@ class Game:
             if s.get('rethrows_left', 0) <= 0 or all(locked):
                 fixed = dict(enumerate(roll_faces))
                 cond = '확정 대기'
+            elif self.rethrow_pool() < self.rethrow_cost():
+                fixed = dict(enumerate(roll_faces))
+                cond = '점수 부족 · 확정 대기'
             else:
                 fixed = {i: roll_faces[i] for i, is_locked in enumerate(locked) if is_locked}
                 cond = f"고정 {len(fixed)}장 · 다시 던지기 {s['rethrows_left']}회"
@@ -2593,14 +2682,20 @@ class Game:
                 selected=0,
                 assumed=0,
             )
+        rolled = list(s.get('rolled', ()))
+        roll_faces = list(s.get('roll_faces', ()))[:len(rolled)]
         selected = list(s.get('selected', []))
-        assumed = capacity - len(selected)
-        bonus = self.combo_prob_bonus(selected)
+        assumed = max(0, capacity - len(rolled) - len(selected))
+        chosen = rolled + selected
+        bonus = self.combo_prob_bonus(chosen)
         probs = dict.fromkeys(self.hands, 0.0)
-        slots = selected + [None] * assumed
-        for faces, weight in self._face_branches(slots, prob_bonus=bonus):
+        slots = chosen + [None] * assumed
+        fixed = dict(enumerate(roll_faces))
+        for faces, weight in self._face_branches(slots, fixed, prob_bonus=bonus):
             probs[self.hand_for(slots, faces)['id']] += weight
         parts = []
+        if rolled:
+            parts.append(f'고정 {len(rolled)}장')
         if selected:
             parts.append(f'선택 {len(selected)}장')
         if bonus > 0:
@@ -2613,7 +2708,7 @@ class Game:
             show_backdo=probs.get('backdo', 0.0) > 0.0,
             condition=' · '.join(parts),
             is_exact=(assumed == 0),
-            filled=0,
+            filled=len(rolled),
             selected=len(selected),
             assumed=assumed,
         )

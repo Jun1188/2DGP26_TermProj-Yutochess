@@ -123,6 +123,7 @@ class ComboProbabilityTests(unittest.TestCase):
             probability.reset_mock()
             g.conditional_outcomes()
             probability.assert_not_called()
+            g.state['score'] = 10  # 2026-12-07: 다시 던지기 가능 상태(5점 이상)에서 잠금 해제 확률 확인.
             self.assertTrue(g.toggle_lock(0))
             self.assertTrue(g.toggle_lock(1))
             probability.reset_mock()
@@ -161,8 +162,9 @@ class ComboProbabilityTests(unittest.TestCase):
             self.assertAlmostEqual(info['probs']['backdo'], .6 * .8 * .2 * .5)
 
         four = self.hand('marked', 'coin1', 'lead', 'feather')
+        # 2026-12-07: 다시 던지기 가능 상태(5점 이상)에서의 조건부 확률 확인.
         g.state.update(phase='RETHROW', rolled=four, roll_faces=['flat', 'back', 'flat', 'back'],
-                       locked=[True, False, False, False], rethrows_left=2, selected=[], hand=[])
+                       locked=[True, False, False, False], rethrows_left=2, selected=[], hand=[], score=10)
         chances4 = {four[0]: .6, four[1]: .2, four[2]: .8, four[3]: .5}
         with patch.object(g, 'front_probability', side_effect=lambda uid, b=0.0: chances4[uid] + b) as probability:
             info = g.conditional_outcomes()

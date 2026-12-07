@@ -60,11 +60,16 @@ class UXHeuristicTests(unittest.TestCase):
         no_primary = {'deck', 'TRAIT', 'REVEAL', 'SELECT', 'MOVE', 'RESOLVE', 'COMBAT'}
         overrides = {
             '05-deck-reveal': ['덱 뽑기'],
+            # 2026-12-07: 부분 슬롯(1~3칸)만 채워도 레버로 바로 던질 수 있으므로 레버가 주 행동이 된다.
+            '08b-play-select-last-card': ['레버'],
+            '08c-play-two-rows': ['레버'],
             '09-play-selected': ['레버'],
             '09a-selected-ignite': ['레버'],
             '09b-selected-burn': ['레버'],
             '10a-play-unlock-menu': ['레버', '확정'],
             '10b-play-rethrow-ready': ['레버', '확정'],
+            '11c-combat-selected': ['레버'],
+            '11h-combat-partial-roll': ['레버'],
             '11d-combat-lever-ready': ['레버'],
             '11g-combat-draw': ['덱 뽑기'],  # 전투 차례 시작: 덱을 눌러 패를 채운다(2026-12-07)
             '11e-combat-rethrow': ['확정'],

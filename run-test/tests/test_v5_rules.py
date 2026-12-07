@@ -106,6 +106,8 @@ class V5RulesTests(unittest.TestCase):
 
     def test_coins_on_single_rethrow_and_bust_from_second_throw_or_second_reel(self):
         g = scene()
+        # 2026-12-07: 다시 던지기는 보유·확정 점수 5점이 필요하다.
+        g.state['score'] = 10
         with patch.object(g, 'random', return_value=0.0):
             self.roll(g, None, confirm=False)
             # 첫 던지기(한번에)에는 코인도 꽝도 없다.
@@ -166,6 +168,58 @@ class V5RulesTests(unittest.TestCase):
         g = scene()
         g.state['relics'] = ['clover', 'clover']
         self.assertAlmostEqual(g.coin_chance(None), .2)
+
+    def test_partial_slot_toss_accumulates_and_applies_bust_and_coin_rules(self):
+        # 2026-12-07: 슬롯 일부(1~3칸)만 채워도 레버로 부분 투척 가능, 2번째 슬롯부터 꽝 12%, 1개 투척은 코인 10%.
+        g = scene()
+        g.draw_hand(); g.reveal_hand()
+        items = self.cards(g, PLAIN)
+        g.state['hand'][:4] = items
+        g.select(items[0])
+        with patch.object(g, 'random', return_value=0.0):
+            self.assertTrue(g.toss())
+        self.assertEqual(g.state['phase'], 'SELECT')
+        self.assertEqual(g.state['rolled'], [items[0]])
+        self.assertEqual(g.state['roll_faces'], ['coin'])
+        self.assertEqual(g.state['selected'], [])
+
+        # 2칸을 한꺼번에 부분 투척: 2번째 슬롯부터 꽝 판정(0.0 → bust), 2개 동시 투척은 코인 없음.
+        g.select(items[1])
+        g.select(items[2])
+        with patch.object(g, 'random', return_value=0.0):
+            self.assertTrue(g.toss())
+        self.assertEqual(g.state['phase'], 'SELECT')
+        self.assertEqual(g.state['rolled'], items[:3])
+        self.assertEqual(g.state['roll_faces'], ['coin', 'bust', 'bust'])
+
+        # 마지막 1칸을 채워 던지면 4칸 완료로 RETHROW 단계 전환.
+        g.select(items[3])
+        with patch.object(g, 'random', return_value=0.5):
+            self.assertTrue(g.toss())
+        self.assertEqual(g.state['phase'], 'RETHROW')
+        self.assertEqual(g.state['rolled'], items)
+        self.assertEqual(g.state['locked'], [True] * 4)
+
+    def test_rethrow_spends_carry_then_score_and_blocks_when_insufficient(self):
+        # 2026-12-07: 다시 던지기는 보유 점수(carry) → 확정 점수(score)에서 회당 5점 소모, 부족하면 불가.
+        g = scene()
+        g.active()['carry'] = 3
+        g.state['score'] = 4
+        self.roll(g, 'do', confirm=False)
+        self.assertEqual(g.rethrow_pool(), 7)
+        self.assertTrue(g.toggle_lock(0))
+        self.assertTrue(g.can_rethrow())
+        self.assertTrue(g.rethrow('gae'))
+        self.assertEqual((g.active()['carry'], g.state['score']), (0, 2))
+        self.assertEqual(g.state['rethrows_left'], 1)
+        # 이미 점수에서 5점을 차감했으므로 B에서 중복 감점하지 않는다(do=1칸 → B 10).
+        self.assertEqual(g.score_preview()['b_value'], 10)
+
+        # 남은 점수(2점) < 5점이므로 2회째 다시 던지기는 불가.
+        self.assertTrue(g.toggle_lock(0))
+        self.assertFalse(g.can_rethrow())
+        self.assertFalse(g.rethrow())
+        self.assertEqual((g.active()['carry'], g.state['score'], g.state['rethrows_left']), (0, 2, 1))
 
 
 if __name__ == '__main__':

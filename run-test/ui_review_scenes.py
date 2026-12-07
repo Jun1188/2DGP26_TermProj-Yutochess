@@ -122,6 +122,8 @@ def scenes(app):
     g.state['round_mult'] = round_mult
     g.touch()
     app.reduced = True
+    # 2026-12-07: 다시 던지기 검토 장면은 보유 점수 5점 이상이 필요하다.
+    g.active()['carry'] = max(g.active().get('carry', 0), 20)
     g.toss('geol')
     yield '10-play-rethrow'
     yield from tutorial('10t-tutorial-rethrow', '10-play-rethrow')
@@ -155,9 +157,17 @@ def scenes(app):
     for uid in g.state['hand'][:2]:
         g.select(uid)
     yield '11c-combat-selected'
+    # 2026-12-07: 전투 중 2칸만 먼저 던지고 1칸 추가 선택한 부분 슬롯 투척 검토 장면.
+    before_partial = deepcopy(g.state)
+    g.toss('do')
+    g.select(g.state['hand'][0])
+    yield '11h-combat-partial-roll'
+    g.state = before_partial
+    g.touch()
     for uid in g.state['hand'][2:4]:
         g.select(uid)
     yield '11d-combat-lever-ready'
+    g.active()['carry'] = max(g.active().get('carry', 0), 20)
     g.toss('geol')
     g.toggle_lock(0)
     g.rethrow('yut')

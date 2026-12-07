@@ -58,9 +58,9 @@ TUTORIAL = {
     'select': (('cards', 'select'), Rect(176, 300, 560, 128),
                ('[선택]을 누르면 집은 패가 슬롯에 들어가오.', '[리롤]은 집은 패를 새 패로 바꾸오.')),
     'throw': (('right',), Rect(176, 300, 560, 128),
-              ('슬롯이 찼소. 레버를 당기면 한꺼번에 던지오.', '[하나씩]은 코인 도박, 둘째 윷부터 꽝 위험이오.')),
+              ('1~3칸만 채워 레버를 당기면 먼저 던지오.', '4칸이면 레버는 안전, [하나씩]은 코인 도박이오.')),
     'rethrow': (('cards', 'right'), Rect(176, 300, 560, 128),
-                ('이대로 좋으면 [확정]을 누르시오.', '패를 눌러 잠금을 풀면 레버로 다시 던지오.')),
+                ('이대로 좋으면 [확정]을 누르시오.', '패 잠금을 풀고 다시 던지면 5점이 드오.')),
     'move': (('board',), Rect(784, 420, 472, 128),
              ('도착 칸을 누르면 길이 보이오.', '같은 칸을 한 번 더 누르면 이동하오.')),
     # 전투도 평소처럼 패 집기 → [선택] → 레버 순서로 한 곳씩 밝힌다(2026-12-07).
@@ -69,10 +69,10 @@ TUTORIAL = {
     'combat-pick': (('cards',), Rect(176, 480, 560, 128),
                     ('손패에서 윷패를 집으시오.', '윷·모가 나오면 피해 ×2에 한 번 더요.')),
     'combat-select': (('cards', 'select'), Rect(176, 480, 560, 128),
-                      ('[선택]으로 집은 패를 슬롯에 넣으시오.', '4장이 차면 레버를 당길 수 있소.')),
+                      ('[선택]으로 집은 패를 슬롯에 넣으시오.', '1칸 이상 넣으면 레버로 바로 던질 수 있소.')),
     # 전투에서도 [하나씩]을 고를 수 있게 레버와 함께 밝힌다(2026-12-07).
     'combat-throw': (('right',), Rect(176, 480, 560, 128),
-                     ('레버는 한꺼번에, [하나씩]은 한 개씩 던지오.', '하나씩은 코인 도박, 꽝이면 내 차례가 날아가오.')),
+                     ('레버는 넣은 윷만, 4칸이면 한꺼번에 던지오.', '[하나씩]은 코인 도박, 꽝이면 차례가 날아가오.')),
     'combat-choose': (('battle',), Rect(784, 400, 472, 128),
                       ('내 차례요. [공격]은 적에게 피해를 주고,', '[방어]는 다음 적 공격을 그만큼 줄이오.')),
     'score': (('score',), Rect(176, 300, 560, 128),
@@ -771,7 +771,7 @@ class View:
         pieces = [s['pieces'][i] for i in group['ids']]
         intent = c['intent']
         preview = g.combat_preview()
-        count = len(s['selected'])
+        count = len(s.get('rolled', ())) + len(s['selected'])
         self.use('board', PLAY['board'])
         self.frame('battle-panel.png', PLAY['board'], 8)
         self.text(40, 848, f"전투 · {c['boss_name']}", 428, 32)
@@ -825,7 +825,10 @@ class View:
                 label = f"윷 {roll['points']}점{big} → {result}"
         else:
             need = g.rules['sticksPerToss']
-            label = f"패 {need}장을 골라 레버를 당기세요 ({count}/{need})"
+            if s.get('rolled'):
+                label = f"남은 슬롯을 채워 레버를 당기세요 ({count}/{need})"
+            else:
+                label = f"패 1~{need}장을 골라 레버를 당기세요 ({count}/{need})"
         if getattr(a, 'combat_outro', None):
             label = '적 쓰러짐!' if boss['hp'] <= 0 else '내 말이 쓰러졌소'
         elif getattr(a, 'enemy_turn_active', lambda: False)():
@@ -926,7 +929,9 @@ class View:
                     a.box(x - 3 - pulse - k, y - 3 - pulse - k, w + 6 + 2 * (pulse + k), h + 6 + 2 * (pulse + k), GOLD, False)
             self.trace['buttons'].append(dict(rect=Rect(x, y - 22, w + 6, h + 22), text='덱 뽑기', enabled=True,
                                               primary=True, region=self.region))
-        thrown_stage = (s['phase'] == 'RETHROW' or g.in_combat_stage('rethrow') or g.in_combat_stage('choose'))
+        thrown_stage = bool(s.get('rolled')) and (
+            s['phase'] in ('SELECT', 'RETHROW') or g.in_combat_stage('select')
+            or g.in_combat_stage('rethrow') or g.in_combat_stage('choose'))
         rolled = s.get('rolled', []) if thrown_stage else []
         thrown = {uid: (s['roll_faces'][i], s['locked'][i]) for i, uid in enumerate(rolled)}
         uids = list(rolled) + list(s['hand'])
@@ -948,7 +953,8 @@ class View:
             if uid in thrown:
                 face, locked = thrown[uid]
                 # 결과는 앞면 O, 뒷면 X, 코인. 잠금은 패와 슬롯 양쪽에 표시한다.
-                art = ('coin-v6-face.png' if face == 'coin' else 'gm-v7-icon.png' if face == 'bust' else
+                art = ('coin-v6-face.png' if face == 'coin' else
+                       ('bust-v6-face.png' if self.asset('bust-v6-face.png') else 'gm-v7-icon.png') if face == 'bust' else
                        'card-v5-face-o.png' if face == 'flat' else 'card-v5-face-x.png')
                 if face == 'coin' and not self.asset(art):
                     art = 'card-v5-face-o.png'
@@ -1224,10 +1230,9 @@ class View:
         self.use('tray', area)
         self.frame('v5-ctrl-panel.png', area, 12)
         capacity = g.rules['sticksPerToss']
-        # 전투 선택 단계의 rolled는 이동 던지기 결과이므로 슬롯에 보이지 않는다.
-        rolled = [] if g.in_combat_stage('select') else s.get('rolled', [])
+        rolled = list(s.get('rolled', ()))
         faces, locked = s.get('roll_faces', []), s.get('locked', [])
-        chosen = rolled or s['selected']
+        chosen = rolled + list(s['selected'])
         spinning = bool(a.throw_until) and not a.reduced
         batch = set((s.get('roll_batch') or {}).get('items', []))
         reel_y = 380
@@ -1240,11 +1245,12 @@ class View:
                         self.fill(Rect(x, reel_y, 84, 120), DARK)
                 continue
             coin = g.sticks[g.item(uid)['type']]
-            if rolled and uid in batch and (a.reel_spinning(i) if a.reel_stops else spinning):
+            is_rolled = i < len(rolled)
+            if is_rolled and uid in batch and (a.reel_spinning(i) if a.reel_stops else spinning):
                 if not self.image('v5-ctrl-reel-spin.png', x, reel_y, 4, int(self.now * 16) % 4):
                     if not self.image('v4-slot-reel-spin.png', x + 10, reel_y + 12, 8, int(self.now * 20) % 8):
                         self.image('stick-front.png', x + 18, reel_y + 36)
-            elif rolled and faces[i] == 'coin':
+            elif is_rolled and faces[i] == 'coin':
                 # 코인 칸: 전용 코인 릴(없으면 앞면 릴 위에 금색 표시).
                 # 릴 칸(84×120) 안에 32px 코인을 2배로 가운데 둔다.
                 self.image('v5-ctrl-reel-empty.png', x, reel_y)
@@ -1253,14 +1259,15 @@ class View:
                     self.text(x + 42, reel_y + 60, '코인', 72, 20, GOLD, 'center', bold=True)
                 if i < len(locked) and locked[i]:
                     self.image('v5-ctrl-reel-locked.png', x, reel_y)
-            elif rolled and faces[i] == 'bust':
-                # 꽝(2026-12-07): 게임마스터의 하회탈(gm-v7 아이콘 16px을 4배)을 릴 가운데 둔다.
+            elif is_rolled and faces[i] == 'bust':
+                # 꽝(2026-12-07): 전용 하회탈 릴(bust-v6-reel.png)이 있으면 쓰고 없으면 게임마스터 아이콘을 둔다.
                 self.image('v5-ctrl-reel-empty.png', x, reel_y)
-                self.image('gm-v7-icon.png', x + 10, reel_y + 30, scale=4)
+                if not self.image('bust-v6-reel.png', x + 10, reel_y + 28, scale=2):
+                    self.image('gm-v7-icon.png', x + 10, reel_y + 30, scale=4)
                 self.text(x + 42, reel_y + 102, '꽝', 72, 18, ORANGE, 'center', bold=True, role='bust-face')
                 if i < len(locked) and locked[i]:
                     self.image('v5-ctrl-reel-locked.png', x, reel_y)
-            elif rolled:
+            elif is_rolled:
                 face = faces[i]
                 v5 = 'v5-ctrl-reel-front-o.png' if face == 'flat' else 'v5-ctrl-reel-back-x.png'
                 v4 = 'v4-slot-front-o.png' if face == 'flat' else 'v4-slot-back-x.png'
@@ -1285,26 +1292,37 @@ class View:
         if value is None:
             value, fx = self.score_values()
         hands = value.get('hands', [])[:4]
+        cost = g.rethrow_cost()
+        low_pts = s.get('rethrows_left', 0) > 0 and g.rethrow_pool() < cost
         if hands:
             label = ' · '.join(entry['name'] for entry in hands)
         elif self.phase == 'COMBAT':
-            label = '발동한 족보 없음'
+            if g.in_combat_stage('rethrow'):
+                label = (f"점수 부족({cost}점 필요) · [확정]을 누르세요" if low_pts
+                         else f"다시 던지기 {s.get('rethrows_left', 0)}회(-{cost}점) · [확정]")
+            elif g.in_combat_stage('select') and rolled:
+                label = f"고정 {len(rolled)}칸 · 슬롯 {len(chosen)}/{capacity} · 레버로 던짐"
+            else:
+                label = '발동한 족보 없음'
         elif s['phase'] == 'SELECT' and a.picked:
             label = f"집은 패 {len(a.picked)}장 → [선택] 또는 [리롤]"
-        elif s['phase'] == 'SELECT' and len(s['selected']) < capacity:
+        elif s['phase'] == 'SELECT' and len(chosen) < capacity:
             info = a.vm.hand_probabilities(g)
             # 칸 폭 360에 맞게 정수 %로 줄인다(소수점 표기는 380px 넘어 잘렸다, 2026-12-07).
             label = ' · '.join(h['name'] + f" {round(a.visible_hand_probability(info, h['id']) * 100)}%"
                                for h in g.data['hands'] if not h.get('markedOnly'))
         elif s['phase'] == 'SELECT':
-            label = '레버: 한번에(안전) · [하나씩]: 코인·꽝 도박'
+            label = (f"고정 {len(rolled)}칸 · 레버로 마저 던지기" if rolled
+                     else '레버: 한번에(안전) · [하나씩]: 코인·꽝 도박')
         elif rolled and 'bust' in faces:
-            label = '꽝! 확정하면 도 · 꽝 윷을 풀어 다시 던지기'
+            label = '꽝! 확정하면 도 · 점수 부족' if low_pts else '꽝! 확정하면 도 · 꽝 윷을 풀어 다시 던지기'
         elif rolled and s['phase'] == 'RETHROW' and 'coin' in faces:
             coins = faces.count('coin')
-            label = f"코인 {coins}개 · 1개만 풀면 코인 더 · 꽝 위험"
+            label = (f"코인 {coins}개 · 점수 부족 · [확정]" if low_pts
+                     else f"코인 {coins}개 · 1개만 풀면 코인 더 · -{cost}점")
         elif rolled:
-            label = f"다시 던지기 {s.get('rethrows_left', 0)}회 · 꽝 위험 · 끝나면 [확정]"
+            label = (f"점수 부족({cost}점 필요) · [확정]을 누르세요" if low_pts
+                     else f"다시 던지기 {s.get('rethrows_left', 0)}회(-{cost}점) · 꽝 위험 · [확정]")
         else:
             label = ''
         if label:
@@ -1356,8 +1374,9 @@ class View:
         first_label, first_ok, _ = options.get(first_kind, ('선택', False, []))
         reroll_label, reroll_ok, _ = options.get('reroll', (f"리롤 {s.get('swaps', 0)}", False, []))
         rethrow = s['phase'] == 'RETHROW' or g.in_combat_stage('rethrow')
-        # 세 번째 칸: 다시 던지기 단계엔 [확정], 슬롯이 찬 선택 단계엔 [하나씩](코인 도박, 레버는 한번에 던지기).
-        one_ok = (s['phase'] == 'SELECT' or g.in_combat_stage('select')) and a.lever_ready()
+        # 세 번째 칸: 다시 던지기 단계엔 [확정], 빈 슬롯에서 4칸을 한번에 채운 선택 단계엔 [하나씩].
+        one_ok = ((s['phase'] == 'SELECT' or g.in_combat_stage('select')) and a.lever_ready()
+                  and not s.get('rolled') and len(s['selected']) == g.rules['sticksPerToss'])
         third = (('confirm', '확정', rethrow and not busy, a.confirm_toss, rethrow, rethrow) if rethrow or not one_ok
                  else ('one', '하나씩', True, a.toss_one_by_one, True, False))
         self.use('controls', PLAY['controls'])
@@ -1483,8 +1502,11 @@ class View:
             text = fx.get('title') or fx.get('message') or '말이 이동하고 있습니다'
         elif self.phase == 'COMBAT':
             stage = s['combat'].get('stage', 'select')
-            text = ('윷 4개를 골라 레버를 당기세요' if stage == 'select'
-                    else '푼 패만 레버로 다시 던짐 · [확정]으로 마침' if stage == 'rethrow'
+            cost = g.rethrow_cost()
+            low_pts = s.get('rethrows_left', 0) > 0 and g.rethrow_pool() < cost
+            text = (('남은 슬롯을 채워 레버를 당기세요' if s.get('rolled') else '패 1~4장을 골라 레버를 당기세요') if stage == 'select'
+                    else (f"점수 부족({cost}점 필요) · [확정]으로 마침" if low_pts
+                          else f"푼 패만 다시 던짐(-{cost}점) · [확정]으로 마침") if stage == 'rethrow'
                     else '전투가 끝났소' if stage == 'over'
                     else '덱을 눌러 패를 뽑으세요' if stage == 'draw'
                     else '공격 또는 방어를 고르세요')
@@ -1504,7 +1526,10 @@ class View:
         elif s['phase'] == 'MOVE':
             text = '도착 칸 한 번: 길 보기 · 두 번: 이동'
         else:
-            text = '패를 눌러 잠금 풀기 · 푼 패만 레버로 다시 던짐 · [확정]으로 마침'
+            cost = g.rethrow_cost()
+            low_pts = s.get('rethrows_left', 0) > 0 and g.rethrow_pool() < cost
+            text = (f"점수 부족({cost}점 필요) · [확정]으로 마침" if low_pts
+                    else f"잠금 풀고 다시 던짐(-{cost}점) · [확정]으로 마침")
         # 띠 폭을 문장 길이에 맞춰 짧은 안내에 빈 띠가 남지 않게 한다.
         icon = bool(text.startswith('게임마스터'))
         pad = 24 + (48 if icon else 0)
@@ -1523,11 +1548,16 @@ class View:
         """선택 단계 알림 띠: 지금 할 일 하나만 알려 준다(고르기 → 넣기/리롤 → 던지기 방식)."""
         a, g, s = self.a, self.g, self.s
         need = g.rules['sticksPerToss']
+        total = len(s.get('rolled', ())) + len(s['selected'])
         if a.picked_options():
             return '[선택]으로 슬롯에 넣기 · [리롤]로 바꾸기'
-        if a.lever_ready():
+        if a.lever_ready() and not s.get('rolled') and len(s['selected']) == need:
             return '레버는 한꺼번에 · [하나씩]은 코인이 나올 수 있음'
-        return f"패를 눌러 고르세요 · 슬롯 {len(s['selected'])}/{need}"
+        if a.lever_ready():
+            return f'레버로 {len(s["selected"])}칸 먼저 던지기 · 슬롯 {total}/{need}'
+        if s.get('rolled'):
+            return f"고정 {len(s['rolled'])}칸 · 남은 패를 골라 채우세요"
+        return f"패를 눌러 고르세요 · 슬롯 {total}/{need}"
 
     def play(self):
         a, g, s = self.a, self.g, self.s
@@ -1591,6 +1621,8 @@ class View:
                 key = {'rethrow': 'rethrow', 'choose': 'combat-choose', 'draw': 'combat-draw'}.get(stage)
         else:
             key = {'RETHROW': 'rethrow', 'MOVE': 'move'}.get(phase)
+        if key == 'rethrow' and g.rethrow_pool() < g.rethrow_cost():
+            key = None
         if key != t['last']:
             if t['last']:
                 t['seen'].add(t['last'])
@@ -1605,7 +1637,9 @@ class View:
                 x, y, w, h = DECK_COVER
                 holes.append(Rect(x - 10, y - 30, w + 20, h + 40))
             elif name == 'cards':
-                thrown = s['phase'] == 'RETHROW' or self.g.in_combat_stage('rethrow') or self.g.in_combat_stage('choose')
+                thrown = bool(s.get('rolled')) and (
+                    s['phase'] in ('SELECT', 'RETHROW') or self.g.in_combat_stage('select')
+                    or self.g.in_combat_stage('rethrow') or self.g.in_combat_stage('choose'))
                 uids = (list(s.get('rolled', [])) if thrown else []) + list(s['hand'])
                 rects = [(x, y, w, h) for _, _, x, y, w, h in (a.hand_layout(uids) or [])]
                 if rects:

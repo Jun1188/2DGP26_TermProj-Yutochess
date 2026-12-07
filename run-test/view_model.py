@@ -58,6 +58,7 @@ class FrameViewModel:
             (s.get('combat') or {}).get('buff', 0),
             tuple((b['id'], b['hp']) for b in s.get('guards', [])),
             tuple((p['id'], p['hp']) for p in s.get('pieces', [])),
+            tuple(g.get('carry', 0) for g in s.get('groups', ())),
         )
 
     def ui_spec(self, game):
