@@ -91,7 +91,8 @@ class LayoutOverlapTests(unittest.TestCase):
                 if name == '08b-play-select-last-card':
                     self.assertEqual(len(cards), 8)
                     # 덱 뒷면 비율 88×122 카드 8장을 가운데 정렬: 시작 320, 간격 96.
-                    self.assertEqual(cards[-1], Rect(992, 86, 88, 122))
+                    # 2026-12-07: 슬롯에 넣은 패는 들지 않으므로 마지막 카드도 기본 높이 74에 있다.
+                    self.assertEqual(cards[-1], Rect(992, 74, 88, 122))
                 if name == '08c-play-two-rows':
                     self.assertEqual(len(cards), 16)
         self.assertTrue({'hand-tray', 'deck', 'deal-flight', 'card'} <= seen_roles)

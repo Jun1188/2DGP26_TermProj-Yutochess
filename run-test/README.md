@@ -73,6 +73,8 @@ py -3.13 main.py --list-scenes
 
 [DIAGNOSTICS.md](DIAGNOSTICS.md)의 명령으로 레이어·기능·단계·라운드를 나눠 실행한다. `diagnose.py`는 기본적으로 창을 열지 않으며 `unittest`와 JSON 결과를 사용한다. `--visual`을 명시할 때만 pico2d 화면 진단을 연다. 전체 단위 테스트는 `python -B -m unittest discover -s tests -v`로 재실행한다.
 
+커밋 전 검사기(2026-12-07): `python precheck.py`는 창 없이 전체 테스트를 돌리고, 실패마다 "기대값 의심"(실패 줄에 상수·좌표·장면 이름이 박힘)과 "동작 실패"를 나눠 보여 준다. `python precheck.py --static`은 테스트가 부르는 장면 이름이 검토 장면에 있는지만 몇 초 만에 본다. 튜토리얼처럼 기존 장면에 덮개만 더한 파생 장면은 `ui_review_scenes.VARIANT_OF`에 기준 장면을 기록하고, 테스트는 `base_scene(name)`으로 기준 장면의 기대값을 쓴다.
+
 ```powershell
 py -3.13 diagnose.py --list
 py -3.13 diagnose.py --group features

@@ -5,12 +5,22 @@ from unittest.mock import patch
 
 from app import DEAL_FLIGHT, DEAL_STAGGER, REROLL_FLIGHT
 
+# 파생 장면 → 기준 장면. 기준 장면과 같은 게임 상태에 덮개(튜토리얼 등)만 더한 장면이다.
+# 테스트는 장면 이름으로 기대값을 찾을 때 base_scene()을 거쳐, 파생 장면을 더할 때마다
+# 기대값을 따로 적지 않아도 되게 한다(2026-12-07, 기대값 누락 실패 반복 방지).
+VARIANT_OF = {}
+
+
+def base_scene(name):
+    return VARIANT_OF.get(name, name)
+
 
 def scenes(app):
     g = app.game
 
-    def tutorial(name):
+    def tutorial(name, base):
         # 1라운드 게임마스터 튜토리얼(2026-12-07). 같은 상태에 튜토리얼만 켠 장면을 하나 더 본다.
+        VARIANT_OF[name] = base
         app.tutorial = dict(seen=set(), last=None, round=g.state['round'])
         yield name
         app.tutorial = None
@@ -29,7 +39,7 @@ def scenes(app):
     yield '05-deck-reveal'
     app.continue_round()
     yield '06-play-draw'
-    yield from tutorial('06t-tutorial-draw')
+    yield from tutorial('06t-tutorial-draw', '06-play-draw')
     g.draw_hand()
     now = time.monotonic()
     app.reduced = False
@@ -42,11 +52,11 @@ def scenes(app):
     yield '07-play-reveal'
     g.reveal_hand()
     yield '08-play-select'
-    yield from tutorial('08t-tutorial-pick')
+    yield from tutorial('08t-tutorial-pick', '08-play-select')
     last = g.state['hand'][-1]
     app.click_hand_card(last)
     yield '08a-play-card-menu'
-    yield from tutorial('08u-tutorial-select')
+    yield from tutorial('08u-tutorial-select', '08a-play-card-menu')
     app.card_menu_action(last, 'select')
     yield '08b-play-select-last-card'
     g.select(last)
@@ -97,7 +107,7 @@ def scenes(app):
     for uid in g.state['hand'][::2][:4]:
         g.select(uid)
     yield '09-play-selected'
-    yield from tutorial('09t-tutorial-throw')
+    yield from tutorial('09t-tutorial-throw', '09-play-selected')
     app.reduced = False
     app._v2_score_motion = None
     # 불꽃 규칙 (가): 이번 턴 안에 배율 A가 +1 오른 상황(전투 승리 등)을 만들어 빨간 상자 점화를 본다.
@@ -114,7 +124,7 @@ def scenes(app):
     app.reduced = True
     g.toss('geol')
     yield '10-play-rethrow'
-    yield from tutorial('10t-tutorial-rethrow')
+    yield from tutorial('10t-tutorial-rethrow', '10-play-rethrow')
     # 다시 던지기 단계에서 패를 누르면 바로 잠금이 풀린다(2026-12-06). 메뉴 단계가 없어 10a와 10b가 같은 상태다.
     app.open_card_menu(g.state['rolled'][0])
     yield '10a-play-unlock-menu'
@@ -127,7 +137,7 @@ def scenes(app):
     if len(routes) < 2:
         raise RuntimeError('MOVE 검토 장면에는 도착 선택지가 2개 이상 필요합니다.')
     yield '11-play-move'
-    yield from tutorial('11t-tutorial-move')
+    yield from tutorial('11t-tutorial-move', '11-play-move')
     app.pick_destination(routes[1])
     yield '11a-play-move-preview'
     app.key_route = None
@@ -135,7 +145,7 @@ def scenes(app):
     guard = next(b for b in g.state['guards'] if b['hp'] > 0)
     g.start_combat(g.active(), guard)
     yield '11b-combat'
-    yield from tutorial('11v-tutorial-combat')
+    yield from tutorial('11v-tutorial-combat', '11b-combat')
     for uid in g.state['hand'][:2]:
         g.select(uid)
     yield '11c-combat-selected'
@@ -148,7 +158,7 @@ def scenes(app):
     yield '11e-combat-rethrow'
     app.confirm_toss()
     yield '11f-combat-choose'
-    yield from tutorial('11w-tutorial-combat-choose')
+    yield from tutorial('11w-tutorial-combat-choose', '11f-combat-choose')
     g.state = deepcopy(before_score)
     g.state['phase'] = 'RESOLVE'
     app.reduced = False

@@ -3,7 +3,7 @@ import re
 import unittest
 
 from capture_screens import boot, p
-from ui_review_scenes import traces
+from ui_review_scenes import base_scene, traces
 
 
 def largest_empty_fraction(region, elements):
@@ -61,7 +61,6 @@ class UXHeuristicTests(unittest.TestCase):
         overrides = {
             '05-deck-reveal': ['덱 뽑기'],
             '09-play-selected': ['레버'],
-            '09t-tutorial-throw': ['레버'],  # 09와 같은 상태에 튜토리얼만 켠 장면
             '09a-selected-ignite': ['레버'],
             '09b-selected-burn': ['레버'],
             '10a-play-unlock-menu': ['레버', '확정'],
@@ -69,12 +68,12 @@ class UXHeuristicTests(unittest.TestCase):
             '11d-combat-lever-ready': ['레버'],
             '11e-combat-rethrow': ['확정'],
             '11f-combat-choose': ['공격'],
-            '11w-tutorial-combat-choose': ['공격'],  # 11f와 같은 상태에 튜토리얼만 켠 장면
         }
-        for name, trace in self.frames:
+        for scene, trace in self.frames:
+            name = base_scene(scene)  # 튜토리얼 같은 파생 장면은 기준 장면의 기대값을 쓴다.
             primary = [b for b in trace['buttons'] if b['primary']]
             labels = [b['text'] for b in primary]
-            with self.subTest(screen=name):
+            with self.subTest(screen=scene):
                 self.assertTrue(all(b['enabled'] for b in primary))
                 if name in overrides:
                     self.assertEqual(labels, overrides[name])
@@ -171,12 +170,11 @@ class UXHeuristicTests(unittest.TestCase):
                 buttons = trace['buttons']
                 attack = next(b for b in buttons if b['text'] == '공격')
                 defend = next(b for b in buttons if b['text'] == '방어')
-                # 11w는 11f와 같은 상태에 튜토리얼만 켠 장면이다.
-                ready = name in ('11f-combat-choose', '11w-tutorial-combat-choose')
+                ready = base_scene(name) == '11f-combat-choose'  # 파생 장면은 기준 장면 기대값
                 self.assertEqual((attack['enabled'], attack['primary']), (ready, ready))
                 self.assertEqual((defend['enabled'], defend['primary']), (ready, False))
                 preview = next(t['text'] for t in trace['texts'] if t['role'] == 'combat-preview')
-                if name in ('11e-combat-rethrow', '11f-combat-choose', '11w-tutorial-combat-choose'):
+                if base_scene(name) in ('11e-combat-rethrow', '11f-combat-choose'):
                     self.assertRegex(preview, r'\(\d+ \+ \d+\) × \(.*\)( ÷ \d+)? = 공격 \d+ · 방어 \d+')
                 else:
                     self.assertIn('레버', preview)
