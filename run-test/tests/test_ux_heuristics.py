@@ -69,6 +69,7 @@ class UXHeuristicTests(unittest.TestCase):
             '11d-combat-lever-ready': ['레버'],
             '11e-combat-rethrow': ['확정'],
             '11f-combat-choose': ['공격'],
+            '11w-tutorial-combat-choose': ['공격'],  # 11f와 같은 상태에 튜토리얼만 켠 장면
         }
         for name, trace in self.frames:
             primary = [b for b in trace['buttons'] if b['primary']]
@@ -170,11 +171,12 @@ class UXHeuristicTests(unittest.TestCase):
                 buttons = trace['buttons']
                 attack = next(b for b in buttons if b['text'] == '공격')
                 defend = next(b for b in buttons if b['text'] == '방어')
-                ready = name == '11f-combat-choose'
+                # 11w는 11f와 같은 상태에 튜토리얼만 켠 장면이다.
+                ready = name in ('11f-combat-choose', '11w-tutorial-combat-choose')
                 self.assertEqual((attack['enabled'], attack['primary']), (ready, ready))
                 self.assertEqual((defend['enabled'], defend['primary']), (ready, False))
                 preview = next(t['text'] for t in trace['texts'] if t['role'] == 'combat-preview')
-                if name in ('11e-combat-rethrow', '11f-combat-choose'):
+                if name in ('11e-combat-rethrow', '11f-combat-choose', '11w-tutorial-combat-choose'):
                     self.assertRegex(preview, r'\(\d+ \+ \d+\) × \(.*\)( ÷ \d+)? = 공격 \d+ · 방어 \d+')
                 else:
                     self.assertIn('레버', preview)
