@@ -45,6 +45,26 @@ GM_ICONS = {'tile': 'gm-v4-icon-tile-adjust.png', 'place': 'gm-v4-icon-piece-mov
             'seal': 'gm-v4-icon-pair-seal.png', 'luck': 'gm-v4-icon-probability.png'}
 # 예전 화면의 덱 커버 자리(x, y, w, h). 드로우 비행은 이 중심에서 출발한다.
 DECK_COVER = (46, 90, 94, 130)
+# 1라운드 게임마스터 튜토리얼(2026-12-07). 단계마다 밝힐 곳(구멍)과 대사 상자 자리를 정한다.
+# 대사 상자는 구멍과 겹치지 않고, 가능한 한 구멍 가까이 둔다(Mayer 공간 근접·신호 원리).
+# 진행은 실제 조작이 끝나 단계가 바뀌면 넘어간다. 마지막 점수 안내만 [알겠소]로 닫는다.
+# holes: 'deck', 'cards'(지금 손패 카드 묶음), 'select'([선택]), 'right'([하나씩]·[확정]·레버), 'board', 'score'
+TUTORIAL = {
+    'draw': (('deck',), Rect(176, 92, 560, 128),
+             ('나는 이 판의 게임마스터요. 빛나는 덱을 눌러', '윷패를 뽑으시오. 목표 점수를 넘기면 승리요.')),
+    'pick': (('cards',), Rect(176, 300, 560, 128),
+             ('손패에서 쓸 윷패를 눌러 들어 올리시오.', '여러 장을 한꺼번에 집어도 되오.')),
+    'select': (('cards', 'select'), Rect(176, 300, 560, 128),
+               ('[선택]을 누르면 집은 패가 슬롯에 들어가오.', '[리롤]은 집은 패를 새 패로 바꾸오.')),
+    'throw': (('right',), Rect(176, 300, 560, 128),
+              ('슬롯이 찼소. 레버를 당기면 한꺼번에 던지오.', '[하나씩]은 코인이 나올 수 있는 도박이오.')),
+    'rethrow': (('cards', 'right'), Rect(176, 300, 560, 128),
+                ('이대로 좋으면 [확정]을 누르시오.', '패를 눌러 잠금을 풀면 레버로 다시 던지오.')),
+    'move': (('board',), Rect(784, 420, 472, 128),
+             ('도착 칸을 누르면 길이 보이오.', '같은 칸을 한 번 더 누르면 이동하오.')),
+    'score': (('score',), Rect(176, 300, 560, 128),
+              ('점수 = A(빨강) × B(파랑) × 보너스요.', '목표를 넘길 때까지 던지고 옮기시오.')),
+}
 
 class View:
     def __init__(self, app, now):
@@ -196,6 +216,8 @@ class View:
         a, g, s = self.a, self.g, self.s
         if a.action or a.throw_until or a.play_pane or getattr(a, 'inventory_open', False):
             return
+        if self.tutorial_step():
+            return  # 튜토리얼 중에는 튜토리얼 스포트라이트가 시선을 맡는다.
         hand = Rect(PLAY['hand'].x, PLAY['hand'].y, PLAY['hand'].w, NOTICE.y - PLAY['hand'].y)
         phase = s['phase']
         stage = s['combat'].get('stage') if phase == 'COMBAT' and s.get('combat') else None
@@ -234,8 +256,8 @@ class View:
             cy = 264 if shop else 312
             self.image('icon-infinite.png', 40, cy - 18)
             self.text(84, cy, f"무한 {s['demo_cycle']}회차", 180, color=MINT)
-        self.text(40, 208 if shop else 226, '점수 = A(빨강) × B(파랑)', 224, 18)
-        self.text(40, 148 if shop else 174, '숫자 족보는 B에 더함', 224, 18, MUTED)
+        self.text(40, 208 if shop else 226, '점수 = A × B × 보너스', 224, 18)
+        self.text(40, 148 if shop else 174, '숫자 족보 → B', 224, 18, MUTED)
 
     def menu_head(self, text, width=912):
         self.use('menu-head', Rect(304, 740, 960, 144))
@@ -354,7 +376,7 @@ class View:
             if enabled:
                 # 살 수 있는 상품은 금테로 강조한다(2026-12-07). 못 사는 상품은 아래에서 어둡게 덮는다.
                 self.pulse_outline(r, 1.5, GOLD, 2)
-            self.text(r.cx, 660, product['name'], tw, 32, align='center')
+            self.text(r.cx, 660, product['name'], tw, self.fit_size(product['name'], tw), align='center')
             open_ = getattr(a, 'shop_detail', None) == i
             effect = product.get('effect', '')
             if not open_:  # 펼친 자세히 창이 덮는 그림·가격·소개는 그리지 않는다.
@@ -367,10 +389,11 @@ class View:
                 else:
                     self.image(icons.get(offer['kind'], 'shop-charm.png'), r.cx - 24, 500)
                 self.text(r.cx, 436, f'{cost}냥', tw, 40, GOLD, 'center', role='price')
-                # 카드에는 넘치지 않는 짧은 소개만 두고, 효과 전문·적용 위치·구매 후 안내는 [자세히]로 펼친다(2026-12-07).
-                self.text_block(r.cx, 372, self.shop_intro(effect, tw), tw, 18, INK, 2, role='shop-intro')
-                self.text_block(r.cx, 304, reason if not enabled else f"구매 후 {s['coins'] - cost}냥", tw, 18,
-                                GOLD if enabled else MUTED, 2)
+                # 카드에는 줄임표 없는 짧은 소개(데이터의 brief)만 두고, 효과 전문·적용 위치·구매 후 안내는
+                # [자세히]로 펼친다(점진적 공개, 2026-12-07).
+                self.text_block(r.cx, 372, self.shop_intro(product, tw), tw, 18, INK, 2, role='shop-intro')
+                self.text_block(r.cx, 300, reason if not enabled else f"구매 후 {s['coins'] - cost}냥", tw, 18,
+                                GOLD if enabled else MUTED, 3)
             self.control(Rect(r.x + 24, 190, r.w - 48, 44), '닫기' if open_ else '자세히',
                          lambda ix=i: setattr(a, 'shop_detail', None if getattr(a, 'shop_detail', None) == ix else ix))
             if open_:
@@ -399,7 +422,9 @@ class View:
                     a.compact_buy(ix)
             if not enabled and getattr(a, 'shop_detail', None) != i:
                 self.shade(Rect(r.x, 240, r.w, r.h - 144))
-            self.control(Rect(r.x + 24, 120, r.w - 48, 56), '구매' if enabled else reason, buy, enabled)
+            # 못 사는 이유는 위 글줄이 다 보여 주므로, 좁은 버튼에는 짧은 상태만 쓴다(잘림 방지).
+            self.control(Rect(r.x + 24, 120, r.w - 48, 56),
+                         '구매' if enabled else '판매 완료' if offer['sold'] else '구매 불가', buy, enabled)
         self.use('menu-action', MENU_ACTION)
         self.control(Rect(304, 24, 248, 48), '덱 편집', lambda: a.pane('shop-tree'))
         reroll_cost = g.data['economy']['rerollBase'] + s.get('rerolls', 0) * g.data['economy']['rerollStep']
@@ -409,19 +434,32 @@ class View:
         title, callback, enabled = a.shop_exit_action(label)
         self.control(Rect(824, 24, 440, 48), title, callback, enabled, primary=enabled)
 
-    def shop_intro(self, text, width):
-        """상점 카드 소개: 2줄에 들어가면 그대로, 아니면 앞 문장·구절부터 2줄까지만 쓰고 '…'로 자세히가 있음을 알린다."""
+    def shop_intro(self, product, width):
+        """상점 카드 소개: 데이터의 brief(핵심 한 줄)를 쓴다. 없으면 효과의 첫 구절 중 2줄에 드는 것까지만.
+        줄임표는 붙이지 않는다. 전문은 [자세히]에 있다."""
         wrap = lambda t: self.a._wrap_lines(t, width, small=True) or ['']
+        brief = product.get('brief')
+        if brief and len(wrap(brief)) <= 2:
+            return brief
+        text = product.get('effect', '')
         if len(wrap(text)) <= 2:
             return text
-        parts = [p.strip() for p in text.replace('. ', '.|').replace(' · ', '|').split('|') if p.strip()]
+        parts = [p.strip(' .') for p in text.replace('. ', '.|').replace(' · ', '|').replace(', ', '|').split('|')]
         intro = ''
-        for part in parts:
+        for part in (p for p in parts if p):
             trial = (intro + ' · ' + part) if intro else part
-            if len(wrap(trial + ' …')) > 2:
+            if len(wrap(trial)) > 2:
                 break
             intro = trial
-        return (intro or parts[0][:12]) + ' …'
+        return intro or brief or text
+
+    def fit_size(self, value, width, sizes=(32, 20, 18)):
+        """잘리지 않는 가장 큰 글자 크기. 이름처럼 한 줄이어야 하는 글에 쓴다."""
+        for size in sizes:
+            flags = dict(big=size == 32, hero=size == 40, small=size == 18)
+            if self.a._text_size(value, **flags)[0] <= width:
+                return size
+        return sizes[-1]
 
     def results(self):
         a, g, s = self.a, self.g, self.s
@@ -429,10 +467,11 @@ class View:
         if phase == 'REWARD':
             title = g.row['id'] + ' 라운드 완료'
             reward = s['reward']
+            # 총액과 잔액을 먼저, 산출 내역은 한 줄로 묶는다(2026-12-07 문구 압축).
             rows = [('완주 점수', f"{s['score']:,} / {s['target']:,}점"),
-                    ('기본 보상', f"+{reward['base']}냥"), ('남은 투척', f"+{reward['remaining']}냥"),
-                    ('이자·초과 보너스', f"+{reward['interest'] + reward['bonus']}냥"),
-                    ('받을 금액', f"+{reward['total']}냥"), ('잔액', f"{s['coins']} → {s['coins'] + reward['total']}냥")]
+                    ('받을 금액', f"+{reward['total']}냥"),
+                    ('내역', f"기본 {reward['base']} · 투척 {reward['remaining']} · 보너스 {reward['interest'] + reward['bonus']}"),
+                    ('잔액', f"{s['coins']} → {s['coins'] + reward['total']}냥")]
             actions = a.reward_actions()
             if g.is_demo_last_round() and not s.get('demo_cycle'):
                 actions = [('보상 받고 데모 결과', a.primary, True)]
@@ -1257,11 +1296,13 @@ class View:
             a.buttons.append((rect.x, rect.y, rect.w, rect.h, press))
 
     def play_actions(self):
-        """행동 줄(족보·추천·소지품 같은 보기 전용). 출전·뽑기는 덱, 던지기·다시 던지기는 레버, 이동은 도착 칸 클릭이 맡는다."""
+        """행동 줄(족보·추천·소지품 같은 보기 전용). 뽑기는 덱, 넣기·리롤·확정은 조작 패널, 던지기는 레버,
+        이동은 도착 칸 클릭이 맡는다."""
         a, g, s = self.a, self.g, self.s
         self.use('action', PLAY['action'])
         busy = bool(a.action or a.throw_until)
-        row = self.context_actions(busy)
+        # 넣기·리롤·던지기·확정은 조작 패널([선택][리롤][확정]·레버)에만 둔다(2026-12-07, 중복 제거).
+        row = []
         if a.deck_reveal_started is not None:
             # 출전 버튼은 없앴다. 덱 클릭이 출전과 첫 뽑기를 맡는다.
             row.append(('출전 덱 보기', lambda: setattr(a, 'deck_summary_open', True), True, False))
@@ -1275,43 +1316,6 @@ class View:
             ok = enabled and not busy
             self.control(Rect(left + i * (width + gap), area.y, width, area.h), label, callback, ok,
                          primary=primary and ok)
-
-    def context_actions(self, busy):
-        """손패 바로 아래 행동 줄의 앞쪽 버튼: 지금 단계의 다음 행동(사용자 요청 2026-12-06).
-        고른 패가 있으면 넣기·리롤, 슬롯이 차면 던지기 두 방식, 다시 던지기 단계엔 다시 던지기·확정."""
-        a, g, s = self.a, self.g, self.s
-        if busy or a.play_pane:
-            return []
-        rethrow = s['phase'] == 'RETHROW' or g.in_combat_stage('rethrow')
-        if rethrow:
-            left = s.get('rethrows_left', 0)
-            # 주 버튼(금색)은 조작 패널의 레버·확정이 맡는다. 손패 아래 줄은 같은 행동의 가까운 입구라 강조하지 않는다.
-            return [(f'다시 던지기 {left}회', a.pull_lever, a.lever_ready(), False),
-                    ('확정', a.confirm_toss, True, False)]
-        if not (s['phase'] == 'SELECT' or g.in_combat_stage('select')):
-            return []
-        options = a.picked_options()
-        if options:
-            kind = next((k for k in ('select', 'unselect') if k in options), None)
-            row = []
-            if kind:
-                label, ok, uids = options[kind]
-                word = '슬롯에 넣기' if kind == 'select' else '슬롯에서 빼기'
-                if label == '봉인':
-                    word = '봉인된 패'
-                row.append((word + (f' {len(uids)}' if len(uids) > 1 else ''),
-                            lambda k=kind: a.picked_action(k), ok, False))
-            if 'reroll' in options:
-                _, ok, uids = options['reroll']
-                row.append((f"리롤 {len(uids)} · 남은 {s.get('swaps', 0)}",
-                            lambda: a.picked_action('reroll'), ok, False))
-            return row
-        if a.lever_ready():
-            row = [('한번에 던지기', a.pull_lever, True, False)]
-            if s['phase'] == 'SELECT':
-                row.append(('하나씩 (코인)', a.toss_one_by_one, True, False))
-            return row
-        return []
 
     def inventory(self):
         """규칙 v4 §3 소지품 창. 물건을 누르면 쓴다."""
@@ -1376,7 +1380,7 @@ class View:
         elif self.phase == 'COMBAT':
             stage = s['combat'].get('stage', 'select')
             text = ('윷 4개를 골라 레버를 당기세요' if stage == 'select'
-                    else '잠금을 푼 윷만 레버로 다시 던지거나 확정하세요' if stage == 'rethrow'
+                    else '푼 패만 레버로 다시 던짐 · [확정]으로 마침' if stage == 'rethrow'
                     else '공격 또는 방어를 고르세요')
         elif s.get('master_next'):
             line = s['master_next'].get('announce_line') if isinstance(s['master_next'], dict) else None
@@ -1384,17 +1388,17 @@ class View:
         elif self.gm_effects() and s['phase'] in ('DRAW', 'SELECT'):
             text = '게임마스터 · ' + ' · '.join(self.gm_effects())
         elif s['phase'] == 'DRAW':
-            text = (f"목표: 말을 관문으로 보내 {s.get('target', 0):,}점 넘기기 · 금빛 점이 가장 짧은 길 · "
-                    '빛나는 덱을 눌러 패를 뽑으세요')
+            text = f"목표 {s.get('target', 0):,}점 · 빛나는 덱을 눌러 패를 뽑으세요"
         elif s['turn'] == 0 and s['phase'] == 'SELECT' and any(b['kind'] == 'scout' and b['hp'] > 0 for b in s['guards']):
             scout = next(b for b in s['guards'] if b['kind'] == 'scout' and b['hp'] > 0)
-            text = '정찰병 · ' + a.label_pos(scout['pos'])
+            # 지금 할 일을 앞에 두고 정찰병 위치는 뒤에 붙인다(첫 턴 안내가 가려지지 않게).
+            text = self.select_guide() + ' · 정찰병 ' + a.label_pos(scout['pos'])
         elif s['phase'] == 'SELECT':
             text = self.select_guide()
         elif s['phase'] == 'MOVE':
-            text = '도착 칸을 누르면 경로가 보이고, 한 번 더 누르면 이동합니다'
+            text = '도착 칸 한 번: 길 보기 · 두 번: 이동'
         else:
-            text = '패를 눌러 잠금/풀기 · 푼 윷만 다시 던집니다 · 1장만 풀면 코인이 나올 수 있어요'
+            text = '패를 눌러 잠금 풀기 · 푼 패만 레버로 다시 던짐 · [확정]으로 마침'
         # 띠 폭을 문장 길이에 맞춰 짧은 안내에 빈 띠가 남지 않게 한다.
         icon = bool(text.startswith('게임마스터'))
         pad = 24 + (48 if icon else 0)
@@ -1414,10 +1418,10 @@ class View:
         a, g, s = self.a, self.g, self.s
         need = g.rules['sticksPerToss']
         if a.picked_options():
-            return '들어 올린 패를 [슬롯에 넣기] 또는 [리롤] · 더블클릭하면 바로 넣기'
+            return '[선택]으로 슬롯에 넣기 · [리롤]로 바꾸기'
         if a.lever_ready():
-            return '[한번에]는 안전하게 · [하나씩]은 한 장씩 멈추며 코인: 1~2개 보너스 · 3개 벌칙 · 4개 잭팟'
-        return f"패를 눌러 들어 올리세요 · 슬롯 {len(s['selected'])}/{need}"
+            return '레버는 한꺼번에 · [하나씩]은 코인이 나올 수 있음'
+        return f"패를 눌러 고르세요 · 슬롯 {len(s['selected'])}/{need}"
 
     def play(self):
         a, g, s = self.a, self.g, self.s
@@ -1449,7 +1453,107 @@ class View:
         self.focus_dim()
         self.notice()
         self.inventory()
+        self.tutorial()
         self.gm_overlay()
+
+    def tutorial_step(self):
+        """지금 보여 줄 튜토리얼 단계 이름. 한 번 지나간 단계는 다시 보이지 않는다."""
+        a, g, s = self.a, self.g, self.s
+        t = getattr(a, 'tutorial', None)
+        if not t or self.phase not in PLAY_PHASES:
+            return None
+        if t['round'] is None:
+            t['round'] = s['round']
+        if s['round'] != t['round'] or s.get('demo_cycle'):
+            a.finish_tutorial()
+            return None
+        if (a.action or a.throw_until or a.play_pane or getattr(a, 'inventory_open', False)
+                or a.deck_reveal_started is not None or (a.action_fx or {}).get('type') == 'master'):
+            return None
+        phase = s['phase']
+        if phase == 'DRAW':
+            key = 'draw' if s['turn'] == 0 else 'score'
+        elif phase == 'SELECT':
+            key = 'throw' if a.lever_ready() else 'select' if getattr(a, 'picked', None) else 'pick'
+        else:
+            key = {'RETHROW': 'rethrow', 'MOVE': 'move'}.get(phase)
+        if key != t['last']:
+            if t['last']:
+                t['seen'].add(t['last'])
+            t['last'] = key
+        return None if key is None or key in t['seen'] else key
+
+    def tutorial_holes(self, names):
+        a, s = self.a, self.s
+        holes = []
+        for name in names:
+            if name == 'deck':
+                x, y, w, h = DECK_COVER
+                holes.append(Rect(x - 10, y - 30, w + 20, h + 40))
+            elif name == 'cards':
+                thrown = s['phase'] == 'RETHROW'
+                uids = (list(s.get('rolled', [])) if thrown else []) + list(s['hand'])
+                rects = [(x, y, w, h) for _, _, x, y, w, h in (a.hand_layout(uids) or [])]
+                if rects:
+                    left, bottom = min(r[0] for r in rects), min(r[1] for r in rects)
+                    right = max(r[0] + r[2] for r in rects)
+                    top = min(NOTICE.y - 4, max(r[1] + r[3] for r in rects) + PICK_LIFT + 8)
+                    holes.append(Rect(left - 8, bottom - 8, right - left + 16, top - bottom + 8))
+            elif name == 'select':
+                holes.append(Rect(786, 294, 126, 63))
+            elif name == 'right':
+                holes.append(Rect(1040, 290, 212, 240))
+            elif name == 'board':
+                holes.append(PLAY['board'])
+            elif name == 'score':
+                holes.append(Rect(776, 548, 488, 252))
+        return holes
+
+    def spotlight(self, holes, alpha=150):
+        """구멍 밖을 반투명 검정으로 덮는다. x 경계로 세로 띠를 나누고, 띠마다 구멍이 없는 높이만 칠한다."""
+        self.trace['spotlight'] = list(holes)
+        xs = sorted({0, SCREEN.w} | {h.x for h in holes} | {h.x + h.w for h in holes})
+        for x0, x1 in zip(xs, xs[1:]):
+            if x1 <= x0:
+                continue
+            cover = sorted((h.y, h.y + h.h) for h in holes if h.x <= x0 and x1 <= h.x + h.w)
+            y = 0
+            for y0, y1 in cover + [(SCREEN.h, SCREEN.h)]:
+                if y0 > y:
+                    self.a.shade(x0, y, x1 - x0, y0 - y, alpha)
+                    self.record('shade', Rect(x0, y, x1 - x0, y0 - y), region='shade')
+                y = max(y, y1)
+        for hole in holes:
+            # 밝힌 곳에는 빛 테두리 리소스를 두르고, 금테가 천천히 숨 쉰다.
+            if self.asset('card-glow-s.png') is not None:
+                self.frame('card-glow-s.png', Rect(hole.x - 6, hole.y - 6, hole.w + 12, hole.h + 12), 6)
+                self.trace['elements'][-1]['region'] = 'shade'
+            self.pulse_outline(hole, 2.0, GOLD, 2)
+
+    def tutorial(self):
+        a = self.a
+        key = self.tutorial_step()
+        if not key:
+            return
+        names, box, lines = TUTORIAL[key]
+        self.spotlight(self.tutorial_holes(names))
+        self.use('tutorial', box)
+        self.frame('panel.png', box)
+        top = box.y + box.h
+        if not any(self.image(f'gm-v{v}-icon.png', box.x + 20, top - 70, scale=3) for v in (7, 6, 5)):
+            self.image('gm-icon.png', box.x + 20, top - 70, scale=3)
+        left = box.x + 84
+        width = box.x + box.w - 24 - left
+        self.text(left, top - 30, '게임마스터', 200, 20, GOLD, bold=True, role='tutorial-title')
+        for k, line in enumerate(lines):
+            self.text(left, top - 72 - k * 30, line, width, self.fit_size(line, width, (20, 18)), INK,
+                      role='tutorial-line')
+        if key == 'score':
+            self.control(Rect(box.x + box.w - 136, top - 54, 112, 44), '알겠소', a.finish_tutorial, overlay=True)
+        else:
+            self.control(Rect(box.x + box.w - 136, top - 54, 112, 44), '건너뛰기', a.finish_tutorial, overlay=True)
+        # 대사 상자 빈 곳을 눌러도 아래 버튼이 눌리지 않게 덮개로 등록한다.
+        a.overlay_buttons.append((box.x, box.y, box.w, box.h, lambda: None))
 
     def gm_sheet(self, name):
         """하회탈 흰 한복(gm-v7-*) → 1차 하회탈(gm-v6-*) → 각시탈(gm-v5-*) → v4 순으로 있는 시안을 쓴다."""

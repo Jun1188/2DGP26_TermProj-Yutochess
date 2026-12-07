@@ -342,7 +342,13 @@ class App:
         self._v2_score_motion = None
         self.notice_until = self.opening_cue_until = 0
         self.message = ''
+        # 첫 판의 1라운드에만 게임마스터 튜토리얼을 띄운다. 끝까지 보거나 건너뛰면 이 실행 동안 다시 띄우지 않는다.
+        self.tutorial = None if getattr(self, 'tutorial_finished', False) else dict(seen=set(), last=None, round=None)
         self.begin_loading()
+
+    def finish_tutorial(self):
+        self.tutorial = None
+        self.tutorial_finished = True
 
     def starter_page(self):
         start = self.deck_page * 3

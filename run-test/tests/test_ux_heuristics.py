@@ -87,21 +87,11 @@ class UXHeuristicTests(unittest.TestCase):
             if 'action' not in trace['regions']:
                 continue
             row = [b['text'] for b in trace['buttons'] if b['region'] == 'action']
-            # 확정은 조작 패널에 있다. 2026-12-06부터 행동 줄 앞쪽에 지금 단계의 가까운 행동 버튼이 붙는다.
-            context = {
-                '08a-play-card-menu': ['슬롯에 넣기', '리롤 1 · 남은 3'],
-                '08h-gm-sealed-menu': ['봉인된 패', '리롤 1 · 남은 2'],
-                '08j-multi-pick': ['슬롯에 넣기 3', '리롤 3 · 남은 2'],
-                '09-play-selected': ['한번에 던지기', '하나씩 (코인)'],
-                '09a-selected-ignite': ['한번에 던지기', '하나씩 (코인)'],
-                '09b-selected-burn': ['한번에 던지기', '하나씩 (코인)'],
-                '10-play-rethrow': ['다시 던지기 2회', '확정'],
-                '10a-play-unlock-menu': ['다시 던지기 2회', '확정'],
-                '10b-play-rethrow-ready': ['다시 던지기 2회', '확정'],
-                '11d-combat-lever-ready': ['한번에 던지기'],
-                '11e-combat-rethrow': ['다시 던지기 1회', '확정'],
-            }
-            prefix = (['출전 덱 보기'] if name == '05-deck-reveal' else []) + context.get(name, [])
+            # 2026-12-07: 넣기·리롤·던지기·확정은 조작 패널(선택·리롤·확정 버튼과 레버)에만 둔다.
+            # 행동 줄에 같은 기능이 다시 생기면 실패한다.
+            prefix = ['출전 덱 보기'] if name == '05-deck-reveal' else []
+            panel_words = ('넣기', '빼기', '리롤', '던지기', '하나씩', '확정', '봉인')
+            self.assertFalse([label for label in row if any(word in label for word in panel_words)], name)
             with self.subTest(screen=name):
                 self.assertEqual(row[:-1], prefix + ['족보', '추천 켜짐'])
                 self.assertTrue(row[-1].startswith('소지품 '))
@@ -203,11 +193,37 @@ class UXHeuristicTests(unittest.TestCase):
                              if over == 'shop-detail' and over != key and region.contains(rect)]
                 with self.subTest(screen=name, region=key):
                     self.assertTrue(elements)
-                    if key in ('hand', 'board', 'inventory', 'gm', 'shop-detail'):
+                    if key in ('hand', 'board', 'inventory', 'gm', 'shop-detail', 'tutorial'):
                         # 맵 통로, 덱과 손패 사이, 빈 소지품 칸, 말풍선·상점 자세히 창 여백은 영역별 검사를 사용한다.
                         continue
                     self.assertLessEqual(largest_empty_fraction(region, elements), .4)
 
+
+    def test_shop_cards_show_intro_without_ellipsis(self):
+        # 2026-12-07: 상점 카드 첫 화면(이름·소개·가격·이유·버튼)은 줄임표 없이 다 보여야 한다. 전문은 [자세히]에서 본다.
+        for name, trace in self.frames:
+            if trace['screen'] != 'SHOP':
+                continue
+            for text in trace['texts']:
+                if text['region'] == 'shop-detail':
+                    continue
+                with self.subTest(screen=name, text=text['text']):
+                    self.assertFalse(text['text'].endswith(('..', '…')))
+
+    def test_tutorial_box_never_covers_spotlight(self):
+        # 2026-12-07: 1라운드 튜토리얼 대사 창은 대사가 가리키는 조작 위치(밝힌 구멍)를 가리지 않는다.
+        tutorial = [(name, trace) for name, trace in self.frames if name[3:].startswith('-tutorial-')]
+        self.assertEqual(len(tutorial), 6)
+        for name, trace in tutorial:
+            with self.subTest(screen=name):
+                box = trace['regions']['tutorial']
+                holes = trace.get('spotlight') or []
+                self.assertTrue(holes)
+                self.assertTrue(all(not box.overlaps(hole) for hole in holes))
+                lines = [t['text'] for t in trace['texts'] if t['role'] == 'tutorial-line']
+                self.assertEqual(len(lines), 2)
+                self.assertFalse(any(line.endswith('..') for line in lines))
+                self.assertIn(trace['buttons'][-1]['text'], ('건너뛰기', '알겠소'))
 
     def test_button_labels_are_bold(self):
         for name, trace in self.frames:

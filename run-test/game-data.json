@@ -420,6 +420,7 @@
       "xMult": 1,
       "trigger": "always",
       "effect": "숫자 1 · 앞면 확률 60%.",
+      "brief": "앞면 60%",
       "icons": [
         "tree",
         "plus"
@@ -440,6 +441,7 @@
       "trigger": "always",
       "marked": true,
       "effect": "숫자 1 · 이 윷만 앞면이면 빽도(뒤로 1칸).",
+      "brief": "앞면이면 빽도",
       "icons": [
         "mark",
         "reverse"
@@ -459,6 +461,7 @@
       "xMult": 1,
       "trigger": "back",
       "effect": "숫자 2 · 앞면 확률 60%.",
+      "brief": "앞면 60%",
       "icons": [
         "bamboo",
         "multiply"
@@ -478,6 +481,7 @@
       "xMult": 1,
       "trigger": "always",
       "effect": "숫자 5 · 앞면 확률 60%.",
+      "brief": "앞면 60%",
       "icons": [
         "flame",
         "plus"
@@ -497,6 +501,7 @@
       "xMult": 1,
       "trigger": "always",
       "effect": "숫자 3 · 앞면 확률 30%.",
+      "brief": "앞면 30%",
       "icons": [
         "iron",
         "moon"
@@ -516,6 +521,7 @@
       "xMult": 1,
       "trigger": "always",
       "effect": "숫자 6 · 앞면 확률 85%.",
+      "brief": "앞면 85%",
       "icons": [
         "feather",
         "multiply"
@@ -537,6 +543,7 @@
       "special": "sameFaceChips",
       "specialValue": 10,
       "effect": "숫자 4 · 앞면 확률 60%.",
+      "brief": "앞면 60%",
       "icons": [
         "twin",
         "plus"
@@ -558,6 +565,7 @@
       "special": "coin",
       "specialValue": 1,
       "effect": "숫자 2 · 앞면 확률 60%.",
+      "brief": "앞면 60%",
       "icons": [
         "coin",
         "plus"
@@ -577,6 +585,7 @@
       "xMult": 1,
       "trigger": "back",
       "effect": "숫자 5 · 앞면 확률 40%.",
+      "brief": "앞면 40%",
       "icons": [
         "anvil",
         "shield"
@@ -596,6 +605,7 @@
       "xMult": 1,
       "trigger": "always",
       "effect": "숫자 6 · 이 윷이 든 걸·윷·모의 A 곱 +0.5.",
+      "brief": "걸·윷·모 A +0.5",
       "icons": [
         "dragon",
         "plus",
@@ -617,6 +627,7 @@
       "xMult": 3,
       "trigger": "flat",
       "effect": "숫자 4 · 앞면 확률 50%.",
+      "brief": "앞면 50%",
       "icons": [
         "star",
         "multiply"
@@ -636,6 +647,7 @@
       "xMult": 1,
       "trigger": "always",
       "effect": "숫자 1 · 앞면 확률 50%.",
+      "brief": "앞면 50%",
       "icons": [
         "tree",
         "plus"
@@ -655,6 +667,7 @@
       "xMult": 1,
       "trigger": "always",
       "effect": "숫자 2 · 앞면 확률 55%.",
+      "brief": "앞면 55%",
       "icons": [
         "tree",
         "plus"
@@ -674,6 +687,7 @@
       "xMult": 1,
       "trigger": "always",
       "effect": "숫자 3 · 앞면 확률 45%.",
+      "brief": "앞면 45%",
       "icons": [
         "tree",
         "plus"
@@ -693,6 +707,7 @@
       "xMult": 1,
       "trigger": "always",
       "effect": "숫자 4 · 앞면 확률 60%.",
+      "brief": "앞면 60%",
       "icons": [
         "tree",
         "plus"
@@ -712,6 +727,7 @@
       "xMult": 1,
       "trigger": "always",
       "effect": "숫자 5 · 앞면 확률 40%.",
+      "brief": "앞면 40%",
       "icons": [
         "tree",
         "plus"
@@ -731,6 +747,7 @@
       "xMult": 1,
       "trigger": "always",
       "effect": "숫자 6 · 앞면 확률 65%.",
+      "brief": "앞면 65%",
       "icons": [
         "tree",
         "plus"
@@ -752,6 +769,7 @@
       "coinWeight": 0.1,
       "coinBonusX": 1.5,
       "effect": "숫자 5 · 코인 확률 +10%p, 이 윷이 코인이면 보너스 ×1.5.",
+      "brief": "코인이면 보너스 ×1.5",
       "icons": [
         "coin",
         "multiply"
@@ -771,6 +789,7 @@
       "xMult": 1,
       "trigger": "always",
       "effect": "어떤 숫자로도 쓰인다(숫자 족보 만능).",
+      "brief": "만능 숫자",
       "icons": [
         "tree",
         "plus"
@@ -895,6 +914,7 @@
       "name": "까치 부적",
       "price": 4,
       "effect": "개가 나오면 Mult +3.",
+      "brief": "개 나오면 배수 +3",
       "icons": [
         "feather"
       ]
@@ -904,6 +924,7 @@
       "name": "거북 부적",
       "price": 5,
       "effect": "완주 시 말 하나당 Chips +100 추가.",
+      "brief": "완주한 말마다 점수 +100",
       "icons": [
         "shield"
       ]
@@ -913,6 +934,7 @@
       "name": "업보 부적",
       "price": 6,
       "effect": "업기 배율에 ×1 추가 (특수 룰 배수).",
+      "brief": "업기 배율 +1",
       "icons": [
         "star"
       ]
@@ -922,6 +944,7 @@
       "name": "호랑이 부적",
       "price": 6,
       "effect": "잡을 때마다 이 부적의 Mult +1 (런 동안 누적).",
+      "brief": "잡을 때마다 배수 +1",
       "icons": [
         "star"
       ]
@@ -931,6 +954,7 @@
       "name": "도깨비 방망이",
       "price": 7,
       "effect": "모가 나오면 선택한 말의 이번 weight 증가량 ×2.",
+      "brief": "모일 때 무게 ×2",
       "icons": [
         "star"
       ]
@@ -940,6 +964,7 @@
       "name": "태극 부적",
       "price": 4,
       "effect": "중앙(방)에 멈추면 Chips +60.",
+      "brief": "중앙에 멈추면 점수 +60",
       "icons": [
         "star"
       ]
@@ -949,6 +974,7 @@
       "name": "복주머니",
       "price": 5,
       "effect": "라운드 시작 시 투척 +1.",
+      "brief": "라운드 투척 +1",
       "icons": [
         "coin"
       ]
@@ -958,6 +984,7 @@
       "name": "엽전 꾸러미",
       "price": 4,
       "effect": "이자 상한 +3냥.",
+      "brief": "이자 상한 +3냥",
       "icons": [
         "star"
       ]
@@ -967,6 +994,7 @@
       "name": "매듭 부적",
       "price": 4,
       "effect": "윷가락 강화 비용 -1냥 (최소 1).",
+      "brief": "강화 비용 -1냥",
       "icons": [
         "star"
       ]
@@ -976,6 +1004,7 @@
       "name": "수호 부적",
       "price": 5,
       "effect": "강화 실패로 윷가락이 파괴될 때 한 번 막고 사라진다.",
+      "brief": "강화 파괴 1회 막기",
       "icons": [
         "star"
       ]
@@ -985,6 +1014,7 @@
       "name": "장승 부적",
       "price": 5,
       "effect": "라운드마다 처음 한 번은 수문장에게 잡히지 않는다.",
+      "brief": "수문장 1회 피하기",
       "icons": [
         "star"
       ]
@@ -3545,6 +3575,7 @@
       "name": "단단한 출발",
       "price": 4,
       "effect": "말의 라운드 시작 weight +40/레벨.",
+      "brief": "시작 무게 +40",
       "initialWeight": 40,
       "icons": [
         "shield",
@@ -3556,6 +3587,7 @@
       "name": "한 번의 큰 판",
       "price": 4,
       "effect": "weight ×(1+0.2×레벨). 디메리트는 재화·슬롯의 기회비용.",
+      "brief": "무게 +20%",
       "growthPerLevel": 0.2,
       "icons": [
         "star",
@@ -3567,6 +3599,7 @@
       "name": "이자를 보는 눈",
       "price": 4,
       "effect": "이자 상한 +2/레벨, 상점 가격 -1/레벨(최소 1).",
+      "brief": "이자 +2 · 상점 -1냥",
       "interestCapPerLevel": 2,
       "discountPerLevel": 1,
       "icons": [
@@ -3579,6 +3612,7 @@
       "name": "작은 말의 지원",
       "price": 5,
       "effect": "업기 지원 계수 +0.15/레벨.",
+      "brief": "업기 지원 +0.15",
       "supportPerLevel": 0.15,
       "icons": [
         "stack",
@@ -3590,6 +3624,7 @@
       "name": "윷·모 연쇄",
       "price": 5,
       "effect": "윷·모의 weight ×(1+0.5×레벨).",
+      "brief": "윷·모 무게 +50%",
       "bigHandXPerLevel": 0.5,
       "icons": [
         "flame",
@@ -3601,6 +3636,7 @@
       "name": "곱하기 전에",
       "price": 4,
       "effect": "족보 +Mult 2/레벨.",
+      "brief": "족보 배수 +2",
       "addMultPerLevel": 2,
       "icons": [
         "plus",
@@ -3614,6 +3650,7 @@
       "condition": "allOdd",
       "aAdd": 0.5,
       "effect": "던진 숫자 4개가 모두 홀수면 이번 턴 A +0.5.",
+      "brief": "모두 홀수면 A +0.5",
       "icons": [
         "star",
         "plus"
@@ -3626,6 +3663,7 @@
       "condition": "allEven",
       "aX": 1.5,
       "effect": "던진 숫자 4개가 모두 짝수면 A ×1.5(라운드 유지).",
+      "brief": "모두 짝수면 A ×1.5",
       "icons": [
         "star",
         "multiply"
@@ -3638,6 +3676,7 @@
       "condition": "noRethrow",
       "aAdd": 0.3,
       "effect": "다시 던지지 않고 확정하면 이번 턴 A +0.3.",
+      "brief": "바로 확정하면 A +0.3",
       "icons": [
         "feather",
         "plus"
@@ -3650,6 +3689,7 @@
       "condition": "straight",
       "aX": 1.5,
       "effect": "숫자 스트레이트 성립 시 A ×1.5(라운드 유지).",
+      "brief": "스트레이트면 A ×1.5",
       "icons": [
         "star",
         "multiply"
@@ -3662,6 +3702,7 @@
       "condition": "straight",
       "bX": 1.5,
       "effect": "숫자 스트레이트면 이번 턴 B ×1.5.",
+      "brief": "스트레이트면 B ×1.5",
       "icons": [
         "star",
         "multiply"
@@ -3674,6 +3715,7 @@
       "condition": "oneByOne",
       "bonusX": 1.5,
       "effect": "하나씩 던지기로 확정하면 보너스 ×1.5.",
+      "brief": "하나씩 확정 보너스 ×1.5",
       "icons": [
         "coin",
         "multiply"
@@ -3686,6 +3728,7 @@
       "name": "큰 그릇",
       "price": 4,
       "effect": "이 말의 최대 HP ×1.25.",
+      "brief": "최대 HP ×1.25",
       "healthX": 1.25,
       "icons": [
         "heart",
@@ -3697,6 +3740,7 @@
       "name": "강한 한 수",
       "price": 4,
       "effect": "이 말의 공격 ×1.25.",
+      "brief": "공격 ×1.25",
       "attackX": 1.25,
       "icons": [
         "sword",
@@ -3708,6 +3752,7 @@
       "name": "증폭 체질",
       "price": 4,
       "effect": "이 말에 귀속되는 weight 증가 ×1.25.",
+      "brief": "무게 증가 ×1.25",
       "growthX": 1.25,
       "icons": [
         "star",
@@ -6176,6 +6221,7 @@
       "price": 3,
       "heal": 0.4,
       "effect": "활성 말 체력 +40%.",
+      "brief": "체력 40% 회복",
       "icons": [
         "heart"
       ]
@@ -6186,6 +6232,7 @@
       "price": 5,
       "heal": 1.0,
       "effect": "활성 말 체력 가득.",
+      "brief": "체력 모두 회복",
       "icons": [
         "heart",
         "plus"
@@ -6197,6 +6244,7 @@
       "price": 4,
       "luck": 0.15,
       "effect": "이번 턴 모든 윷 앞면 확률 +15%p.",
+      "brief": "이번 턴 앞면 +15%p",
       "icons": [
         "star"
       ]
@@ -6207,6 +6255,7 @@
       "price": 4,
       "power": 5,
       "effect": "이번 턴(전투 포함) 말 공격력 +5.",
+      "brief": "이번 턴 공격 +5",
       "icons": [
         "sword"
       ]
@@ -6217,6 +6266,7 @@
       "price": 4,
       "guard": 10,
       "effect": "이번 전투 방어 +10.",
+      "brief": "이번 전투 방어 +10",
       "icons": [
         "shield"
       ]
@@ -6228,6 +6278,7 @@
       "bustGuard": true,
       "passive": true,
       "effect": "코인 3개 벌칙을 1회 막고 코인 2개 보너스로 처리(자동 사용).",
+      "brief": "코인 3개 벌칙 막기",
       "icons": [
         "coin"
       ],
@@ -6242,6 +6293,7 @@
       "stack": true,
       "coinChance": 0.05,
       "effect": "코인 확률 +5%p. 겹쳐 살 수 있다.",
+      "brief": "코인 확률 +5%p",
       "icons": [
         "clover"
       ],
@@ -6254,6 +6306,7 @@
       "stack": false,
       "jackpotXAdd": 3,
       "effect": "잭팟 보너스 ×5 → ×8.",
+      "brief": "잭팟 ×5 → ×8",
       "icons": [
         "coin"
       ],
@@ -6266,6 +6319,7 @@
       "stack": false,
       "coin2X": 2.5,
       "effect": "코인 2개 보너스 ×2 → ×2.5.",
+      "brief": "코인 2개 ×2 → ×2.5",
       "icons": [
         "coin"
       ],
