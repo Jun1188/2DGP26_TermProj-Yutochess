@@ -1,4 +1,6 @@
-﻿# Codex 인계 — 데모 루프 이후 남은 작업 (2026-12-01)
+﻿> 최신 인계는 [handoff-codex-2026-12-07.md](handoff-codex-2026-12-07.md)를 본다. 이 문서는 2026-12-01 규칙 v2 시절 기록이다.
+
+# Codex 인계 — 데모 루프 이후 남은 작업 (2026-12-01)
 
 현재 상태(main `eef574c`): 1막 3라운드 데모 루프·데모 종료·무한 모드 완성, 테스트 88개 통과, `run-test/edge_sim.py` 30판 막힘·예외 0.
 기준 문서: `docs/rules-v2.md`(규칙), `docs/art-spec-v2.md`(아트), `docs/layout-v2.md`(화면 틀·점수 글자·자동 점검), `AGENTS.md`(작업 규칙).
