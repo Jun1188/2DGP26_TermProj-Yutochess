@@ -2639,7 +2639,9 @@ class App:
             rec = None if (selected or not syn or not self.show_recommendations) else syn['recommended'].get(uid)
             open_pair = bool(self.show_recommendations and not selected and not rec and syn and syn['total'] == 0 and syn['opening_hint'] and uid in syn['opening_hint']['uids'])
             age = now - self.selection_fx[1] if self.selection_fx and self.selection_fx[0] == uid else 1
-            lift = (12 if self.reduced else round(12 * min(1, age / .15))) if selected else 0
+            # 슬롯에 넣은 패는 들어 올리지 않는다(2026-12-07). 들린 패 = 지금 집은 패 하나의 뜻만 갖게 해서,
+            # 넣은 4장과 집은 패가 함께 올라가 5장 넘게 들린 것처럼 보이던 문제를 없앤다. 넣은 패는 틀 색으로 구별한다.
+            lift = 0
             if uid in self.picked and not thrown:
                 # 집은 패는 넣은 패보다 조금 더 들어 올려 '지금 고른 패'가 한눈에 보이게 한다(사용자 요청 2026-12-06).
                 lift = PICK_LIFT
@@ -2835,7 +2837,9 @@ class App:
             self.activate(lambda: self.open_card_menu(uid))
         elif self.game.state['phase'] == 'SELECT':
             self.activate(lambda: self.compact_pick(uid))
-        self.card_click = (uid, now + .35, self.play_context)
+        # 더블클릭 판정은 0.28초로 짧게 둔다(2026-12-07). 집었다가 바로 내려놓으려는 두 번째 클릭이
+        # 슬롯 넣기로 잘못 읽히던 문제를 줄인다.
+        self.card_click = (uid, now + .28, self.play_context)
 
     def v6_manifest(self):
         """card-v6·coin-v6 manifest(9-slice 모서리·글자 색). 없으면 빈 사전."""

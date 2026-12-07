@@ -211,6 +211,16 @@ class LayoutOverlapTests(unittest.TestCase):
                 self.assertTrue(all(area.contains(r) for r in buttons))
                 self.assertTrue(all(not r.overlaps(NOTICE) for r in buttons))
 
+    def test_slot_cards_stay_down_and_only_picked_cards_lift(self):
+        # 2026-12-07 버그: 슬롯에 넣은 4장과 집은 패가 모두 들려 5장 넘게 올라가 보였다. 들린 패는 집은 패뿐이다.
+        frames = dict(self.frames)
+        for name, lifted in (('09-play-selected', 0), ('08j-multi-pick', 3)):
+            cards = [e['rect'] for e in frames[name]['elements']
+                     if e['region'] == 'hand' and e.get('role') == 'card']
+            base = min(r.y for r in cards)
+            with self.subTest(screen=name):
+                self.assertEqual(sum(1 for r in cards if r.y > base), lifted)
+
     def test_card_lift_and_tags_clear_notice_and_actions(self):
         # hand_cards의 꼬리표는 trace 밖이다. 두 줄의 아랫줄 꼬리표 겹침은 캡처에서 확인한다.
         for count in (8, 16):

@@ -63,8 +63,13 @@ TUTORIAL = {
                 ('이대로 좋으면 [확정]을 누르시오.', '패를 눌러 잠금을 풀면 레버로 다시 던지오.')),
     'move': (('board',), Rect(784, 420, 472, 128),
              ('도착 칸을 누르면 길이 보이오.', '같은 칸을 한 번 더 누르면 이동하오.')),
-    'combat': (('cards', 'right'), Rect(176, 480, 560, 128),
-               ('적과 맞붙었소. 윷 4장을 골라 레버를 당기시오.', '나온 윷 점수가 공격·방어의 힘이 되오.')),
+    # 전투도 평소처럼 패 집기 → [선택] → 레버 순서로 한 곳씩 밝힌다(2026-12-07).
+    'combat-pick': (('cards',), Rect(176, 480, 560, 128),
+                    ('적과 맞붙었소. 손패에서 윷패를 집으시오.', '나온 윷 점수가 공격·방어의 힘이 되오.')),
+    'combat-select': (('cards', 'select'), Rect(176, 480, 560, 128),
+                      ('[선택]으로 집은 패를 슬롯에 넣으시오.', '4장이 차면 레버를 당길 수 있소.')),
+    'combat-throw': (('lever',), Rect(176, 480, 560, 128),
+                     ('슬롯이 찼소. 레버를 당겨 던지시오.', '던진 뒤 [확정]하면 공격·방어를 고르오.')),
     'combat-choose': (('battle',), Rect(784, 400, 472, 128),
                       ('[공격]은 적 체력을 깎고,', '[방어]는 다음 적 공격을 막소.')),
     'score': (('score',), Rect(176, 300, 560, 128),
@@ -856,8 +861,7 @@ class View:
             # 비행 카드는 덱에서 출발해 트레이 안에서 끝난다.
             self.record('asset', tray, name='yut-card-back.png', role='deal-flight')
         for i, uid, x, y, w, h in a.hand_layout(uids):
-            lift = (16 if uid in thrown else PICK_LIFT if uid in a.picked else
-                    12 if uid in s['selected'] else 0)
+            lift = 16 if uid in thrown else PICK_LIFT if uid in a.picked else 0  # 슬롯에 넣은 패는 들지 않는다
             if h < 96:
                 lift //= 2
             r = Rect(x, y + lift, w, h)
@@ -1491,7 +1495,11 @@ class View:
             key = 'throw' if a.lever_ready() else 'select' if getattr(a, 'picked', None) else 'pick'
         elif phase == 'COMBAT' and s.get('combat'):
             stage = s['combat'].get('stage', 'select')
-            key = {'select': 'combat', 'rethrow': 'rethrow', 'choose': 'combat-choose'}.get(stage)
+            if stage == 'select':
+                key = ('combat-throw' if a.lever_ready() else 'combat-select' if getattr(a, 'picked', None)
+                       else 'combat-pick')
+            else:
+                key = {'rethrow': 'rethrow', 'choose': 'combat-choose'}.get(stage)
         else:
             key = {'RETHROW': 'rethrow', 'MOVE': 'move'}.get(phase)
         if key != t['last']:
@@ -1520,6 +1528,8 @@ class View:
                 holes.append(Rect(786, 294, 126, 63))
             elif name == 'right':
                 holes.append(Rect(1040, 290, 212, 240))
+            elif name == 'lever':
+                holes.append(Rect(1164, 288, 88, 244))
             elif name == 'board':
                 holes.append(PLAY['board'])
             elif name == 'score':
@@ -1563,19 +1573,20 @@ class View:
             self.image('gm-icon.png', box.x + 20, top - 70, scale=3)
         left = box.x + 84
         width = box.x + box.w - 24 - left
-        self.text(left, top - 30, '게임마스터', 200, 20, GOLD, bold=True, role='tutorial-title')
+        self.text(left, top - 30, '게임마스터', 120, 18, GOLD, bold=True, role='tutorial-title')
         for k, line in enumerate(lines):
             self.text(left, top - 72 - k * 30, line, width, self.fit_size(line, width, (20, 18)), INK,
                       role='tutorial-line')
         if key == 'score':
             # 마지막 안내를 닫는 버튼은 금색 주 버튼으로 눈에 띄게 한다.
-            self.control(Rect(box.x + box.w - 136, top - 54, 112, 44), '알겠소', a.finish_tutorial, primary=True,
+            self.control(Rect(box.x + box.w - 160, top - 54, 136, 44), '알겠소', a.finish_tutorial, primary=True,
                          overlay=True)
         else:
             def skip(step=key):
                 a.tutorial['seen'].add(step)
-            self.control(Rect(box.x + box.w - 252, top - 54, 112, 44), '건너뛰기', skip, overlay=True)
-            self.control(Rect(box.x + box.w - 136, top - 54, 112, 44), '안내 끄기', a.finish_tutorial, overlay=True)
+            # 버튼 폭은 굵은 20px 글자가 잘리지 않게 넉넉히 둔다(2026-12-07 '안내..' 잘림).
+            self.control(Rect(box.x + box.w - 284, top - 54, 116, 44), '건너뛰기', skip, overlay=True)
+            self.control(Rect(box.x + box.w - 160, top - 54, 136, 44), '안내 끄기', a.finish_tutorial, overlay=True)
         # 대사 상자 빈 곳을 눌러도 아래 버튼이 눌리지 않게 덮개로 등록한다.
         a.overlay_buttons.append((box.x, box.y, box.w, box.h, lambda: None))
 

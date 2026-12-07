@@ -243,7 +243,7 @@ class ComboProbabilityTests(unittest.TestCase):
             self.assertEqual(app.card_menu, items[0])
             self.assertEqual(self.game.state['selected'], [])
             # 사용자 요청(2026-12-06): 더블클릭은 바로 슬롯에 넣는다. 설명 창은 오른쪽 클릭이 연다.
-            now[0] += .34
+            now[0] += .2
             app.click_hand_card(items[0])
             self.assertEqual(self.game.state['selected'], [items[0]])
             self.assertIsNone(app.card_menu)
@@ -255,6 +255,23 @@ class ComboProbabilityTests(unittest.TestCase):
             self.assertIn(items[1], self.game.state['selected'])
             self.assertIsNone(app.card_menu)
             self.assertEqual(app.card_menu_options(items[1]), [('해제', 'select', True)])
+
+    def test_second_click_after_pause_puts_card_down(self):
+        # 2026-12-07 버그: 집은 패를 다시 눌러 내려놓으려 해도 슬롯에 들어가 들린 채 남았다.
+        items = self.hand('coin1', 'coin2', 'coin3', 'coin4')
+        app = App()
+        app.game = self.game
+        app.announce = Mock()
+        app.sound.enabled = False
+        now = [1.0]
+        with patch('app.time.monotonic', side_effect=lambda: now[0]):
+            self.game.state['selected'] = []
+            app.click_hand_card(items[0])
+            self.assertEqual(app.picked, [items[0]])
+            now[0] += .3
+            app.click_hand_card(items[0])
+            self.assertEqual(app.picked, [])
+            self.assertEqual(self.game.state['selected'], [])
 
     def test_group_reroll_uses_one_reroll_for_all_picked_cards(self):
         # 사용자 결정(2026-12-05): 집은 패 전부를 리롤 1회로 바꾼다.

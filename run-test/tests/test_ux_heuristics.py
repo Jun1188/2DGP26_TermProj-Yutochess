@@ -225,7 +225,10 @@ class UXHeuristicTests(unittest.TestCase):
                 self.assertTrue(all(not box.overlaps(hole) for hole in holes))
                 lines = [t['text'] for t in trace['texts'] if t['role'] == 'tutorial-line']
                 self.assertEqual(len(lines), 2)
-                self.assertFalse(any(line.endswith('..') for line in lines))
+                # 대사·제목·버튼 글자 모두 줄임표 없이 다 보여야 한다(2026-12-07 '안내..' 잘림).
+                drawn = [t['text'] for t in trace['texts'] if t['region'] == 'tutorial']
+                self.assertFalse([t for t in drawn if t.endswith(('..', '…'))])
+                self.assertIn('안내 끄기', drawn)
                 labels = [b['text'] for b in trace['buttons'] if b['region'] == 'tutorial']
                 self.assertEqual(labels, ['건너뛰기', '안내 끄기'])
 
