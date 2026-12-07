@@ -75,6 +75,10 @@ class App:
 
     def __init__(self, seed=20261109, font=None, data=None):
         self.game = Game(data=data, seed=seed)
+        # 전투가 HP 0으로 끝나면 그 장면을 COMBAT_OUTRO초 보여 준 뒤 닫는다(2026-12-07).
+        self.game.defer_combat_end = True
+        self.combat_outro = None
+        self.enemy_turn = None
         self.testing = False
         self.font_path = font
         self.diagnostics = False
@@ -341,6 +345,7 @@ class App:
         self.v3_fx.clear()
         self._v2_score_motion = None
         self.notice_until = self.opening_cue_until = 0
+        self.combat_outro = self.enemy_turn = None
         self.message = ''
         # 첫 판의 1라운드에만 게임마스터 튜토리얼을 띄운다. 끝까지 보거나 건너뛰면 이 실행 동안 다시 띄우지 않는다.
         self.tutorial = None if getattr(self, 'tutorial_finished', False) else dict(seen=set(), last=None, round=None)
@@ -1143,9 +1148,15 @@ class App:
         self.v3_fx.append(dict(kind=kind, start=time.monotonic(), duration=frames / 12,
                                frames=frames, pos=pos, tier=tier))
 
+    COMBAT_OUTRO = 1.6  # 적·내 HP 0 장면을 보여 주는 시간(초)
+    ENEMY_TURN = 1.2    # 적 차례 연출 동안 내 조작을 막는 시간(초)
+
+    def enemy_turn_active(self):
+        return bool(self.enemy_turn) and time.monotonic() < self.enemy_turn['until']
+
     def combat_action(self, kind):
         g, s = self.game, self.game.state
-        if self.action or s['phase'] != 'COMBAT':
+        if self.action or s['phase'] != 'COMBAT' or self.combat_outro or self.enemy_turn_active():
             return
         combat = s['combat']
         detail = s.get('roll_detail') or {}
@@ -1156,6 +1167,23 @@ class App:
         action = result if result.get('type') != 'combat' else result['last_action']
         if action:
             self.combat_feedback(action, combat['pos'])
+        if result.get('ending'):
+            # HP 0이 된 장면을 그대로 보여 주고, 잠시 뒤 tick_motion이 전투를 닫는다.
+            self.combat_outro = dict(until=time.monotonic() + (0 if self.reduced else self.COMBAT_OUTRO),
+                                     before=before, pos=combat['pos'])
+            self.announce('적을 쓰러뜨렸다!' if result['ending'] == 'win' else '말이 쓰러졌다…')
+            return
+        self.after_combat(result, before, combat['pos'])
+
+    def finish_combat_outro(self):
+        outro, self.combat_outro = self.combat_outro, None
+        result = self.game.finish_combat()
+        if result:
+            self.after_combat(result, outro['before'], outro['pos'])
+
+    def after_combat(self, result, before, pos):
+        g, s = self.game, self.game.state
+        detail = s.get('roll_detail') or {}
         if result.get('type') == 'combat':
             self.sfx('battle-victory' if result['win'] else 'battle-defeat')
         if result.get('type') != 'combat':
@@ -1174,7 +1202,7 @@ class App:
             settled = detail.get('value')
             if settled is not None and settled is not before:
                 # 엔진이 이미 끝낸 정산을 표시하는 이벤트만 재생한다.
-                event = dict(type='score', title=message, value=settled, pos=combat['pos'],
+                event = dict(type='score', title=message, value=settled, pos=pos,
                              combat_result=True)
                 self.action = (frame for frame in (event,))
                 self.advance_animation()
@@ -1194,7 +1222,13 @@ class App:
         if enemy and enemy.get('kind') in ('attack', 'heavy'):
             self.add_v3_fx('hit', pos)
             self.sfx('battle-hit')
+            self.start_enemy_turn(enemy)
         self.announce(self.combat_line(action))
+
+    def start_enemy_turn(self, enemy):
+        """적 차례를 잠깐 보여 주고 그동안 내 조작을 막는다. 미리보기 칸에 적 윷 결과가 남는다."""
+        self.enemy_turn = dict(until=time.monotonic() + (0 if self.reduced else self.ENEMY_TURN),
+                               line=self.enemy_line(enemy))
 
     def combat_line(self, action):
         mine = ('꽝! 내 행동 무효' if action.get('bust') else
@@ -1390,9 +1424,10 @@ class App:
             combat = self.game.state.get('combat') or {}
             opening = combat.get('opening')
             if opening:
-                # 적이 다가온 전투: 적 선턴 공격을 먼저 보여 준다.
+                # 적이 다가온 전투: 적 선턴 공격을 먼저 보여 주고, 그동안 내 조작을 막는다.
                 self.add_v3_fx('hit', combat['pos'])
                 self.sfx('battle-hit')
+                self.start_enemy_turn(opening)
                 self.announce('적 선공! ' + self.enemy_line(opening))
             else:
                 self.announce('내 선공! 패 4장을 골라 던지시오')
@@ -1512,6 +1547,8 @@ class App:
         self.tick_reels(now)
         self.tick_score_ops(now)
         self.coin_particles[:] = [c for c in self.coin_particles if now < c['start'] + c['life']]
+        if self.combat_outro and now >= self.combat_outro['until']:
+            self.finish_combat_outro()
         if self.throw_until and now >= self.throw_until:
             self.throw_until = 0
             if self.route_defer:
@@ -3055,7 +3092,7 @@ class App:
 
     def lever_ready(self):
         g, s = self.game, self.game.state
-        if self.action or self.throw_until:
+        if self.action or self.throw_until or self.combat_outro or self.enemy_turn_active():
             return False
         if s['phase'] == 'SELECT' or g.in_combat_stage('select'):
             return (len(s['selected']) == g.rules['sticksPerToss'] and bool(g.active() or s['phase'] == 'COMBAT')

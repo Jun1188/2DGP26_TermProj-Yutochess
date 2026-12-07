@@ -24,6 +24,9 @@ class Game:
         self.data = data if data is not None else load_data()
         self._maps_dir = maps_dir
         self._maps = {}
+        # 화면용: True면 전투가 HP 0으로 끝나도 바로 닫지 않고 stage='over'로 멈춘다.
+        # 앱이 HP 0 장면을 충분히 보여 준 뒤 finish_combat()으로 닫는다(2026-12-07).
+        self.defer_combat_end = False
         self.rules, self.config = self.data['rules'], self.data['boxing']
         self.round_selection = self.data['run'].get('roundSelection')
         self.move_range = self.config.get('moveRange', dict(default=5, max=8))
@@ -1558,7 +1561,7 @@ class Game:
             combat['player_block'] += defend_block
         combat['last_action'] = action
         if boss['hp'] <= 0:
-            return self._end_combat(True)
+            return self._finish_or_hold(True, None, action)
         if action['extra_turn']:
             # 윷·모·잭팟: 한 번 더. 적은 이번 합을 건너뛴다.
             if not self._combat_refill():
@@ -1569,11 +1572,28 @@ class Game:
         action.update(enemy_damage=action['enemy_action']['damage'], taken=action['enemy_action']['taken'],
                       player_block=action['enemy_action']['player_block'])
         if sum(s['pieces'][i]['hp'] for i in group['ids']) <= 0:
-            return self._end_combat(False, 'hp_depleted')
+            return self._finish_or_hold(False, 'hp_depleted', action)
         if not self._combat_refill():
             return self._end_combat(False, 'cards_exhausted')
         self.touch()
         return action
+
+    def _finish_or_hold(self, won, reason, action):
+        if not self.defer_combat_end:
+            return self._end_combat(won, reason)
+        combat = self.state['combat']
+        combat.update(stage='over', ending=dict(won=won, reason=reason))
+        action['ending'] = 'win' if won else 'lose'
+        self.touch()
+        return action
+
+    def finish_combat(self):
+        """stage='over'로 멈춘 전투를 닫는다(HP 0 장면을 보여 준 뒤)."""
+        combat = self.state.get('combat')
+        if self.state['phase'] != 'COMBAT' or not combat or combat.get('stage') != 'over':
+            return False
+        ending = combat.pop('ending')
+        return self._end_combat(ending['won'], ending['reason'])
 
     def _enemy_turn(self, group, boss, mult=1, opening=False):
         """적의 한 합(2026-12-07): 적도 윷 4개를 자동으로 던진다. 윷·모면 피해 ×bigX.
@@ -1620,6 +1640,9 @@ class Game:
             if s['phase'] != 'COMBAT':
                 return True
             combat = s['combat']
+            if combat.get('stage') == 'over':
+                self.finish_combat()
+                continue
             if combat.get('stage', 'select') == 'select':
                 if not self._combat_refill():
                     self._end_combat(False, 'cards_exhausted')
@@ -2053,9 +2076,10 @@ class Game:
             context['checked_origin'] = True
             boss = self.boss_at(g['pos'])
             if boss:
+                # 출발 칸에 이미 적이 와 있다 = 적이 나에게 온 것이므로 적 선턴(2026-12-07).
                 context['had_combat'] = True
-                self.start_combat(g, boss, resume=context)
-                yield dict(type='combatStart', title=boss['name'], pos=boss['pos'], boss_first=False)
+                self.start_combat(g, boss, True, resume=context)
+                yield dict(type='combatStart', title=boss['name'], pos=boss['pos'], boss_first=True)
                 return self._move_result(context)
         while context['remaining_steps'] and not context['caught']:
             step = context['remaining_steps'].pop(0)

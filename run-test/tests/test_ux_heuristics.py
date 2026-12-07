@@ -211,6 +211,31 @@ class UXHeuristicTests(unittest.TestCase):
                 with self.subTest(screen=name, text=text['text']):
                     self.assertFalse(text['text'].endswith(('..', '…')))
 
+    def test_no_text_is_clipped_with_ellipsis_in_any_scene(self):
+        # 2026-12-07 일괄 검사: 모든 검토 장면(파생 포함)에서 글자가 줄임표로 잘리면 실패한다.
+        # View.text가 trace에 clipped·full을 남긴다. 상세 보기도 예외 없이 다 보여야 한다.
+        clipped = [(name, t['region'], t['max_w'], t['full'])
+                   for name, trace in self.frames for t in trace['texts'] if t.get('clipped')]
+        self.assertEqual(clipped, [])
+
+    def test_tutorial_spotlight_holds_card_tags_without_overlapping(self):
+        # 패를 밝힐 때 추천·족보 꼬리표(카드 위 22px)까지 구멍 안에 들고, 다른 구멍·대사 창과 겹치지 않는다.
+        for name, trace in self.frames:
+            holes = trace.get('spotlight') or []
+            if not name[3:].startswith('-tutorial-') or not holes:
+                continue
+            cards = [e['rect'] for e in trace['elements'] if e.get('role') == 'card']
+            with self.subTest(screen=name):
+                for i, hole in enumerate(holes):
+                    self.assertFalse(hole.overlaps(trace['regions']['tutorial']))
+                    for other in holes[i + 1:]:
+                        self.assertFalse(hole.overlaps(other))
+                card_holes = [h for h in holes if any(h.contains(c) for c in cards)] if cards else []
+                for hole in card_holes:
+                    # trace의 카드 영역은 들림이 이미 반영돼 있다. 꼬리표 22px까지 담아야 한다.
+                    top = max(c.y + c.h for c in cards if hole.contains(c))
+                    self.assertGreaterEqual(hole.y + hole.h, top + 22)
+
     def test_tutorial_box_never_covers_spotlight(self):
         # 2026-12-07: 1라운드 튜토리얼 대사 창은 대사가 가리키는 조작 위치(밝힌 구멍)를 가리지 않는다.
         tutorial = [(name, trace) for name, trace in self.frames if name[3:].startswith('-tutorial-')]

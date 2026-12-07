@@ -394,6 +394,20 @@ class V3RulesTests(unittest.TestCase):
         self.assertEqual(sum(g.state['pieces'][i]['hp'] for i in g.active()['ids']), 1)
         self.assertEqual(g.state['phase'], 'COMBAT')
 
+    def test_deferred_combat_end_holds_hp_zero_until_finish(self):
+        # 화면은 HP 0 장면을 보여 준 뒤 닫는다: defer_combat_end면 stage='over'로 멈춘다(2026-12-07).
+        g = self.game()
+        g.defer_combat_end = True
+        enemy = self.open_battle(g, kinds=('coin6', 'coin6', 'coin1', 'coin2'), hp=1, attack=1)
+        self.confirm_battle_roll(g)
+        action = g.combat_action('attack')
+        self.assertEqual(action['ending'], 'win')
+        self.assertEqual((g.state['phase'], g.state['combat']['stage'], enemy['hp']), ('COMBAT', 'over', 0))
+        self.assertFalse(g.combat_action('attack'))
+        result = g.finish_combat()
+        self.assertTrue(result['win'])
+        self.assertIsNone(g.state['combat'])
+
     def test_one_by_one_toss_is_allowed_in_combat(self):
         g = self.game()
         self.open_battle(g, kinds=('coin6', 'coin6', 'coin1', 'coin2'), hp=1000)

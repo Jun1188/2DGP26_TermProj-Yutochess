@@ -68,8 +68,9 @@ TUTORIAL = {
                     ('적과 맞붙었소. 손패에서 윷패를 집으시오.', '윷·모가 나오면 피해 ×2에 한 번 더요.')),
     'combat-select': (('cards', 'select'), Rect(176, 480, 560, 128),
                       ('[선택]으로 집은 패를 슬롯에 넣으시오.', '4장이 차면 레버를 당길 수 있소.')),
-    'combat-throw': (('lever',), Rect(176, 480, 560, 128),
-                     ('슬롯이 찼소. 레버로 던지시오.', '꽝(하회탈)이 나오면 내 차례가 날아가오.')),
+    # 전투에서도 [하나씩]을 고를 수 있게 레버와 함께 밝힌다(2026-12-07).
+    'combat-throw': (('right',), Rect(176, 480, 560, 128),
+                     ('레버는 한꺼번에, [하나씩]은 한 개씩 던지오.', '하나씩은 코인 도박, 꽝이면 내 차례가 날아가오.')),
     'combat-choose': (('battle',), Rect(784, 400, 472, 128),
                       ('[공격]은 적 체력을, [방어]는 피해를 줄이오.', '내 차례 뒤엔 적이 윷을 던져 반격하오.')),
     'score': (('score',), Rect(176, 300, 560, 128),
@@ -147,11 +148,14 @@ class View:
         a = self.a
         flags = dict(big=size == 32, hero=size == 40, small=size == 18, bold=bold)
         text = a._fit_text(value, width, **flags)
+        # 줄임표로 잘렸는지 기록한다. test_ux_heuristics가 모든 검토 장면에서 일괄 검사한다(2026-12-07).
+        clipped = text != a._sanitize_text(value)
         tw, th = a._text_size(text, **flags)
         left = round(x - tw / 2 if align == 'center' else x - tw if align == 'right' else x)
         a._draw_text_raw(a._get_font(**flags), left, round(y), text, color)
         entry = dict(rect=Rect(left, round(y - th / 2), tw, th), text=text,
-                     size=size, region=self.region, role=role, max_w=width, bold=bold)
+                     size=size, region=self.region, role=role, max_w=width, bold=bold,
+                     full=a._sanitize_text(value), clipped=clipped)
         self.trace['texts'].append(entry)
         self.record('text', entry['rect'])
 
@@ -781,11 +785,12 @@ class View:
         self.image(f'enemy-{enemy}-big.png', 424, 644, 4, idle)
         self.hp(BATTLE['player_hp'], sum(p['hp'] for p in pieces), sum(g.stats(p)['maxHp'] for p in pieces))
         self.hp(BATTLE['enemy_hp'], boss['hp'], g.stats(boss)['maxHp'])
-        statuses = [(48, 'sword', f"공격 {preview['group_attack']}", 76),
-                    (172, 'buff', f"보너스 +{preview['buff']}", 76)]
+        # 글자 폭(18px): '보너스 +12' 93, '방어막 40' 80. 잘리지 않게 칸을 넓혔다(2026-12-07 '..' 잘림).
+        statuses = [(40, 'sword', f"공격 {preview['group_attack']}", 84),
+                    (164, 'buff', f"보너스 +{preview['buff']}", 100)]
         if c['player_block']:
-            statuses.append((296, 'shield', f"방어 {c['player_block']}", 76))
-        statuses.append((428, 'shield', f"방어막 {c['enemy_block']}", 96))
+            statuses.append((304, 'shield', f"방어 {c['player_block']}", 72))
+        statuses.append((416, 'shield', f"방어막 {c['enemy_block']}", 110))
         for x, icon, label, width in statuses:
             self.image(f'icon-{icon}.png', x, 508)
             self.text(x + 40, 526, label, width, 18)
@@ -803,14 +808,22 @@ class View:
             points = f"{roll['steps']}" + (f" + {combo} {roll['combo_bonus']}" if combo else '')
             div = g.rules['scoringV4'].get('combatDamageDiv', 1)
             big = f" × {preview['big_x']}" if preview['big'] else ''
+            result = f"공격 {preview['attack_damage']} · 방어 {preview['defend_block']}"
             label = ('꽝! 이번 행동 무효 · 적 피해 ×2' if preview['bust'] else
                      f"({preview['group_attack']} + {preview['buff']}) × ({points})" + (f" ÷ {div}" if div != 1 else '')
-                     + big + f" = 공격 {preview['attack_damage']} · 방어 {preview['defend_block']}")
+                     + big + ' = ' + result)
+            if a._text_size(label, bold=True)[0] > r.w - 48:
+                # 식이 길면 결과만 남긴다(줄임표 대신, 2026-12-07).
+                label = f"윷 {roll['points']}점{big} → {result}"
         else:
             need = g.rules['sticksPerToss']
             label = f"패 {need}장을 골라 레버를 당기세요 ({count}/{need})"
+        if getattr(a, 'combat_outro', None):
+            label = '적 쓰러짐!' if boss['hp'] <= 0 else '내 말이 쓰러졌소'
+        elif getattr(a, 'enemy_turn_active', lambda: False)():
+            label = '적 차례 · ' + a.enemy_turn['line']
         self.text(r.cx, r.cy, label, r.w - 48, 20, INK, 'center', role='combat-preview', bold=True)
-        ready = bool(preview['ready']) and not a.action
+        ready = bool(preview['ready']) and not a.action and not getattr(a, 'combat_outro', None)
         self.control(BATTLE['attack'], '공격', lambda: a.combat_action('attack'),
                      ready, primary=ready, skin='btn-attack')
         self.control(BATTLE['defend'], '방어', lambda: a.combat_action('defend'),
@@ -1219,15 +1232,16 @@ class View:
             label = f"집은 패 {len(a.picked)}장 → [선택] 또는 [리롤]"
         elif s['phase'] == 'SELECT' and len(s['selected']) < capacity:
             info = a.vm.hand_probabilities(g)
-            label = ' · '.join(h['name'] + ' ' + a._fmt_prob(a.visible_hand_probability(info, h['id']))
+            # 칸 폭 360에 맞게 정수 %로 줄인다(소수점 표기는 380px 넘어 잘렸다, 2026-12-07).
+            label = ' · '.join(h['name'] + f" {round(a.visible_hand_probability(info, h['id']) * 100)}%"
                                for h in g.data['hands'] if not h.get('markedOnly'))
         elif s['phase'] == 'SELECT':
             label = '레버: 한번에(안전) · [하나씩]: 코인·꽝 도박'
         elif rolled and 'bust' in faces:
-            label = '꽝! 확정하면 보너스 없이 도 · 꽝을 풀어 다시 던지기'
+            label = '꽝! 확정하면 도 · 꽝 윷을 풀어 다시 던지기'
         elif rolled and s['phase'] == 'RETHROW' and 'coin' in faces:
             coins = faces.count('coin')
-            label = f"코인 {coins}개 · 1개만 풀면 코인 더, 다시 던지면 꽝 위험"
+            label = f"코인 {coins}개 · 1개만 풀면 코인 더 · 꽝 위험"
         elif rolled:
             label = f"다시 던지기 {s.get('rethrows_left', 0)}회 · 꽝 위험 · 끝나면 [확정]"
         else:
@@ -1370,7 +1384,8 @@ class View:
             item = catalog.get(items[i], {'name': items[i]})
             if not self.image(art.get(items[i], 'v4-item-potion') + '.png', r.x + 10, r.y + 10):
                 self.text(r.cx, r.cy, item['name'][:2], r.w - 8, 18, INK, 'center')
-            self.text(r.cx, panel.y + 32, item['name'], 70, 18, INK, 'center')
+            # 이름이 칸(70)보다 길면 두 줄로 나눈다(줄임표 대신, 2026-12-07).
+            self.text_block(r.cx, panel.y + 28, item['name'], 70, 18, INK, max_lines=2)
             self.trace['buttons'].append(dict(rect=r, text=item['name'], enabled=not busy, primary=False,
                                               region=self.region))
             if not busy:
@@ -1409,6 +1424,7 @@ class View:
             stage = s['combat'].get('stage', 'select')
             text = ('윷 4개를 골라 레버를 당기세요' if stage == 'select'
                     else '푼 패만 레버로 다시 던짐 · [확정]으로 마침' if stage == 'rethrow'
+                    else '전투가 끝났소' if stage == 'over'
                     else '공격 또는 방어를 고르세요')
         elif s.get('master_next'):
             line = s['master_next'].get('announce_line') if isinstance(s['master_next'], dict) else None
@@ -1469,7 +1485,7 @@ class View:
         if s.get('demo_cycle'):
             label = f"무한 {s['demo_cycle']} · " + label
         # 72px 머리 한 줄: 왼쪽 라운드명, 오른쪽 남은 던지기·재화. 리롤·다시 던지기 수는 조작 패널이 보여 준다.
-        self.text(796, PLAY['head'].cy, label, 280, 32)
+        self.text(796, PLAY['head'].cy, label, 280, self.fit_size(label, 280))  # 무한 모드 머리말은 작은 글자로
         self.text(1132, PLAY['head'].cy, f"투척 {s.get('tosses', 0)}", 100, 20, INK, 'center', role='tosses', bold=True)
         self.text(1222, PLAY['head'].cy, f"{s['coins']}냥", 72, 20, GOLD, 'center', bold=True)
         self.use('score', PLAY['score'])
@@ -1530,10 +1546,12 @@ class View:
                 uids = (list(s.get('rolled', [])) if thrown else []) + list(s['hand'])
                 rects = [(x, y, w, h) for _, _, x, y, w, h in (a.hand_layout(uids) or [])]
                 if rects:
+                    # 추천·족보 꼬리표(카드 윗변 위 22px, 카드보다 4px 넓음)와 빛 테두리(10px)까지 담는다(2026-12-07).
+                    # 위쪽 이웃(조작 패널 y 294, 대사 창 y 300)과는 겹치지 않는다.
                     left, bottom = min(r[0] for r in rects), min(r[1] for r in rects)
                     right = max(r[0] + r[2] for r in rects)
-                    top = min(NOTICE.y - 4, max(r[1] + r[3] for r in rects) + PICK_LIFT + 8)
-                    holes.append(Rect(left - 8, bottom - 8, right - left + 16, top - bottom + 8))
+                    top = max(r[1] + r[3] for r in rects) + PICK_LIFT + 22 + 6
+                    holes.append(Rect(left - 12, bottom - 10, right - left + 24, top - bottom + 10))
             elif name == 'select':
                 holes.append(Rect(786, 294, 126, 63))
             elif name == 'right':
