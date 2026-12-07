@@ -61,6 +61,7 @@ class UXHeuristicTests(unittest.TestCase):
         overrides = {
             '05-deck-reveal': ['덱 뽑기'],
             '09-play-selected': ['레버'],
+            '09t-tutorial-throw': ['레버'],  # 09와 같은 상태에 튜토리얼만 켠 장면
             '09a-selected-ignite': ['레버'],
             '09b-selected-burn': ['레버'],
             '10a-play-unlock-menu': ['레버', '확정'],
