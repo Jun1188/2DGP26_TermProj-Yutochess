@@ -77,6 +77,8 @@ class App:
         self.game = Game(data=data, seed=seed)
         # 전투가 HP 0으로 끝나면 그 장면을 COMBAT_OUTRO초 보여 준 뒤 닫는다(2026-12-07).
         self.game.defer_combat_end = True
+        self.game.manual_combat_draw = True  # 전투 다음 차례도 덱을 눌러 패를 뽑는다(2026-12-07)
+        self.combat_popups, self.combat_moves = [], []
         self.combat_outro = None
         self.enemy_turn = None
         self.testing = False
@@ -1140,12 +1142,12 @@ class App:
         self.route_defer = False
         self.schedule_reel_stops(flight)
 
-    def add_v3_fx(self, kind, pos=None, *, tier=None):
+    def add_v3_fx(self, kind, pos=None, *, tier=None, delay=0.0):
         if self.reduced:
             return
         frames = 8 if kind == 'jackpot' else 6
         self.v3_fx = [fx for fx in self.v3_fx if fx['kind'] != kind]
-        self.v3_fx.append(dict(kind=kind, start=time.monotonic(), duration=frames / 12,
+        self.v3_fx.append(dict(kind=kind, start=time.monotonic() + delay, duration=frames / 12,
                                frames=frames, pos=pos, tier=tier))
 
     COMBAT_OUTRO = 1.6  # 적·내 HP 0 장면을 보여 주는 시간(초)
@@ -1174,6 +1176,26 @@ class App:
             self.announce('적을 쓰러뜨렸다!' if result['ending'] == 'win' else '말이 쓰러졌다…')
             return
         self.after_combat(result, before, combat['pos'])
+
+    def combat_draw(self):
+        """전투 중 덱 클릭: 손패를 채우고 평소처럼 덱에서 카드가 날아온다(2026-12-07)."""
+        g, s = self.game, self.game.state
+        if (self.action or self.combat_outro or self.enemy_turn_active() or not g.in_combat_stage('draw')
+                or time.monotonic() < self.drawing_until):
+            return
+        if not g.combat_draw():
+            self.sfx('battle-defeat')
+            self.announce('패가 떨어져 잡힘! 출발로')
+            return
+        self.sfx('deck-draw')
+        draw_ms, stagger_ms, _, _ = self.draw_motion()
+        flight, stagger = draw_ms / 1000, stagger_ms / 1000
+        duration = flight + stagger * max(0, len(s['last_draw']) - 1)
+        self.drawing_until = time.monotonic() + (0 if self.reduced else duration)
+        self.combat_dealing = True
+
+    def combat_dealing_now(self):
+        return bool(getattr(self, 'combat_dealing', False)) and time.monotonic() < self.drawing_until
 
     def finish_combat_outro(self):
         outro, self.combat_outro = self.combat_outro, None
@@ -1207,28 +1229,76 @@ class App:
                 self.action = (frame for frame in (event,))
                 self.advance_animation()
 
+    # 한 합의 연출 순서(초, 2026-12-07): 내 돌진·타격 → 적 윷 4개 공개 → 적 돌진·타격.
+    MY_HIT_AT = .18
+    ENEMY_SHOW_AT = .8      # 내 행동 뒤 적 차례 시작(적 윷 공개)
+    ENEMY_HIT_AFTER = .55   # 적 윷 공개 뒤 적 타격까지
+    ENEMY_TURN_TAIL = 1.0   # 적 타격 뒤 결과를 보여 주는 시간
+
+    def combat_popup(self, side, text, color, delay=0.0, size=40, duration=1.3):
+        """전투 장면 위에 크게 떠오르는 글자(피해 수치·방어·꽝 등). side: 'player' 또는 'enemy'."""
+        if not hasattr(self, 'combat_popups'):
+            self.combat_popups = []
+        start = time.monotonic() + (0 if self.reduced else delay)
+        self.combat_popups.append(dict(side=side, text=text, color=color, start=start,
+                                       duration=duration, size=size))
+
+    def combat_lunge(self, side, delay=0.0, duration=.36):
+        """공격하는 쪽 그림이 상대 쪽으로 돌진했다 돌아오고, 맞는 쪽은 흔들린다."""
+        if not hasattr(self, 'combat_moves'):
+            self.combat_moves = []
+        start = time.monotonic() + (0 if self.reduced else delay)
+        self.combat_moves.append(dict(side=side, kind='lunge', start=start, duration=duration))
+        other = 'enemy' if side == 'player' else 'player'
+        self.combat_moves.append(dict(side=other, kind='shake', start=start + duration * .5, duration=.3))
+
     def combat_feedback(self, action, pos):
-        """한 합의 결과를 효과·소리·알림으로 보여 준다(2026-12-07: 적 공격도 보이게)."""
+        """한 합의 결과를 돌진·큰 타격 효과·떠오르는 수치·소리로 보여 준다(2026-12-07 사용자 요청:
+        공격했는지 받았는지 화면에서 분명해야 한다)."""
+        self.combat_moves = []
         if action.get('bust'):
             self.sfx('gm-bust')
             self.sound.voice('gm-laugh')
+            self.combat_popup('player', '꽝! 행동 무효', RED, size=32)
         elif action['kind'] == 'attack':
-            self.add_v3_fx('slash', pos)
+            self.combat_lunge('player')
+            self.add_v3_fx('slash', pos, delay=self.MY_HIT_AT)
             self.sfx('battle-hit')
+            text = f"-{action['player_damage']}" + (' ×2!' if action.get('big') else '')
+            self.combat_popup('enemy', text, GOLD, delay=self.MY_HIT_AT)
+            if action.get('blocked'):
+                self.combat_popup('enemy', f"방어막 -{action['blocked']}", INK, delay=self.MY_HIT_AT + .2, size=20)
         else:
             self.add_v3_fx('guard', pos)
             self.sfx('battle-guard')
+            block = action['preview']['defend_block']
+            self.combat_popup('player', f"방어 +{block}" + (' ×2!' if action.get('big') else ''), GREEN)
+        if action.get('extra_turn'):
+            self.combat_popup('player', '한 번 더!', GOLD, delay=.5, size=32)
         enemy = action.get('enemy_action')
         if enemy and enemy.get('kind') in ('attack', 'heavy'):
-            self.add_v3_fx('hit', pos)
-            self.sfx('battle-hit')
-            self.start_enemy_turn(enemy)
+            self.start_enemy_turn(enemy, pos, self.ENEMY_SHOW_AT)
         self.announce(self.combat_line(action))
 
-    def start_enemy_turn(self, enemy):
-        """적 차례를 잠깐 보여 주고 그동안 내 조작을 막는다. 미리보기 칸에 적 윷 결과가 남는다."""
-        self.enemy_turn = dict(until=time.monotonic() + (0 if self.reduced else self.ENEMY_TURN),
-                               line=self.enemy_line(enemy))
+    def start_enemy_turn(self, enemy, pos=None, delay=0.0):
+        """적 차례: 적이 자기 윷 4개를 던져 보이고, 돌진해 내 말을 친다. 끝날 때까지 내 조작을 막는다."""
+        now = time.monotonic()
+        if self.reduced:
+            delay = 0.0
+        hit = delay + (0 if self.reduced else self.ENEMY_HIT_AFTER)
+        self.enemy_turn = dict(show=now + delay, hit=now + hit,
+                               until=now + hit + (0 if self.reduced else self.ENEMY_TURN_TAIL),
+                               line=self.enemy_line(enemy), faces=list(enemy.get('faces', [])),
+                               hand=enemy.get('hand', ''), big=enemy.get('big', False))
+        self.combat_lunge('enemy', delay=hit - .18)
+        if pos is not None:
+            self.add_v3_fx('hit', pos, delay=hit)
+        self.sfx('battle-hit')
+        text = f"-{enemy['taken']}" + (' ×2!' if enemy.get('big') or enemy.get('mult', 1) > 1 else '')
+        self.combat_popup('player', text, RED, delay=hit)
+        blocked = min(enemy.get('player_block', 0), enemy.get('value', 0))
+        if blocked:
+            self.combat_popup('player', f"막음 {blocked}", GREEN, delay=hit + .2, size=20)
 
     def combat_line(self, action):
         mine = ('꽝! 내 행동 무효' if action.get('bust') else
@@ -1425,9 +1495,8 @@ class App:
             opening = combat.get('opening')
             if opening:
                 # 적이 다가온 전투: 적 선턴 공격을 먼저 보여 주고, 그동안 내 조작을 막는다.
-                self.add_v3_fx('hit', combat['pos'])
-                self.sfx('battle-hit')
-                self.start_enemy_turn(opening)
+                self.combat_moves = []
+                self.start_enemy_turn(opening, combat['pos'], .3)
                 self.announce('적 선공! ' + self.enemy_line(opening))
             else:
                 self.announce('내 선공! 패 4장을 골라 던지시오')
@@ -1549,6 +1618,9 @@ class App:
         self.coin_particles[:] = [c for c in self.coin_particles if now < c['start'] + c['life']]
         if self.combat_outro and now >= self.combat_outro['until']:
             self.finish_combat_outro()
+        if getattr(self, 'combat_dealing', False) and now >= self.drawing_until:
+            self.combat_dealing = False
+            self.fresh_reveal = (set(self.game.state.get('last_draw', [])), now)
         if self.throw_until and now >= self.throw_until:
             self.throw_until = 0
             if self.route_defer:
@@ -3092,7 +3164,8 @@ class App:
 
     def lever_ready(self):
         g, s = self.game, self.game.state
-        if self.action or self.throw_until or self.combat_outro or self.enemy_turn_active():
+        if (self.action or self.throw_until or self.combat_outro or self.enemy_turn_active()
+                or self.combat_dealing_now()):
             return False
         if s['phase'] == 'SELECT' or g.in_combat_stage('select'):
             return (len(s['selected']) == g.rules['sticksPerToss'] and bool(g.active() or s['phase'] == 'COMBAT')

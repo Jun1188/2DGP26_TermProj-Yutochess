@@ -144,6 +144,12 @@ def scenes(app):
     before_score = deepcopy(g.state)
     guard = next(b for b in g.state['guards'] if b['hp'] > 0)
     g.start_combat(g.active(), guard)
+    # 2026-12-07: 전투 차례도 덱을 눌러 패를 채운다. 덱이 빛나는 첫 장면을 본 뒤 뽑는다.
+    yield '11g-combat-draw'
+    yield from tutorial('11u-tutorial-combat-draw', '11g-combat-draw')
+    g.combat_draw()
+    app.drawing_until = 0
+    app.combat_dealing = False
     yield '11b-combat'
     yield from tutorial('11v-tutorial-combat', '11b-combat')
     for uid in g.state['hand'][:2]:

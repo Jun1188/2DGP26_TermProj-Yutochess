@@ -66,6 +66,7 @@ class UXHeuristicTests(unittest.TestCase):
             '10a-play-unlock-menu': ['레버', '확정'],
             '10b-play-rethrow-ready': ['레버', '확정'],
             '11d-combat-lever-ready': ['레버'],
+            '11g-combat-draw': ['덱 뽑기'],  # 전투 차례 시작: 덱을 눌러 패를 채운다(2026-12-07)
             '11e-combat-rethrow': ['확정'],
             '11f-combat-choose': ['공격'],
         }
@@ -176,6 +177,8 @@ class UXHeuristicTests(unittest.TestCase):
                 preview = next(t['text'] for t in trace['texts'] if t['role'] == 'combat-preview')
                 if base_scene(name) in ('11e-combat-rethrow', '11f-combat-choose'):
                     self.assertRegex(preview, r'\(\d+ \+ \d+\) × \(.*\)( ÷ \d+)? = 공격 \d+ · 방어 \d+')
+                elif base_scene(name) == '11g-combat-draw':
+                    self.assertIn('덱', preview)
                 else:
                     self.assertIn('레버', preview)
 
@@ -239,7 +242,7 @@ class UXHeuristicTests(unittest.TestCase):
     def test_tutorial_box_never_covers_spotlight(self):
         # 2026-12-07: 1라운드 튜토리얼 대사 창은 대사가 가리키는 조작 위치(밝힌 구멍)를 가리지 않는다.
         tutorial = [(name, trace) for name, trace in self.frames if name[3:].startswith('-tutorial-')]
-        self.assertEqual(len(tutorial), 8)
+        self.assertEqual(len(tutorial), 9)  # 2026-12-07 전투 덱 뽑기 안내 추가
         for name, trace in tutorial:
             with self.subTest(screen=name):
                 box = trace['regions']['tutorial']

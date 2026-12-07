@@ -27,6 +27,8 @@ class Game:
         # 화면용: True면 전투가 HP 0으로 끝나도 바로 닫지 않고 stage='over'로 멈춘다.
         # 앱이 HP 0 장면을 충분히 보여 준 뒤 finish_combat()으로 닫는다(2026-12-07).
         self.defer_combat_end = False
+        # 화면용: True면 전투 다음 차례에 stage='draw'로 멈춰 덱을 눌러 패를 뽑게 한다(2026-12-07).
+        self.manual_combat_draw = False
         self.rules, self.config = self.data['rules'], self.data['boxing']
         self.round_selection = self.data['run'].get('roundSelection')
         self.move_range = self.config.get('moveRange', dict(default=5, max=8))
@@ -1352,7 +1354,8 @@ class Game:
             return False
         before_phase = s['phase']
         drawn = []
-        for _ in range(self.rules['combatV3']['drawOnStart']):
+        # manual_combat_draw(앱)면 시작 뽑기도 덱을 눌러 한다(stage='draw', 손패를 handSize까지).
+        for _ in range(0 if self.manual_combat_draw else self.rules['combatV3']['drawOnStart']):
             if s['draw']:
                 drawn.append(s['draw'].pop())
         s['hand'].extend(drawn)
@@ -1371,7 +1374,10 @@ class Game:
         if boss_first:
             s['combat']['opening'] = self._enemy_turn(group, guard, opening=True)
         # 규칙 v4 §4: 한 합은 평소 던지기와 같으므로 손패를 4장 이상으로 채워 둔다.
-        self._combat_refill()
+        if self.manual_combat_draw:
+            s['combat']['stage'] = 'draw'
+        else:
+            self._combat_refill()
         self.touch()
         return s['combat']
 
@@ -1564,19 +1570,48 @@ class Game:
             return self._finish_or_hold(True, None, action)
         if action['extra_turn']:
             # 윷·모·잭팟: 한 번 더. 적은 이번 합을 건너뛴다.
-            if not self._combat_refill():
-                return self._end_combat(False, 'cards_exhausted')
-            self.touch()
-            return action
+            return self._combat_next_turn(action)
         action['enemy_action'] = self._enemy_turn(group, boss, mult=self.rules['combatV3'].get('bustX', 2) if action['bust'] else 1)
         action.update(enemy_damage=action['enemy_action']['damage'], taken=action['enemy_action']['taken'],
                       player_block=action['enemy_action']['player_block'])
         if sum(s['pieces'][i]['hp'] for i in group['ids']) <= 0:
             return self._finish_or_hold(False, 'hp_depleted', action)
-        if not self._combat_refill():
+        return self._combat_next_turn(action)
+
+    def _combat_next_turn(self, action):
+        """내 다음 차례 준비(2026-12-07): 평소 턴처럼 덱에서 손패를 handSize까지 뽑는다.
+        manual_combat_draw(앱)면 stage='draw'로 멈춰 덱을 눌러 뽑게 하고, 아니면 바로 뽑는다."""
+        s, combat = self.state, self.state['combat']
+        usable = sum(1 for uid in s['hand'] if not self.is_sealed(uid)) + len(s['draw']) + len(combat['discard'])
+        if usable < self.rules['sticksPerToss']:
             return self._end_combat(False, 'cards_exhausted')
+        combat['stage'] = 'draw'
+        if not self.manual_combat_draw:
+            self.combat_draw()
         self.touch()
         return action
+
+    def combat_draw(self):
+        """전투 중 덱 뽑기: 손패를 handSize까지 채운다. 덱이 비면 버린 패를 섞어 덱으로 만든다."""
+        s, combat = self.state, self.state.get('combat')
+        if not self.in_combat_stage('draw'):
+            return False
+        s['last_draw'] = []
+        while len(s['hand']) < self.rules['handSize']:
+            if not s['draw'] and combat['discard']:
+                s['draw'] = self.shuffle(combat['discard'])
+                combat['discard'] = []
+            if not s['draw']:
+                break
+            uid = s['draw'].pop()
+            s['hand'].append(uid)
+            s['last_draw'].append(uid)
+        if sum(1 for uid in s['hand'] if not self.is_sealed(uid)) < self.rules['sticksPerToss']:
+            self._end_combat(False, 'cards_exhausted')
+            return False
+        combat['stage'] = 'select'
+        self.touch()
+        return True
 
     def _finish_or_hold(self, won, reason, action):
         if not self.defer_combat_end:
@@ -1642,6 +1677,9 @@ class Game:
             combat = s['combat']
             if combat.get('stage') == 'over':
                 self.finish_combat()
+                continue
+            if combat.get('stage') == 'draw':
+                self.combat_draw()
                 continue
             if combat.get('stage', 'select') == 'select':
                 if not self._combat_refill():

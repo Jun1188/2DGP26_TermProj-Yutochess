@@ -134,6 +134,12 @@ class ScreenFlowTests(unittest.TestCase):
         s = self.start_turn()
         guard = next(guard for guard in s['guards'] if guard['hp'] > 0)
         self.assertTrue(g.start_combat(g.active(), guard))
+        # 2026-12-07: 전투 차례는 덱을 눌러 패를 채우며 시작한다(카드가 덱에서 날아온다).
+        self.assertTrue(g.in_combat_stage('draw'))
+        a.combat_draw()
+        self.assertTrue(g.in_combat_stage('select'))
+        self.assertFalse(a.lever_ready())  # 카드가 날아오는 동안은 던질 수 없다
+        a.tick_motion(a.drawing_until)
         for uid in s['hand'][:4]:
             a.open_card_menu(uid)
             a.card_menu_action(uid, 'select')
@@ -155,8 +161,26 @@ class ScreenFlowTests(unittest.TestCase):
         preview = g.combat_preview()
         self.assertTrue(preview['ready'])
         self.assertEqual(preview['attack_damage'],
-                         int((preview['group_attack'] + preview['buff']) * preview['points'] / 10 + .5))
+                         int((preview['group_attack'] + preview['buff']) * preview['points'] / g.rules['scoringV4']['combatDamageDiv'] + .5))
         self.assertEqual(preview['defend_block'], preview['points'] * 2)
+        # 2026-12-07: 내 공격 뒤 적 차례. 양쪽 모두 떠오르는 수치가 나오고, 적 차례 동안 조작이 막힌다.
+        guard['hp'] = 10 ** 6
+        a.reduced = False  # 연출 시간을 실제로 두는 경우를 본다
+        thrown = list(s['rolled'])
+        a.combat_action('attack')
+        self.assertTrue(a.enemy_turn_active())
+        self.assertEqual({p['side'] for p in a.combat_popups}, {'enemy', 'player'})
+        self.assertEqual(len(a.enemy_turn['faces']), 4)
+        self.assertTrue(g.in_combat_stage('draw'))
+        hand = list(s['hand'])
+        a.combat_draw()  # 적 차례 중에는 뽑히지 않는다
+        self.assertEqual(s['hand'], hand)
+        a.enemy_turn['until'] = 0
+        a.combat_draw()
+        self.assertTrue(g.in_combat_stage('select'))
+        self.assertEqual(len(s['hand']), g.rules['handSize'])
+        self.assertTrue(s['last_draw'])
+        self.assertFalse(set(thrown) & set(s['hand']))  # 던진 패는 덱이 남아 있는 동안 돌아오지 않는다
 
     def test_inventory_entry_and_item_use_through_click_callbacks(self):
         a = self.app

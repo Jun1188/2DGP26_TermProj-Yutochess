@@ -64,15 +64,17 @@ TUTORIAL = {
     'move': (('board',), Rect(784, 420, 472, 128),
              ('도착 칸을 누르면 길이 보이오.', '같은 칸을 한 번 더 누르면 이동하오.')),
     # 전투도 평소처럼 패 집기 → [선택] → 레버 순서로 한 곳씩 밝힌다(2026-12-07).
+    'combat-draw': (('deck',), Rect(176, 480, 560, 128),
+                    ('적과 맞붙었소. 빛나는 덱을 눌러 패를 채우시오.', '내 차례엔 공격이나 방어를 고르오.')),
     'combat-pick': (('cards',), Rect(176, 480, 560, 128),
-                    ('적과 맞붙었소. 손패에서 윷패를 집으시오.', '윷·모가 나오면 피해 ×2에 한 번 더요.')),
+                    ('손패에서 윷패를 집으시오.', '윷·모가 나오면 피해 ×2에 한 번 더요.')),
     'combat-select': (('cards', 'select'), Rect(176, 480, 560, 128),
                       ('[선택]으로 집은 패를 슬롯에 넣으시오.', '4장이 차면 레버를 당길 수 있소.')),
     # 전투에서도 [하나씩]을 고를 수 있게 레버와 함께 밝힌다(2026-12-07).
     'combat-throw': (('right',), Rect(176, 480, 560, 128),
                      ('레버는 한꺼번에, [하나씩]은 한 개씩 던지오.', '하나씩은 코인 도박, 꽝이면 내 차례가 날아가오.')),
     'combat-choose': (('battle',), Rect(784, 400, 472, 128),
-                      ('[공격]은 적 체력을, [방어]는 피해를 줄이오.', '내 차례 뒤엔 적이 윷을 던져 반격하오.')),
+                      ('내 차례요. [공격]은 적에게 피해를 주고,', '[방어]는 다음 적 공격을 그만큼 줄이오.')),
     'score': (('score',), Rect(176, 300, 560, 128),
               ('점수 = A(빨강) × B(파랑) × 보너스요.', '목표를 넘길 때까지 던지고 옮기시오.')),
 }
@@ -729,19 +731,19 @@ class View:
                                               text='도착 ' + a.label_pos(dest), enabled=True,
                                               primary=route == selected, region=self.region))
 
-    def v3_effect(self, fx, cx, cy, region=None):
+    def v3_effect(self, fx, cx, cy, region=None, scale=3):
         age = self.now - fx['start']
         if self.a.reduced or not 0 <= age < fx['duration']:
             return
-        w = 192 if fx['kind'] == 'jackpot' else 96
-        x, y = cx - w / 2, cy - 48
+        w = 192 if fx['kind'] == 'jackpot' else 32 * scale
+        x, y = cx - w / 2, cy - 16 * scale
         if region:
             x = max(region.x, min(x, region.x + region.w - w))
             y = max(region.y, min(y, region.y + region.h - 96))
         frame = min(fx['frames'] - 1, int(age / fx['duration'] * fx['frames']))
         # 'hit'은 적이 내 말을 치는 효과(2026-12-07): 베기 그림을 내 말 쪽에 그린다.
         sprite = 'slash' if fx['kind'] == 'hit' else fx['kind']
-        self.image(f"fx-{sprite}.png", x, y, fx['frames'], frame)
+        self.image(f"fx-{sprite}.png", x, y, fx['frames'], frame, scale=scale)
 
     def hp(self, rect, current, maximum):
         self.frame('bar-hp.png', rect, 2)
@@ -781,8 +783,11 @@ class View:
         idle = 0 if a.reduced else int(self.now * 4) % 4
         piece = 'abcd'[g.carrier(group)]
         enemy = 'gatekeeper' if boss['role'] in ('gate', 'shortcut', 'gatekeeper') else c['boss_tier']
-        self.image(f'piece-{piece}-big.png', 232, 668, 4, idle)
-        self.image(f'enemy-{enemy}-big.png', 424, 644, 4, idle)
+        # 돌진·흔들림(2026-12-07): 공격하는 쪽은 상대 쪽으로 튀어 나갔다 돌아오고, 맞는 쪽은 흔들린다.
+        px, ex = self.combat_offset('player'), self.combat_offset('enemy')
+        self.image(f'piece-{piece}-big.png', 232 + px, 668, 4, idle)
+        self.image(f'enemy-{enemy}-big.png', 424 + ex, 644, 4, idle)
+        self.enemy_sticks()
         self.hp(BATTLE['player_hp'], sum(p['hp'] for p in pieces), sum(g.stats(p)['maxHp'] for p in pieces))
         self.hp(BATTLE['enemy_hp'], boss['hp'], g.stats(boss)['maxHp'])
         # 글자 폭(18px): '보너스 +12' 93, '방어막 40' 80. 잘리지 않게 칸을 넓혔다(2026-12-07 '..' 잘림).
@@ -798,7 +803,10 @@ class View:
         self.text(572, 526, f"보상 +{g.enemy_reward(boss)} · A ×{mult:g}", 164, 18, GOLD)
         for fx in a.v3_fx:
             if fx['kind'] in ('slash', 'guard', 'buff', 'hit') and fx['pos'] == c['pos']:
-                self.v3_effect(fx, 496 if fx['kind'] == 'slash' else 280, 716)
+                # 베기·맞기는 2배(192px)로 크게 그려 누가 맞았는지 한눈에 보이게 한다.
+                big = 6 if fx['kind'] in ('slash', 'hit') else 4
+                self.v3_effect(fx, 496 if fx['kind'] == 'slash' else 280, 716, scale=big)
+        self.combat_popups()
         r = BATTLE['preview']
         self.frame('chip.png', r, 3)
         roll = preview['roll']
@@ -822,12 +830,63 @@ class View:
             label = '적 쓰러짐!' if boss['hp'] <= 0 else '내 말이 쓰러졌소'
         elif getattr(a, 'enemy_turn_active', lambda: False)():
             label = '적 차례 · ' + a.enemy_turn['line']
+        elif c.get('stage') == 'draw':
+            label = '내 차례 · 빛나는 덱을 눌러 패를 채우시오'
+        elif c.get('stage') == 'choose':
+            label = '내 차례 · ' + label
         self.text(r.cx, r.cy, label, r.w - 48, 20, INK, 'center', role='combat-preview', bold=True)
-        ready = bool(preview['ready']) and not a.action and not getattr(a, 'combat_outro', None)
+        ready = (bool(preview['ready']) and not a.action and not getattr(a, 'combat_outro', None)
+                 and not getattr(a, 'enemy_turn_active', lambda: False)())
         self.control(BATTLE['attack'], '공격', lambda: a.combat_action('attack'),
                      ready, primary=ready, skin='btn-attack')
         self.control(BATTLE['defend'], '방어', lambda: a.combat_action('defend'),
                      ready, skin='btn-defend')
+
+    def combat_offset(self, side):
+        moves = getattr(self.a, 'combat_moves', None) or []
+        dx = 0
+        for m in moves:
+            age = self.now - m['start']
+            if m['side'] != side or self.a.reduced or not 0 <= age < m['duration']:
+                continue
+            t = age / m['duration']
+            if m['kind'] == 'lunge':
+                dx += round(math.sin(math.pi * t) * 64) * (1 if side == 'player' else -1)
+            else:
+                dx += round(math.sin(t * math.pi * 6) * 8 * (1 - t))
+        return dx
+
+    def enemy_sticks(self):
+        """적 차례: 적이 던진 자기 윷 4개를 적 그림 위에 보여 준다(앞면 O·뒷면 X)."""
+        turn = getattr(self.a, 'enemy_turn', None)
+        if not turn or not turn.get('faces') or not turn['show'] <= self.now < turn['until']:
+            return
+        faces = turn['faces']
+        left = 496 - (len(faces) * 40 - 8) // 2
+        for k, face in enumerate(faces):
+            art = 'card-v5-face-o.png' if face == 'flat' else 'card-v5-face-x.png'
+            if not self.image(art, left + k * 40, 752, scale=2):
+                self.text(left + k * 40 + 16, 768, 'O' if face == 'flat' else 'X', 32, 20,
+                          MINT if face == 'flat' else ORANGE, 'center', bold=True)
+        self.text(496, 806, turn['hand'] + (' ×2!' if turn.get('big') else ''), 160, 20,
+                  ORANGE if turn.get('big') else INK, 'center', role='enemy-roll', bold=True)
+
+    def combat_popups(self):
+        """떠오르는 피해·방어 수치. 맞은 쪽 그림 위에서 크게 떠오르며 사라진다."""
+        popups = getattr(self.a, 'combat_popups', None) or []
+        popups[:] = [p for p in popups if self.now < p['start'] + p['duration']]
+        stack = {}
+        for p in popups:
+            age = self.now - p['start']
+            if age < 0:
+                continue
+            t = age / p['duration']
+            x = 280 if p['side'] == 'player' else 496
+            row = stack.get(p['side'], 0)
+            stack[p['side']] = row + 1
+            y = 760 + (0 if self.a.reduced else round(48 * (1 - (1 - t) ** 2))) - row * 44
+            size = p['size'] if t > .12 or self.a.reduced else 40
+            self.text(x, y, p['text'], 220, size, p['color'], 'center', role='combat-popup', bold=True)
 
     def motion_xy(self, ident, enemy, pos):
         fx = self.a.action_fx or {}
@@ -851,9 +910,11 @@ class View:
         busy = bool(a.action or a.throw_until)
         # 첫 출전(덱 공개 중)에도 덱이 강조되고, 누르면 출전하면서 첫 패를 뽑는다.
         revealing = a.deck_reveal_started is not None
-        can_draw = self.phase == 'DRAW' and not busy
+        combat_draw = (g.in_combat_stage('draw') and not getattr(a, 'combat_outro', None)
+                       and not getattr(a, 'enemy_turn_active', lambda: False)())
+        can_draw = (self.phase == 'DRAW' or combat_draw) and not busy
         a.draw_deck_cover(*DECK_COVER, clickable=can_draw, count=len(s['draw']),
-                          on_click=a.enter_and_draw if revealing else a.primary)
+                          on_click=a.combat_draw if combat_draw else a.enter_and_draw if revealing else a.primary)
         self.record('asset', Rect(*DECK_COVER), name='yut-card-back.png', role='deck')
         if can_draw:
             # 뽑을 차례에는 덱에 강조 외곽선이 생긴다. 덱을 누르면 뽑는다.
@@ -871,8 +932,8 @@ class View:
         uids = list(rolled) + list(s['hand'])
         if not uids:
             return
-        selecting = (self.phase == 'SELECT' or g.in_combat_stage('select')) and not busy
-        dealing = self.phase == 'REVEAL'
+        dealing = self.phase == 'REVEAL' or getattr(a, 'combat_dealing_now', lambda: False)()
+        selecting = (self.phase == 'SELECT' or g.in_combat_stage('select')) and not busy and not dealing
         a.hand_cards(self.now, selecting=selecting, dealing=dealing, uids=uids, rolled=thrown,
                      on_click=None if dealing or busy else a.open_card_menu)
         if dealing:
@@ -1425,6 +1486,7 @@ class View:
             text = ('윷 4개를 골라 레버를 당기세요' if stage == 'select'
                     else '푼 패만 레버로 다시 던짐 · [확정]으로 마침' if stage == 'rethrow'
                     else '전투가 끝났소' if stage == 'over'
+                    else '덱을 눌러 패를 뽑으세요' if stage == 'draw'
                     else '공격 또는 방어를 고르세요')
         elif s.get('master_next'):
             line = s['master_next'].get('announce_line') if isinstance(s['master_next'], dict) else None
@@ -1512,6 +1574,7 @@ class View:
             a.finish_tutorial()
             return None
         if (a.action or a.throw_until or a.play_pane or getattr(a, 'inventory_open', False)
+                or getattr(a, 'enemy_turn_active', lambda: False)() or getattr(a, 'combat_outro', None)
                 or a.deck_reveal_started is not None or (a.action_fx or {}).get('type') == 'master'):
             return None
         phase = s['phase']
@@ -1525,7 +1588,7 @@ class View:
                 key = ('combat-throw' if a.lever_ready() else 'combat-select' if getattr(a, 'picked', None)
                        else 'combat-pick')
             else:
-                key = {'rethrow': 'rethrow', 'choose': 'combat-choose'}.get(stage)
+                key = {'rethrow': 'rethrow', 'choose': 'combat-choose', 'draw': 'combat-draw'}.get(stage)
         else:
             key = {'RETHROW': 'rethrow', 'MOVE': 'move'}.get(phase)
         if key != t['last']:

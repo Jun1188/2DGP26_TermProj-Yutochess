@@ -188,7 +188,7 @@
         "four": 14
       },
       "defendPerPoint": 2,
-      "combatDamageDiv": 10,
+      "combatDamageDiv": 8,
       "inventorySlots": 6
     },
     "scoringV5": {
