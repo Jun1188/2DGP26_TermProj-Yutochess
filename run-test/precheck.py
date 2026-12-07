@@ -21,7 +21,9 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCENE_NAME = re.compile(r"'(\d\d[a-z]?-[a-z0-9-]+)'")
-LITERAL = re.compile(r"Rect\(|\b\d{2,}\b|'\d\d[a-z]?-[a-z0-9-]+'|\[\s*'[^']+'")
+# 기대값 의심: 실패 줄에 좌표 Rect, 두 자리 이상 숫자, 장면 이름, 인자 위치의 문자열 목록이 박혀 있다.
+# left['rect'] 같은 사전 접근은 상수가 아니므로 제외한다.
+LITERAL = re.compile(r"Rect\(|\b\d{2,}\b|'\d\d[a-z]?-[a-z0-9-]+'|[(,]\s*\[\s*'")
 
 
 def read(path):

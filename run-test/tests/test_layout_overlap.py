@@ -243,11 +243,23 @@ class LayoutOverlapTests(unittest.TestCase):
                         if count == 16 and i >= 11:
                             self.assertLess(card.y + card.h, layout[i - 11][3])
 
+    def test_board_cells_fit_inside_border_frame(self):
+        # 2026-12-07 버그: 맵 테두리(map-v4-border, 원본 24px × 3 = 72px 두께) 안쪽보다 칸 격자가 커서
+        # 맨 위·아래 줄 칸이 테두리에 가렸다. 6×6 칸(36px)과 관문·완주 칸이 모두 테두리 안쪽에 있어야 한다.
+        border = 72
+        area = PLAY['board']
+        inner = Rect(area.x + border, area.y + border, area.w - 2 * border, area.h - 2 * border)
+        nodes = [{'id': f'{x},{y}', 'x': x, 'y': y} for x in range(6) for y in range(6)]
+        points, _ = board_geometry({'nodes': nodes})
+        for key, (x, y) in points.items():
+            with self.subTest(cell=key):
+                self.assertTrue(inner.contains(Rect(x - 18, y - 18, 36, 36)))
+
     def test_board_geometry_matches_compact_area(self):
         points, geometry = board_geometry({'nodes': [{'id': '0', 'x': 0, 'y': 0},
                                                     {'id': '25', 'x': 5, 'y': 5}]})
         self.assertEqual(PLAY['board'], Rect(16, 284, 744, 600))
-        self.assertEqual(BOARD_STEP, 92)
-        self.assertEqual(geometry, (158, 814, 0, 0, 92, 92))
-        self.assertEqual(points, {'0': (158, 814), '25': (618, 354),
-                                  'G': (572, 400), 'END': (526, 400)})
+        self.assertEqual(BOARD_STEP, 80)  # 2026-12-07: 테두리 72px 안쪽에 칸이 들어가게 92 → 80
+        self.assertEqual(geometry, (188, 784, 0, 0, 80, 80))
+        self.assertEqual(points, {'0': (188, 784), '25': (588, 384),
+                                  'G': (548, 424), 'END': (508, 424)})

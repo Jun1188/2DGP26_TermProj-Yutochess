@@ -644,7 +644,7 @@ class View:
             x, y = self.xy(pos)
             if pos != '0':
                 self.pulse_outline(Rect(round(x - cell), round(y - cell), cell * 2, cell * 2), 3.0, GOLD, 1)
-            if s['phase'] != 'MOVE':  # 이동 단계에는 도착 후보의 '관문까지 n' 표시와 겹치지 않게 이름표를 숨긴다.
+            if s['phase'] != 'MOVE':  # 이동 단계에는 도착 후보의 '관문 n칸' 표시와 겹치지 않게 이름표를 숨긴다.
                 self.text(x + dx, y + dy, label, 64, 18, GOLD, align, role='goal-label', bold=True)
         active = g.active()
         if s['phase'] not in ('DRAW', 'SELECT', 'RETHROW') or not active or a.action or a.throw_until:
@@ -713,7 +713,8 @@ class View:
             if guarded:
                 self.pulse_outline(Rect(round(x - cell), round(y - cell), cell * 2, cell * 2), 4.0, ORANGE, 2)
             if left:
-                tag = '관문 도착' if len(left) == 1 else f'관문까지 {len(left) - 1}'
+                # 칸 간격 80에서 이웃 칸 표시끼리 겹치지 않게 짧게 쓴다(2026-12-07).
+                tag = '관문 도착' if len(left) == 1 else f'관문 {len(left) - 1}칸'
                 if guarded:  # 적이 선 칸: 도착하면 전투가 시작된다.
                     tag = '전투'
                 self.text(x, y + cell + 12, tag, 96, 18, ORANGE if guarded else GOLD if route == selected else INK,
