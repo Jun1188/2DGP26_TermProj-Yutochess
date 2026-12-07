@@ -1407,8 +1407,16 @@ class Game:
         return dict(group_attack=attack, buff=power + carry_bonus, carry_bonus=carry_bonus, power=power,
                     base=base, points=points, roll=roll, combo=roll['combo'] if roll else None,
                     card_sum=points, combo_bonus=roll['combo_bonus'] if roll else 0,
-                    attack_damage=base * points, defend_block=points * v4['defendPerPoint'],
+                    attack_damage=self.attack_damage(base, points), defend_block=points * v4['defendPerPoint'],
                     ready=roll is not None and bool(combat) and combat.get('stage') == 'choose')
+
+    def attack_damage(self, base, points):
+        """전투 공격 피해 = (말 공격력 + 보너스) × 윷 점수 ÷ combatDamageDiv(2026-12-07 하향, 반올림·최소 1).
+        점수 계산은 그대로 두고 공격력 환산만 낮춘다. 윷 점수가 0이면 피해도 0이다."""
+        if points <= 0:
+            return 0
+        div = self.rules['scoringV4'].get('combatDamageDiv', 1)
+        return max(1, math.floor(base * points / div + .5))
 
     def combat_confirm(self):
         s = self.state

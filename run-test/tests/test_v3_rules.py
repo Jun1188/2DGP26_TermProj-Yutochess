@@ -256,9 +256,11 @@ class V3RulesTests(unittest.TestCase):
         attack = sum(g.stats(p)['attack'] for p in g.state['pieces'])
         preview = self.confirm_battle_roll(g)
         self.assertEqual((preview['points'], preview['combo_bonus'], preview['group_attack'], preview['buff']), (5, 3, attack, 7))
-        self.assertEqual((preview['attack_damage'], preview['defend_block']), ((attack + 7) * 5, 10))
+        # 2026-12-07: 공격 피해 = (공격력 + 보너스) × 윷 점수 ÷ 10(반올림).
+        damage = int((attack + 7) * 5 / 10 + .5)
+        self.assertEqual((preview['attack_damage'], preview['defend_block']), (damage, 10))
         self.assertTrue(g.combat_action('attack'))
-        self.assertEqual(enemy['hp'], 1000 - (attack + 7) * 5)
+        self.assertEqual(enemy['hp'], 1000 - damage)
         self.assertEqual(g.state['combat']['buff'], 5)
         g.state['pieces'][1]['hp'] = 0
         self.assertEqual(g.combat_preview()['group_attack'], g.stats(g.state['pieces'][0])['attack'])

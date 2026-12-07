@@ -154,7 +154,8 @@ class ScreenFlowTests(unittest.TestCase):
         self.assertTrue(g.in_combat_stage('choose'))
         preview = g.combat_preview()
         self.assertTrue(preview['ready'])
-        self.assertEqual(preview['attack_damage'], (preview['group_attack'] + preview['buff']) * preview['points'])
+        self.assertEqual(preview['attack_damage'],
+                         int((preview['group_attack'] + preview['buff']) * preview['points'] / 10 + .5))
         self.assertEqual(preview['defend_block'], preview['points'] * 2)
 
     def test_inventory_entry_and_item_use_through_click_callbacks(self):

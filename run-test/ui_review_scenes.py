@@ -135,6 +135,7 @@ def scenes(app):
     guard = next(b for b in g.state['guards'] if b['hp'] > 0)
     g.start_combat(g.active(), guard)
     yield '11b-combat'
+    yield from tutorial('11v-tutorial-combat')
     for uid in g.state['hand'][:2]:
         g.select(uid)
     yield '11c-combat-selected'
@@ -147,6 +148,7 @@ def scenes(app):
     yield '11e-combat-rethrow'
     app.confirm_toss()
     yield '11f-combat-choose'
+    yield from tutorial('11w-tutorial-combat-choose')
     g.state = deepcopy(before_score)
     g.state['phase'] = 'RESOLVE'
     app.reduced = False

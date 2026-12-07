@@ -238,10 +238,11 @@ class V4RulesTests(unittest.TestCase):
         attack = g.stats(g.state['pieces'][0])['attack']
         self.assertTrue(value['ready'])
         self.assertEqual((value['carry_bonus'], value['power'], value['points']), (3, 5, 5))
-        self.assertEqual((value['attack_damage'], value['defend_block']), ((attack + 8) * 5, 10))
+        damage = int((attack + 8) * 5 / 10 + .5)  # 2026-12-07: 공격력 환산 ÷ 10
+        self.assertEqual((value['attack_damage'], value['defend_block']), (damage, 10))
 
         action = g.combat_action('attack')
-        self.assertEqual((action['player_damage'], action['enemy_damage']), ((attack + 8) * 5, 4))
+        self.assertEqual((action['player_damage'], action['enemy_damage']), (damage, 4))
         self.assertEqual(g.state['combat']['player_block'], 0)
         self.assertTrue(g.in_combat_stage('select'))
         self.assertEqual((g.state['turn'], g.state['tosses']), before)

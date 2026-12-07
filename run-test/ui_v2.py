@@ -48,6 +48,7 @@ DECK_COVER = (46, 90, 94, 130)
 # 1라운드 게임마스터 튜토리얼(2026-12-07). 단계마다 밝힐 곳(구멍)과 대사 상자 자리를 정한다.
 # 대사 상자는 구멍과 겹치지 않고, 가능한 한 구멍 가까이 둔다(Mayer 공간 근접·신호 원리).
 # 진행은 실제 조작이 끝나 단계가 바뀌면 넘어간다. 마지막 점수 안내만 [알겠소]로 닫는다.
+# [건너뛰기]는 지금 대사만 넘기고, [안내 끄기]는 튜토리얼 전체를 끈다.
 # holes: 'deck', 'cards'(지금 손패 카드 묶음), 'select'([선택]), 'right'([하나씩]·[확정]·레버), 'board', 'score'
 TUTORIAL = {
     'draw': (('deck',), Rect(176, 92, 560, 128),
@@ -62,6 +63,10 @@ TUTORIAL = {
                 ('이대로 좋으면 [확정]을 누르시오.', '패를 눌러 잠금을 풀면 레버로 다시 던지오.')),
     'move': (('board',), Rect(784, 420, 472, 128),
              ('도착 칸을 누르면 길이 보이오.', '같은 칸을 한 번 더 누르면 이동하오.')),
+    'combat': (('cards', 'right'), Rect(176, 480, 560, 128),
+               ('적과 맞붙었소. 윷 4장을 골라 레버를 당기시오.', '나온 윷 점수가 공격·방어의 힘이 되오.')),
+    'combat-choose': (('battle',), Rect(784, 400, 472, 128),
+                      ('[공격]은 적 체력을 깎고,', '[방어]는 다음 적 공격을 막소.')),
     'score': (('score',), Rect(176, 300, 560, 128),
               ('점수 = A(빨강) × B(파랑) × 보너스요.', '목표를 넘길 때까지 던지고 옮기시오.')),
 }
@@ -158,7 +163,7 @@ class View:
             self.text(cx, top - k * step, line, width, size, color, 'center', role=role)
 
     def control(self, rect, title, callback, enabled=True, primary=False, round_button=False,
-                skin=None, icon=None, overlay=False):
+                skin=None, icon=None, overlay=False, pulse=True):
         a = self.a
         hot = enabled and rect.x <= a.mouse[0] <= rect.x + rect.w and rect.y <= a.mouse[1] <= rect.y + rect.h
         hit = rect
@@ -183,7 +188,7 @@ class View:
         else:
             name = 'btn-disabled.png' if not enabled else 'btn-primary.png' if primary else 'btn-hot.png' if hot else 'btn.png'
             self.frame(name, rect, 4)
-        if primary and enabled and not hot and not round_button:
+        if primary and enabled and not hot and not round_button and pulse:
             # 주 버튼(지금 단계의 선택지)은 가만히 있어도 금테가 천천히 숨 쉰다(2026-12-07).
             self.pulse_outline(rect, 2.0)
         if hot and not round_button:
@@ -278,7 +283,9 @@ class View:
         self.text(104, 580, '윷을 고르고, 길을 고르고,', 510, 32)
         self.text(104, 532, '완주 점수를 쌓으세요.', 510, 32)
         self.text(104, 452, '1막 세 라운드 · 이후 무한 모드', 510)
-        self.control(Rect(104, 304, 440, 64), '게임 시작', lambda: setattr(self.a, 'splash', 'deck'), primary=True)
+        # 타이틀 시작 버튼은 버튼 그림만 둔다(바깥 금테 박스 없음, 2026-12-07).
+        self.control(Rect(104, 304, 440, 64), '게임 시작', lambda: setattr(self.a, 'splash', 'deck'), primary=True,
+                     pulse=False)
         self.control(Rect(104, 212, 440, 56), '동작 줄이기 · ' + ('켜짐' if self.a.reduced else '꺼짐'), self.a.toggle_motion)
 
     def decks(self):
@@ -573,8 +580,6 @@ class View:
                 if not (v4 and self.image(f'map-v4-overlay-{kind}.png', x - cell, y - cell)):
                     self.image(f'special-{kind}.png', x - 24, y - 24)
         self.goal_guide(cell)
-        if s['phase'] == 'MOVE' and not a.action and not a.throw_until:
-            self.routes(cell)
         if 'bosses' in layers:
             for guard in layers['bosses']:
                 x, y = self.motion_xy(guard['id'], True, guard['pos'])
@@ -608,6 +613,9 @@ class View:
                     self.image('cursor-select.png', x - 24, y - 24, 2, int(self.now * 3) % 2)
                 if not a.action and s['phase'] in ('DRAW', 'SELECT'):
                     a.buttons.append((x - 24, y - 24, 48, 48, lambda ix=group['id']: a.choose_piece(ix)))
+        if s['phase'] == 'MOVE' and not a.action and not a.throw_until:
+            # 도착 후보는 적·말 그림 위에 그린다. 적이 선 칸(전투)도 어디를 누를지 보이게 한다(2026-12-07).
+            self.routes(cell)
         fx = a.action_fx or {}
         if fx.get('type') in ('strike', 'battleEnd'):
             x, y = self.xy(fx.get('pos') or '0')
@@ -696,10 +704,15 @@ class View:
                 self.image(f'map-v4-route-{key}.png', x - cell, y - cell)
             # 도착 후보마다 관문까지 남은 칸 수를 붙여 어디로 가야 하는지 비교하게 한다(2026-12-07).
             left = g.board_path(dest, 'G') if dest not in ('G', 'END') else [dest]
+            guarded = any(b['hp'] > 0 and b['pos'] == dest for b in g.state['guards'])
+            if guarded:
+                self.pulse_outline(Rect(round(x - cell), round(y - cell), cell * 2, cell * 2), 4.0, ORANGE, 2)
             if left:
                 tag = '관문 도착' if len(left) == 1 else f'관문까지 {len(left) - 1}'
-                self.text(x, y + cell + 12, tag, 96, 18, GOLD if route == selected else INK, 'center',
-                          role='route-distance', bold=True)
+                if guarded:  # 적이 선 칸: 도착하면 전투가 시작된다.
+                    tag = '전투'
+                self.text(x, y + cell + 12, tag, 96, 18, ORANGE if guarded else GOLD if route == selected else INK,
+                          'center', role='route-distance', bold=True)
             hit = cell + 2
             a.buttons.append((x - hit, y - hit, hit * 2, hit * 2, lambda r=route: a.pick_destination(r)))
             self.trace['buttons'].append(dict(rect=Rect(round(x - hit), round(y - hit), hit * 2, hit * 2),
@@ -780,8 +793,9 @@ class View:
             # 규칙 v4 §4: (말 공격력 + 보너스) × (윷 조합 점수)
             combo = (roll['combo'] or {}).get('name')
             points = f"{roll['steps']}" + (f" + {combo} {roll['combo_bonus']}" if combo else '')
-            label = (f"({preview['group_attack']} + {preview['buff']}) × ({points}) = 공격 {preview['attack_damage']}"
-                     f" · 방어 {preview['defend_block']}")
+            div = g.rules['scoringV4'].get('combatDamageDiv', 1)
+            label = (f"({preview['group_attack']} + {preview['buff']}) × ({points})" + (f" ÷ {div}" if div != 1 else '')
+                     + f" = 공격 {preview['attack_damage']} · 방어 {preview['defend_block']}")
         else:
             need = g.rules['sticksPerToss']
             label = f"패 {need}장을 골라 레버를 당기세요 ({count}/{need})"
@@ -1475,6 +1489,9 @@ class View:
             key = 'draw' if s['turn'] == 0 else 'score'
         elif phase == 'SELECT':
             key = 'throw' if a.lever_ready() else 'select' if getattr(a, 'picked', None) else 'pick'
+        elif phase == 'COMBAT' and s.get('combat'):
+            stage = s['combat'].get('stage', 'select')
+            key = {'select': 'combat', 'rethrow': 'rethrow', 'choose': 'combat-choose'}.get(stage)
         else:
             key = {'RETHROW': 'rethrow', 'MOVE': 'move'}.get(phase)
         if key != t['last']:
@@ -1491,7 +1508,7 @@ class View:
                 x, y, w, h = DECK_COVER
                 holes.append(Rect(x - 10, y - 30, w + 20, h + 40))
             elif name == 'cards':
-                thrown = s['phase'] == 'RETHROW'
+                thrown = s['phase'] == 'RETHROW' or self.g.in_combat_stage('rethrow') or self.g.in_combat_stage('choose')
                 uids = (list(s.get('rolled', [])) if thrown else []) + list(s['hand'])
                 rects = [(x, y, w, h) for _, _, x, y, w, h in (a.hand_layout(uids) or [])]
                 if rects:
@@ -1507,6 +1524,8 @@ class View:
                 holes.append(PLAY['board'])
             elif name == 'score':
                 holes.append(Rect(776, 548, 488, 252))
+            elif name == 'battle':
+                holes.append(Rect(32, 346, 712, 134))  # 미리보기 줄과 [공격][방어]
         return holes
 
     def spotlight(self, holes, alpha=150):
@@ -1549,9 +1568,14 @@ class View:
             self.text(left, top - 72 - k * 30, line, width, self.fit_size(line, width, (20, 18)), INK,
                       role='tutorial-line')
         if key == 'score':
-            self.control(Rect(box.x + box.w - 136, top - 54, 112, 44), '알겠소', a.finish_tutorial, overlay=True)
+            # 마지막 안내를 닫는 버튼은 금색 주 버튼으로 눈에 띄게 한다.
+            self.control(Rect(box.x + box.w - 136, top - 54, 112, 44), '알겠소', a.finish_tutorial, primary=True,
+                         overlay=True)
         else:
-            self.control(Rect(box.x + box.w - 136, top - 54, 112, 44), '건너뛰기', a.finish_tutorial, overlay=True)
+            def skip(step=key):
+                a.tutorial['seen'].add(step)
+            self.control(Rect(box.x + box.w - 252, top - 54, 112, 44), '건너뛰기', skip, overlay=True)
+            self.control(Rect(box.x + box.w - 136, top - 54, 112, 44), '안내 끄기', a.finish_tutorial, overlay=True)
         # 대사 상자 빈 곳을 눌러도 아래 버튼이 눌리지 않게 덮개로 등록한다.
         a.overlay_buttons.append((box.x, box.y, box.w, box.h, lambda: None))
 

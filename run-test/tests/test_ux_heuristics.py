@@ -175,7 +175,7 @@ class UXHeuristicTests(unittest.TestCase):
                 self.assertEqual((defend['enabled'], defend['primary']), (ready, False))
                 preview = next(t['text'] for t in trace['texts'] if t['role'] == 'combat-preview')
                 if name in ('11e-combat-rethrow', '11f-combat-choose'):
-                    self.assertRegex(preview, r'\(\d+ \+ \d+\) × \(.*\) = 공격 \d+ · 방어 \d+')
+                    self.assertRegex(preview, r'\(\d+ \+ \d+\) × \(.*\)( ÷ \d+)? = 공격 \d+ · 방어 \d+')
                 else:
                     self.assertIn('레버', preview)
 
@@ -214,7 +214,7 @@ class UXHeuristicTests(unittest.TestCase):
     def test_tutorial_box_never_covers_spotlight(self):
         # 2026-12-07: 1라운드 튜토리얼 대사 창은 대사가 가리키는 조작 위치(밝힌 구멍)를 가리지 않는다.
         tutorial = [(name, trace) for name, trace in self.frames if name[3:].startswith('-tutorial-')]
-        self.assertEqual(len(tutorial), 6)
+        self.assertEqual(len(tutorial), 8)
         for name, trace in tutorial:
             with self.subTest(screen=name):
                 box = trace['regions']['tutorial']
@@ -224,7 +224,18 @@ class UXHeuristicTests(unittest.TestCase):
                 lines = [t['text'] for t in trace['texts'] if t['role'] == 'tutorial-line']
                 self.assertEqual(len(lines), 2)
                 self.assertFalse(any(line.endswith('..') for line in lines))
-                self.assertIn(trace['buttons'][-1]['text'], ('건너뛰기', '알겠소'))
+                labels = [b['text'] for b in trace['buttons'] if b['region'] == 'tutorial']
+                self.assertEqual(labels, ['건너뛰기', '안내 끄기'])
+
+    def test_move_destinations_draw_above_enemies(self):
+        # 2026-12-07: 적이 선 칸으로 갈 때 도착 표시가 적 그림에 가려 어디를 누를지 몰랐다. 도착 표시는 적·말 그림보다 뒤에 그린다.
+        for name in ('11-play-move', '11a-play-move-preview'):
+            elements = [e.get('name', '') for e in dict(self.frames)[name]['elements']]
+            figures = [i for i, n in enumerate(elements) if n.startswith(('enemy-', 'piece-'))]
+            marks = [i for i, n in enumerate(elements) if 'destination' in n]
+            with self.subTest(screen=name):
+                self.assertTrue(figures and marks)
+                self.assertLess(max(figures), min(marks))
 
     def test_button_labels_are_bold(self):
         for name, trace in self.frames:
