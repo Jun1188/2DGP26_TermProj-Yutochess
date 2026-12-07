@@ -402,7 +402,8 @@ class V3RulesTests(unittest.TestCase):
         with patch.object(g, 'random', return_value=0.0):
             self.assertTrue(g.toss(mode='one'))
         self.assertEqual(g.state['throw_mode'], 'one')
-        self.assertEqual(g.state['roll_faces'], ['coin'] * 4)
+        # 하나씩 던지기는 2번째 윷부터 꽝이 나올 수 있다(첫 윷은 코인까지만).
+        self.assertEqual(g.state['roll_faces'], ['coin', 'bust', 'bust', 'bust'])
         self.assertTrue(g.in_combat_stage('rethrow'))
 
     def test_victory_immediately_multiplies_same_turn_and_returns_cards(self):

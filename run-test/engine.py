@@ -559,7 +559,7 @@ class Game:
 
     def roll_face(self, uid, coin_ok=False, bust_ok=False):
         """코인·꽝을 허용할 때만 난수를 한 번 더 쓴다(한번에 던지기는 예전 시드 결과와 같다).
-        꽝(하회탈, 2026-12-07)은 일부만 풀어 다시 던질 때만 나온다."""
+        꽝(하회탈, 2026-12-07)은 일부만 풀어 다시 던질 때와 하나씩 던지기의 2번째 윷부터 나온다."""
         if bust_ok and self.random() < float(self.rules['scoringV5'].get('bustChance', 0)):
             return 'bust'
         if coin_ok and self.random() < self.coin_chance(uid):
@@ -1087,8 +1087,9 @@ class Game:
         if not (s['phase'] == 'SELECT' or combat) or len(items) != count or (not combat and s['tosses'] <= 0):
             return False
         s['throw_mode'] = mode
+        # 하나씩 던지기는 2번째 윷부터 꽝(하회탈)이 나올 수 있다(2026-12-07).
         faces = self._forced_faces(items, forced) if forced else [
-            self.roll_face(uid, coin_ok=mode == 'one') for uid in items
+            self.roll_face(uid, coin_ok=mode == 'one', bust_ok=mode == 'one' and k > 0) for k, uid in enumerate(items)
         ]
         if mode == 'one' and not forced and not combat and not s.get('first_coin_seen') and                 self.data['onboarding'].get('hooksV5', {}).get('firstCoin'):
             # 초반 훅: 처음 하나씩 던지면 마지막 릴에 코인 1개를 보장한다.

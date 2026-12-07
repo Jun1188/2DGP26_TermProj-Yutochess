@@ -58,7 +58,7 @@ TUTORIAL = {
     'select': (('cards', 'select'), Rect(176, 300, 560, 128),
                ('[선택]을 누르면 집은 패가 슬롯에 들어가오.', '[리롤]은 집은 패를 새 패로 바꾸오.')),
     'throw': (('right',), Rect(176, 300, 560, 128),
-              ('슬롯이 찼소. 레버를 당기면 한꺼번에 던지오.', '[하나씩]은 코인 도박, 다시 던지면 꽝 위험이오.')),
+              ('슬롯이 찼소. 레버를 당기면 한꺼번에 던지오.', '[하나씩]은 코인 도박, 둘째 윷부터 꽝 위험이오.')),
     'rethrow': (('cards', 'right'), Rect(176, 300, 560, 128),
                 ('이대로 좋으면 [확정]을 누르시오.', '패를 눌러 잠금을 풀면 레버로 다시 던지오.')),
     'move': (('board',), Rect(784, 420, 472, 128),
@@ -1222,7 +1222,7 @@ class View:
             label = ' · '.join(h['name'] + ' ' + a._fmt_prob(a.visible_hand_probability(info, h['id']))
                                for h in g.data['hands'] if not h.get('markedOnly'))
         elif s['phase'] == 'SELECT':
-            label = '레버: 한번에(안전) · [하나씩]: 코인 도박'
+            label = '레버: 한번에(안전) · [하나씩]: 코인·꽝 도박'
         elif rolled and 'bust' in faces:
             label = '꽝! 확정하면 보너스 없이 도 · 꽝을 풀어 다시 던지기'
         elif rolled and s['phase'] == 'RETHROW' and 'coin' in faces:

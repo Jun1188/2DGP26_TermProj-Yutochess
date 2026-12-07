@@ -104,7 +104,7 @@ class V5RulesTests(unittest.TestCase):
         self.assertTrue(g.confirm_toss())
         self.assertEqual(g.state['turn_jackpot'], 'jackpot')
 
-    def test_coins_on_single_rethrow_and_bust_only_from_partial_rethrow(self):
+    def test_coins_on_single_rethrow_and_bust_from_second_throw_or_second_reel(self):
         g = scene()
         with patch.object(g, 'random', return_value=0.0):
             self.roll(g, None, confirm=False)
@@ -128,7 +128,8 @@ class V5RulesTests(unittest.TestCase):
             for uid in items:
                 g.select(uid)
             self.assertTrue(g.toss(mode='one'))
-            self.assertEqual(g.state['roll_faces'], ['coin'] * 4)
+            # 하나씩 던지기: 첫 윷은 꽝이 없고 2번째 윷부터 꽝 판정을 먼저 한다(2026-12-07).
+            self.assertEqual(g.state['roll_faces'], ['coin', 'bust', 'bust', 'bust'])
 
     def test_first_one_by_one_throw_guarantees_a_coin(self):
         g = scene()
