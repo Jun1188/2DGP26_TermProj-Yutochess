@@ -7500,5 +7500,164 @@
       3
     ],
     "maxSafeFights": 2
+  },
+  "balanceV6": {
+    "comment": "v6 중후반 밸런스 보정(2026-12-12): v6=False 레거시 규칙은 바꾸지 않는다.",
+    "combatDamageDiv": 10,
+    "carryAttackDiv": 120,
+    "carryAttackCap": 14,
+    "aWinX": {
+      "scout": 1.25,
+      "elite": 1.45,
+      "boss": 1.8
+    },
+    "roundTargets": {
+      "1-1": 450,
+      "1-2": 1350,
+      "1-3": 2300
+    },
+    "enemyHpMult": {
+      "1-1": 4.2,
+      "1-2": 1.75,
+      "1-3": 1.85
+    },
+    "enemyAttackMult": {
+      "1-1": 0.95,
+      "1-2": 0.78,
+      "1-3": 0.76
+    },
+    "adaptive": {
+      "minScale": 0.88,
+      "maxScale": 1.25,
+      "strongThreshold": 1.12,
+      "weakThreshold": 0.92
+    },
+    "enemyAdaptive": {
+      "baselinePiece": {
+        "hp": 75,
+        "attack": 33
+      },
+      "clamp": {
+        "hpMin": 0.84,
+        "hpMax": 1.52,
+        "atkMin": 0.82,
+        "atkMax": 1.32
+      },
+      "roundCondition": {
+        "steady": {
+          "hpX": 0.9,
+          "atkX": 0.9
+        },
+        "standard": {
+          "hpX": 1.0,
+          "atkX": 1.0
+        },
+        "fortune": {
+          "hpX": 1.04,
+          "atkX": 1.02
+        },
+        "daring": {
+          "hpX": 1.12,
+          "atkX": 1.08
+        }
+      },
+      "riskChoice": {
+        "standard": {
+          "hpX": 1.0,
+          "atkX": 1.0
+        },
+        "rush": {
+          "hpX": 1.08,
+          "atkX": 1.06
+        },
+        "feast": {
+          "hpX": 1.16,
+          "atkX": 1.12
+        }
+      },
+      "profiles": {
+        "scout": {
+          "role": "skirmisher",
+          "hpX": 0.96,
+          "atkX": 0.92,
+          "hpAtkTrack": 0.35,
+          "atkHpTrack": 0.24,
+          "maxAtkHpRatio": 0.24
+        },
+        "alleyDokkaebi": {
+          "role": "skirmisher",
+          "hpX": 0.98,
+          "atkX": 0.94,
+          "hpAtkTrack": 0.38,
+          "atkHpTrack": 0.25,
+          "maxAtkHpRatio": 0.24
+        },
+        "trailScout": {
+          "role": "tank",
+          "hpX": 1.08,
+          "atkX": 0.88,
+          "hpAtkTrack": 0.46,
+          "atkHpTrack": 0.2,
+          "maxAtkHpRatio": 0.24
+        },
+        "ironJangseung": {
+          "role": "tank",
+          "hpX": 1.12,
+          "atkX": 0.86,
+          "hpAtkTrack": 0.5,
+          "atkHpTrack": 0.2,
+          "maxAtkHpRatio": 0.24,
+          "bonusArmorAt": 1.16
+        },
+        "goblin": {
+          "role": "bruiser",
+          "hpX": 1.04,
+          "atkX": 1.0,
+          "hpAtkTrack": 0.44,
+          "atkHpTrack": 0.32,
+          "maxAtkHpRatio": 0.28
+        },
+        "tiger": {
+          "role": "striker",
+          "hpX": 0.98,
+          "atkX": 1.08,
+          "hpAtkTrack": 0.4,
+          "atkHpTrack": 0.4,
+          "maxAtkHpRatio": 0.3
+        },
+        "shortcutKeeper": {
+          "role": "warden",
+          "hpX": 1.04,
+          "atkX": 0.96,
+          "hpAtkTrack": 0.42,
+          "atkHpTrack": 0.3,
+          "maxAtkHpRatio": 0.28
+        },
+        "finishKeeper": {
+          "role": "boss",
+          "hpX": 1.06,
+          "atkX": 1.0,
+          "hpAtkTrack": 0.52,
+          "atkHpTrack": 0.36,
+          "maxAtkHpRatio": 0.32
+        },
+        "talmunjigi": {
+          "role": "boss",
+          "hpX": 1.1,
+          "atkX": 1.12,
+          "hpAtkTrack": 0.55,
+          "atkHpTrack": 0.38,
+          "maxAtkHpRatio": 0.35
+        },
+        "reaper": {
+          "role": "boss",
+          "hpX": 1.12,
+          "atkX": 1.06,
+          "hpAtkTrack": 0.52,
+          "atkHpTrack": 0.4,
+          "maxAtkHpRatio": 0.32
+        }
+      }
+    }
   }
 }

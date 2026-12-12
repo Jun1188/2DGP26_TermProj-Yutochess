@@ -43,6 +43,7 @@ def attach_enemy(game, guard, enemy_id):
     rule = procgen.trait(game, 'ironToll')
     if rule and enemy_id == 'ironJangseung':
         guard['v6'].update(armor=rule['armor'], armor_max=rule['armor'])
+    procgen.scale_guard_v6(game, guard, enemy_id)
     return guard
 
 
@@ -73,6 +74,7 @@ def start_round(game):
         _sync_queue(wave)
     elif reinforce:
         v6['wave']['next_node'] = choose_node(game)
+    game.update_enemy_intents()
     refresh_footprints(game)
     return v6['wave']
 

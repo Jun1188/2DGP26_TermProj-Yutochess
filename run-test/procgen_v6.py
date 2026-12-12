@@ -415,6 +415,117 @@ def _pair(game):
                         return dict(uid=u['uid'], action=a['action'], hand=h)
 
 
+def player_power_index(game):
+    """플레이어 성장도(유닛 성급/숙련/증강, 덱 강화, 유물, 직전 점수 비율, HP 비율)로 적응형 난이도 계수를 계산한다."""
+    s = game.state
+    bal = (game.data.get('balanceV6') or {})
+    adm = bal.get('adaptive') or {'minScale': 0.88, 'maxScale': 1.25, 'strongThreshold': 1.12, 'weakThreshold': 0.92}
+    score = 1.0
+    v6 = s.get('v6') or {}
+    units = v6.get('units') or ()
+    if units:
+        growth = sum((u.get('star', 1) - 1) * 0.14 + sum((u.get('mastery') or {}).values()) * 0.05
+                     + (0.08 if u.get('augment') else 0.0) + (0.06 if u.get('learned') else 0.0)
+                     + (0.08 if u.get('promoted_from') else 0.0) for u in units)
+        score += min(0.32, growth)
+    deck = s.get('deck') or ()
+    if deck:
+        avg_lv = sum((game.item(uid).get('level', 1) - 1) for uid in deck) / len(deck)
+        score += min(0.14, avg_lv * 0.07)
+    score += min(0.12, len(s.get('relics') or ()) * 0.04)
+    pieces = s.get('pieces') or ()
+    if pieces:
+        hp_ratio = sum(max(0, p['hp']) for p in pieces) / max(1, sum(game.stats(p)['maxHp'] for p in pieces))
+        if hp_ratio < 0.55:
+            score -= (0.55 - hp_ratio) * 0.35
+    if s.get('completed_rounds') and s.get('total', 0) > 0:
+        expected = sum(r['target'] for i, r in enumerate(game.rounds) if i in s['completed_rounds'])
+        if expected > 0:
+            ratio = s['total'] / expected
+            score += max(-0.12, min(0.18, (ratio - 1.0) * 0.12))
+    idx = round(max(adm['minScale'], min(adm['maxScale'], score)), 2)
+    if idx >= adm['strongThreshold']:
+        label = '강세 · 도전 보상↑'
+    elif idx <= adm['weakThreshold']:
+        label = '지원 · 회복/안전↑'
+    else:
+        label = '균형'
+    return idx, label
+
+
+def scale_guard_v6(game, guard, enemy_id=None):
+    """적별 프로필 + 아군 말 능력치 + 플레이어 상황 + 라운드/리스크 선택에 따라 v6 적 능력치를 적응형으로 산출한다."""
+    if not getattr(game, 'v6', False):
+        return guard
+    bal = game.data.get('balanceV6') or {}
+    cfg = bal.get('enemyAdaptive') or {}
+    if '_v6_base_hf' not in guard:
+        guard['_v6_base_hf'] = guard['healthFactor']
+        guard['_v6_base_af'] = guard['attackFactor']
+    s = game.state
+    rid = game.row['id']
+    round_hp = bal.get('enemyHpMult', {}).get(rid, 1.0)
+    round_atk = bal.get('enemyAttackMult', {}).get(rid, 1.0)
+    base_piece = cfg.get('baselinePiece') or {'hp': 75, 'attack': 33}
+    living = [p for p in (s.get('pieces') or ()) if not p.get('dead') and p.get('hp', 1) > 0]
+    roster = living or list(s.get('pieces') or ()) or list(s.get('templates') or ())
+    if roster:
+        st_list = [game.stats(p) if 'weight' in p else
+                   dict(maxHp=p.get('baseHealth', base_piece['hp']), attack=p.get('baseAttack', base_piece['attack']))
+                   for p in roster]
+        avg_hp = sum(x['maxHp'] for x in st_list) / len(st_list)
+        avg_atk = sum(x['attack'] for x in st_list) / len(st_list)
+        max_atk = max(x['attack'] for x in st_list)
+        eff_atk = 0.6 * max_atk + 0.4 * avg_atk
+        cur_hp_ratio = (sum(max(0, p.get('hp', x['maxHp'])) for p, x in zip(roster, st_list))
+                        / max(1.0, sum(x['maxHp'] for x in st_list)))
+    else:
+        avg_hp, eff_atk, cur_hp_ratio = float(base_piece['hp']), float(base_piece['attack']), 1.0
+    unit_hp_ratio = max(0.7, min(2.2, avg_hp / max(1.0, float(base_piece['hp']))))
+    unit_atk_ratio = max(0.7, min(2.4, eff_atk / max(1.0, float(base_piece['attack']))))
+    power_idx, _ = player_power_index(game)
+    hp_mercy = 1.0 - max(0.0, 0.65 - cur_hp_ratio) * 0.35
+    cond = game.round_condition(s['round']) if hasattr(game, 'round_condition') else None
+    cond_id = cond['id'] if cond else 'standard'
+    cond_row = (cfg.get('roundCondition') or {}).get(cond_id) or {'hpX': 1.0, 'atkX': 1.0}
+    risk = s.get('risk') or {}
+    risk_id = risk.get('id', 'standard')
+    risk_row = (cfg.get('riskChoice') or {}).get(risk_id) or {'hpX': 1.0, 'atkX': 1.0}
+    key = enemy_id or (guard.get('v6') or {}).get('enemy') or guard.get('kind', 'scout')
+    prof = (cfg.get('profiles') or {}).get(key) or dict(
+        role='default', hpX=1.0, atkX=1.0, hpAtkTrack=0.4, atkHpTrack=0.3, maxAtkHpRatio=0.44)
+    clamp = cfg.get('clamp') or {'hpMin': 0.82, 'hpMax': 1.85, 'atkMin': 0.8, 'atkMax': 1.55}
+    unit_hp_adapt = 1.0 + (unit_atk_ratio - 1.0) * prof['hpAtkTrack']
+    unit_atk_adapt = 1.0 + (unit_hp_ratio - 1.0) * prof['atkHpTrack']
+    sit_hp_adapt = 1.0 + (power_idx - 1.0) * 0.65
+    sit_atk_adapt = (1.0 + (power_idx - 1.0) * 0.45) * hp_mercy
+    adapt_hp = max(clamp['hpMin'], min(clamp['hpMax'],
+                                       prof['hpX'] * unit_hp_adapt * sit_hp_adapt * cond_row['hpX'] * risk_row['hpX']))
+    adapt_atk = max(clamp['atkMin'], min(clamp['atkMax'],
+                                         prof['atkX'] * unit_atk_adapt * sit_atk_adapt * cond_row['atkX'] * risk_row['atkX']))
+    cycle_x = 1.0 + 0.12 * max(0, int(s.get('demo_cycle', 0) or 0))
+    guard['healthFactor'] = guard['_v6_base_hf'] * round_hp * adapt_hp * cycle_x
+    guard['attackFactor'] = guard['_v6_base_af'] * round_atk * adapt_atk * cycle_x
+    # 단일 일반 타격이 건강한 아군 말을 즉사시키지 않게 공정 상한을 둔다.
+    atk_now = game.stats(guard)['attack']
+    atk_cap = max(10, int(avg_hp * prof.get('maxAtkHpRatio', 0.45)))
+    if atk_now > atk_cap:
+        guard['attackFactor'] *= atk_cap / atk_now
+    guard['hp'] = game.stats(guard)['maxHp']
+    info = guard.get('v6')
+    if info and info.get('enemy') == 'ironJangseung' and prof.get('bonusArmorAt'):
+        base_armor = info.get('base_armor', info.get('armor_max', 2))
+        info['base_armor'] = base_armor
+        bonus = 1 if adapt_hp >= prof['bonusArmorAt'] else 0
+        new_armor = min(4, base_armor + bonus)
+        info['armor'] = new_armor
+        info['armor_max'] = new_armor
+    guard['v6_adaptive'] = dict(profile=key, role=prof.get('role', 'default'),
+                                hp_x=round(adapt_hp, 2), atk_x=round(adapt_atk, 2),
+                                power=power_idx, cond=cond_id, risk=risk_id)
+    return guard
+
+
 def match_view(game):
     """Only public fields. The returned snapshot can be discarded or modified freely."""
     m = match(game)
@@ -452,9 +563,11 @@ def match_view(game):
         group = game.active()
         if group and group['pos'] == '1':
             hint = rows[0]['routes']['well'][1:]
+    power_idx, adaptive_label = player_power_index(game)
     return dict(opening_hint=hint, match_seed=plan['match_seed'], seed_hex=f"{plan['match_seed']:08X}",
                 act_index=plan['act_index'], plan_hash=plan['plan_hash'], rounds=rows,
-                current_rid=RIDS[current] if current is not None else None)
+                current_rid=RIDS[current] if current is not None else None,
+                power_index=power_idx, adaptive_label=adaptive_label)
 
 
 def check_opening(game):

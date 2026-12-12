@@ -387,9 +387,11 @@ class View:
         self.sidebar('라운드')
         self.menu_head('다음 전장')
         if mv:
-            seed_label = (f"무한 {mv['act_index']}회차 · 시드 {mv['seed_hex']}"
-                          if mv['act_index'] else f"시드 {mv['seed_hex']}")
-            self.text(1240, 828, seed_label, 420, 18, GOLD, 'right', bold=True)
+            adm = mv.get('adaptive_label', '')
+            base_seed = (f"무한 {mv['act_index']}회차 · 시드 {mv['seed_hex']}"
+                         if mv['act_index'] else f"시드 {mv['seed_hex']}")
+            seed_label = self.fit_label([f"{base_seed} · {adm}" if adm else base_seed, base_seed], 480, 18)
+            self.text(1240, 828, seed_label, 480, 18, GOLD, 'right', bold=True)
         for i, card in enumerate(cards[:3]):
             r = self.card(i, kind=card['type'])
             self.text(r.cx, 660, card['id'] + ' ' + {'normal': '일반', 'elite': '정예', 'boss': '보스'}[card['type']], 248, 32, align='center')
@@ -1044,9 +1046,22 @@ class View:
         if 'specials' in layers:
             for tile in layers['specials']:
                 x, y = self.xy(tile['pos'])
-                kind = 'trap' if tile['type'] in ('tax', 'thorns', 'trap') else 'treasure' if tile['type'] in ('treasure', 'fortune') else 'bonus'
+                tt = tile['type']
+                is_demerit = tt in ('tax', 'thorns', 'trap')
+                kind = 'trap' if is_demerit else 'treasure' if tt in ('treasure', 'fortune') else 'bonus'
                 if not (v4 and self.image(f'map-v4-overlay-{kind}.png', x - cell, y - cell)):
                     self.image(f'special-{kind}.png', x - 24, y - 24)
+                # 메리트(민트/금색)와 디메리트(주홍) 색 테두리 구분 (글자 설명은 칸 클릭 인스펙터·GM 주목에서 표시)
+                self.a.box(round(x - cell + 2), round(y - cell + 2), cell * 2 - 4, cell * 2 - 4,
+                           ORANGE if is_demerit else MINT, False)
+        focus = getattr(a, 'gm_focus', None)
+        if focus and focus.get('until', 0) > self.now and focus.get('pos'):
+            fx_x, fx_y = self.xy(focus['pos'])
+            fcolor = ORANGE if focus.get('polarity') == 'demerit' else MINT
+            self.pulse_outline(Rect(round(fx_x - cell - 2), round(fx_y - cell - 2), cell * 2 + 4, cell * 2 + 4),
+                               5.0, fcolor, 3)
+            ftag = self.fit_label([f"변화:{focus.get('title', '')}", '변화'], 116, 18)
+            self.text(fx_x, fx_y + cell + 12, ftag, 116, 18, fcolor, 'center', bold=True)
         self.tile_drops(cell)
         self.goal_guide(cell)
         if 'bosses' in layers:
@@ -1150,16 +1165,70 @@ class View:
             self.image('icon-target.png', x - 12, y - 12, scale=2)
 
     def v6_bet_targets(self):
-        """선택 단계에서 보드 칸을 누르면 길잡이 목표가 된다(말 그림 클릭이 먼저다). 44px 누름 영역."""
+        """선택 단계에서 보드 칸을 누르면 길잡이 목표+칸 정보, 그 외 단계에서는 칸 정보를 연다."""
         a, g = self.a, self.g
-        if not a.v6_bet_open():
+        if a.action or a.throw_until or getattr(a, 'inventory_open', False):
             return
         walls = set(g.obstacles)
+        bet_open = a.v6_bet_open()
         for node in g.board['nodes']:
             if node.get('aliasOf') or node['id'] in walls or node['id'] in ('END',):
                 continue
             x, y = self.xy(node['id'])
-            a.buttons.append((round(x - 22), round(y - 22), 44, 44, lambda pos=node['id']: a.v6_bet_pick(pos)))
+            cb = (lambda pos=node['id']: a.v6_bet_pick(pos)) if bet_open else (lambda pos=node['id']: a.v6_inspect_tile(pos))
+            a.buttons.append((round(x - 22), round(y - 22), 44, 44, cb))
+
+    def v6_tile_inspector(self):
+        """보드 칸 클릭 시 특수칸/드롭/적/GM 변화 효과를 한 줄로 설명한다(trait_open·길잡이 미리보기와 상호 배타)."""
+        a, g, s = self.a, self.g, self.s
+        pos = getattr(a, 'inspected_tile', None)
+        if not pos or self.phase == 'COMBAT' or a.v6_ui.get('trait_open') or a.v6_ui.get('bet_target'):
+            return
+        parts, short_parts = [], []
+        pol = None
+        tile = next((t for t in g.plan_now()['tiles'] if t['pos'] == pos), None)
+        if tile:
+            meta = next((x for x in g.data['specialTiles'] if x['id'] == tile['type']), None)
+            if meta:
+                pol = 'demerit' if tile['type'] in ('tax', 'thorns') else 'merit'
+                parts.append(f"{meta['name']}({meta.get('effect', '')})")
+                short_parts.append(meta['name'])
+        if s.get('v6'):
+            drop = next((d for d in (loot_skills.drops_view(g) or ()) if d['pos'] == pos and not d['consumed']), None)
+            if drop:
+                pol = pol or 'merit'
+                parts.append(f"드롭 {drop['name']}")
+                short_parts.append(f"드롭 {drop['name']}")
+        guard = next((b for b in s.get('guards', ()) if b['hp'] > 0 and b['pos'] == pos), None)
+        if guard:
+            pol = 'demerit'
+            arm = (guard.get('v6') or {}).get('armor', 0)
+            atk = g.stats(guard)['attack']
+            g_full = f"{guard['name']} HP{guard['hp']}/공{atk}" + (f"/갑{arm}" if arm else '')
+            parts.append(g_full)
+            short_parts.append(f"{guard['name']} HP{guard['hp']}")
+        focus = getattr(a, 'gm_focus', None)
+        if focus and focus.get('pos') == pos and focus.get('until', 0) > self.now:
+            parts.append(f"GM:{focus.get('detail', focus.get('title', ''))}")
+            short_parts.append('GM 변화')
+        tag = '[디메리트]' if pol == 'demerit' else '[메리트]' if pol == 'merit' else '[칸]'
+        tcol = ORANGE if pol == 'demerit' else MINT if pol == 'merit' else GOLD
+        pos_lbl = a.label_pos(pos)
+        full = f"{tag} {pos_lbl} · " + (' · '.join(parts) if parts else '일반 칸')
+        mid = f"{tag} {pos_lbl} · " + (' · '.join(short_parts) if short_parts else '일반 칸')
+        brief = f"{tag} {pos_lbl}"
+        max_text_w = 408
+        line = self.fit_label([full, mid, brief], max_text_w, 18)
+        text_px = a._text_size(line, small=True, bold=True)[0]
+        box_w = min(504, max(220, text_px + 96))
+        box = Rect(20, 774, box_w, 46)
+        region = self.region
+        self.use('tile-inspector', box)
+        self.frame('panel.png', box)
+        self.text(box.x + 14, box.cy, line, box.w - 88, 18, tcol, bold=True)
+        self.control(Rect(box.x + box.w - 70, box.y + 1, 64, 44), '닫기',
+                     lambda: setattr(a, 'inspected_tile', None), overlay=False)
+        self.region = region
 
     def v6_wave_plaque(self):
         """보드 윗테두리의 증원 예고판(waves_v6.wave_view): 다음 적 이름과 남은 이동 수. 머리 줄(y 848)에 맞춘다."""
@@ -1549,6 +1618,15 @@ class View:
             label = '내 차례 · 빛나는 덱을 눌러 패를 채우시오'
         elif c.get('stage') == 'choose':
             label = '내 차례 · ' + label
+            if roll and s.get('v6'):
+                atk_sk = loot_skills.preview_combat_skills(g, roll, 'attack')
+                def_sk = loot_skills.preview_combat_skills(g, roll, 'defend')
+                trig = [f"공격:{sk['name']}" for sk in atk_sk] + [f"방어:{sk['name']}" for sk in def_sk]
+                if trig:
+                    short_res = f"공격 {preview['attack_damage']}·방어 {preview['defend_block']}"
+                    trig_txt = '⚡' + '/'.join(trig)
+                    label = self.fit_label([label + ' · ' + trig_txt, f"{short_res} · {trig_txt}", trig_txt],
+                                           r.w - 48, 20)
         self.text(r.cx, r.cy, label, r.w - 48, 20, INK, 'center', role='combat-preview', bold=True)
         ready = (bool(preview['ready']) and not a.action and not getattr(a, 'combat_outro', None)
                  and not getattr(a, 'enemy_turn_active', lambda: False)())
@@ -1556,6 +1634,21 @@ class View:
                      ready, primary=ready, skin='btn-attack')
         self.control(BATTLE['defend'], '방어', lambda: a.combat_action('defend'),
                      ready, skin='btn-defend')
+        if s.get('v6'):
+            bar = Rect(40, 300, 696, 44)
+            self.use('combat-skills', bar)
+            self.frame('chip.png', bar, 3)
+            sks = loot_skills.active_unit_skills(g)
+            sdefs = loot_skills.skill_defs(g)
+            if sks:
+                parts = [f"{'대표' if r_['slot'] == 'signature' else '습득'}:{r_['name']}({v6_trigger_text(g, sdefs[r_['id']])})"
+                         for r_ in sks if r_['id'] in sdefs]
+                stext = ' · '.join(parts)
+            else:
+                parts = []
+                stext = '보유 스킬 없음 · 드롭 칸을 밟아 획득'
+            self.text(bar.cx, bar.cy, self.fit_label([stext, parts[0] if parts else '스킬 없음'], bar.w - 24, 18),
+                      bar.w - 24, 18, MINT if parts else MUTED, 'center', bold=True)
 
     def skill_vfx(self):
         """스킬 이펙트(v6 64px 원본 ×2). 맞는 쪽 그림 위에서 커졌다가 사라진다. 그림이 없으면 기존 베기."""
@@ -2190,8 +2283,11 @@ class View:
             row.append(('출전 덱 보기', lambda: setattr(a, 'deck_summary_open', True), True, False))
         row.append(('족보', lambda: a.open_hands_help(''), True, False))
         row.append(('추천 ' + ('켜짐' if a.show_recommendations else '꺼짐'), a.toggle_recommendations, True, False))
-        count = len(s.get('inventory', []))
-        row.append((f'소지품 {count}', a.toggle_inventory, count > 0 or a.inventory_open, False))
+        v6 = s.get('v6') or {}
+        count = (len(s.get('inventory', [])) + len(v6.get('items', []))
+                 + len(v6.get('bag', [])) + len(s.get('relics', [])))
+        # 보유품이 0개이거나 v6 드롭/소모품만 있어도 항상 열어 확인할 수 있게 한다.
+        row.append((f'소지품 {count}', a.toggle_inventory, True, False))
         area, width, gap = PLAY['action'], 194, 12
         left = round(area.cx - (len(row) * width + (len(row) - 1) * gap) / 2)
         for i, (label, callback, enabled, primary) in enumerate(row):
@@ -2200,36 +2296,62 @@ class View:
                          primary=primary and ok)
 
     def inventory(self):
-        """규칙 v4 §3 소지품 창. 물건을 누르면 쓴다."""
+        """통합 소지품 창: 소모품(사용), v6 기술 가방(즉시 장착), 소환패·유물."""
         a, g, s = self.a, self.g, self.s
         if not a.inventory_open:
             return
         items = s.get('inventory', [])
+        v6 = s.get('v6') or {}
+        bag = v6.get('bag', [])
+        v6_items = v6.get('items', [])
+        relics = s.get('relics', [])
         catalog = g.items
         slots = g.rules['scoringV4']['inventorySlots']
-        panel = Rect(784, 292, 472, 204)
+        panel = Rect(784, 292, 472, 316) if s.get('v6') else Rect(784, 292, 472, 180)
         self.use('inventory', panel)
         self.frame('v4-inventory-panel.png', panel, 14)
-        self.text(panel.x + 28, panel.y + panel.h - 34, f'소지품 {len(items)}/{slots}', 280, 20, GOLD, bold=True)
-        self.control(Rect(panel.x + panel.w - 112, panel.y + panel.h - 52, 88, 36), '닫기', a.toggle_inventory,
+        top = panel.y + panel.h
+        total = len(items) + len(bag) + len(v6_items) + len(relics)
+        self.text(panel.x + 28, top - 30, f'소지품 {total}', 280, 20, GOLD, bold=True)
+        self.control(Rect(panel.x + panel.w - 108, top - 52, 88, 44), '닫기', a.toggle_inventory,
                      overlay=True)
         art = {'potion': 'v4-item-potion', 'bigPotion': 'v4-item-potion-large', 'luck': 'v4-item-luck',
                'power': 'v4-item-attack-charm', 'guard': 'v4-item-defense-charm'}
         busy = bool(a.action or a.throw_until)
+        y_items = top - 128 if s.get('v6') else panel.y + 52
         for i in range(slots):
-            r = Rect(panel.x + 22 + i * 72, panel.y + 52, 68, 68)
+            r = Rect(panel.x + 22 + i * 72, y_items, 68, 68)
             self.frame('v4-inventory-slot.png', r, 4)
             if i >= len(items):
                 continue
             item = catalog.get(items[i], {'name': items[i]})
             if not self.image(art.get(items[i], 'v4-item-potion') + '.png', r.x + 10, r.y + 10):
                 self.text(r.cx, r.cy, item['name'][:2], r.w - 8, 18, INK, 'center')
-            # 이름이 칸(70)보다 길면 두 줄로 나눈다(줄임표 대신, 2026-12-07).
-            self.text_block(r.cx, panel.y + 28, item['name'], 70, 18, INK, max_lines=2)
+            self.text_block(r.cx, y_items - 24, item['name'], 70, 18, INK, max_lines=2)
             self.trace['buttons'].append(dict(rect=r, text=item['name'], enabled=not busy, primary=False,
                                               region=self.region))
             if not busy:
                 a.overlay_buttons.append((r.x, r.y, r.w, r.h, lambda ix=i: a.use_inventory_item(ix)))
+        if s.get('v6'):
+            self.text(panel.x + 24, panel.y + 120, '기술 가방 (눌러서 장착)', panel.w - 48, 18, MINT, bold=True)
+            for k in range(2):
+                br = Rect(panel.x + 22 + k * 218, panel.y + 62, 208, 44)
+                if k < len(bag):
+                    gear = bag[k]
+                    lbl = self.fit_label([f"장착 · {gear['name']}", gear['name']], br.w - 16, 18)
+                    self.control(br, lbl, lambda ix=k: a.v6_equip_bag_in_play(ix), not busy, overlay=True)
+                else:
+                    self.frame('v4-inventory-slot.png', br, 4)
+                    self.text(br.cx, br.cy, '빈 칸', br.w - 16, 18, MUTED, 'center')
+            names = []
+            item_defs = units_v6.item_defs(g)
+            for iid in v6_items:
+                names.append(item_defs.get(iid, {}).get('name', iid))
+            for rid in relics:
+                names.append(g.relics.get(rid, {}).get('name', rid))
+            extra = '보유: ' + (' · '.join(names) if names else '없음')
+            self.text(panel.x + 24, panel.y + 32, self.fit_label([extra, f'패·유물 {len(names)}개'], panel.w - 48, 18),
+                      panel.w - 48, 18, GOLD if names else MUTED)
         # 창 안의 빈 곳을 눌러도 아래 버튼(레버 등)이 눌리지 않게 창 전체를 마지막 덮개로 등록한다.
         a.overlay_buttons.append((panel.x, panel.y, panel.w, panel.h, lambda: None))
         if a.item_fx and not a.reduced:
@@ -2349,6 +2471,7 @@ class View:
         self.focus_dim()
         self.v6_guide_bar()
         self.v6_trait_badge()
+        self.v6_tile_inspector()
         self.notice()
         self.inventory()
         if self.phase != 'COMBAT':
@@ -2508,7 +2631,16 @@ class View:
         if fx.get('type') != 'master' or not voice:
             a.gm_voice = None
             return
-        a.dim_background()
+        if voice.get('pos') and self.phase != 'COMBAT':
+            try:
+                tx, ty = self.xy(voice['pos'])
+                self.spotlight([Rect(round(tx - 40), round(ty - 40), 80, 80)])
+                pcol = ORANGE if voice.get('polarity') == 'demerit' else MINT
+                self.pulse_outline(Rect(round(tx - 42), round(ty - 42), 84, 84), 6.0, pcol, 3)
+            except (KeyError, ValueError):
+                a.dim_background()
+        else:
+            a.dim_background()
         panel = Rect(200, 392, 880, 260)
         self.use('gm', panel)
         img = self.asset('gm-v4-event-panel.png')

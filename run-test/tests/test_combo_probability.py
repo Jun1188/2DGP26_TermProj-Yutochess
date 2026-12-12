@@ -365,8 +365,8 @@ class ComboProbabilityTests(unittest.TestCase):
         view = View(app, 1.0)
         view.frame = view.text = Mock()
         view.play_actions()
-        # 앞쪽에는 단계별 행동 버튼(한번에 던지기 등)이 붙을 수 있다. 족보·추천은 끝의 두 칸이다.
-        help_button, hints_button = app.buttons[-2:]
+        # 앞쪽에는 단계별 행동 버튼이 붙고, 끝은 [족보][추천][소지품]이다(소지품 0도 항상 열 수 있음).
+        help_button, hints_button = app.buttons[-3:-1]
         app.activate(help_button[4])
         self.assertEqual(app.play_pane, 'hands')
         app.step_back_pane()
@@ -375,7 +375,7 @@ class ComboProbabilityTests(unittest.TestCase):
         self.assertTrue(self.game.state['hints_off'])
         view.play_actions()
         self.assertIn('추천 꺼짐', [b['text'] for b in view.trace['buttons']])
-        app.activate(app.buttons[-1][4])
+        app.activate(app.buttons[-2][4])
         self.assertFalse(self.game.state['hints_off'])
 
     def test_pico2d_default_probability_table_uses_engine_display_accessor(self):

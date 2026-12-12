@@ -383,3 +383,57 @@ def after_enemy_turn(game, group, result):
     owner = units_v6.unit_for_piece(game, s['pieces'][game.carrier(group)]) if group['ids'] else None
     if owner and owner.get('augment') == 'eotbak' and last.get('kind') == 'defend' and blocked > 0:
         cv['eotbak_ready'] = True
+
+
+def active_unit_skills(game):
+    """전투 화면 표시용: 현재 싸우는 말(없으면 활성 말)의 대표·습득 스킬 요약."""
+    s = game.state
+    if not units_v6.v6_state(game):
+        return []
+    combat = s.get('combat')
+    group = (next((g for g in s.get('groups', ()) if g['id'] == combat['group_id']), None)
+             if combat else game.active())
+    if not group or not group.get('ids'):
+        return []
+    owner = units_v6.unit_for_piece(game, s['pieces'][game.carrier(group)])
+    if not owner:
+        return []
+    defs = skill_defs(game)
+    rows = []
+    for slot, sid in (('signature', owner.get('signature')), ('learned', (owner.get('learned') or {}).get('skill'))):
+        spec = defs.get(sid)
+        if not spec:
+            continue
+        triggers = list(spec.get('triggers') or ())
+        first = triggers[0] if triggers else {}
+        rows.append(dict(slot=slot, id=spec['id'], name=spec['name'], triggers=triggers,
+                         action=first.get('action'), hand=first.get('hand'), brief=spec.get('brief', '')))
+    return rows
+
+
+def preview_combat_skills(game, roll, action):
+    """읽기 전용: 현재 족보(roll)로 공격/방어 시 발동 예정인 스킬 이름·효과 목록(상태 변경 없음)."""
+    if not roll or not units_v6.v6_state(game) or not game.state.get('combat'):
+        return []
+    info = game.coin_info(roll.get('faces', ()))
+    if info.get('bust'):
+        return []
+    hand_id = (roll.get('hand') or {}).get('id')
+    if not hand_id:
+        return []
+    combo_id = (roll.get('combo') or {}).get('id')
+    out = []
+    for row in active_unit_skills(game):
+        matched = False
+        for trig in row.get('triggers') or ():
+            if trig.get('action') != action:
+                continue
+            if trig.get('hand') not in (hand_id, 'any'):
+                continue
+            if trig.get('combo') and trig['combo'] != combo_id:
+                continue
+            matched = True
+            break
+        if matched:
+            out.append(dict(id=row['id'], name=row['name'], slot=row['slot'], brief=row.get('brief', '')))
+    return out

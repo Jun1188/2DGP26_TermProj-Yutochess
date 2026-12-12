@@ -472,6 +472,62 @@ class V6UiFlowTests(unittest.TestCase):
         ov2 = self.view('v6_board_marks', 32)
         self.assertTrue(any(c.args[0] == 'v6/intent-summon.png' for c in ov2.image.call_args_list))
 
+    def test_unified_inventory_opens_with_v6_bag_and_equips_and_escape_closes(self):
+        # 2026-12-12: 소모품이 0개여도 v6 가방·패·유물이 있으면 소지품이 열리고 즉시 장착·ESC 닫기가 된다.
+        a, g = self.app, self.g
+        self.start_turn()
+        g.state['inventory'] = []
+        gear = loot_skills.gear_from_drop(g, loot_skills._make_drop(g, 81, '3', 'well', 'common'))
+        self.v6['bag'] = [gear]
+        self.v6['items'] = ['silver_ring']
+        g.state['relics'] = ['brass_bell']
+        act = self.view('play_actions')
+        inv_btn = next(b for b in act.trace['buttons'] if b['text'].startswith('소지품'))
+        self.assertEqual(inv_btn['text'], '소지품 3')
+        self.assertTrue(inv_btn['enabled'])
+        a.toggle_inventory()
+        self.assertTrue(a.inventory_open)
+        inv = self.view('inventory')
+        equip_lbl = next(b['text'] for b in inv.trace['buttons'] if b['text'].startswith('장착 · '))
+        self.click(inv, equip_lbl, 'inventory')
+        uid = self.v6['field'][0]
+        self.assertEqual(units_v6.unit(g, uid)['learned']['name'], gear['name'])
+        self.assertEqual(self.v6['bag'], [])
+        a.handle_key(a.p.SDLK_ESCAPE)
+        self.assertFalse(a.inventory_open)
+
+    def test_tile_inspector_and_gm_spotlight_overlay(self):
+        # 2026-12-12: 칸 클릭 설명(메리트/디메리트)과 GM 오버레이 목표 칸 스포트라이트.
+        a, g = self.app, self.g
+        self.start_turn()
+        tile = g.plan_now()['tiles'][0]
+        a.v6_inspect_tile(tile['pos'])
+        insp = self.view('v6_tile_inspector')
+        texts = [c.args[2] for c in insp.text.call_args_list]
+        self.assertTrue(any(('[메리트]' in t or '[디메리트]' in t) for t in texts))
+        a.handle_key(a.p.SDLK_ESCAPE)
+        self.assertIsNone(a.inspected_tile)
+        a.action_fx = dict(type='master', line='길목을 바꾸겠소', pos=tile['pos'])
+        a.gm_voice = dict(kind='event', event='change', line='길목을 바꾸겠소', start=0.0, spoken=0,
+                          pos=tile['pos'], polarity='merit')
+        gm = self.view('gm_overlay')
+        self.assertEqual(len(gm.trace['spotlight']), 1)
+
+    def test_combat_displays_equipped_skills_and_trigger_preview(self):
+        # 2026-12-12: 전투 화면 하단 장착 기술 바와 족보 발동 미리보기(⚡) 표시.
+        a, g = self.app, self.g
+        self.start_turn()
+        boss = g.state['guards'][0]
+        g.start_combat(g.active(), boss)
+        combat = g.state['combat']
+        roll = dict(hand=g.hands['do'], combo=None, steps=1, combo_bonus=0, points=1,
+                    items=list(g.state['hand'][:4]), faces=['flat', 'back', 'back', 'back'])
+        combat.update(stage='choose', roll=roll)
+        view = self.view('combat')
+        texts = [c.args[2] for c in view.text.call_args_list]
+        self.assertTrue(any('대표:' in t or '습득:' in t for t in texts))
+        self.assertTrue(any('⚡' in t for t in texts))
+
 
 if __name__ == '__main__':
     unittest.main()

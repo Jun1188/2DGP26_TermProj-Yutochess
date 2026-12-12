@@ -138,6 +138,8 @@ class App:
         self.reroll_fx = None
         self.lever_pulled = 0.0
         self.inventory_open = False
+        self.gm_focus = None
+        self.inspected_tile = None
         self.item_fx = None
         self.overlay_buttons = []
         self.sound = Sound(enabled=not self.testing)
@@ -1627,7 +1629,14 @@ class App:
             # 대사가 다 나온 뒤 잠깐 머무를 시간을 더한다.
             milliseconds = max(milliseconds, 900 + len(line) * 1000 * self.sound.interval)
             self.gm_voice = dict(line=line, start=time.monotonic() + .25, spoken=0, kind=fx.get('kind'),
-                                 event=fx.get('event'))
+                                 event=fx.get('event'), pos=fx.get('pos'),
+                                 polarity=fx.get('polarity', 'demerit' if fx.get('event') == 'place' else 'merit'),
+                                 title=fx.get('name') or fx.get('title') or '',
+                                 detail=fx.get('effect_text') or fx.get('detail') or line)
+            if fx.get('pos'):
+                self.gm_focus = dict(pos=fx['pos'], polarity=self.gm_voice['polarity'],
+                                     title=self.gm_voice['title'], detail=self.gm_voice['detail'],
+                                     until=time.monotonic() + 5.5)
             self.sfx('gm-event-open')
             if fx.get('event') in ('ban', 'seal', 'luck', 'push'):
                 self.sound.voice('gm-warning')
@@ -3312,6 +3321,13 @@ class App:
         self.inventory_open = not self.inventory_open
 
     def use_inventory_item(self, index):
+        s = self.game.state
+        inv = s.get('inventory', [])
+        if 0 <= index < len(inv):
+            meta = self.game.items.get(inv[index], {})
+            if meta.get('passive'):
+                self.announce('자동 발동 · ' + meta.get('brief', meta.get('name', '')))
+                return
         item = self.game.use_item(index)
         if item is None:
             self.announce('지금은 쓸 수 없습니다')
@@ -3320,8 +3336,41 @@ class App:
         self.item_fx = (kind, time.monotonic())
         self.sfx('potion-use' if item.get('heal') else 'button-click')
         self.announce(item['name'] + ' 사용')
-        if not self.game.state.get('inventory'):
+        if not self.game.state.get('inventory') and not (self.game.state.get('v6') or {}).get('bag'):
             self.inventory_open = False
+
+    def v6_equip_bag_in_play(self, bag_index):
+        import loot_skills, units_v6
+        g, s = self.game, self.game.state
+        v6 = s.get('v6')
+        if not v6 or not (0 <= bag_index < len(v6.get('bag', []))):
+            return False
+        uid = None
+        group = g.active()
+        if group:
+            for pid in group['ids']:
+                u = units_v6.unit_for_piece(g, s['pieces'][pid])
+                if u:
+                    uid = u['uid']
+                    break
+        if uid is None and v6.get('field'):
+            uid = v6['field'][0]
+        if uid is None:
+            self.announce('장착할 출전 유닛이 없소')
+            return False
+        gear = v6['bag'][bag_index]
+        if loot_skills.equip_from_bag(g, uid, bag_index):
+            owner = units_v6.unit(g, uid)
+            self.sfx('button-click')
+            self.announce(f"{gear['name']} → {owner['name']} 장착")
+            return True
+        self.announce('지금은 장착할 수 없소')
+        return False
+
+    def v6_inspect_tile(self, pos):
+        self.inspected_tile = None if self.inspected_tile == pos else pos
+        if self.inspected_tile is not None:
+            self.v6_ui['trait_open'] = False
 
     def coin_detail(self):
         g = self.game
@@ -3926,6 +3975,8 @@ class App:
 
     def v6_toggle_trait(self):
         self.v6_ui['trait_open'] = not self.v6_ui.get('trait_open', False)
+        if self.v6_ui['trait_open']:
+            self.inspected_tile = None
 
     def v6_choose_starter(self, archetype_id):
         import units_v6
@@ -3944,6 +3995,7 @@ class App:
     def v6_clear_modes(self):
         self.v6_ui.update(mode=None, material=None, skill=None, keep=None, confirm=None, bet_target=None,
                           bet_cache=None)
+        self.inspected_tile = None
 
     def v6_on(self):
         return bool(self.game.state.get('v6'))
@@ -4234,11 +4286,43 @@ class App:
                     and len(s.get('rolled', ())) < self.game.rules['sticksPerToss']
                     and not self.action and not self.throw_until)
 
+    def tile_summary_line(self, pos):
+        """보드 칸의 메리트/디메리트·특수효과·드롭·적·GM 변화를 한 줄 요약으로 만든다."""
+        g, s = self.game, self.game.state
+        parts, pol = [], None
+        tile = next((t for t in g.plan_now()['tiles'] if t['pos'] == pos), None)
+        if tile:
+            meta = next((x for x in g.data['specialTiles'] if x['id'] == tile['type']), None)
+            if meta:
+                pol = 'demerit' if tile['type'] in ('tax', 'thorns') else 'merit'
+                parts.append(f"{meta['name']}({meta.get('effect', '')})")
+        if s.get('v6'):
+            import loot_skills
+            drop = next((d for d in (loot_skills.drops_view(g) or ()) if d['pos'] == pos and not d['consumed']), None)
+            if drop:
+                pol = pol or 'merit'
+                parts.append(f"드롭 {drop['name']}")
+        guard = next((b for b in s.get('guards', ()) if b['hp'] > 0 and b['pos'] == pos), None)
+        if guard:
+            pol = 'demerit'
+            arm = (guard.get('v6') or {}).get('armor', 0)
+            atk = g.stats(guard)['attack']
+            parts.append(f"{guard['name']} HP{guard['hp']}/공{atk}" + (f"/갑{arm}" if arm else ''))
+        focus = getattr(self, 'gm_focus', None)
+        if focus and focus.get('pos') == pos and focus.get('until', 0) > time.monotonic():
+            parts.append(f"GM:{focus.get('detail', focus.get('title', ''))}")
+        tag = '[디메리트]' if pol == 'demerit' else '[메리트]' if pol == 'merit' else '[칸]'
+        return f"{tag} {self.label_pos(pos)} · " + (' · '.join(parts) if parts else '일반 칸')
+
     def v6_bet_pick(self, pos):
-        """보드 칸을 누르면 길잡이 목표로 정한다. 같은 칸을 다시 누르면 해제한다."""
+        """보드 칸을 누르면 길잡이 목표로 정하고 칸 효과 요약을 알린다. 같은 칸을 다시 누르면 해제한다."""
         ui = self.v6_ui
         ui['bet_target'] = None if ui['bet_target'] == pos else pos
         ui['bet_cache'] = None
+        if ui['bet_target'] is not None:
+            self.v6_ui['trait_open'] = False
+            self.inspected_tile = None
+            self.announce(self.tile_summary_line(pos))
 
     def v6_bet_preview(self):
         """목표 칸의 조작 전/후 적중률·비용·잔액(units_v6.bet_preview). 패·상태가 바뀔 때만 다시 센다."""
@@ -4263,6 +4347,7 @@ class App:
             self.announce(f"길잡이 · {self.label_pos(target)} · {'예상 ' if result['estimated'] else ''}적중 {round(result['after'] * 100)}% · {cost}")
             self.sfx('coin-gain-s')
             self.v6_ui.update(bet_target=None, bet_cache=None, bet_mode='all')
+            self.inspected_tile = None
         else:
             self.v6_fail(result)
 
@@ -5214,6 +5299,13 @@ class App:
         state = game.state
         index = key - ord('1') if ord('1') <= key <= ord('8') else None
         confirm = key in (p.SDLK_RETURN, p.SDLK_SPACE)
+        if not self.splash and self.inventory_open and key == p.SDLK_ESCAPE:
+            self.inventory_open = False
+            self.key_focus = None
+            return
+        if not self.splash and self.inspected_tile is not None and key == p.SDLK_ESCAPE:
+            self.inspected_tile = None
+            return
         if not self.splash and (state.get('v6') or {}).get('pending_loot'):
             choices = getattr(self, 'loot_buttons', ())
             if key == p.SDLK_TAB and choices:

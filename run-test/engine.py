@@ -306,10 +306,18 @@ class Game:
                 threat_parts.append(f"보스·수문장 {extra_bosses}")
             if monsters:
                 threat_parts.append(f"적 {monsters}")
+            if self.v6:
+                bal = self.data.get('balanceV6') or {}
+                base_target = bal.get('roundTargets', {}).get(row['id'], row['target'])
+                if procgen.match(self) and row['id'] != '1-1':
+                    adm_scale, _ = procgen.player_power_index(self)
+                    base_target = base_target * adm_scale
+            else:
+                base_target = row['target']
             cards.append(dict(index=i, id=row['id'], type=row['type'], condition=condition['name'],
                               map_name=round_map.get('name') or row.get('mapName', '기본 윷판'), obstacles=obstacles,
                               pulse_damage=pulse, threat=' · '.join(threat_parts) or '기본 윷판 교전',
-                              target=max(100, math.floor(row['target'] * condition['targetX'] * diff['targetScale'] + .5)),
+                              target=max(100, math.floor(base_target * condition['targetX'] * diff['targetScale'] + .5)),
                               reward=max(1, math.floor(row['baseReward'] * condition['rewardX'] * diff['rewardScale'] + .5)),
                               done=done, unlock=unlock, available=not done and not unlock))
         return cards
@@ -391,7 +399,13 @@ class Game:
         if risk is None:
             raise ValueError(f'리스크를 찾을 수 없습니다: {key}')
         self.state['risk'] = deepcopy(risk)
-        self.state['target'] = math.floor(self.row['target'] * risk['targetX'] + .5)
+        base_target = self.row['target']
+        if self.v6:
+            bal = self.data.get('balanceV6') or {}
+            base_target = bal.get('roundTargets', {}).get(self.row['id'], base_target)
+            if procgen.match(self) and self.row['id'] != '1-1':
+                base_target = base_target * procgen.player_power_index(self)[0]
+        self.state['target'] = math.floor(base_target * risk['targetX'] + .5)
         self.state['phase'] = 'PREP'
         self.touch()
         return True
@@ -503,7 +517,10 @@ class Game:
                         baseAttackFactor=1 + m_scale * 0.45, visionRange=b['visionRange'])
         unit['healthFactor'] = unit['baseHealthFactor'] * diff['enemyHpScale']
         unit['attackFactor'] = unit['baseAttackFactor'] * diff['enemyAttackScale']
-        unit['hp'] = self.stats(unit)['maxHp']
+        if self.v6:
+            procgen.scale_guard_v6(self, unit)
+        else:
+            unit['hp'] = self.stats(unit)['maxHp']
         return unit
 
     def draw_hand(self):
@@ -1617,7 +1634,11 @@ class Game:
         combat = s.get('combat')
         group = next((g for g in s['groups'] if combat and g['id'] == combat['group_id']), None)
         attack = sum(self.stats(s['pieces'][i])['attack'] for i in group['ids'] if s['pieces'][i]['hp'] > 0) if group else 0
-        carry_bonus = (group.get('carry', 0) // v4['carryAttackDiv']) if group else 0
+        bal = self.data.get('balanceV6') if self.v6 else None
+        carry_div = bal.get('carryAttackDiv', v4['carryAttackDiv']) if bal else v4['carryAttackDiv']
+        carry_bonus = (group.get('carry', 0) // carry_div) if group else 0
+        if bal and bal.get('carryAttackCap') is not None:
+            carry_bonus = min(bal['carryAttackCap'], carry_bonus)
         power = combat['buff'] if combat else s.get('turn_power', 0)
         roll = combat.get('roll') if combat else None
         if roll is None and combat and combat.get('stage') == 'rethrow' and s.get('rolled'):
@@ -1642,7 +1663,7 @@ class Game:
         점수 계산은 그대로 두고 공격력 환산만 낮춘다. 윷 점수가 0이면 피해도 0이다."""
         if points <= 0:
             return 0
-        div = self.rules['scoringV4'].get('combatDamageDiv', 1)
+        div = (self.data.get('balanceV6') or {}).get('combatDamageDiv', self.rules['scoringV4'].get('combatDamageDiv', 1)) if self.v6 else self.rules['scoringV4'].get('combatDamageDiv', 1)
         return max(1, math.floor(base * points / div + .5))
 
     def combat_confirm(self):
@@ -1689,7 +1710,8 @@ class Game:
         player_after = sum(s['pieces'][i]['hp'] for i in group['ids'])
         if won:
             v4 = self.rules['scoringV4']
-            mult_gain = v4['aWinX'][combat['boss_tier']]
+            bal = (self.data.get('balanceV6') or {}) if self.v6 else {}
+            mult_gain = bal.get('aWinX', v4['aWinX'])[combat['boss_tier']]
             s['round_mult'] = round(s.get('round_mult', 1.0) * mult_gain, 4)
             reward = self.enemy_reward(boss)
             for i in group['ids']:
@@ -2138,34 +2160,112 @@ class Game:
         self.log(f"게임마스터 · {detail} · 남은 개입 {director['budget']}")
         return dict(popup=dict(type='master', title='게임마스터', detail=detail, budget=director['budget']), movement=movement)
 
+    def _gm_route_candidates(self, candidates, polarity):
+        """BFS·휴리스틱으로 플레이어 전방 2~7칸 주변에 GM 이벤트를 배치한다.
+        디메리트는 최단 직행 경로 위(×3), 메리트는 우회/분기 경로 위(×3)를 우선한다."""
+        from collections import deque
+        from maps import player_edges
+        if not candidates:
+            return None
+        group = self.active()
+        start = (group['pos'] if group and group.get('pos') not in (None, 'END') else '0')
+        edges = player_edges(self.board)
+        walls = set(self.obstacles)
+        dist = {start: 0}
+        q = deque([start])
+        while q:
+            cur = q.popleft()
+            for nxt in edges.get(cur, ()):
+                if nxt not in walls and nxt not in dist:
+                    dist[nxt] = dist[cur] + 1
+                    q.append(nxt)
+        direct = set(self.board_path(start, 'G') or ())
+        weights = []
+        for pos in candidates:
+            d = dist.get(pos, 99)
+            w = 3.0 if 2 <= d <= 7 else (1.5 if 1 <= d <= 10 else 0.35)
+            on_direct = pos in direct
+            if polarity == 'demerit' and on_direct:
+                w *= 3.0
+            elif polarity == 'merit' and not on_direct and d <= 9:
+                w *= 3.0
+            weights.append(w)
+        total = sum(weights)
+        roll = self.random() * total
+        for pos, w in zip(candidates, weights):
+            roll -= w
+            if roll <= 0:
+                return pos
+        return candidates[-1]
+
     def _plan_master_change(self, target_turn):
         s = self.state
         all_kinds = [t['id'] for t in self.data['specialTiles']]
+        merit_kinds = {'fortune', 'well', 'haste'}
+        demerit_kinds = {'tax', 'thorns'}
         pool = [k for k in self.row.get('tileKinds', []) if k in all_kinds]
         if len(pool) < 2:
             pool = all_kinds
-        tiles = self.plan_now()['tiles']
-        if procgen.match(self):
-            tiles = [t for t in tiles if t['type'] in ('fortune', 'haste') and t['pos'] not in ('1', '2', '3')]
-            if not tiles:
-                return None
-            pool = ['fortune', 'haste']
-        if tiles:
-            tile = tiles[int(self.random() * len(tiles))]
-            pos, old_type = tile['pos'], tile['type']
-            choices = [k for k in pool if k != old_type] or pool
-            new_type = choices[int(self.random() * len(choices))]
+        # 플레이어 상황에 따라 메리트/디메리트 비중 조절
+        pieces = s.get('pieces') or ()
+        hp_ratio = (sum(max(0, p['hp']) for p in pieces) / max(1, sum(self.stats(p)['maxHp'] for p in pieces))) if pieces else 1.0
+        target = max(1, s.get('target', 1))
+        score_ratio = s.get('score', 0) / target
+        prefer_merit = (hp_ratio < 0.55) or (score_ratio < 0.45 and s.get('turn', 0) >= 3)
+        prefer_demerit = (score_ratio >= 0.75) and hp_ratio >= 0.65
+        if prefer_merit:
+            typed = [k for k in pool if k in merit_kinds]
+        elif prefer_demerit:
+            typed = [k for k in pool if k in demerit_kinds]
         else:
+            typed = pool
+        if procgen.match(self):
+            # 절차생성 매치에서도 전방 우회·직행 경로에 메리트/디메리트 변주를 허용하되 시작 1~3칸은 보존
             walls = set(self.obstacles)
             guard_posts = {b['pos'] for b in s['guards'] if b['hp'] > 0}
-            forbidden = {'0', 'J', 'G', 'END'} | walls | guard_posts
+            forbidden = {'0', '1', '2', '3', 'J', 'G', 'END'} | walls | guard_posts
             candidates = [n['id'] for n in self.board['nodes'] if 'aliasOf' not in n and n['id'] not in forbidden]
             if not candidates:
                 return None
-            pos, old_type = candidates[int(self.random() * len(candidates))], None
+            pool = ['fortune', 'haste', 'tax']
+            if prefer_merit:
+                pool = ['fortune', 'well', 'haste']
+            elif prefer_demerit:
+                pool = ['tax', 'fortune', 'haste']
             new_type = pool[int(self.random() * len(pool))]
-        name = next(t['name'] for t in self.data['specialTiles'] if t['id'] == new_type)
-        return dict(turn=target_turn, pos=pos, type=new_type, old_type=old_type, name=name)
+            polarity = 'merit' if new_type in merit_kinds else 'demerit'
+            pos = self._gm_route_candidates(candidates, polarity)
+            existing = next((t for t in self.plan_now()['tiles'] if t['pos'] == pos), None)
+            old_type = existing['type'] if existing else None
+            if old_type == new_type:
+                alt = [k for k in pool if k != old_type] or [k for k in all_kinds if k != old_type]
+                if alt:
+                    new_type = alt[int(self.random() * len(alt))]
+                    polarity = 'merit' if new_type in merit_kinds else 'demerit'
+        else:
+            new_type = (typed or pool)[int(self.random() * len(typed or pool))]
+            polarity = 'merit' if new_type in merit_kinds else 'demerit'
+            existing_tiles = self.plan_now()['tiles']
+            if not self.v6 and existing_tiles:
+                candidates = [t['pos'] for t in existing_tiles]
+            else:
+                walls = set(self.obstacles)
+                guard_posts = {b['pos'] for b in s['guards'] if b['hp'] > 0}
+                forbidden = {'0', 'J', 'G', 'END'} | walls | guard_posts
+                candidates = [n['id'] for n in self.board['nodes'] if 'aliasOf' not in n and n['id'] not in forbidden]
+            if not candidates:
+                return None
+            pos = self._gm_route_candidates(candidates, polarity)
+            existing = next((t for t in existing_tiles if t['pos'] == pos), None)
+            old_type = existing['type'] if existing else None
+            if old_type == new_type:
+                alt = [k for k in (typed or pool) if k != old_type] or [k for k in all_kinds if k != old_type]
+                if alt:
+                    new_type = alt[int(self.random() * len(alt))]
+                    polarity = 'merit' if new_type in merit_kinds else 'demerit'
+        tile_meta = next(t for t in self.data['specialTiles'] if t['id'] == new_type)
+        return dict(turn=target_turn, pos=pos, type=new_type, old_type=old_type, name=tile_meta['name'],
+                    polarity=polarity, effect_text=tile_meta.get('effect', ''))
 
     def _gm_line(self, kind, when, **fields):
         text = self.data['gameMaster']['eventsV4']['lines'][kind][when]
@@ -2206,7 +2306,9 @@ class Game:
             nodes = [n['id'] for n in self.board['nodes'] if 'aliasOf' not in n and n['id'] not in forbidden]
             if not nodes:
                 return None
-            event['pos'] = nodes[int(self.random() * len(nodes))]
+            event['pos'] = self._gm_route_candidates(nodes, 'demerit')
+            event['polarity'] = 'demerit'
+            event['effect_text'] = '전방 경로에 적 출현'
             event['line_fields'] = dict(pos=event['pos'])
         elif pick == 'push':
             event['steps'] = 1 + int(self.random() * 2)

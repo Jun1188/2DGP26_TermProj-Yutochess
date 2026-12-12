@@ -384,6 +384,69 @@ class ProcgenTests(unittest.TestCase):
             self.assertEqual(action['enemy_action']['kind'], 'attack')
             self.assertEqual(action['enemy_action']['player_block'], expected)
 
+    def test_gm_route_heuristic_and_non_duplicate_change(self):
+        # 2026-12-12: GM 칸 변화는 극성/효과 설명을 포함하고 동일 칸 덮어쓰기를 피하며 경로 휴리스틱을 따른다.
+        g = Game(v6=True)
+        g.start(2026)
+        g.choose_round(0)
+        g.set_risk('standard')
+        g.start_round()
+        g.place(g.active(), '3')
+        for t in range(3, 15):
+            ev = g._plan_master_change(t)
+            self.assertIsNotNone(ev)
+            self.assertIn(ev['polarity'], ('merit', 'demerit'))
+            self.assertTrue(ev['effect_text'])
+            self.assertNotEqual(ev['old_type'], ev['type'])
+        # 직접 경로(G 최단) 위 후보는 디메리트에서, 우회 칸은 메리트에서 더 자주 선택된다.
+        direct_set = set(g.board_path('3', 'G') or ())
+        cands = [n['id'] for n in g.board['nodes'] if 'aliasOf' not in n and n['id'] not in {'0', 'J', 'G', 'END'} | set(g.obstacles)]
+        merit_off = sum(1 for _ in range(30) if g._gm_route_candidates(cands, 'merit') not in direct_set)
+        demerit_on = sum(1 for _ in range(30) if g._gm_route_candidates(cands, 'demerit') in direct_set)
+        self.assertGreater(merit_off, 12)
+        self.assertGreater(demerit_on, 12)
+
+    def test_per_enemy_adaptive_scaling_by_unit_situation_and_round_choice(self):
+        # 2026-12-12: 말 능력치·플레이어 상황·라운드 조건/리스크 선택에 따라 적별 능력치가 적응형으로 달라진다.
+        def build(cond_idx, risk_id, strong):
+            g = Game(v6=True)
+            g.start(42)
+            s = g.state
+            s['completed_rounds'] = [0, 1]
+            s['total'] = 3000 if strong else 1100
+            if strong:
+                u = units.field_units(g)[0]
+                u.update(archetype_id='dokkaebi_warlord', star=2, augment='gourd_echo',
+                         learned=dict(skill='thorn_strike', rarity='rare', attr=None))
+                u['mastery'][u['signature']] = 2
+                units.sync_templates(g)
+                s['relics'] = ['brass_bell', 'tiger_charm']
+            s['phase'] = 'ROUND'
+            s['round_conditions'][2] = cond_idx
+            self.assertTrue(g.choose_round(2))
+            self.assertTrue(g.set_risk(risk_id))
+            self.assertTrue(g.start_round())
+            return g
+
+        weak_g = build(1, 'standard', False)   # 느긋한 길 + 정석 + 기본 말
+        strong_g = build(2, 'feast', True)     # 도전의 길 + 잔칫날 + 2성 영웅
+        w_boss = next(b for b in weak_g.state['guards'] if (b.get('v6') or {}).get('enemy') == 'talmunjigi')
+        s_boss = next(b for b in strong_g.state['guards'] if (b.get('v6') or {}).get('enemy') == 'talmunjigi')
+        self.assertGreater(s_boss['hp'], w_boss['hp'])
+        self.assertGreater(strong_g.stats(s_boss)['attack'], weak_g.stats(w_boss)['attack'])
+        self.assertGreaterEqual(s_boss['hp'], 220)
+        # 공정 상한: 적 일반 공격이 건강한 아군 말 HP의 40%를 넘지 않는다.
+        s_piece_hp = strong_g.stats(strong_g.state['pieces'][0])['maxHp']
+        self.assertLessEqual(strong_g.stats(s_boss)['attack'], int(s_piece_hp * 0.40) + 1)
+        # v6=False 레거시 모드는 영향받지 않는다.
+        legacy = Game(v6=False)
+        legacy.start(42)
+        legacy.choose_round(0)
+        legacy.set_risk('standard')
+        legacy.start_round()
+        self.assertEqual(legacy.state['target'], 450)
+        self.assertTrue(all('v6_adaptive' not in b for b in legacy.state['guards']))
+
 
 if __name__ == '__main__':
     unittest.main()
