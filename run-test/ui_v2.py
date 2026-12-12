@@ -1098,10 +1098,10 @@ class View:
                 if not a.action and s['phase'] in ('DRAW', 'SELECT'):
                     a.buttons.append((x - 24, y - 24, 48, 48, lambda ix=group['id']: a.choose_piece(ix)))
         self.v6_board_marks(cell)
-        self.v6_bet_targets()
         if s['phase'] == 'MOVE' and not a.action and not a.throw_until:
             # 도착 후보는 적·말 그림 위에 그린다. 적이 선 칸(전투)도 어디를 누를지 보이게 한다(2026-12-07).
             self.routes(cell)
+        self.v6_bet_targets()
         fx = a.action_fx or {}
         if fx.get('type') in ('strike', 'battleEnd'):
             x, y = self.xy(fx.get('pos') or '0')
@@ -1165,18 +1165,30 @@ class View:
             self.image('icon-target.png', x - 12, y - 12, scale=2)
 
     def v6_bet_targets(self):
-        """선택 단계에서 보드 칸을 누르면 길잡이 목표+칸 정보, 그 외 단계에서는 칸 정보를 연다."""
-        a, g = self.a, self.g
+        """단계별 보드 칸 클릭 분기:
+        - MOVE: 도착 칸 선택/이동(routes) 전용. 칸 조사 히트박스로 클릭을 가로채지 않는다.
+        - SELECT + 길잡이 가능: 길잡이 목표 선택(v6_bet_pick).
+        - DRAW / SELECT(길잡이 마감) / RETHROW: 칸 정보 보기(v6_inspect_tile).
+        - 그 외(COMBAT 등): 등록하지 않는다.
+        """
+        a, g, s = self.a, self.g, self.s
         if a.action or a.throw_until or getattr(a, 'inventory_open', False):
             return
+        phase = s['phase']
+        if phase == 'MOVE':
+            return
+        if phase == 'SELECT' and a.v6_bet_open():
+            handler = a.v6_bet_pick
+        elif phase in ('DRAW', 'SELECT', 'RETHROW'):
+            handler = a.v6_inspect_tile
+        else:
+            return
         walls = set(g.obstacles)
-        bet_open = a.v6_bet_open()
         for node in g.board['nodes']:
             if node.get('aliasOf') or node['id'] in walls or node['id'] in ('END',):
                 continue
             x, y = self.xy(node['id'])
-            cb = (lambda pos=node['id']: a.v6_bet_pick(pos)) if bet_open else (lambda pos=node['id']: a.v6_inspect_tile(pos))
-            a.buttons.append((round(x - 22), round(y - 22), 44, 44, cb))
+            a.buttons.append((round(x - 22), round(y - 22), 44, 44, lambda pos=node['id'], fn=handler: fn(pos)))
 
     def v6_tile_inspector(self):
         """보드 칸 클릭 시 특수칸/드롭/적/GM 변화 효과를 한 줄로 설명한다(trait_open·길잡이 미리보기와 상호 배타)."""

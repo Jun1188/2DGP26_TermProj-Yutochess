@@ -311,6 +311,32 @@ class ScreenFlowTests(unittest.TestCase):
         by_uid_idle = {uid: y for _, y, _, _, uid in a.card_hitboxes}
         self.assertEqual(by_uid_idle[picked_uid], base_y[picked_uid])
 
+    def test_move_phase_destination_double_click_moves_without_inspector_hijack(self):
+        # 2026-12-12 버그: MOVE 단계에서 v6_bet_targets가 routes보다 먼저 등록돼 도착 칸 더블클릭이
+        # 이동 대신 칸 설명(inspected_tile)으로 가로채여 이동할 수 없었다.
+        a, g = self.app, self.app.game
+        a.reduced = True
+        s = self.start_turn()
+        for uid in s['hand'][:4]:
+            g.select(uid)
+        g.toss(forced='gae')
+        g.confirm_toss()
+        self.assertEqual(s['phase'], 'MOVE')
+        route = a.vm.route_options(g)[0]
+        tx, ty = a.xy(route)
+        for _ in range(2):
+            a.buttons = []
+            a.overlay_buttons = []
+            view = View(a, 1.0)
+            view.frame = view.text = view.pulse_outline = Mock()
+            view.image = Mock(return_value=True)
+            view.board()
+            hit = next((b for b in a.buttons if b[0] <= tx <= b[0] + b[2] and b[1] <= ty <= b[1] + b[3]), None)
+            self.assertIsNotNone(hit)
+            a.activate(hit[4])
+        self.assertIsNone(a.inspected_tile)
+        self.assertNotEqual(s['phase'], 'MOVE')
+
 
 if __name__ == '__main__':
     unittest.main()
