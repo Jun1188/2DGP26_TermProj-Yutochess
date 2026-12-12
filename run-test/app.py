@@ -1211,9 +1211,29 @@ class App:
         result = g.combat_action(kind)
         if not result:
             return
+        self._after_combat_action(result, combat, before, hp_before)
+
+    def play_combat_card(self, index):
+        """v6 전투 스킬 덱 카드(3장 중 선택)를 클릭해 발동한다."""
+        g, s = self.game, self.game.state
+        if self.action or s['phase'] != 'COMBAT' or self.combat_outro or self.enemy_turn_active():
+            return
+        combat = s['combat']
+        detail = s.get('roll_detail') or {}
+        before = detail.get('value')
+        hp_before = self.combat_hp()
+        result = g.play_combat_card(index)
+        if not result:
+            return
+        self._after_combat_action(result, combat, before, hp_before)
+
+    def _after_combat_action(self, result, combat, before, hp_before):
         action = result if result.get('type') != 'combat' else result['last_action']
         if action:
             self.combat_feedback(action, combat['pos'], hp_before, result)
+            card = action.get('skill_card')
+            if card:
+                self.announce(f"{'⚡공명 · ' if card.get('synergy') else ''}{card['title']} · {card['summary']}")
         if result.get('ending'):
             # HP 0이 된 장면을 그대로 보여 주고, 잠시 뒤 tick_motion이 전투를 닫는다.
             self.combat_outro = dict(until=time.monotonic() + (0 if self.reduced else self.COMBAT_OUTRO),
@@ -3373,6 +3393,62 @@ class App:
         self.inspected_tile = None if self.inspected_tile == pos else pos
         if self.inspected_tile is not None:
             self.v6_ui['trait_open'] = False
+
+    # 상점 [스킬 덱] 탭 조작(2026-12-12) -----------------------------------
+    def v6_pick_skill_card(self, cid):
+        self.v6_ui['skill_cid'] = None if self.v6_ui.get('skill_cid') == cid else cid
+
+    def v6_buy_skill_card(self, offer_index):
+        import skill_deck_v6
+        res = skill_deck_v6.buy_card(self.game, offer_index)
+        if res.get('ok'):
+            self.sfx('coin-gain-s')
+            self.announce(f"스킬 카드 구매 · {res['card']['name']} (-{res['cost']}냥)")
+        else:
+            msg = {'coins': '냥이 부족하오', 'deck_full': '스킬 덱이 가득 찼소(최대 12장)', 'sold': '이미 구매했소'}.get(res.get('reason'), '구매할 수 없소')
+            self.announce(msg)
+
+    def v6_upgrade_skill_card(self):
+        import skill_deck_v6
+        cid = self.v6_ui.get('skill_cid')
+        if not cid:
+            self.announce('강화할 스킬 카드를 먼저 고르시오')
+            return
+        res = skill_deck_v6.upgrade_card(self.game, cid)
+        if res.get('ok'):
+            self.sfx('coin-gain-s')
+            self.announce(f"스킬 강화 · {res['card']['name']}+{res['card']['level']} (-{res['cost']}냥)")
+        else:
+            msg = {'coins': '냥이 부족하오', 'max_level': '이미 최대 강화요'}.get(res.get('reason'), '강화할 수 없소')
+            self.announce(msg)
+
+    def v6_remove_skill_card(self):
+        import skill_deck_v6
+        cid = self.v6_ui.get('skill_cid')
+        if not cid:
+            self.announce('삭제할 스킬 카드를 먼저 고르시오')
+            return
+        res = skill_deck_v6.remove_card(self.game, cid)
+        if res.get('ok'):
+            self.v6_ui['skill_cid'] = None
+            self.sfx('button-click')
+            self.announce(f"스킬 삭제 · {res['card']['name']} (-{res['cost']}냥)")
+        else:
+            msg = {'coins': '냥이 부족하오', 'min_deck': '스킬 덱은 최소 4장 유지해야 하오'}.get(res.get('reason'), '삭제할 수 없소')
+            self.announce(msg)
+
+    def v6_bag_to_skill_deck(self, bag_index=0):
+        import skill_deck_v6
+        res = skill_deck_v6.add_from_bag(self.game, bag_index)
+        if res.get('ok'):
+            self.sfx('coin-gain-s')
+            self.announce(f"가방 기술 → 스킬 덱 편입 · {res['card']['name']}")
+        else:
+            msg = {'deck_full': '스킬 덱이 가득 찼소(최대 12장)'}.get(res.get('reason'), '편입할 가방 기술이 없소')
+            self.announce(msg)
+
+    def v6_skill_page(self, delta):
+        self.v6_ui['skill_page'] = max(0, self.v6_ui.get('skill_page', 0) + delta)
 
     def coin_detail(self):
         g = self.game

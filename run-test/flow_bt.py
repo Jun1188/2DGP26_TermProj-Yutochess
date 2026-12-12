@@ -252,6 +252,17 @@ def _handle_workshop_guard(bb):
     return SUCCESS
 
 
+def _handle_combat_skill_card_key(bb):
+    app = bb['app']
+    hand = (bb['state'].get('combat') or {}).get('skill_hand') or ()
+    idx = bb['index']
+    if idx is not None and idx < len(hand):
+        app.activate(lambda i=idx: app.play_combat_card(i))
+        bb['handled'] = True
+        return SUCCESS
+    return FAILURE
+
+
 MODAL_KEY_TREE = Selector(
     'modal_key_dispatch',
     Sequence('k_escape_modal',
@@ -268,6 +279,13 @@ MODAL_KEY_TREE = Selector(
              Condition('not_goods_tab', lambda bb: bb['v6_tab'] != 'goods'),
              Condition('is_num_key', lambda bb: bb['index'] is not None),
              Action('key:workshop_guard', _handle_workshop_guard)),
+    Sequence('k_combat_skill_card',
+             Condition('not_splash', lambda bb: not bb['splash']),
+             Condition('in_combat_choose', lambda bb: bb['phase'] == 'COMBAT' and bb['combat_stage'] == 'choose'),
+             Condition('has_skill_hand', lambda bb: bool(bb['state'].get('v6') and (bb['state'].get('combat') or {}).get('skill_hand'))),
+             Condition('not_locked', lambda bb: not bb['busy'] and not bb['combat_locked'] and not bb['play_pane']),
+             Condition('card_num_key', lambda bb: bb['index'] is not None and bb['index'] < 3),
+             Action('key:combat_skill_card', _handle_combat_skill_card_key)),
 )
 
 

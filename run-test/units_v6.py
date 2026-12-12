@@ -151,6 +151,8 @@ def attach(game):
         _place(game, row)
         template['unit_uid'] = row['uid']
     sync_templates(game)
+    import skill_deck_v6
+    skill_deck_v6.ensure_deck(game)
 
 
 def starter_open(game):

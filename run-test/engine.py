@@ -1589,6 +1589,9 @@ class Game:
             s['combat']['stage'] = 'draw'
         else:
             self._combat_refill()
+        if self.v6:
+            import skill_deck_v6
+            skill_deck_v6.start_combat(self)
         self.touch()
         return s['combat']
 
@@ -1673,6 +1676,9 @@ class Game:
             return False
         combat['roll'] = self.combat_roll(s['rolled'], s['roll_faces'])
         combat['stage'] = 'choose'
+        if self.v6:
+            import skill_deck_v6
+            skill_deck_v6.deal_hand(self)
         self.touch()
         return True
 
@@ -1748,7 +1754,21 @@ class Game:
         self._resume_after_combat(combat['resume'], result)
         return result
 
-    def combat_action(self, kind):
+    def play_combat_card(self, index):
+        """v6 전투 스킬 덱: 제시된 스킬 카드 3장 중 하나를 선택해 발동한다."""
+        s = self.state
+        combat = s.get('combat')
+        if not self.v6 or s['phase'] != 'COMBAT' or not combat or combat.get('stage') != 'choose':
+            return False
+        hand = combat.get('skill_hand') or []
+        if not 0 <= index < len(hand):
+            return False
+        import skill_deck_v6
+        card_pv = skill_deck_v6.card_preview(self, hand[index])
+        skill_deck_v6.consume_hand(self, index)
+        return self.combat_action(card_pv['action'], skill_card=card_pv)
+
+    def combat_action(self, kind, skill_card=None):
         s = self.state
         if s['phase'] != 'COMBAT' or not s.get('combat') or kind not in ('attack', 'defend'):
             return False
@@ -1764,6 +1784,20 @@ class Game:
             self.log('복주머니가 꽝을 막았다')
         bust, big = preview['bust'], preview['big']
         attack_damage, defend_block = preview['attack_damage'], preview['defend_block']
+        if skill_card is not None and not bust:
+            if skill_card.get('damage', 0) > 0 and kind == 'attack':
+                attack_damage = skill_card['damage']
+            if skill_card.get('block', 0) > 0:
+                defend_block = skill_card['block']
+            if skill_card.get('heal', 0) > 0:
+                for pid in group['ids']:
+                    piece = s['pieces'][pid]
+                    if piece['hp'] > 0:
+                        piece['hp'] = min(self.stats(piece)['maxHp'], piece['hp'] + skill_card['heal'])
+            iid = skill_card.get('item_id')
+            if iid and iid in s.get('inventory', []):
+                s['inventory'].remove(iid)
+                self.log(f"전투 소지품 카드 사용 · {skill_card['title']}")
         roll = combat['roll']
         skill_events, fixed, mods = [], 0, {}
         if self.v6 and not bust:
@@ -1772,6 +1806,11 @@ class Game:
             marked = (combat['intent']['kind'] == 'heavy' and
                       loot_skills.combat_state(self)['player_marks'] > 0)
             mods = loot_skills.resolve_skills(self, kind, roll, group, guarded=info['guarded'])
+            if skill_card is not None:
+                if skill_card.get('armor_break', 0) > 0:
+                    mods['armorBreak'] = mods.get('armorBreak', 0) + skill_card['armor_break']
+                if kind == 'defend' and skill_card.get('damage', 0) > 0:
+                    fixed += skill_card['damage']
             attack_damage, fixed, skill_events = loot_skills.apply_skills(self, mods, kind, attack_damage, group, boss)
             waves_v6.player_action(self, kind, roll, boss, marked=marked)
         selected = list(s.get('rolled', []))
@@ -1782,10 +1821,12 @@ class Game:
         action = dict(kind='bust' if bust else kind, preview=preview, items=selected, player_damage=0, enemy_damage=0,
                       blocked=0, enemy_action=None, pos=combat['pos'], bust=bust, big=big, extra_turn=big)
         if self.v6:
-            action.update(skill_events=skill_events, armor=None, fixed_damage=0)
+            action.update(skill_events=skill_events, armor=None, fixed_damage=0, skill_card=skill_card)
         if bust:
             combat['events'].append(dict(type='bust', side='player', pos=boss['pos']))
         elif kind == 'attack':
+            if skill_card is not None and skill_card.get('block', 0) > 0:
+                combat['player_block'] += skill_card['block']
             blocked = min(combat['enemy_block'], attack_damage)
             combat['enemy_block'] -= blocked
             damage = attack_damage - blocked
@@ -2674,8 +2715,9 @@ class Game:
         if self.state['phase'] != 'CHOICE': return
         self.state.update(phase='SHOP', rerolls=0, round_refill_bought=False); self.roll_shop(opening=True); self.deal_remove_offers()
         if self.v6:
-            import units_v6
+            import units_v6, skill_deck_v6
             units_v6.open_shop(self)
+            skill_deck_v6.refresh_shop(self)
         self.touch()
 
     def reroll_remove_offers(self):

@@ -12,6 +12,7 @@ import loot_skills
 import waves_v6
 import procgen_v6
 import flow_bt
+import skill_deck_v6
 
 INK, MUTED, GOLD = (246, 238, 220), (120, 127, 150), (253, 199, 73)
 MINT, TEAL, ORANGE, DARK = (171, 226, 185), (2, 70, 74), (232, 92, 52), (14, 16, 26)
@@ -466,6 +467,10 @@ class View:
             self.workshop()
             self.v6_loot_popup(Rect(404, 236, 472, 392))
             return
+        if s.get('v6') and a.v6_ui['tab'] == 'skills':
+            self.skill_deck_shop()
+            self.v6_loot_popup(Rect(404, 236, 472, 392))
+            return
         self.sidebar('상점')
         self.menu_head('다음 라운드 준비', 320)
         if a.notice_until > self.now:
@@ -484,7 +489,7 @@ class View:
         if s.get('v6'):
             # v6 영입은 유닛 공방 소환으로 연결한다(buy_piece는 템플릿만 늘려 동기화 때 사라진다).
             self.control(Rect(324, 744, 264, 48), '유닛 영입', lambda: a.v6_tab('units'), icon='shop-recruit.png')
-            self.text(608, 768, '유닛 공방에서 소환하오', 308, 18, MUTED)
+            self.control(Rect(608, 744, 248, 48), '스킬 덱 편집', lambda: a.v6_tab('skills'))
         else:
             self.control(Rect(324, 744, 264, 48), owned if cost is None else f'말 영입 {cost}냥',
                          a.buy_piece, recruit, icon='shop-recruit.png')
@@ -644,7 +649,80 @@ class View:
         self.v6_operation_row()
         self.use('menu-action', MENU_ACTION)
         self.control(Rect(304, 24, 248, 48), '상점 물건', lambda: a.v6_tab('goods'))
-        self.control(Rect(564, 24, 248, 48), '선택 취소', a.v6_cancel, bool(ui['mode']))
+        self.control(Rect(564, 24, 248, 48), '스킬 덱' if not ui['mode'] else '선택 취소',
+                     (lambda: a.v6_tab('skills')) if not ui['mode'] else a.v6_cancel, True)
+        next_index = g.next_round_index()
+        label = '다음 ' + (g.rounds[next_index]['id'] if next_index is not None and next_index < len(g.rounds) else '라운드')
+        title, callback, enabled = a.shop_exit_action(label)
+        self.control(Rect(824, 24, 440, 48), title, callback, enabled, primary=enabled)
+
+    def skill_deck_shop(self):
+        """v6 상점 [스킬 덱] 탭: 스킬 카드 구매(3종) + 보유 스킬 덱 편집/강화/삭제 + 가방 기술 편입."""
+        a, g, s = self.a, self.g, self.s
+        v6 = s['v6']
+        deck = skill_deck_v6.ensure_deck(g)
+        offers = v6.get('skill_shop') or skill_deck_v6.refresh_shop(g)
+        ui = a.v6_ui
+        picked_cid = ui.get('skill_cid')
+        if picked_cid and not any(c['cid'] == picked_cid for c in deck):
+            picked_cid = ui['skill_cid'] = None
+        self.sidebar('상점')
+        self.menu_head('전투 스킬 덱', 320)
+        head_info = a.notice_text if a.notice_until > self.now else f"보유 {len(deck)}/{skill_deck_v6.MAX_DECK}장 · 최소 {skill_deck_v6.MIN_DECK}장"
+        self.text(1240, 828, self.fit_label([head_info, f"보유 {len(deck)}장"], 590, 18, False), 590, 18, GOLD, 'right')
+        self.use('skill-offers', Rect(304, 520, 960, 212))
+        for i, off in enumerate(offers[:3]):
+            r = Rect(312 + i * 316, 528, 300, 196)
+            self.frame('card-slot.png', r, 8)
+            sp = skill_deck_v6.card_spec(g, off['card_id']) or {}
+            role = '공격' if off['action'] == 'attack' else '방어'
+            self.text(r.cx, r.y + r.h - 32, self.fit_label([f"[{role}] {off['name']}", off['name']], r.w - 24, 20),
+                      r.w - 24, 20, GOLD if off['rarity'] != 'common' else INK, 'center', bold=True)
+            brief = off.get('brief') or skill_deck_v6.trigger_label(sp)
+            self.text(r.cx, r.y + r.h - 76, self.fit_label([brief, skill_deck_v6.trigger_label(sp)], r.w - 28, 18),
+                      r.w - 28, 18, MINT, 'center')
+            can_buy = not off.get('sold') and s['coins'] >= off['price'] and len(deck) < skill_deck_v6.MAX_DECK
+            lbl = '판매 완료' if off.get('sold') else f"구매 {off['price']}냥"
+            self.control(Rect(r.x + 24, r.y + 18, r.w - 48, 48), lbl,
+                         lambda ix=i: a.v6_buy_skill_card(ix), can_buy, primary=can_buy)
+        self.use('skill-deck-list', Rect(304, 232, 960, 272))
+        pages = max(1, (len(deck) + 5) // 6)
+        page = ui.get('skill_page', 0) % pages
+        ui['skill_page'] = page
+        shown = deck[page * 6:page * 6 + 6]
+        for idx, card in enumerate(shown):
+            col, row_i = idx % 3, idx // 3
+            cr = Rect(312 + col * 316, 372 - row_i * 124, 300, 112)
+            self.frame('panel.png', cr)
+            is_pick = card['cid'] == picked_cid
+            if is_pick:
+                self.pulse_outline(cr, 2.5, GOLD, 2)
+            sp = skill_deck_v6.card_spec(g, card['card_id']) or {}
+            lv = card.get('level', 0)
+            tag = '공격' if card['action'] == 'attack' else '방어'
+            title = f"[{tag}] {card['name']}" + (f'+{lv}' if lv else '')
+            self.text(cr.cx, cr.y + cr.h - 30, self.fit_label([title, card['name']], cr.w - 20, 18),
+                      cr.w - 20, 18, GOLD if is_pick else INK, 'center', bold=True)
+            self.text(cr.cx, cr.y + 34, self.fit_label([skill_deck_v6.trigger_label(sp), sp.get('brief', '')], cr.w - 20, 18),
+                      cr.w - 20, 18, MINT if sp.get('triggers') else MUTED, 'center')
+            a.buttons.append((cr.x, cr.y, cr.w, cr.h, lambda c=card['cid']: a.v6_pick_skill_card(c)))
+            self.trace['buttons'].append(dict(rect=cr, text=title, enabled=True, primary=is_pick, region=self.region))
+        self.use('skill-ops', Rect(304, 156, 960, 56))
+        picked_card = next((c for c in deck if c['cid'] == picked_cid), None)
+        can_upg = bool(picked_card and picked_card.get('level', 0) < 3 and s['coins'] >= skill_deck_v6.UPGRADE_COST)
+        can_rem = bool(picked_card and len(deck) > skill_deck_v6.MIN_DECK and s['coins'] >= skill_deck_v6.REMOVE_COST)
+        self.control(Rect(312, 160, 210, 48), f'강화 {skill_deck_v6.UPGRADE_COST}냥', a.v6_upgrade_skill_card, can_upg)
+        self.control(Rect(534, 160, 210, 48), f'삭제 {skill_deck_v6.REMOVE_COST}냥', a.v6_remove_skill_card, can_rem)
+        bag = v6.get('bag') or []
+        can_bag = bool(bag and len(deck) < skill_deck_v6.MAX_DECK)
+        bag_lbl = self.fit_label([f"가방→덱({bag[0]['name']})", '가방→덱 편입'], 236, 18) if bag else '가방 비어 있음'
+        self.control(Rect(756, 160, 252, 48), bag_lbl, lambda: a.v6_bag_to_skill_deck(0), can_bag)
+        if pages > 1:
+            self.control(Rect(1020, 160, 112, 48), '이전', lambda: a.v6_skill_page(-1), True)
+            self.control(Rect(1140, 160, 112, 48), '다음', lambda: a.v6_skill_page(1), True)
+        self.use('menu-action', MENU_ACTION)
+        self.control(Rect(304, 24, 248, 48), '상점 물건', lambda: a.v6_tab('goods'))
+        self.control(Rect(564, 24, 248, 48), '유닛 공방', lambda: a.v6_tab('units'))
         next_index = g.next_round_index()
         label = '다음 ' + (g.rounds[next_index]['id'] if next_index is not None and next_index < len(g.rounds) else '라운드')
         title, callback, enabled = a.shop_exit_action(label)
@@ -1635,25 +1713,48 @@ class View:
         self.text(r.cx, r.cy, label, r.w - 48, 20, INK, 'center', role='combat-preview', bold=True)
         ready = (bool(preview['ready']) and not a.action and not getattr(a, 'combat_outro', None)
                  and not getattr(a, 'enemy_turn_active', lambda: False)())
-        self.control(BATTLE['attack'], '공격', lambda: a.combat_action('attack'),
-                     ready, primary=ready, skin='btn-attack')
-        self.control(BATTLE['defend'], '방어', lambda: a.combat_action('defend'),
-                     ready, skin='btn-defend')
-        if s.get('v6'):
-            bar = Rect(40, 300, 696, 44)
-            self.use('combat-skills', bar)
-            self.frame('chip.png', bar, 3)
-            sks = loot_skills.active_unit_skills(g)
-            sdefs = loot_skills.skill_defs(g)
-            if sks:
-                parts = [f"{'대표' if r_['slot'] == 'signature' else '습득'}:{r_['name']}({v6_trigger_text(g, sdefs[r_['id']])})"
-                         for r_ in sks if r_['id'] in sdefs]
-                stext = ' · '.join(parts)
-            else:
-                parts = []
-                stext = '보유 스킬 없음 · 드롭 칸을 밟아 획득'
-            self.text(bar.cx, bar.cy, self.fit_label([stext, parts[0] if parts else '스킬 없음'], bar.w - 24, 18),
-                      bar.w - 24, 18, MINT if parts else MUTED, 'center', bold=True)
+        skill_hand = (c.get('skill_hand') or []) if s.get('v6') else []
+        if s.get('v6') and c.get('stage') == 'choose' and skill_hand:
+            # 슬레이 더 스파이어/하스스톤식 전투: 윷 던진 뒤 제시된 스킬 카드 3장 중 선택해 발동한다.
+            self.use('combat-cards', Rect(40, 298, 696, 114))
+            for i, card in enumerate(skill_hand[:3]):
+                pv = skill_deck_v6.card_preview(g, card, roll)
+                cr = Rect(40 + i * 236, 298, 224, 114)
+                self.frame('panel.png', cr)
+                if pv['synergy'] and ready:
+                    self.pulse_outline(cr, 3.0, GOLD, 2)
+                head_txt = ('⚡' if pv['synergy'] else '') + f"[{pv['kind_tag']}] {pv['title']}"
+                self.text(cr.cx, cr.y + cr.h - 24, self.fit_label([head_txt, pv['title']], cr.w - 16, 18),
+                          cr.w - 16, 18, GOLD if pv['synergy'] else INK, 'center', bold=True)
+                self.text(cr.cx, cr.y + 56, self.fit_label([pv['summary'], f"피해 {pv['damage']}" if pv['damage'] else f"방어 +{pv['block']}"], cr.w - 16, 18),
+                          cr.w - 16, 18, MINT if pv['action'] == 'defend' else ORANGE if pv['action'] == 'attack' else GOLD, 'center', bold=True)
+                self.text(cr.cx, cr.y + 22, self.fit_label([pv['trigger'], '전술'], cr.w - 16, 18),
+                          cr.w - 16, 18, GOLD if pv['synergy'] else MUTED, 'center')
+                self.trace['buttons'].append(dict(rect=cr, text=pv['title'], enabled=ready, primary=bool(pv['synergy'] and ready), region=self.region))
+                if ready:
+                    a.buttons.append((cr.x, cr.y, cr.w, cr.h, lambda ix=i: a.play_combat_card(ix)))
+        else:
+            self.control(BATTLE['attack'], '공격', lambda: a.combat_action('attack'),
+                         ready, primary=ready, skin='btn-attack')
+            self.control(BATTLE['defend'], '방어', lambda: a.combat_action('defend'),
+                         ready, skin='btn-defend')
+            if s.get('v6'):
+                bar = Rect(40, 300, 696, 44)
+                self.use('combat-skills', bar)
+                self.frame('chip.png', bar, 3)
+                draw_n = len(c.get('skill_draw') or ())
+                disc_n = len(c.get('skill_discard') or ())
+                sks = loot_skills.active_unit_skills(g)
+                sdefs = loot_skills.skill_defs(g)
+                if sks:
+                    parts = [f"{'대표' if r_['slot'] == 'signature' else '습득'}:{r_['name']}({v6_trigger_text(g, sdefs[r_['id']])})"
+                             for r_ in sks if r_['id'] in sdefs]
+                    stext = f"스킬덱 {draw_n}/{draw_n + disc_n} · " + ' · '.join(parts)
+                else:
+                    parts = []
+                    stext = f"스킬덱 뽑기 {draw_n} · 버림 {disc_n} · 윷 던진 뒤 3장 제시"
+                self.text(bar.cx, bar.cy, self.fit_label([stext, parts[0] if parts else f'스킬덱 {draw_n}장'], bar.w - 24, 18),
+                          bar.w - 24, 18, MINT if parts else MUTED, 'center', bold=True)
 
     def skill_vfx(self):
         """스킬 이펙트(v6 64px 원본 ×2). 맞는 쪽 그림 위에서 커졌다가 사라진다. 그림이 없으면 기존 베기."""
