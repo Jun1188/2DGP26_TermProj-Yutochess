@@ -111,9 +111,9 @@
 | `run-test/app.py` | 입력·연출·소리. `combat_action`·`combat_feedback`·`start_enemy_turn`·`combat_popup`·`combat_lunge`·`combat_draw`·`after_combat`, `tick_motion`(타이머), `lever_ready`, `toss_one_by_one`, `announce`. |
 | `run-test/ui_v2.py` | 화면 그리기 `View`. 그리면서 trace(regions·texts·elements·buttons·spotlight)를 남기고 테스트가 이것을 검사. `TUTORIAL` 표·`tutorial_step`·`tutorial_holes`, `combat()`·`enemy_sticks()`·`combat_popups()`·`combat_offset()`, `hand()`, `panel_buttons()`. |
 | `run-test/layout.py` | 화면 영역 상수(`PLAY`, `BATTLE`, `NOTICE`, `PICK_LIFT`, `BOARD_STEP=80` 등). 맵 테두리는 72px 두께. |
-| `run-test/ui_review_scenes.py` | 검토 장면 생성기(현재 52개, 파생 9개). 튜토리얼 파생 장면은 `tutorial(name, base)`로 만들고 `VARIANT_OF`에 기준 장면을 기록. 테스트는 `base_scene(name)`으로 기준 장면의 기대값을 쓴다. |
+| `run-test/ui_review_scenes.py` | 검토 장면 생성기(현재 64개, 파생 9개). 튜토리얼 파생 장면은 `tutorial(name, base)`로 만들고 `VARIANT_OF`에 기준 장면을 기록. 테스트는 `base_scene(name)`으로 기준 장면의 기대값을 쓴다. |
 | `run-test/precheck.py` | 커밋 전 검사기(정적 장면 이름 검사 + 창 없는 전체 테스트 + 실패 분류). |
-| `run-test/tests/` | `test_v3/v4/v5_rules`(규칙), `test_screen_flow`(앱 흐름), `test_ux_heuristics`·`test_layout_overlap`(trace 기반 화면 검사), `test_features`, `test_combo_probability` 등. 현재 **199개 전부 통과**. |
+| `run-test/tests/` | `test_v3/v4/v5_rules`(규칙), `test_screen_flow`(앱 흐름), `test_ux_heuristics`·`test_layout_overlap`(trace 기반 화면 검사), `test_features`, `test_combo_probability` 등. 현재 **305개 전부 통과** (2026-12-12 기준 v6 + 3라운드 시드 절차생성 반영). |
 
 ## 6. 커밋 이력 (최근, 위가 최신)
 

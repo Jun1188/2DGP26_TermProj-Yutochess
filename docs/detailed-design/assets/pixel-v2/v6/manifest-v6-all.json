@@ -1,0 +1,663 @@
+﻿{
+  "palette": "../palette.json",
+  "filter": "nearest",
+  "alpha": [
+    0,
+    255
+  ],
+  "inspection_method": "PNG raw sample decoding; RGB includes fully transparent pixels. Visible RGB uses alpha > 0. Opaque means alpha = 255.",
+  "summary": {
+    "total": 24,
+    "source_counts": {
+      "nano-banana-3": 5,
+      "codex-sol-6.2": 19
+    },
+    "palette_violation_files": [
+      "unit-dokkaebi-warlord.png",
+      "unit-flame-shaman.png",
+      "unit-jade-tiger.png",
+      "v6-legendary-loot-beam.png",
+      "v6-summon-slot-frame.png"
+    ],
+    "visible_palette_violation_files": [],
+    "alpha_error_files": [],
+    "fully_transparent_files": [],
+    "fully_opaque_files": []
+  },
+  "assets": [
+    {
+      "file": "drop-common.png",
+      "w": 24,
+      "h": 24,
+      "category": "drop",
+      "source": "codex-sol-6.2",
+      "purpose": "일반 드롭템 · 나무 상자와 청자 장식",
+      "inspection": {
+        "unique_rgb_count": 11,
+        "rgb_subset_of_palette": true,
+        "out_of_palette_rgb": [],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 372,
+        "transparent_pixels": 204,
+        "total_pixels": 576,
+        "opaque_percent": 64.583333,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    },
+    {
+      "file": "drop-epic.png",
+      "w": 24,
+      "h": 24,
+      "category": "drop",
+      "source": "codex-sol-6.2",
+      "purpose": "영웅 드롭템 · 자개와 주홍 보주",
+      "inspection": {
+        "unique_rgb_count": 10,
+        "rgb_subset_of_palette": true,
+        "out_of_palette_rgb": [],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 360,
+        "transparent_pixels": 216,
+        "total_pixels": 576,
+        "opaque_percent": 62.5,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    },
+    {
+      "file": "drop-legendary.png",
+      "w": 24,
+      "h": 24,
+      "category": "drop",
+      "source": "codex-sol-6.2",
+      "purpose": "전설 드롭템 · 황금 용문양 보주",
+      "inspection": {
+        "unique_rgb_count": 10,
+        "rgb_subset_of_palette": true,
+        "out_of_palette_rgb": [],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 356,
+        "transparent_pixels": 220,
+        "total_pixels": 576,
+        "opaque_percent": 61.805556,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    },
+    {
+      "file": "drop-rare.png",
+      "w": 24,
+      "h": 24,
+      "category": "drop",
+      "source": "codex-sol-6.2",
+      "purpose": "희귀 드롭템 · 비취 보주",
+      "inspection": {
+        "unique_rgb_count": 7,
+        "rgb_subset_of_palette": true,
+        "out_of_palette_rgb": [],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 365,
+        "transparent_pixels": 211,
+        "total_pixels": 576,
+        "opaque_percent": 63.368056,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    },
+    {
+      "file": "intent-aoe.png",
+      "w": 24,
+      "h": 24,
+      "category": "intent",
+      "source": "codex-sol-6.2",
+      "purpose": "적 의도 아이콘 · 광역공격",
+      "inspection": {
+        "unique_rgb_count": 12,
+        "rgb_subset_of_palette": true,
+        "out_of_palette_rgb": [],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 176,
+        "transparent_pixels": 400,
+        "total_pixels": 576,
+        "opaque_percent": 30.555556,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    },
+    {
+      "file": "intent-curse.png",
+      "w": 24,
+      "h": 24,
+      "category": "intent",
+      "source": "codex-sol-6.2",
+      "purpose": "적 의도 아이콘 · 슬롯 저주·방해",
+      "inspection": {
+        "unique_rgb_count": 7,
+        "rgb_subset_of_palette": true,
+        "out_of_palette_rgb": [],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 218,
+        "transparent_pixels": 358,
+        "total_pixels": 576,
+        "opaque_percent": 37.847222,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    },
+    {
+      "file": "intent-heavy.png",
+      "w": 24,
+      "h": 24,
+      "category": "intent",
+      "source": "codex-sol-6.2",
+      "purpose": "적 의도 아이콘 · 강공",
+      "inspection": {
+        "unique_rgb_count": 11,
+        "rgb_subset_of_palette": true,
+        "out_of_palette_rgb": [],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 195,
+        "transparent_pixels": 381,
+        "total_pixels": 576,
+        "opaque_percent": 33.854167,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    },
+    {
+      "file": "intent-shield.png",
+      "w": 24,
+      "h": 24,
+      "category": "intent",
+      "source": "codex-sol-6.2",
+      "purpose": "적 의도 아이콘 · 방어막",
+      "inspection": {
+        "unique_rgb_count": 9,
+        "rgb_subset_of_palette": true,
+        "out_of_palette_rgb": [],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 232,
+        "transparent_pixels": 344,
+        "total_pixels": 576,
+        "opaque_percent": 40.277778,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    },
+    {
+      "file": "intent-summon.png",
+      "w": 24,
+      "h": 24,
+      "category": "intent",
+      "source": "codex-sol-6.2",
+      "purpose": "적 의도 아이콘 · 소환",
+      "inspection": {
+        "unique_rgb_count": 11,
+        "rgb_subset_of_palette": true,
+        "out_of_palette_rgb": [],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 225,
+        "transparent_pixels": 351,
+        "total_pixels": 576,
+        "opaque_percent": 39.0625,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    },
+    {
+      "file": "skill-chain.png",
+      "w": 24,
+      "h": 24,
+      "category": "skill",
+      "source": "codex-sol-6.2",
+      "purpose": "연쇄·번개 스킬 아이콘",
+      "inspection": {
+        "unique_rgb_count": 9,
+        "rgb_subset_of_palette": true,
+        "out_of_palette_rgb": [],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 184,
+        "transparent_pixels": 392,
+        "total_pixels": 576,
+        "opaque_percent": 31.944444,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    },
+    {
+      "file": "skill-curse.png",
+      "w": 24,
+      "h": 24,
+      "category": "skill",
+      "source": "codex-sol-6.2",
+      "purpose": "주술·저주부적 스킬 아이콘",
+      "inspection": {
+        "unique_rgb_count": 9,
+        "rgb_subset_of_palette": true,
+        "out_of_palette_rgb": [],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 139,
+        "transparent_pixels": 437,
+        "total_pixels": 576,
+        "opaque_percent": 24.131944,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    },
+    {
+      "file": "skill-flame.png",
+      "w": 24,
+      "h": 24,
+      "category": "skill",
+      "source": "codex-sol-6.2",
+      "purpose": "화염·도깨비불 스킬 아이콘",
+      "inspection": {
+        "unique_rgb_count": 10,
+        "rgb_subset_of_palette": true,
+        "out_of_palette_rgb": [],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 242,
+        "transparent_pixels": 334,
+        "total_pixels": 576,
+        "opaque_percent": 42.013889,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    },
+    {
+      "file": "skill-guard.png",
+      "w": 24,
+      "h": 24,
+      "category": "skill",
+      "source": "codex-sol-6.2",
+      "purpose": "수호·방패결계 스킬 아이콘",
+      "inspection": {
+        "unique_rgb_count": 14,
+        "rgb_subset_of_palette": true,
+        "out_of_palette_rgb": [],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 252,
+        "transparent_pixels": 324,
+        "total_pixels": 576,
+        "opaque_percent": 43.75,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    },
+    {
+      "file": "skill-pierce.png",
+      "w": 24,
+      "h": 24,
+      "category": "skill",
+      "source": "codex-sol-6.2",
+      "purpose": "관통·창격 스킬 아이콘",
+      "inspection": {
+        "unique_rgb_count": 13,
+        "rgb_subset_of_palette": true,
+        "out_of_palette_rgb": [],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 137,
+        "transparent_pixels": 439,
+        "total_pixels": 576,
+        "opaque_percent": 23.784722,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    },
+    {
+      "file": "skill-strike.png",
+      "w": 24,
+      "h": 24,
+      "category": "skill",
+      "source": "codex-sol-6.2",
+      "purpose": "강타·베기 스킬 아이콘",
+      "inspection": {
+        "unique_rgb_count": 13,
+        "rgb_subset_of_palette": true,
+        "out_of_palette_rgb": [],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 188,
+        "transparent_pixels": 388,
+        "total_pixels": 576,
+        "opaque_percent": 32.638889,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    },
+    {
+      "file": "unit-dokkaebi-warlord.png",
+      "w": 48,
+      "h": 48,
+      "category": "unit",
+      "source": "nano-banana-3",
+      "purpose": "도깨비 전쟁군주 히어로 유닛",
+      "inspection": {
+        "unique_rgb_count": 14,
+        "rgb_subset_of_palette": false,
+        "out_of_palette_rgb": [
+          "#000000"
+        ],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 1122,
+        "transparent_pixels": 1182,
+        "total_pixels": 2304,
+        "opaque_percent": 48.697917,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    },
+    {
+      "file": "unit-flame-shaman.png",
+      "w": 48,
+      "h": 48,
+      "category": "unit",
+      "source": "nano-banana-3",
+      "purpose": "화염 주술사 히어로 유닛",
+      "inspection": {
+        "unique_rgb_count": 15,
+        "rgb_subset_of_palette": false,
+        "out_of_palette_rgb": [
+          "#000000"
+        ],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 1015,
+        "transparent_pixels": 1289,
+        "total_pixels": 2304,
+        "opaque_percent": 44.053819,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    },
+    {
+      "file": "unit-jade-tiger.png",
+      "w": 48,
+      "h": 48,
+      "category": "unit",
+      "source": "nano-banana-3",
+      "purpose": "비취 호랑이 히어로 유닛",
+      "inspection": {
+        "unique_rgb_count": 15,
+        "rgb_subset_of_palette": false,
+        "out_of_palette_rgb": [
+          "#000000"
+        ],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 1029,
+        "transparent_pixels": 1275,
+        "total_pixels": 2304,
+        "opaque_percent": 44.661458,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    },
+    {
+      "file": "v6-legendary-loot-beam.png",
+      "w": 48,
+      "h": 72,
+      "category": "loot-vfx",
+      "source": "nano-banana-3",
+      "purpose": "전설 드롭템 획득 빛기둥 이펙트",
+      "inspection": {
+        "unique_rgb_count": 9,
+        "rgb_subset_of_palette": false,
+        "out_of_palette_rgb": [
+          "#000000"
+        ],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 1364,
+        "transparent_pixels": 2092,
+        "total_pixels": 3456,
+        "opaque_percent": 39.467593,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    },
+    {
+      "file": "v6-summon-slot-frame.png",
+      "w": 160,
+      "h": 104,
+      "category": "ui-frame",
+      "source": "nano-banana-3",
+      "purpose": "소환 슬롯 UI 프레임",
+      "inspection": {
+        "unique_rgb_count": 17,
+        "rgb_subset_of_palette": false,
+        "out_of_palette_rgb": [
+          "#000000"
+        ],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 13063,
+        "transparent_pixels": 3577,
+        "total_pixels": 16640,
+        "opaque_percent": 78.503606,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    },
+    {
+      "file": "vfx-crimson-cleave.png",
+      "w": 64,
+      "h": 64,
+      "category": "vfx",
+      "source": "codex-sol-6.2",
+      "purpose": "전투 이펙트 · 주홍 광역 참격",
+      "inspection": {
+        "unique_rgb_count": 12,
+        "rgb_subset_of_palette": true,
+        "out_of_palette_rgb": [],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 1334,
+        "transparent_pixels": 2762,
+        "total_pixels": 4096,
+        "opaque_percent": 32.568359,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    },
+    {
+      "file": "vfx-flame-burst.png",
+      "w": 64,
+      "h": 64,
+      "category": "vfx",
+      "source": "codex-sol-6.2",
+      "purpose": "전투 이펙트 · 화염 폭발",
+      "inspection": {
+        "unique_rgb_count": 10,
+        "rgb_subset_of_palette": true,
+        "out_of_palette_rgb": [],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 1586,
+        "transparent_pixels": 2510,
+        "total_pixels": 4096,
+        "opaque_percent": 38.720703,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    },
+    {
+      "file": "vfx-gold-chain.png",
+      "w": 64,
+      "h": 64,
+      "category": "vfx",
+      "source": "codex-sol-6.2",
+      "purpose": "전투 이펙트 · 황금 연쇄 번개",
+      "inspection": {
+        "unique_rgb_count": 7,
+        "rgb_subset_of_palette": true,
+        "out_of_palette_rgb": [],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 815,
+        "transparent_pixels": 3281,
+        "total_pixels": 4096,
+        "opaque_percent": 19.897461,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    },
+    {
+      "file": "vfx-jade-pierce.png",
+      "w": 64,
+      "h": 64,
+      "category": "vfx",
+      "source": "codex-sol-6.2",
+      "purpose": "전투 이펙트 · 비취 관통 섬광",
+      "inspection": {
+        "unique_rgb_count": 10,
+        "rgb_subset_of_palette": true,
+        "out_of_palette_rgb": [],
+        "visible_rgb_subset_of_palette": true,
+        "visible_out_of_palette_rgb": [],
+        "alpha_values": [
+          0,
+          255
+        ],
+        "alpha_binary": true,
+        "opaque_pixels": 596,
+        "transparent_pixels": 3500,
+        "total_pixels": 4096,
+        "opaque_percent": 14.550781,
+        "fully_transparent": false,
+        "fully_opaque": false
+      }
+    }
+  ]
+}

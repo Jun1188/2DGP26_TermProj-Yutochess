@@ -4,6 +4,9 @@ from copy import deepcopy
 from unittest.mock import patch
 
 from app import DEAL_FLIGHT, DEAL_STAGGER, REROLL_FLIGHT
+import loot_skills
+import units_v6
+import waves_v6
 
 # 파생 장면 → 기준 장면. 기준 장면과 같은 게임 상태에 덮개(튜토리얼 등)만 더한 장면이다.
 # 테스트는 장면 이름으로 기대값을 찾을 때 base_scene()을 거쳐, 파생 장면을 더할 때마다
@@ -142,6 +145,14 @@ def scenes(app):
     yield from tutorial('11t-tutorial-move', '11-play-move')
     app.pick_destination(routes[1])
     yield '11a-play-move-preview'
+    # 2026-12-11 v6: 보드 칸 드롭템 네 등급(전설은 빛기둥). 2026-12-12 계약(state['v6']['drops'] → drops_view)에 맞춘 고정 데이터.
+    nodes = [n['id'] for n in g.board['nodes'] if not n.get('aliasOf') and n['id'] not in ('0', 'C', 'G', 'END')]
+    drops = units_v6.init_state(g)['drops']
+    drops += [loot_skills._make_drop(g, k, pos, 'well', rarity) for k, (pos, rarity) in
+              enumerate(zip(nodes[1::4], ('common', 'rare', 'epic', 'legendary')))]
+    VARIANT_OF['11k-board-loot-drops'] = '11a-play-move-preview'  # 같은 상태에 드롭템만 더한 파생 장면
+    yield '11k-board-loot-drops'
+    g.state.pop('v6', None)
     app.key_route = None
     before_score = deepcopy(g.state)
     guard = next(b for b in g.state['guards'] if b['hp'] > 0)
@@ -175,6 +186,35 @@ def scenes(app):
     app.confirm_toss()
     yield '11f-combat-choose'
     yield from tutorial('11w-tutorial-combat-choose', '11f-combat-choose')
+    # 2026-12-11 v6 손맛: 적 HP 잔상이 따라오는 중간(유지 70ms 뒤 u≈0.3), 내 쪽 완전 방어 울림,
+    # 화염 스킬 이펙트, v6 의도 아이콘(광역), 히어로 유닛 그림, 소환 슬롯 두 칸을 한 장면에서 본다.
+    before_trail = deepcopy(g.state)
+    combat = g.state['combat']
+    boss = next(b for b in g.state['guards'] if b['id'] == combat['boss_id'])
+    group = next(gr for gr in g.state['groups'] if gr['id'] == combat['group_id'])
+    # 계약 키(2026-12-12): 전투 말 → unit_uid → v6 유닛 원형, 출전 슬롯은 state['v6']['field'].
+    v6 = units_v6.init_state(g)
+    for archetype in ('dokkaebi_warlord', 'jade_tiger'):
+        v6['field'].append(units_v6._new_unit(g, archetype)['uid'])
+    g.state['pieces'][group['ids'][g.carrier(group)]]['unit_uid'] = v6['field'][0]
+    combat['intent'] = dict(combat['intent'], kind='aoe')
+    hp = app.combat_hp()
+    now = time.monotonic()
+    app.reduced = False
+    app.juice.reset(hp['key'])
+    after = max(1, hp['enemy'] - max(1, hp['enemy'] * 2 // 5))
+    app.juice.strike(hp['key'], 'enemy', hp['enemy'], after, now - .15, heavy=True)
+    app.juice.strike(hp['key'], 'player', hp['player'], hp['player'], now - .1, blocked=True)
+    app.juice.skill_events([dict(skill_id='flame_burst', vfx='vfx-flame-burst', hitstop_ms=65)], 'enemy', now - .2)
+    boss['hp'] = after
+    g.touch()
+    with patch('time.monotonic', return_value=now):
+        VARIANT_OF['11i-combat-damage-trail'] = '11f-combat-choose'  # 같은 차례에 손맛 연출만 더한 파생 장면
+        yield '11i-combat-damage-trail'
+    app.juice.reset()
+    app.reduced = True
+    g.state = before_trail
+    g.touch()
     g.state = deepcopy(before_score)
     g.state['phase'] = 'RESOLVE'
     app.reduced = False
@@ -218,6 +258,103 @@ def scenes(app):
     g.state['tosses'] = 0
     g.finish_turn(False)
     yield '18-infinite-lose'
+    yield from v6_scenes(app)
+
+
+def v6_scenes(app):
+    """v6 판(2026-12-12): 길잡이 줄·드롭 대기 창·증원 예고판·철갑 전투·상점 유닛 공방.
+    실제 판 시작처럼 Game.v6를 켜고 새로 시작한다. 고정 데이터는 장면 이름 옆 주석에 밝힌다."""
+    g = app.game
+    app.reduced = True
+    g.v6 = True
+    g.start(starter=app.starter, prepare=True, select_rounds=True)
+    app.choose_round(0)
+    app.choose_risk('standard')
+    app.continue_round()
+    g.draw_hand()
+    g.reveal_hand()
+    v6 = g.state['v6']
+    yield '19-v6-guide-hint'
+    # 길잡이: 이번 투척(빈 슬롯은 반반으로 계산)으로 닿는 첫 칸을 목표로 고른다(조작 전/후 적중률 미리보기).
+    candidates = [n['id'] for n in g.board['nodes'] if not n.get('aliasOf') and n['id'] not in g.obstacles]
+    target = next((pos for pos in candidates if .15 < units_v6.bet_preview(g, pos)['before'] < .85),
+                  next(pos for pos in candidates if units_v6.bet_preview(g, pos)['reachable']))
+    g.active()['carry'] = max(g.active().get('carry', 0), 20)  # 길잡이 비용 10점을 낼 보유 점수
+    g.touch()
+    app.v6_bet_pick(target)
+    yield '19a-v6-guide-preview'
+    app.v6_bet_confirm()
+    # 증원 예고(고정): 다음 이동 뒤 철갑 장승이 들어올 칸. 경고 완료(warned=True) 상태로 강조를 검증한다.
+    node_warn = waves_v6.choose_node(g)
+    if 'queue' in v6['wave']:
+        v6['wave']['queue'].append(dict(node=node_warn, enemy='ironJangseung', at=v6['wave']['clock'] + 1,
+                                        warned_at=v6['wave']['clock']))
+    else:
+        v6['wave']['extra'].append(dict(node=node_warn, enemy='ironJangseung', at=v6['wave']['clock'] + 1))
+    yield '19b-v6-guide-active'
+    # 드롭 대기(고정): 가방 2칸이 찬 상태에서 희귀 기술을 주웠다.
+    v6['bag'] = [loot_skills.gear_from_drop(g, loot_skills._make_drop(g, 90 + k, '3', 'well', 'common'))
+                 for k in range(2)]
+    v6['pending_loot'] = loot_skills.gear_from_drop(g, dict(loot_skills._make_drop(g, 92, '3', 'well', 'rare'),
+                                                            attr='keen'))
+    yield '19c-v6-pending-loot'
+    app.v6_resolve_loot('replace', index=0)
+    # 철갑 전투: 첫 적에 철갑 장승 특성을 붙이고 맞붙는다(갑옷 2겹 중 1겹이 깨진 상태).
+    before_combat = deepcopy(g.state)
+    guard = next(b for b in g.state['guards'] if b['hp'] > 0)
+    waves_v6.attach_enemy(g, guard, 'ironJangseung')
+    guard['v6']['armor'] = 1
+    g.place(g.active(), '5')
+    g.start_combat(g.active(), guard)
+    g.combat_draw()
+    app.drawing_until = 0
+    app.combat_dealing = False
+    yield '19d-v6-combat-armor'
+    g.state = before_combat
+    g.touch()
+    v6 = g.state['v6']
+    # 상점 유닛 공방: 라운드를 마치고 상점으로 가 초과점 예산으로 소환한다.
+    g.state['score'] = g.state['target']
+    g.finish_turn(False)
+    app.primary()
+    v6['summon']['budget'] = 120  # 고정: 정산 초과점 120점
+    g.state['coins'] = max(g.state['coins'], 12)  # 고정: 합성(2냥)·장단패(2냥)를 볼 수 있는 잔액
+    app.v6_tab('units')
+    app.v6_summon()
+    v6['augment_offer'] = units_v6.offer_augments(g)
+    yield '19e-v6-shop-units'
+    # 합성: 같은 원형 두 명(시작 장단꾼 + 고정으로 하나 더)을 고르고 재료를 정한 상태.
+    owner = v6['field'][0]
+    twin = units_v6._new_unit(g, units_v6.unit(g, owner)['archetype_id'])
+    v6['bench'].append(twin['uid'])
+    app.v6_pick_unit(owner)
+    app.v6_workshop('merge')
+    app.v6_pick_unit(twin['uid'])
+    yield '19f-v6-shop-merge'
+    app.v6_confirm()
+    # 분기 전직: 2성이 된 유닛의 두 갈래.
+    app.v6_workshop('promote')
+    yield '19g-v6-shop-promote'
+    app.v6_cancel()
+    # 증강 각인 교체 확인: 이미 증강이 있는 유닛에 다른 증강권을 새기려 한다.
+    defs = list(units_v6.augment_defs(g))
+    units_v6.unit(g, owner)['augment'] = defs[0]
+    v6['augment_tokens'] = [defs[1]]
+    v6['augment_offer'] = []
+    app.v6_workshop('imprint')
+    app.v6_imprint(defs[1])
+    app.notice_until = 0
+    yield '19h-v6-shop-imprint-confirm'
+    app.v6_cancel()
+    # 빈자리 없음: 네 칸이 다 찬 상태에서 소환하면 교체 대상을 고른다.
+    while len(v6['units']) < units_v6.capacity(g):
+        row = units_v6._new_unit(g, 'jangseung_jigi')
+        units_v6._place(g, row)
+    app.v6_summon()
+    app.notice_until = 0
+    yield '19i-v6-shop-replace'
+    app.v6_cancel()
+    g.v6 = False
 
 
 def traces(app):

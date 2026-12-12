@@ -1,0 +1,124 @@
+﻿{
+    "palette":  "../palette.json",
+    "filter":  "nearest",
+    "alpha":  [
+                  0,
+                  255
+              ],
+    "assets":  [
+                   {
+                       "file":  "drop-common.png",
+                       "w":  24,
+                       "h":  24,
+                       "purpose":  "일반 드롭템 · 나무 상자와 청자 장식"
+                   },
+                   {
+                       "file":  "drop-rare.png",
+                       "w":  24,
+                       "h":  24,
+                       "purpose":  "희귀 드롭템 · 비취 보주"
+                   },
+                   {
+                       "file":  "drop-epic.png",
+                       "w":  24,
+                       "h":  24,
+                       "purpose":  "영웅 드롭템 · 자개와 주홍 보주"
+                   },
+                   {
+                       "file":  "drop-legendary.png",
+                       "w":  24,
+                       "h":  24,
+                       "purpose":  "전설 드롭템 · 황금 용문양 보주"
+                   },
+                   {
+                       "file":  "skill-strike.png",
+                       "w":  24,
+                       "h":  24,
+                       "purpose":  "강타·베기 스킬 아이콘"
+                   },
+                   {
+                       "file":  "skill-flame.png",
+                       "w":  24,
+                       "h":  24,
+                       "purpose":  "화염·도깨비불 스킬 아이콘"
+                   },
+                   {
+                       "file":  "skill-pierce.png",
+                       "w":  24,
+                       "h":  24,
+                       "purpose":  "관통·창격 스킬 아이콘"
+                   },
+                   {
+                       "file":  "skill-guard.png",
+                       "w":  24,
+                       "h":  24,
+                       "purpose":  "수호·방패결계 스킬 아이콘"
+                   },
+                   {
+                       "file":  "skill-chain.png",
+                       "w":  24,
+                       "h":  24,
+                       "purpose":  "연쇄·번개 스킬 아이콘"
+                   },
+                   {
+                       "file":  "skill-curse.png",
+                       "w":  24,
+                       "h":  24,
+                       "purpose":  "주술·저주부적 스킬 아이콘"
+                   },
+                   {
+                       "file":  "intent-heavy.png",
+                       "w":  24,
+                       "h":  24,
+                       "purpose":  "적 의도 아이콘 · 강공"
+                   },
+                   {
+                       "file":  "intent-aoe.png",
+                       "w":  24,
+                       "h":  24,
+                       "purpose":  "적 의도 아이콘 · 광역공격"
+                   },
+                   {
+                       "file":  "intent-shield.png",
+                       "w":  24,
+                       "h":  24,
+                       "purpose":  "적 의도 아이콘 · 방어막"
+                   },
+                   {
+                       "file":  "intent-summon.png",
+                       "w":  24,
+                       "h":  24,
+                       "purpose":  "적 의도 아이콘 · 소환"
+                   },
+                   {
+                       "file":  "intent-curse.png",
+                       "w":  24,
+                       "h":  24,
+                       "purpose":  "적 의도 아이콘 · 슬롯 저주·방해"
+                   },
+                   {
+                       "file":  "vfx-flame-burst.png",
+                       "w":  64,
+                       "h":  64,
+                       "purpose":  "전투 이펙트 · 화염 폭발"
+                   },
+                   {
+                       "file":  "vfx-jade-pierce.png",
+                       "w":  64,
+                       "h":  64,
+                       "purpose":  "전투 이펙트 · 비취 관통 섬광"
+                   },
+                   {
+                       "file":  "vfx-gold-chain.png",
+                       "w":  64,
+                       "h":  64,
+                       "purpose":  "전투 이펙트 · 황금 연쇄 번개"
+                   },
+                   {
+                       "file":  "vfx-crimson-cleave.png",
+                       "w":  64,
+                       "h":  64,
+                       "purpose":  "전투 이펙트 · 주홍 광역 참격"
+                   }
+               ]
+}

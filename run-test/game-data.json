@@ -6334,5 +6334,1171 @@
       "sprite": "item-v6-twin-coin.png",
       "coin2B": 60
     }
-  ]
+  ],
+  "unitsV6": {
+    "comment": "v6 1막 유닛(docs/review/moonshot-v6-2026-12-11.md §1). 원형(archetype_id)과 개체(uid)를 분리한다. 소환은 정산 초과점으로, 공방은 냥으로 한다. 수치는 시제품 시작값이며 미검증이다.",
+    "fieldSlots": 2,
+    "benchSlots": 2,
+    "rarities": [
+      {
+        "id": "common",
+        "name": "일반"
+      },
+      {
+        "id": "rare",
+        "name": "희귀"
+      },
+      {
+        "id": "epic",
+        "name": "영웅"
+      }
+    ],
+    "families": [
+      {
+        "id": "jangdan",
+        "name": "장단"
+      },
+      {
+        "id": "suho",
+        "name": "수호"
+      }
+    ],
+    "starters": [
+      "jangdan_kkun",
+      "jangseung_jigi"
+    ],
+    "summon": {
+      "costs": [
+        40,
+        80
+      ],
+      "freeFirst": true,
+      "rarityOdds": {
+        "common": 0.7,
+        "rare": 0.25,
+        "epic": 0.05
+      },
+      "familyOdds": {
+        "jangdan": 0.5,
+        "suho": 0.5
+      },
+      "pityMisses": 2,
+      "comment": "첫 체험 1회 무료(유료 횟수 제외), 이어서 40·80점, 그 뒤 상점 마감. 같은 도감 목표를 2연속 놓치면 다음 유료 소환의 계열 고정권."
+    },
+    "workshop": {
+      "sacrificeCost": 1,
+      "mergeCost": 2,
+      "promoteCost": 0,
+      "maxMastery": 2,
+      "maxStar": 2,
+      "augmentSlots": 1,
+      "starHealthX": 1.35,
+      "starAttackX": 1.35
+    },
+    "guide": {
+      "cost": 10,
+      "weight": 2,
+      "comment": "길잡이: 이동 전 보유점 10점으로 목표 칸에 닿는 윷 결과 가중치 ×2. 꽝·잭팟 확률은 그대로, 일반 결과 안에서만 재배분."
+    },
+    "items": [
+      {
+        "id": "jangdanpae",
+        "name": "장단패",
+        "kind": "shop",
+        "price": 2,
+        "fixFamily": "jangdan",
+        "effect": "다음 소환의 계열 릴을 장단으로 고정한다. 1회용.",
+        "brief": "계열 장단 고정"
+      },
+      {
+        "id": "silver_ring",
+        "name": "은가락지",
+        "kind": "drop",
+        "rarityShift": {
+          "from": "common",
+          "to": "rare",
+          "amount": 0.15
+        },
+        "effect": "소환 직전 소모. 일반 확률 15%p를 희귀로 옮긴다.",
+        "brief": "희귀 +15%p"
+      }
+    ],
+    "augments": [
+      {
+        "id": "jeomji",
+        "name": "점지",
+        "effect": "이 유닛으로 이동할 때 라운드 첫 길잡이 비용을 면제한다.",
+        "brief": "첫 길잡이 무료"
+      },
+      {
+        "id": "eotbak",
+        "name": "엇박",
+        "effect": "방어로 피해를 막은 뒤 첫 걸 공격이 적을 경직시켜 다음 적 행동을 건너뛴다.",
+        "brief": "방어 뒤 걸 경직"
+      }
+    ],
+    "augmentOffer": 2,
+    "archetypes": [
+      {
+        "id": "jangdan_kkun",
+        "name": "장단꾼",
+        "family": "jangdan",
+        "rarity": "common",
+        "baseHealth": 40,
+        "baseAttack": 8,
+        "skill": "steady_beat",
+        "support": {
+          "attack": {
+            "damage": 1
+          }
+        },
+        "promotesTo": [
+          "sogojabi",
+          "sangsoe"
+        ],
+        "summon": true,
+        "brief": "도·개 공격에 피해를 더한다."
+      },
+      {
+        "id": "jangseung_jigi",
+        "name": "장승지기",
+        "family": "suho",
+        "rarity": "common",
+        "baseHealth": 48,
+        "baseAttack": 6,
+        "skill": "stone_wall",
+        "support": {
+          "defend": {
+            "block": 2
+          }
+        },
+        "promotesTo": [
+          "doljangseung",
+          "seonang_jigi"
+        ],
+        "summon": true,
+        "brief": "도·개 방어에 방패를 더한다."
+      },
+      {
+        "id": "flame_shaman",
+        "name": "불무당",
+        "family": "jangdan",
+        "rarity": "rare",
+        "baseHealth": 40,
+        "baseAttack": 10,
+        "skill": "flame_rite",
+        "support": {
+          "attack": {
+            "damage": 2
+          }
+        },
+        "promotesTo": [],
+        "summon": true,
+        "brief": "걸 공격이 불꽃을 터뜨린다.",
+        "sprite": "v6/unit-flame-shaman.png"
+      },
+      {
+        "id": "jade_tiger",
+        "name": "옥범",
+        "family": "suho",
+        "rarity": "rare",
+        "baseHealth": 52,
+        "baseAttack": 9,
+        "skill": "jade_claw",
+        "support": {
+          "defend": {
+            "block": 3
+          }
+        },
+        "promotesTo": [],
+        "summon": true,
+        "brief": "개 공격이 갑옷을 꿰뚫는다.",
+        "sprite": "v6/unit-jade-tiger.png"
+      },
+      {
+        "id": "dokkaebi_warlord",
+        "name": "도깨비 장수",
+        "family": "jangdan",
+        "rarity": "epic",
+        "baseHealth": 50,
+        "baseAttack": 12,
+        "skill": "crimson_cleave",
+        "support": {
+          "attack": {
+            "damage": 3
+          }
+        },
+        "promotesTo": [],
+        "summon": true,
+        "brief": "윷·모 공격이 크게 벤다.",
+        "sprite": "v6/unit-dokkaebi-warlord.png"
+      },
+      {
+        "id": "haetae_guard",
+        "name": "해태 수문",
+        "family": "suho",
+        "rarity": "epic",
+        "baseHealth": 60,
+        "baseAttack": 9,
+        "skill": "gold_chain",
+        "support": {
+          "defend": {
+            "block": 4
+          }
+        },
+        "promotesTo": [],
+        "summon": true,
+        "brief": "걸 방어가 강공을 사슬로 묶는다."
+      },
+      {
+        "id": "sogojabi",
+        "name": "소고잡이",
+        "family": "jangdan",
+        "rarity": "common",
+        "baseHealth": 44,
+        "baseAttack": 10,
+        "skill": "first_stroke",
+        "support": {
+          "attack": {
+            "damage": 1
+          }
+        },
+        "promotesTo": [],
+        "summon": false,
+        "brief": "도로 표식을 쌓고 개 방어로 터뜨린다.",
+        "promotedFrom": "jangdan_kkun"
+      },
+      {
+        "id": "sangsoe",
+        "name": "상쇠",
+        "family": "jangdan",
+        "rarity": "common",
+        "baseHealth": 44,
+        "baseAttack": 10,
+        "skill": "binding_tune",
+        "support": {
+          "attack": {
+            "damage": 1
+          }
+        },
+        "promotesTo": [],
+        "summon": false,
+        "brief": "걸 공격이 강공을 끊는다.",
+        "promotedFrom": "jangdan_kkun"
+      },
+      {
+        "id": "doljangseung",
+        "name": "돌장승",
+        "family": "suho",
+        "rarity": "common",
+        "baseHealth": 54,
+        "baseAttack": 7,
+        "skill": "four_way",
+        "support": {
+          "defend": {
+            "block": 2
+          }
+        },
+        "promotesTo": [],
+        "summon": false,
+        "brief": "윷 방어가 방패 4를 쌓는다.",
+        "promotedFrom": "jangseung_jigi"
+      },
+      {
+        "id": "seonang_jigi",
+        "name": "서낭지기",
+        "family": "suho",
+        "rarity": "common",
+        "baseHealth": 52,
+        "baseAttack": 8,
+        "skill": "return_path",
+        "support": {
+          "defend": {
+            "block": 2
+          }
+        },
+        "promotesTo": [],
+        "summon": false,
+        "brief": "빽도 방어로 표식을 지우고 모로 되갚는다.",
+        "promotedFrom": "jangseung_jigi"
+      }
+    ]
+  },
+  "skillsV6": {
+    "comment": "v6 기술(문샷 §2). 한 합 순서: 꽝 방지 → 윷·숫자 확정 → 공격/방어 → 주인 대표·습득 기술 → 업힌 동료 지원 → 적 의도. 조합 족보는 기본 기술을 1회만 강화하고 재발동·복사 연쇄는 없다. 확정 꽝에는 기술이 붙지 않는다.",
+    "markDamage": 2,
+    "hitstop": {
+      "normal": 35,
+      "heavy": 65,
+      "chainCap": 90
+    },
+    "vfx": [
+      "vfx-flame-burst",
+      "vfx-jade-pierce",
+      "vfx-gold-chain",
+      "vfx-crimson-cleave"
+    ],
+    "effectKeys": [
+      "damage",
+      "block",
+      "shield",
+      "allyShield",
+      "heal",
+      "mark",
+      "detonate",
+      "cancelHeavy",
+      "armorBreak",
+      "cleanse",
+      "cleansedBonus",
+      "stagger"
+    ],
+    "attributes": [
+      {
+        "id": "echo",
+        "name": "되울림",
+        "effect": "막은 피해가 있으면 다음 합에도 HP 1 회복.",
+        "bonus": {
+          "echo": true
+        }
+      },
+      {
+        "id": "keen",
+        "name": "날 선",
+        "effect": "발동할 때 피해 +1.",
+        "bonus": {
+          "damage": 1
+        }
+      },
+      {
+        "id": "sturdy",
+        "name": "단단한",
+        "effect": "발동할 때 방패 +1.",
+        "bonus": {
+          "block": 1
+        }
+      }
+    ],
+    "skills": [
+      {
+        "id": "steady_beat",
+        "name": "장단",
+        "kind": "signature",
+        "triggers": [
+          {
+            "action": "attack",
+            "hand": "do",
+            "effect": {
+              "damage": 3
+            }
+          },
+          {
+            "action": "attack",
+            "hand": "gae",
+            "effect": {
+              "damage": 2
+            }
+          }
+        ],
+        "vfx": "vfx-crimson-cleave",
+        "hitstopMs": 35,
+        "label": "장단",
+        "brief": "도 공격 +3, 개 공격 +2",
+        "perMastery": {
+          "damage": 2
+        }
+      },
+      {
+        "id": "stone_wall",
+        "name": "버팀돌",
+        "kind": "signature",
+        "triggers": [
+          {
+            "action": "defend",
+            "hand": "do",
+            "effect": {
+              "block": 2
+            }
+          },
+          {
+            "action": "defend",
+            "hand": "gae",
+            "effect": {
+              "block": 4
+            }
+          }
+        ],
+        "vfx": "vfx-gold-chain",
+        "hitstopMs": 35,
+        "label": "버팀돌",
+        "brief": "도 방어 +2, 개 방어 +4",
+        "perMastery": {
+          "block": 2
+        }
+      },
+      {
+        "id": "flame_rite",
+        "name": "불꽃 굿",
+        "kind": "signature",
+        "triggers": [
+          {
+            "action": "attack",
+            "hand": "geol",
+            "effect": {
+              "damage": 6
+            }
+          }
+        ],
+        "vfx": "vfx-flame-burst",
+        "hitstopMs": 35,
+        "label": "불꽃 굿",
+        "brief": "걸 공격 +6, 삼연이면 +6 더",
+        "perMastery": {
+          "damage": 3
+        },
+        "combo": "triad",
+        "comboEffect": {
+          "damage": 6
+        },
+        "comboHitstopMs": 65
+      },
+      {
+        "id": "jade_claw",
+        "name": "옥 발톱",
+        "kind": "signature",
+        "triggers": [
+          {
+            "action": "attack",
+            "hand": "gae",
+            "effect": {
+              "damage": 4,
+              "armorBreak": 1
+            }
+          }
+        ],
+        "vfx": "vfx-jade-pierce",
+        "hitstopMs": 35,
+        "label": "옥 발톱",
+        "brief": "개 공격 +4, 갑옷 1겹 파괴",
+        "perMastery": {
+          "damage": 2
+        }
+      },
+      {
+        "id": "crimson_cleave",
+        "name": "붉은 베기",
+        "kind": "signature",
+        "triggers": [
+          {
+            "action": "attack",
+            "hand": "yut",
+            "effect": {
+              "damage": 8
+            }
+          },
+          {
+            "action": "attack",
+            "hand": "mo",
+            "effect": {
+              "damage": 10
+            }
+          }
+        ],
+        "vfx": "vfx-crimson-cleave",
+        "hitstopMs": 65,
+        "label": "붉은 베기",
+        "brief": "윷 공격 +8, 모 공격 +10",
+        "perMastery": {
+          "damage": 3
+        },
+        "combo": "square",
+        "comboEffect": {
+          "damage": 8
+        },
+        "comboHitstopMs": 65
+      },
+      {
+        "id": "gold_chain",
+        "name": "금사슬",
+        "kind": "signature",
+        "triggers": [
+          {
+            "action": "defend",
+            "hand": "geol",
+            "effect": {
+              "block": 6,
+              "cancelHeavy": true
+            }
+          }
+        ],
+        "vfx": "vfx-gold-chain",
+        "hitstopMs": 35,
+        "label": "금사슬",
+        "brief": "걸 방어 +6, 강공을 일반 공격으로",
+        "perMastery": {
+          "block": 2
+        },
+        "combo": "triad",
+        "comboEffect": {
+          "block": 4
+        },
+        "comboHitstopMs": 65
+      },
+      {
+        "id": "first_stroke",
+        "name": "첫채",
+        "kind": "signature",
+        "triggers": [
+          {
+            "action": "attack",
+            "hand": "do",
+            "effect": {
+              "mark": 1
+            }
+          },
+          {
+            "action": "defend",
+            "hand": "gae",
+            "effect": {
+              "detonate": 3
+            }
+          }
+        ],
+        "vfx": "vfx-crimson-cleave",
+        "hitstopMs": 35,
+        "label": "첫채",
+        "brief": "도 공격 표식 +1, 개 방어로 표식당 고정 피해 3",
+        "perMastery": {
+          "detonate": 1
+        }
+      },
+      {
+        "id": "binding_tune",
+        "name": "맺는 가락",
+        "kind": "signature",
+        "triggers": [
+          {
+            "action": "attack",
+            "hand": "geol",
+            "effect": {
+              "damage": 2,
+              "cancelHeavy": true
+            }
+          }
+        ],
+        "vfx": "vfx-gold-chain",
+        "hitstopMs": 35,
+        "label": "맺는 가락",
+        "brief": "걸 공격이 강공을 끊는다, 삼연이면 갑옷 1겹",
+        "perMastery": {
+          "damage": 2
+        },
+        "combo": "triad",
+        "comboEffect": {
+          "armorBreak": 1
+        },
+        "comboHitstopMs": 65
+      },
+      {
+        "id": "four_way",
+        "name": "사방진",
+        "kind": "signature",
+        "triggers": [
+          {
+            "action": "defend",
+            "hand": "yut",
+            "effect": {
+              "shield": 4
+            }
+          }
+        ],
+        "vfx": "vfx-gold-chain",
+        "hitstopMs": 35,
+        "label": "사방진",
+        "brief": "윷 방어 방패 4, 사방 일치면 동료 방패 2",
+        "perMastery": {
+          "shield": 2
+        },
+        "combo": "square",
+        "comboEffect": {
+          "allyShield": 2
+        },
+        "comboHitstopMs": 65
+      },
+      {
+        "id": "return_path",
+        "name": "돌아오는 길",
+        "kind": "signature",
+        "triggers": [
+          {
+            "action": "defend",
+            "hand": "backdo",
+            "effect": {
+              "block": 2,
+              "cleanse": true
+            }
+          },
+          {
+            "action": "attack",
+            "hand": "mo",
+            "effect": {
+              "cleansedBonus": {
+                "per": 2,
+                "max": 4
+              }
+            }
+          }
+        ],
+        "vfx": "vfx-jade-pierce",
+        "hitstopMs": 35,
+        "label": "돌아오는 길",
+        "brief": "빽도 방어로 표식 지우기, 모 공격에 지운 표식당 +2",
+        "perMastery": {
+          "block": 1
+        }
+      },
+      {
+        "id": "cleansing_bell",
+        "name": "씻김방울",
+        "kind": "learned",
+        "triggers": [
+          {
+            "action": "defend",
+            "hand": "gae",
+            "effect": {
+              "heal": 2
+            }
+          }
+        ],
+        "vfx": "vfx-jade-pierce",
+        "hitstopMs": 35,
+        "label": "씻김방울",
+        "brief": "개 방어 시 HP 2 회복"
+      },
+      {
+        "id": "thorn_strike",
+        "name": "가시 찌르기",
+        "kind": "learned",
+        "triggers": [
+          {
+            "action": "attack",
+            "hand": "gae",
+            "effect": {
+              "damage": 3
+            }
+          }
+        ],
+        "vfx": "vfx-crimson-cleave",
+        "hitstopMs": 35,
+        "label": "가시 찌르기",
+        "brief": "개 공격 +3"
+      },
+      {
+        "id": "ember_bell",
+        "name": "불씨방울",
+        "kind": "learned",
+        "triggers": [
+          {
+            "action": "attack",
+            "hand": "geol",
+            "effect": {
+              "damage": 4
+            }
+          }
+        ],
+        "vfx": "vfx-flame-burst",
+        "hitstopMs": 35,
+        "label": "불씨방울",
+        "brief": "걸 공격 +4"
+      },
+      {
+        "id": "iron_needle",
+        "name": "쇠바늘",
+        "kind": "learned",
+        "triggers": [
+          {
+            "action": "attack",
+            "hand": "any",
+            "effect": {
+              "armorBreak": 1
+            }
+          }
+        ],
+        "vfx": "vfx-jade-pierce",
+        "hitstopMs": 35,
+        "label": "쇠바늘",
+        "brief": "공격마다 갑옷 1겹 파괴"
+      },
+      {
+        "id": "tiger_roar",
+        "name": "범의 포효",
+        "kind": "learned",
+        "triggers": [
+          {
+            "action": "attack",
+            "hand": "yut",
+            "effect": {
+              "damage": 8
+            }
+          }
+        ],
+        "vfx": "vfx-crimson-cleave",
+        "hitstopMs": 65,
+        "label": "범의 포효",
+        "brief": "윷 공격 +8"
+      },
+      {
+        "id": "thunder_drum",
+        "name": "천둥북",
+        "kind": "learned",
+        "triggers": [
+          {
+            "action": "attack",
+            "hand": "mo",
+            "effect": {
+              "damage": 12
+            }
+          }
+        ],
+        "vfx": "vfx-flame-burst",
+        "hitstopMs": 65,
+        "label": "천둥북",
+        "brief": "모 공격 +12, 로얄 스트레이트면 +10 더",
+        "combo": "royal",
+        "comboEffect": {
+          "damage": 10
+        },
+        "comboHitstopMs": 65
+      }
+    ]
+  },
+  "lootTablesV6": {
+    "comment": "v6 칸 드롭(문샷 §2). 지도를 열 때부터 보이고 라운드마다 첫 방문 시에만 지급한다. 기본품은 공개, 추가 속성 하나만 착지 때 밝힌다. 가방 2칸이 차면 장착·교체·두고 가기를 고른다.",
+    "bagSlots": 2,
+    "autoFromTiles": [
+      "well",
+      "thorns"
+    ],
+    "rarities": [
+      "common",
+      "rare",
+      "epic",
+      "legendary"
+    ],
+    "icons": {
+      "common": "v6/drop-common.png",
+      "rare": "v6/drop-rare.png",
+      "epic": "v6/drop-epic.png",
+      "legendary": "v6/drop-legendary.png",
+      "legendaryBeam": "v6/v6-legendary-loot-beam.png"
+    },
+    "attrChance": {
+      "common": 0.3,
+      "rare": 0.6,
+      "epic": 1.0,
+      "legendary": 1.0
+    },
+    "sources": {
+      "well": {
+        "name": "샘",
+        "family": "bell",
+        "rarityOdds": {
+          "common": 0.6,
+          "rare": 0.3,
+          "epic": 0.08,
+          "legendary": 0.02
+        },
+        "pool": {
+          "common": [
+            "cleansing_bell"
+          ],
+          "rare": [
+            "ember_bell",
+            "cleansing_bell"
+          ],
+          "epic": [
+            "tiger_roar"
+          ],
+          "legendary": [
+            "thunder_drum"
+          ]
+        }
+      },
+      "thorns": {
+        "name": "가시 보물",
+        "family": "treasure",
+        "rarityOdds": {
+          "common": 0.55,
+          "rare": 0.33,
+          "epic": 0.1,
+          "legendary": 0.02
+        },
+        "pool": {
+          "common": [
+            "silver_ring",
+            "thorn_strike"
+          ],
+          "rare": [
+            "silver_ring",
+            "iron_needle"
+          ],
+          "epic": [
+            "tiger_roar"
+          ],
+          "legendary": [
+            "thunder_drum"
+          ]
+        }
+      }
+    },
+    "rounds": {
+      "1-1": [
+        {
+          "pos": "3",
+          "source": "well"
+        },
+        {
+          "pos": "7",
+          "source": "thorns"
+        }
+      ]
+    },
+    "enemyDrops": {
+      "alleyDokkaebi": {
+        "source": "thorns",
+        "rarity": "rare"
+      }
+    }
+  },
+  "wavesV6": {
+    "comment": "v6 웨이브(문샷 §3). 이동 확정 1회 = 시계 1칸, 전투 합·재투척은 시계를 멈춘다. 증원은 빈 외곽 노드에 한 번에 최대 1기, 자리가 없으면 다음 이동 뒤 재시도.",
+    "clockPerMove": 1,
+    "warnAhead": 1,
+    "maxPerSpawn": 1,
+    "maxPerRound": 3,
+    "intents": {
+      "attack": {
+        "name": "공격",
+        "icon": "intent-attack.png"
+      },
+      "heavy": {
+        "name": "강공",
+        "icon": "v6/intent-heavy.png"
+      },
+      "aoe": {
+        "name": "광역",
+        "icon": "v6/intent-aoe.png",
+        "x": 0.75
+      },
+      "shield": {
+        "name": "방패",
+        "icon": "v6/intent-shield.png",
+        "x": 0.5
+      },
+      "summon": {
+        "name": "증원",
+        "icon": "v6/intent-summon.png"
+      },
+      "curse": {
+        "name": "표식",
+        "icon": "v6/intent-curse.png"
+      },
+      "rest": {
+        "name": "숨 고르기",
+        "icon": null
+      }
+    },
+    "enemies": {
+      "alleyDokkaebi": {
+        "name": "길목 도깨비",
+        "base": "scout",
+        "pattern": [
+          "attack",
+          "attack",
+          "summon"
+        ],
+        "footprints": 2,
+        "summons": "alleyDokkaebi",
+        "effect": "갈림길에 발자국 두 개를 남긴다. 처치하면 기술을 떨어뜨린다."
+      },
+      "ironJangseung": {
+        "name": "철갑 장승",
+        "base": "trailScout",
+        "pattern": [
+          "attack",
+          "shield"
+        ],
+        "armor": 2,
+        "armorAbsorb": 6,
+        "effect": "갑옷 두 겹. 공격마다 한 겹, 삼연이면 한 겹 더 벗긴다. 갑옷이 남아 있으면 피해 6을 막는다."
+      },
+      "talmunjigi": {
+        "name": "탈문지기",
+        "base": "finishKeeper",
+        "pattern": [
+          "curse",
+          "heavy",
+          "rest"
+        ],
+        "phase2Pattern": [
+          "aoe",
+          "curse",
+          "heavy",
+          "rest"
+        ],
+        "phaseAt": 0.5,
+        "geolBreaksHeavy": true,
+        "phase2Reinforce": "alleyDokkaebi",
+        "effect": "북 1타 표식 → 북 2타 강공(방어로 표식을 지우거나 걸 공격으로 끊는다) → 숨 고르기. HP 절반에서 가면을 뒤집고 증원을 예고한다."
+      }
+    },
+    "rounds": {
+      "1-1": {
+        "traits": [
+          {
+            "kind": "scout",
+            "enemy": "alleyDokkaebi"
+          }
+        ],
+        "reinforce": null
+      },
+      "1-2": {
+        "traits": [],
+        "reinforce": {
+          "enemy": "ironJangseung",
+          "firstAt": 4,
+          "every": 0,
+          "max": 1
+        }
+      },
+      "1-3": {
+        "traits": [
+          {
+            "kind": "finishKeeper",
+            "enemy": "talmunjigi"
+          }
+        ],
+        "reinforce": {
+          "enemy": "alleyDokkaebi",
+          "firstAt": 4,
+          "every": 4,
+          "max": 2
+        }
+      }
+    }
+  },
+  "roundTraitsV6": [
+    {
+      "id": "splitBeat",
+      "name": "나눠 던지기",
+      "roles": [
+        1
+      ],
+      "hook": "rethrow",
+      "params": {
+        "cost": 0,
+        "uses": 1
+      },
+      "badge": "부분 재투척 무료",
+      "effect": "부분 투척으로 완성한 뒤 첫 재투척 무료",
+      "requires": {},
+      "pressure": 0
+    },
+    {
+      "id": "bellSpring",
+      "name": "방울샘",
+      "roles": [
+        1
+      ],
+      "hook": "drop",
+      "params": {},
+      "badge": "불씨방울 확정",
+      "effect": "샘에서 희귀 불씨방울 획득, 장착 후 걸 공격 +4",
+      "requires": {
+        "well": [
+          "rare",
+          "ember_bell"
+        ]
+      },
+      "pressure": 0
+    },
+    {
+      "id": "guideStar",
+      "name": "길별",
+      "roles": [
+        1,
+        2
+      ],
+      "hook": "guide",
+      "params": {
+        "weight": 3,
+        "uses": 1
+      },
+      "badge": "첫 길잡이 ×3",
+      "effect": "첫 길잡이 일반 결과 가중치 ×3, 점지 무료 포함",
+      "requires": {},
+      "pressure": 0
+    },
+    {
+      "id": "forkStride",
+      "name": "갈림걸음",
+      "roles": [
+        2
+      ],
+      "hook": "move",
+      "params": {
+        "origin": "5",
+        "hand": "gae",
+        "bonus": 1,
+        "uses": 1
+      },
+      "badge": "갈림길 개 +1칸",
+      "effect": "5번에서 첫 개로 이동 한도 안에서 최대 3칸",
+      "requires": {},
+      "pressure": 0
+    },
+    {
+      "id": "marketPass",
+      "name": "장터 통행패",
+      "roles": [
+        2
+      ],
+      "hook": "shop",
+      "params": {
+        "cost": 30,
+        "uses": 1
+      },
+      "badge": "가시 소환 할인",
+      "effect": "가시 착지 시 다음 상점 첫 유료 소환 30점",
+      "requires": {
+        "thorns": [
+          "rare",
+          "silver_ring"
+        ]
+      },
+      "pressure": 0
+    },
+    {
+      "id": "ironToll",
+      "name": "철갑 길목",
+      "roles": [
+        2
+      ],
+      "hook": "armor",
+      "params": {
+        "armor": 3
+      },
+      "badge": "장승 갑옷 3겹",
+      "effect": "4이동 뒤 철갑 장승 갑옷 3겹, 가시에 희귀 쇠바늘",
+      "requires": {
+        "thorns": [
+          "rare",
+          "iron_needle"
+        ]
+      },
+      "pressure": 1
+    },
+    {
+      "id": "pairedRhythm",
+      "name": "맞장단",
+      "roles": [
+        2,
+        3
+      ],
+      "hook": "skill",
+      "params": {
+        "bonus": 4,
+        "uses": 2
+      },
+      "badge": "두 기술 +4",
+      "effect": "대표·습득 기술 동시 발동 시 피해 또는 방패 +4, 전투당 2회",
+      "requires": {
+        "well": [
+          "common",
+          "cleansing_bell"
+        ],
+        "thorns": [
+          "common",
+          "thorn_strike"
+        ]
+      },
+      "pressure": 0
+    },
+    {
+      "id": "lateDrum",
+      "name": "엇갈린 북",
+      "roles": [
+        3
+      ],
+      "hook": "wave",
+      "params": {
+        "at": [
+          5,
+          8
+        ]
+      },
+      "badge": "5·8이동 증원",
+      "effect": "4·7이동에 예고하고 5·8이동 뒤 증원",
+      "requires": {},
+      "pressure": 1
+    },
+    {
+      "id": "maskReply",
+      "name": "가면 반격",
+      "roles": [
+        3
+      ],
+      "hook": "heavy",
+      "params": {
+        "bonus": 5,
+        "uses": 2
+      },
+      "badge": "강공 차단 +5",
+      "effect": "표식 강공을 걸 공격이나 방어로 차단하면 단계별 첫 방패 +5",
+      "requires": {},
+      "pressure": 0
+    }
+  ],
+  "procgenV6": {
+    "version": "astra63.1",
+    "maxCombinations": 8,
+    "maxAttempts": 16,
+    "maxLayerSimilarity": [
+      1,
+      3
+    ],
+    "maxMeanSimilarity": [
+      1,
+      4
+    ],
+    "pressure": [
+      [
+        2,
+        2
+      ],
+      [
+        6,
+        7
+      ],
+      [
+        11,
+        12
+      ]
+    ],
+    "pressureStep": [
+      4,
+      6
+    ],
+    "maxDistance": [
+      12,
+      12,
+      17
+    ],
+    "maxDistanceStep": 5,
+    "waveCaps": [
+      1,
+      1,
+      3
+    ],
+    "maxSafeFights": 2
+  }
 }

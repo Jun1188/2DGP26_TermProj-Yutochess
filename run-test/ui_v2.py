@@ -5,6 +5,12 @@ from engine import SHARED
 from layout import (Rect, SCREEN, PLAY, BATTLE, SIDEBAR, CARDS, CARD_AREA, MENU_ACTION,
                     RESULT, RESULT_ACTION, NOTICE, PICK_LIFT, board_geometry, score_text, morph_frame)
 from view_model import snapshot_layers, visible_layers
+from combat_juice import (TRAIL_HOLD_COLOR, TRAIL_DECAY_COLOR, LOOT_BEAM, SUMMON_SLOT_FRAME, drop_asset,
+                          hero_asset, intent_asset, intent_label)
+import units_v6
+import loot_skills
+import waves_v6
+import procgen_v6
 
 INK, MUTED, GOLD = (246, 238, 220), (120, 127, 150), (253, 199, 73)
 MINT, TEAL, ORANGE, DARK = (171, 226, 185), (2, 70, 74), (232, 92, 52), (14, 16, 26)
@@ -37,7 +43,59 @@ def bar_kind(ax, ay, bx, by):
     return 'ne' if (bx - ax) * (by - ay) > 0 else 'se'
 
 
-GM_SHEETS = {'tile': ('gm-v4-tile-adjust.png', 6), 'place': ('gm-v4-piece-control.png', 6),
+# ── v6 화면 도우미(2026-12-12, docs/architecture/v6-contract.md) ──────────────
+V6_RARITY = {'common': '일반', 'rare': '희귀', 'epic': '영웅', 'legendary': '전설'}
+V6_RARITY_BAND = {'common': 'normal', 'rare': 'elite', 'epic': 'boss'}
+V6_COMBO = {'royal': '로얄', 'square': '사방', 'triad': '삼연', 'twinUpper': '쌍상'}
+V6_ACTION = {'attack': '공격', 'defend': '방어'}
+# 기술 이펙트 이름 → 24px 기술 아이콘(v6/skill-*.png). 방어 기술은 방패 아이콘.
+V6_SKILL_ICON = {'vfx-flame-burst': 'skill-flame', 'vfx-jade-pierce': 'skill-pierce',
+                 'vfx-gold-chain': 'skill-chain', 'vfx-crimson-cleave': 'skill-strike'}
+# 그림이 없는 원형(해태 수문·전직 원형 등)은 기존 말 그림으로 대신한다. 수호 계열은 b, 영웅 수호는 d.
+V6_FALLBACK_PIECE = {'haetae_guard': 'd'}
+
+
+def josa(word, pair='이가'):
+    """받침에 맞는 조사(이/가, 을/를, 은/는, 과/와). 한글이 아니면 받침 없음으로 본다."""
+    last = word[-1] if word else ''
+    batchim = '가' <= last <= '힣' and (ord(last) - 0xAC00) % 28 != 0
+    return word + (pair[0] if batchim else pair[1])
+
+
+def v6_rarity_color(rarity):
+    return {'rare': MINT, 'epic': GOLD, 'legendary': ORANGE}.get(rarity, INK)
+
+
+def v6_skill(game, skill_id):
+    return loot_skills.skill_defs(game).get(skill_id) if skill_id else None
+
+
+def v6_trigger_text(game, skill):
+    """발동 족보 요약: 같은 행동끼리 윷 결과를 묶는다. 예) '도·개 공격', '빽도 방어 · 모 공격 · 삼연'."""
+    if not skill:
+        return ''
+    groups = []
+    for trig in skill.get('triggers', ()):
+        hand = '모든' if trig['hand'] == 'any' else game.hands.get(trig['hand'], {}).get('name', trig['hand'])
+        action = V6_ACTION.get(trig['action'], trig['action'])
+        if groups and groups[-1][1] == action:
+            groups[-1][0].append(hand)
+        else:
+            groups.append(([hand], action))
+    text = ' · '.join('·'.join(hands) + ' ' + action for hands, action in groups)
+    if skill.get('combo'):
+        text += ' · ' + V6_COMBO.get(skill['combo'], skill['combo'])
+    return text
+
+
+def v6_skill_icon(skill):
+    if not skill:
+        return None
+    guard = all(t['action'] == 'defend' for t in skill.get('triggers', ()))
+    return 'v6/' + ('skill-guard' if guard else V6_SKILL_ICON.get(skill.get('vfx'), 'skill-strike')) + '.png'
+
+
+GM_SHEETS = {'tile':('gm-v4-tile-adjust.png', 6), 'place': ('gm-v4-piece-control.png', 6),
              'push': ('gm-v4-piece-control.png', 6), 'ban': ('gm-v4-pair-seal.png', 6),
              'seal': ('gm-v4-pair-seal.png', 6), 'luck': ('gm-v4-warning.png', 4)}
 GM_ICONS = {'tile': 'gm-v4-icon-tile-adjust.png', 'place': 'gm-v4-icon-piece-move.png',
@@ -324,27 +382,62 @@ class View:
         a, g, s = self.a, self.g, self.s
         cards = g.round_cards()
         ready = [c for c in cards if c['available']]
+        mv = procgen_v6.match_view(g) if s.get('v6') else None
+        mv_by_rid = {r['rid']: r for r in (mv or {}).get('rounds', ())}
         self.sidebar('라운드')
         self.menu_head('다음 전장')
+        if mv:
+            seed_label = (f"무한 {mv['act_index']}회차 · 시드 {mv['seed_hex']}"
+                          if mv['act_index'] else f"시드 {mv['seed_hex']}")
+            self.text(1240, 828, seed_label, 420, 18, GOLD, 'right', bold=True)
         for i, card in enumerate(cards[:3]):
             r = self.card(i, kind=card['type'])
             self.text(r.cx, 660, card['id'] + ' ' + {'normal': '일반', 'elite': '정예', 'boss': '보스'}[card['type']], 248, 32, align='center')
             self.image('emblem-' + card['type'] + '.png', r.x + 76, 452)
             self.text(r.cx, 416, card['map_name'], 248, 20, INK, 'center')
-            self.text(r.cx, 390, '넘어야 할 목표', 248, 18, MUTED, 'center')
+            mrow = mv_by_rid.get(card['id'])
+            if mrow:
+                self.text(r.cx, 390, self.fit_label([mrow['badge'], mrow['name']], 248, 18), 248, 18, MINT, 'center', bold=True)
+            else:
+                self.text(r.cx, 390, '넘어야 할 목표', 248, 18, MUTED, 'center')
             self.text(r.cx, 352, f"{card['target']:,}점 이상", 248, 32, INK, 'center', role='target')
             self.text(r.cx, 300, f"보상 +{card['reward']}냥", 248, 20, GOLD, 'center', role='reward')
-            self.text_block(r.cx, 259, card['condition'] if card['available'] else '완료' if card['done'] else card['unlock'], 248, 18, MUTED, 2)
+            if mrow:
+                drops = mrow.get('drops') or ()
+                drop_name = drops[0].get('name', '') if drops else ''
+                sub = (f"드롭 {drop_name}" if drop_name else mrow['name']) if not card['done'] else '완료'
+                if not card['available'] and not card['done']:
+                    sub = f"{card['unlock']} · {mrow['badge']}"
+                self.text_block(r.cx, 259, self.fit_label([sub, mrow['badge']], 248, 18, False), 248, 18, MUTED, 2)
+            else:
+                self.text_block(r.cx, 259, card['condition'] if card['available'] else '완료' if card['done'] else card['unlock'], 248, 18, MUTED, 2)
             number = ready.index(card) + 1 if card['available'] else i + 1
             self.control(Rect(r.x + 24, 180, 248, 48), '출전' if card['available'] else '완료' if card['done'] else '잠김',
                          lambda ix=card['index']: a.choose_round(ix), card['available'], primary=bool(ready and card == ready[0]))
             self.control(Rect(r.x + 24, 120, 248, 48), '조건 변경', lambda ix=card['index']: a.reroll_round_card(ix), card['available'] and s['round_rerolls'] > 0)
         self.use('menu-action', MENU_ACTION)
-        self.text(320, 48, f"조건 변경권 {s['round_rerolls']}개", 400)
-        if not ready:
-            self.control(Rect(760, 24, 480, 48), '라운드 선택 복구', a.reset_round_picker, primary=True)
+        starter_pick = bool(s.get('v6') and not s.get('completed_rounds') and not s.get('demo_cycle'))
+        if starter_pick:
+            cur_uid = (s['v6'].get('field') or [None])[0]
+            cur_unit = units_v6.unit(g, cur_uid) if cur_uid is not None else None
+            cur_arch = cur_unit.get('archetype_id') if cur_unit else None
+            starters = units_v6.config(g).get('starters') or ('jangdan_kkun', 'jangseung_jigi')
+            self.text(320, 48, f"변경권 {s['round_rerolls']}", 160, 18)
+            for k, aid in enumerate(starters[:2]):
+                arch = units_v6.archetype(g, aid) or {}
+                sig = v6_skill(g, arch.get('signature'))
+                short = f"{arch.get('name', aid)}"
+                full = f"{short} · {sig['name']}" if sig else short
+                label = self.fit_label([full, short], 232, 18)
+                self.control(Rect(488 + k * 256, 24, 244, 48), label,
+                             lambda x=aid: a.v6_choose_starter(x), primary=(cur_arch == aid))
+            self.control(Rect(1012, 24, 252, 48), '타이틀로', a.back_to_title)
         else:
-            self.control(Rect(736, 24, 528, 48), '타이틀로', a.back_to_title)
+            self.text(320, 48, f"조건 변경권 {s['round_rerolls']}개", 400)
+            if not ready:
+                self.control(Rect(760, 24, 480, 48), '라운드 선택 복구', a.reset_round_picker, primary=True)
+            else:
+                self.control(Rect(736, 24, 528, 48), '타이틀로', a.back_to_title)
 
     def risks(self):
         a, g, s = self.a, self.g, self.s
@@ -365,17 +458,33 @@ class View:
 
     def shop(self):
         a, g, s = self.a, self.g, self.s
+        if s.get('v6') and a.v6_ui['tab'] == 'units':
+            self.workshop()
+            self.v6_loot_popup(Rect(404, 236, 472, 392))
+            return
         self.sidebar('상점')
         self.menu_head('다음 라운드 준비', 320)
         if a.notice_until > self.now:
             self.text(1240, 828, a.notice_text, 590, 18, GOLD, 'right')
+        elif s.get('v6'):
+            mv = procgen_v6.match_view(g)
+            crid = mv.get('current_rid') if mv else None
+            mrow = next((r for r in mv['rounds'] if r['rid'] == crid), None) if crid else None
+            if mrow:
+                preview = self.fit_label([f"다음 {mrow['rid']} · {mrow['badge']}", mrow['badge']], 590, 18, False)
+                self.text(1240, 828, preview, 590, 18, MINT, 'right', bold=True)
         cost = g.next_piece_cost()
         max_p = g.rules.get('maxPieces', g.rules.get('piecesPerPlayer', 4))
         owned = f"말 {len(s['templates'])}/{max_p}"
         recruit = cost is not None and s['coins'] >= cost
-        self.control(Rect(324, 744, 264, 48), owned if cost is None else f'말 영입 {cost}냥',
-                     a.buy_piece, recruit, icon='shop-recruit.png')
-        if cost is not None:
+        if s.get('v6'):
+            # v6 영입은 유닛 공방 소환으로 연결한다(buy_piece는 템플릿만 늘려 동기화 때 사라진다).
+            self.control(Rect(324, 744, 264, 48), '유닛 영입', lambda: a.v6_tab('units'), icon='shop-recruit.png')
+            self.text(608, 768, '유닛 공방에서 소환하오', 308, 18, MUTED)
+        else:
+            self.control(Rect(324, 744, 264, 48), owned if cost is None else f'말 영입 {cost}냥',
+                         a.buy_piece, recruit, icon='shop-recruit.png')
+        if cost is not None and not s.get('v6'):
             balance = f"구매 후 {s['coins'] - cost}냥" if recruit else '잔액 부족'
             self.text(608, 768, f'{owned} · {balance}', 308, 18, GOLD if recruit else MUTED)
         self.control(Rect(940, 744, 300, 48), '초기화권 구매', a.round_refill,
@@ -450,7 +559,355 @@ class View:
         next_index = g.next_round_index()
         label = '다음 ' + (g.rounds[next_index]['id'] if next_index is not None and next_index < len(g.rounds) else '라운드')
         title, callback, enabled = a.shop_exit_action(label)
+        if s.get('v6'):
+            # v6: 유닛 소환·공방은 별도 탭이다. 할 일(무료·예산 안 소환, 증강 선택지)이 있으면 금테가 숨 쉰다.
+            tab = Rect(824, 24, 200, 48)
+            self.control(tab, '유닛 공방', lambda: a.v6_tab('units'))
+            if self.v6_workshop_waiting():
+                self.pulse_outline(tab, 2.5, GOLD, 2)
+            self.control(Rect(1036, 24, 228, 48), title, callback, enabled, primary=enabled)
+            self.v6_loot_popup(Rect(404, 236, 472, 392))
+        else:
+            self.control(Rect(824, 24, 440, 48), title, callback, enabled, primary=enabled)
+
+    # ── v6 상점 유닛 공방(2026-12-12) ─────────────────────────────
+    # 줄 예산(상점 12줄)을 지키려고 글줄 높이를 상점 사이드바 줄(828·584·436·376·320·208·148)에 맞춘다.
+    def v6_workshop_waiting(self):
+        v6 = self.s['v6']
+        cost = units_v6.summon_cost(self.g)
+        return bool(v6['augment_offer'] or v6.get('pending_loot')
+                    or (not cost['closed'] and (cost['free'] or cost['cost'] <= cost['budget'])))
+
+    def fit_label(self, options, width, size=20, bold=True):
+        """잘리지 않는 첫 문구(긴 것부터). 모두 넘치면 마지막(가장 짧은) 문구."""
+        flags = dict(big=size == 32, hero=size == 40, small=size == 18, bold=bold)
+        for option in options:
+            if self.a._text_size(option, **flags)[0] <= width:
+                return option
+        return options[-1]
+
+    def v6_sidebar(self):
+        """공방 탭 사이드바: 소환 예산·비용·확률·도감 목표·천장. 잔액(balance)과 비용(price)을 함께 둔다."""
+        a, g, s = self.a, self.g, self.s
+        v6, ui = s['v6'], a.v6_ui
+        self.use('sidebar', SIDEBAR)
+        self.frame('sidebar.png', SIDEBAR)
+        self.image('emblem-' + g.row.get('type', 'normal') + '.png', 80, 632)
+        self.text(40, 828, '상점', 224, 32)
+        cost = units_v6.summon_cost(g)
+        self.text(40, 584, f"소환 예산 {cost['budget']}점", 224, 20, GOLD, bold=True)
+        self.text(40, 436, f"잔액 {s['coins']}냥", 224, 32, GOLD, role='balance', bold=True)
+        price = '소환 마감' if cost['closed'] else '소환 무료' if cost['free'] else f"소환 {cost['cost']}점"
+        self.text(40, 376, price, 224, 20, INK, role='price')
+        odds = units_v6.summon_odds(g, None, ui['jangdanpae'], ui['ring'])
+        rarity = odds['rarity']
+        self.text(40, 320, f"희귀 {round(rarity.get('rare', 0) * 100)}% · 영웅 {round(rarity.get('epic', 0) * 100)}%",
+                  224, 18, MINT)
+        if odds['target']:
+            name = units_v6.archetype(g, odds['target'])['name']
+            chance = f"{odds['target_chance'] * 100:.1f}%"
+            line = self.fit_label([f'목표 {name} {chance}', f'{name} {chance}'], 224, 18, False)
+        else:
+            line = '도감 목표 없음'
+        self.text(40, 208, line, 224, 18)
+        family = {'jangdan': '장단', 'suho': '수호'}
+        if odds['fixed_family']:
+            line = f"계열 {family.get(odds['fixed_family'], odds['fixed_family'])} 고정"
+        else:
+            line = f"천장 {v6['summon']['misses']}/{units_v6.config(g)['summon']['pityMisses']}"
+        self.text(40, 148, line, 224, 18, MUTED)
+
+    def workshop(self):
+        """유닛 카드 4칸(출전 2·대기 2) + 소환 줄 + 공방 줄 + 가방·증강 줄. 모두 클릭으로 조작한다."""
+        a, g, s = self.a, self.g, self.s
+        v6, ui = s['v6'], a.v6_ui
+        if a.v6_unit(ui['unit']) is None:
+            ui['unit'] = (v6['field'] or v6['bench'] or [None])[0]
+        self.v6_sidebar()
+        self.menu_head('유닛 공방', 320)
+        prompt = a.notice_text if a.notice_until > self.now else self.v6_prompt()
+        self.text(1240, 828, prompt, 560, 18, GOLD if a.notice_until > self.now else INK, 'right')
+        self.v6_bag_row()
+        slots = [(uid, '출전') for uid in v6['field']] + [(uid, '대기') for uid in v6['bench']]
+        cfg = units_v6.config(g)
+        slots += [(None, '출전')] * (cfg['fieldSlots'] - len(v6['field']))
+        slots += [(None, '대기')] * (cfg['benchSlots'] - len(v6['bench']))
+        order = sorted(range(len(slots)), key=lambda k: slots[k][1] != '출전')
+        for i, k in enumerate(order[:4]):
+            self.v6_unit_card(i, *slots[k])
+        self.use('workshop', Rect(304, 96, 960, 140))
+        self.v6_context_row()
+        self.v6_operation_row()
+        self.use('menu-action', MENU_ACTION)
+        self.control(Rect(304, 24, 248, 48), '상점 물건', lambda: a.v6_tab('goods'))
+        self.control(Rect(564, 24, 248, 48), '선택 취소', a.v6_cancel, bool(ui['mode']))
+        next_index = g.next_round_index()
+        label = '다음 ' + (g.rounds[next_index]['id'] if next_index is not None and next_index < len(g.rounds) else '라운드')
+        title, callback, enabled = a.shop_exit_action(label)
         self.control(Rect(824, 24, 440, 48), title, callback, enabled, primary=enabled)
+
+    def v6_prompt(self):
+        """지금 단계에서 무엇을 누를지 한 줄로 알린다. 단계가 없으면 고른 유닛의 기술 설명."""
+        a, g = self.a, self.g
+        ui = a.v6_ui
+        row = a.v6_unit(ui['unit'])
+        mode = ui['mode']
+        if mode == 'replace':
+            return '바꿀 유닛 카드의 [교체하기]를 누르시오 · 고른 유닛은 떠나오'
+        if mode in ('sacrifice', 'merge') and ui['material'] is None:
+            return '재료 카드의 [재료로]를 누르시오 · 재료는 사라지오'
+        if mode == 'sacrifice':
+            return '재료는 사라지고 숙련이 1 오르오 · 장비는 가방으로'
+        if mode == 'merge':
+            return '같은 원형·성급 두 유닛을 합쳐 한 단계 올리오'
+        if mode == 'promote':
+            return '두 갈래 중 하나를 고르시오 · 무료 · 대표 기술이 바뀌오'
+        if mode == 'imprint':
+            return '새길 증강권을 고르시오 · 유닛당 1칸'
+        if row is None:
+            return '유닛 카드를 고르시오'
+        arch = units_v6.archetype(g, row['archetype_id'])
+        return self.fit_label([f"{row['name']}: {arch.get('brief', '')}", arch.get('brief', row['name'])], 560, 18, False)
+
+    def v6_unit_art(self, row, x, y):
+        """유닛 그림 48px. 원형 sprite(v6 히어로) → 기존 말 그림(해태 수문 등 그림 없는 원형) 순으로 대신한다."""
+        g = self.g
+        arch = units_v6.archetypes(g).get(row['archetype_id'], {})
+        sprite = arch.get('sprite') or hero_asset(row)
+        if sprite and self.image(sprite, x, y, scale=1):
+            return
+        letter = V6_FALLBACK_PIECE.get(row['archetype_id'], 'b' if row.get('family') == 'suho' else 'a')
+        self.image(f'piece-{letter}.png', x, y, 4, 0 if self.a.reduced else int(self.now * 4) % 4)
+
+    def v6_unit_card(self, index, uid, slot):
+        a, g = self.a, self.g
+        v6, ui = self.s['v6'], a.v6_ui
+        row = a.v6_unit(uid)
+        rect = Rect(304 + index * 244, 244, 228, 472)
+        kind = V6_RARITY_BAND.get(row['rarity'], 'normal') if row else 'normal'
+        self.use('unit-' + str(index), rect)
+        self.frame('frame-shop.png', rect)
+        self.frame('card-band-' + kind + '.png', Rect(rect.x + 24, 636, rect.w - 48, 48), 4)
+        tw = rect.w - 24
+        if row is None:
+            self.text(rect.cx, 660, f'{slot} 빈 자리', tw, 20, MUTED, 'center')
+            self.text(rect.cx, 436, '소환하면 여기에 서오', tw, 18, MUTED, 'center', role='shop-intro')
+            self.control(Rect(rect.x + 12, 248, tw, 44), '빈 자리', lambda: None, False)
+            return
+        name = row['name'] + (' ★' + str(row['star']) if row['star'] > 1 else '')
+        self.text(rect.cx, 660, name, tw, self.fit_size(name, tw), v6_rarity_color(row['rarity']), 'center', bold=True)
+        self.v6_unit_art(row, rect.cx - 24, 572)
+        place = slot + (f" {(v6['field'] if slot == '출전' else v6['bench']).index(uid) + 1}")
+        info = f"{place} · {V6_RARITY.get(row['rarity'], '')}"
+        if row.get('augment'):
+            info += ' · ' + units_v6.augment_defs(g)[row['augment']]['name']
+        self.text(rect.cx, 536, self.fit_label([info, f"{place} · {V6_RARITY.get(row['rarity'], '')}"], tw, 18, False),
+                  tw, 18, INK, 'center')
+        sig = v6_skill(g, row['signature'])
+        icon = v6_skill_icon(sig)
+        if icon:
+            self.image(icon, rect.x + 12, 424, scale=1)
+        level = units_v6.mastery_of(row)
+        sig_name = sig['name'] if sig else row['signature']
+        self.text(rect.x + 44, 436, self.fit_label([f'{sig_name} · 숙련 {level}', sig_name], tw - 32, 18),
+                  tw - 32, 18, GOLD, bold=True)
+        self.text(rect.cx, 376, self.fit_label([v6_trigger_text(g, sig), sig_name], tw, 18, False), tw, 18, INK,
+                  'center', role='shop-intro')
+        learned = row.get('learned')
+        if learned:
+            skill = v6_skill(g, learned.get('skill'))
+            line = self.fit_label([f"{learned['name']} · {v6_trigger_text(g, skill)}", f"습득 {learned['name']}",
+                                   learned['name']], tw, 18, False)
+            self.text(rect.cx, 320, line, tw, 18, MINT, 'center')
+        else:
+            self.text(rect.cx, 320, '습득 칸 비어 있음', tw, 18, MUTED, 'center')
+        mode, chosen = ui['mode'], uid == ui['unit']
+        if mode == 'replace':
+            ok = uid in a.v6_summon_targets()
+            label, enabled = ('교체하기' if ok else '교체 불가'), ok
+        elif mode in ('sacrifice', 'merge'):
+            ok = a.v6_material_ok(uid)
+            label = '주인' if chosen else '재료 고름' if uid == ui['material'] else '재료로' if ok else '재료 불가'
+            enabled = ok and not chosen
+        elif mode in ('promote', 'imprint'):
+            label, enabled = ('대상' if chosen else '대상 아님'), False
+        else:
+            label, enabled = ('고른 유닛' if chosen else '고르기'), not chosen
+        self.control(Rect(rect.x + 12, 248, tw, 44), label, lambda u=uid: a.v6_pick_unit(u), enabled)
+        if chosen:
+            self.pulse_outline(rect, 2.0, GOLD, 2)
+        elif uid == ui['material']:
+            self.pulse_outline(rect, 3.0, ORANGE, 2)
+
+    def v6_bag_row(self):
+        """가방 2칸(누르면 고른 유닛에 장착) + 증강 선택지 2개 또는 소지품 요약. 메뉴 머리 줄(y 768)."""
+        a, g = self.a, self.g
+        v6 = self.s['v6']
+        slots = loot_skills.config(g)['bagSlots']
+        target = a.v6_unit(a.v6_ui['unit'])
+        busy = bool(a.v6_ui['mode'])
+        for i in range(slots):
+            r = Rect(304 + i * 244, 744, 228, 48)
+            if i < len(v6['bag']):
+                gear = v6['bag'][i]
+                label = self.fit_label([f"가방{i + 1} · {gear['name']}", gear['name']], r.w - 24)
+                self.control(r, label, lambda k=i: a.v6_equip_bag(k), target is not None and not busy)
+            else:
+                self.control(r, f'가방{i + 1} · 빈칸', lambda: None, False)
+        left = 304 + slots * 244
+        defs = units_v6.augment_defs(g)
+        if v6['augment_offer']:
+            for k, augment in enumerate(v6['augment_offer'][:2]):
+                label = self.fit_label([f"증강 받기 · {defs[augment]['name']}", defs[augment]['name']], 204)
+                self.control(Rect(left + k * 244, 744, 228, 48), label, lambda x=augment: a.v6_pick_augment(x))
+        else:
+            r = Rect(left, 744, 1264 - left, 48)
+            self.frame('chip.png', r, 3)
+            items = v6['items']
+            summary = (f"증강권 {len(v6['augment_tokens'])} · 장단패 {items.count('jangdanpae')}"
+                       f" · 은가락지 {items.count('silver_ring')}")
+            self.text(r.cx, r.cy, summary, r.w - 24, 18, INK, 'center')
+
+    def v6_context_row(self):
+        """y 208 줄: 평소엔 소환 레버·도감·장단패·은가락지, 공방 단계 중엔 그 단계의 결과 안내."""
+        a, g = self.a, self.g
+        v6, ui = self.s['v6'], a.v6_ui
+        mode = ui['mode']
+        row = a.v6_unit(ui['unit'])
+        y = 184
+        if mode is None or mode == 'replace':
+            cost = units_v6.summon_cost(g)
+            if cost['closed']:
+                label, ok = '소환 마감', False
+            else:
+                label = '유닛 소환 · 무료' if cost['free'] else f"유닛 소환 · {cost['cost']}점"
+                ok = (cost['free'] or cost['cost'] <= cost['budget']) and mode is None
+            self.control(Rect(304, y, 228, 48), label, a.v6_summon, ok)
+            target = v6['summon']['codex']
+            name = units_v6.archetype(g, target)['name'] if target else '없음'
+            self.control(Rect(548, y, 228, 48), self.fit_label([f'도감 · {name}', name], 204), a.v6_cycle_codex,
+                         mode is None)
+            price = g.price(units_v6.item_defs(g)['jangdanpae']['price'])
+            if units_v6.has_item(g, 'jangdanpae'):
+                jang = '장단패 켬' if ui['jangdanpae'] else '장단패 끔'
+                jang_ok = True
+            else:
+                jang, jang_ok = f'장단패 구매 {price}냥', self.s['coins'] >= price
+            self.control(Rect(792, y, 228, 48), jang, lambda: a.v6_toggle_item('jangdanpae'), jang_ok and mode is None)
+            if ui['jangdanpae']:
+                self.pulse_outline(Rect(792, y, 228, 48), 2.0, MINT, 2)
+            if units_v6.has_item(g, 'silver_ring'):
+                ring, ring_ok = ('은가락지 켬' if ui['ring'] else '은가락지 끔'), True
+            else:
+                ring, ring_ok = '은가락지 없음', False
+            self.control(Rect(1036, y, 228, 48), ring, lambda: a.v6_toggle_item('silver_ring'), ring_ok and mode is None)
+            if ui['ring']:
+                self.pulse_outline(Rect(1036, y, 228, 48), 2.0, MINT, 2)
+            return
+        chips = []
+        if mode == 'sacrifice':
+            material = a.v6_unit(ui['material'])
+            skill = v6_skill(g, a.v6_sacrifice_skill())
+            level = units_v6.mastery_of(row, a.v6_sacrifice_skill())
+            chips.append(f"{skill['name'] if skill else '기술'} 숙련 {level} → {level + 1}"
+                         + (f" · {material['name']} 소멸" if material else ''))
+        elif mode == 'merge':
+            preview = units_v6.merge_preview(g, ui['unit'], ui['material'], a.v6_merge_keep()) if ui['material'] else None
+            if preview:
+                defs = units_v6.augment_defs(g)
+                lost = ', '.join(defs[x]['name'] for x in preview['lost_augments']) or '없음'
+                keep = defs[preview['augment']]['name'] if preview['augment'] else '없음'
+                chips.append(f"★{preview['star_after']} 승급 · 남길 증강 {keep} · 소멸 {lost}")
+            else:
+                chips.append('같은 원형·같은 성급 유닛만 재료가 되오')
+        elif mode == 'promote':
+            for branch in units_v6.promote_options(g, ui['unit']):
+                arch = units_v6.archetype(g, branch)
+                chips.append(f"{arch['name']}: {arch.get('brief', '')}")
+        elif mode == 'imprint':
+            defs = units_v6.augment_defs(g)
+            if ui['confirm']:
+                chips.append(f"기존 증강 {josa(ui['confirm']['lost_name'])} 사라지고 "
+                             f"{josa(defs[ui['confirm']['augment']]['name'])} 새겨지오")
+            else:
+                for token in dict.fromkeys(v6['augment_tokens']):
+                    chips.append(f"{defs[token]['name']}: {defs[token].get('brief', '')}")
+        chips = chips[:2] or ['']
+        width = (960 - 16 * (len(chips) - 1)) // len(chips)
+        for k, chip in enumerate(chips):
+            r = Rect(304 + k * (width + 16), y, width, 48)
+            self.frame('chip.png', r, 3)
+            fallback = chip.split(':')[0] if ':' in chip else chip
+            self.text(r.cx, r.cy, self.fit_label([chip, fallback], r.w - 24, 18, False), r.w - 24, 18, INK, 'center')
+
+    def v6_operation_row(self):
+        """y 148 줄: 공방 4종과 자리 교체. 단계 중에는 그 단계의 확정 버튼으로 바뀐다."""
+        a, g, s = self.a, self.g, self.s
+        v6, ui = s['v6'], a.v6_ui
+        mode = ui['mode']
+        uid = ui['unit']
+        row = a.v6_unit(uid)
+        ws = units_v6.config(g)['workshop']
+        y = 124
+        if mode in (None, 'replace'):
+            sac_cost, merge_cost = g.price(ws['sacrificeCost']), g.price(ws['mergeCost'])
+            others = [u['uid'] for u in v6['units'] if u['uid'] != uid]
+            can_sac = bool(row) and s['coins'] >= sac_cost and bool(units_v6.sacrifice_targets(g, uid)) and any(
+                level < ws['maxMastery'] for level in (row['mastery'] if row else {}).values())
+            can_merge = bool(row) and s['coins'] >= merge_cost and any(
+                (units_v6.merge_preview(g, uid, o) or {}).get('valid') for o in others)
+            can_promote = bool(row) and bool(units_v6.promote_options(g, uid))
+            tokens = len(v6['augment_tokens'])
+            in_field = uid in v6['field']
+            can_swap = bool(row) and (len(v6['field']) > 1 and len(v6['bench']) < units_v6.config(g)['benchSlots']
+                                      if in_field else len(v6['field']) < units_v6.config(g)['fieldSlots'])
+            ops = [(f'제물 강화 {sac_cost}냥', 'sacrifice', can_sac), (f'합성 {merge_cost}냥', 'merge', can_merge),
+                   ('분기 전직', 'promote', can_promote), (f'증강 각인 {tokens}', 'imprint', bool(row) and tokens > 0),
+                   ('대기로 보내기' if in_field else '출전시키기', 'swap', can_swap)]
+            for i, (label, op, ok) in enumerate(ops):
+                self.control(Rect(304 + i * 195, y, 180, 48), label, lambda o=op: a.v6_workshop(o),
+                             ok and mode is None)
+            return
+        buttons = []
+        if mode == 'sacrifice':
+            buttons.append((f"제물 확정 · {g.price(ws['sacrificeCost'])}냥", a.v6_confirm, ui['material'] is not None))
+            if row and row.get('learned'):
+                skill = v6_skill(g, a.v6_sacrifice_skill())
+                buttons.append((f"숙련 대상 · {skill['name'] if skill else ''}", a.v6_cycle_sacrifice_skill, True))
+        elif mode == 'merge':
+            buttons.append((f"합성 확정 · {g.price(ws['mergeCost'])}냥", a.v6_confirm, ui['material'] is not None))
+            other = a.v6_unit(ui['material'])
+            if row and other and row.get('augment') and other.get('augment'):
+                keep = a.v6_unit(a.v6_merge_keep())
+                buttons.append((f"남길 증강 · {units_v6.augment_defs(g)[keep['augment']]['name']}",
+                                a.v6_toggle_merge_keep, True))
+        elif mode == 'promote':
+            for branch in units_v6.promote_options(g, uid):
+                buttons.append((f"전직 · {units_v6.archetype(g, branch)['name']}", lambda b=branch: a.v6_promote(b), True))
+        elif mode == 'imprint':
+            defs = units_v6.augment_defs(g)
+            if ui['confirm']:
+                buttons.append((f"바꾸기 확정 · {defs[ui['confirm']['augment']]['name']}",
+                                lambda x=ui['confirm']['augment']: a.v6_imprint(x, True), True))
+            else:
+                for token in dict.fromkeys(v6['augment_tokens']):
+                    buttons.append((f"각인 · {defs[token]['name']}", lambda x=token: a.v6_imprint(x), True))
+        buttons = buttons[:3]
+        for i, (label, callback, ok) in enumerate(buttons):
+            r = Rect(304 + i * 324, y, 312, 48)
+            self.control(r, self.fit_label([label, label.split(' · ')[0]], r.w - 24), callback, ok)
+        if len(buttons) < 3:
+            # 남는 칸에는 지금 단계에서 할 일을 적어 빈 줄을 만들지 않는다.
+            picked = ui['material'] is not None
+            hint = {'sacrifice': '재료 고름 · 확정하면 재료는 사라지오' if picked else '재료로 쓸 유닛 카드를 누르시오',
+                    'merge': '재료 고름 · 확정하면 한 몸이 되오' if picked else '같은 원형 유닛 카드를 누르시오',
+                    'promote': '갈래를 누르면 바로 전직하오',
+                    'imprint': '바꾸면 되돌릴 수 없소' if ui['confirm'] else '새길 증강을 누르시오'}.get(mode, '')
+            x = 304 + len(buttons) * 324
+            r = Rect(x, y, 1264 - x, 48)
+            self.frame('chip.png', r, 3)
+            self.text(r.cx, r.cy, self.fit_label([hint, hint.split(' · ')[0]], r.w - 24, 18, False), r.w - 24, 18,
+                      MUTED, 'center')
 
     def shop_intro(self, product, width):
         """상점 카드 소개: 데이터의 brief(핵심 한 줄)를 쓴다. 없으면 효과의 첫 구절 중 2줄에 드는 것까지만.
@@ -590,6 +1047,7 @@ class View:
                 kind = 'trap' if tile['type'] in ('tax', 'thorns', 'trap') else 'treasure' if tile['type'] in ('treasure', 'fortune') else 'bonus'
                 if not (v4 and self.image(f'map-v4-overlay-{kind}.png', x - cell, y - cell)):
                     self.image(f'special-{kind}.png', x - 24, y - 24)
+        self.tile_drops(cell)
         self.goal_guide(cell)
         if 'bosses' in layers:
             for guard in layers['bosses']:
@@ -624,6 +1082,8 @@ class View:
                     self.image('cursor-select.png', x - 24, y - 24, 2, int(self.now * 3) % 2)
                 if not a.action and s['phase'] in ('DRAW', 'SELECT'):
                     a.buttons.append((x - 24, y - 24, 48, 48, lambda ix=group['id']: a.choose_piece(ix)))
+        self.v6_board_marks(cell)
+        self.v6_bet_targets()
         if s['phase'] == 'MOVE' and not a.action and not a.throw_until:
             # 도착 후보는 적·말 그림 위에 그린다. 적이 선 칸(전투)도 어디를 누를지 보이게 한다(2026-12-07).
             self.routes(cell)
@@ -632,12 +1092,219 @@ class View:
             x, y = self.xy(fx.get('pos') or '0')
             name = 'fx-caught.png' if fx['type'] == 'battleEnd' and not fx.get('win') else 'fx-hit.png'
             self.image(name, x - 48, y - 48, 6, min(5, int(a.effect_progress() * 6)))
-        elif fx.get('type') in ('step', 'score', 'tile'):
+        elif fx.get('type') in ('step', 'score', 'tile', 'loot', 'wave_warning', 'wave_spawn'):
             x, y = self.xy(fx.get('pos') or '0')
-            name = 'fx-dust.png' if fx['type'] == 'step' else 'fx-score-pop.png' if fx['type'] == 'score' else 'fx-sparkle.png'
+            name = ('fx-dust.png' if fx['type'] == 'step' else 'fx-score-pop.png' if fx['type'] == 'score'
+                    else 'fx-hit.png' if fx['type'] == 'wave_spawn' else 'fx-sparkle.png')
             rect = PLAY['board']
             self.image(name, max(rect.x, min(x - 48, rect.x + rect.w - 96)),
                        max(rect.y, min(y - 48, rect.y + rect.h - 96)), 6, min(5, int(a.effect_progress() * 6)))
+        self.v6_wave_plaque()
+
+    def tile_drops(self, cell):
+        """v6 보드 칸 드롭템(loot_skills.drops_view). 소비된 칸은 그리지 않고, 전설은 빛기둥을 뒤에 세운다.
+        착지 전에는 추가 속성이 숨겨져 있어(attr_hidden) 아이콘 위에 작은 반짝임만 둔다."""
+        drops = loot_skills.drops_view(self.g) if self.s.get('v6') else []
+        area = PLAY['board']
+        for drop in drops:
+            if drop.get('consumed'):
+                continue
+            try:
+                x, y = self.xy(str(drop['pos']))
+            except (KeyError, TypeError, ValueError):
+                continue
+            rarity = drop.get('rarity', 'common')
+            if drop.get('beam') and area.contains(Rect(round(x - 24), round(y - 12), 48, 72)):
+                self.image(drop['beam'], x - 24, y - 12, scale=1)
+            if area.contains(Rect(round(x - cell), round(y - cell), cell * 2, cell * 2)):
+                if not self.image(drop.get('icon') or drop_asset(rarity), x - cell, y - cell, scale=cell * 2 / 24):
+                    self.image('special-treasure.png', x - 24, y - 24)
+                if drop.get('attr_hidden') and not self.a.reduced:
+                    self.image('fx-sparkle.png', x - 12, y, 6, int(self.now * 8) % 6, scale=1)
+
+    def v6_board_marks(self, cell):
+        """v6 보드 표시: 길목 도깨비 발자국, 다음 증원 칸, 길잡이 목표 칸."""
+        a, g, s = self.a, self.g, self.s
+        v6 = s.get('v6')
+        if not v6:
+            return
+        frame = 0 if a.reduced else int(self.now * 6) % 4
+        for guard in s['guards']:
+            info = guard.get('v6') or {}
+            if guard['hp'] <= 0:
+                continue
+            for pos in info.get('footprints') or ():
+                x, y = self.xy(pos)
+                self.image('fx-next-step.png', x - 24, y - 24, 4, frame)
+        view = waves_v6.wave_view(g)
+        for upcoming in ((view or {}).get('upcoming') or ()):
+            if upcoming.get('node') and (upcoming['warned'] if 'warned' in upcoming else upcoming.get('remaining', 99) <= 1):
+                x, y = self.xy(upcoming['node'])
+                self.pulse_outline(Rect(round(x - cell), round(y - cell), cell * 2, cell * 2), 4.0, ORANGE, 2)
+                self.image('v6/intent-summon.png', x - 12, y - 12, scale=1)
+        bet = v6.get('bet')
+        target = bet['target'] if bet else a.v6_ui.get('bet_target')
+        if target is not None and s['phase'] in ('SELECT', 'RETHROW'):
+            x, y = self.xy(target)
+            self.pulse_outline(Rect(round(x - cell), round(y - cell), cell * 2, cell * 2), 5.0, MINT, 3)
+            self.image('icon-target.png', x - 12, y - 12, scale=2)
+
+    def v6_bet_targets(self):
+        """선택 단계에서 보드 칸을 누르면 길잡이 목표가 된다(말 그림 클릭이 먼저다). 44px 누름 영역."""
+        a, g = self.a, self.g
+        if not a.v6_bet_open():
+            return
+        walls = set(g.obstacles)
+        for node in g.board['nodes']:
+            if node.get('aliasOf') or node['id'] in walls or node['id'] in ('END',):
+                continue
+            x, y = self.xy(node['id'])
+            a.buttons.append((round(x - 22), round(y - 22), 44, 44, lambda pos=node['id']: a.v6_bet_pick(pos)))
+
+    def v6_wave_plaque(self):
+        """보드 윗테두리의 증원 예고판(waves_v6.wave_view): 다음 적 이름과 남은 이동 수. 머리 줄(y 848)에 맞춘다."""
+        a, g = self.a, self.g
+        if not self.s.get('v6'):
+            return
+        view = waves_v6.wave_view(g)
+        upcoming = (view or {}).get('next')
+        if not upcoming:
+            return
+        remaining = upcoming['remaining']
+        when = '다음 이동 뒤' if remaining <= 1 else f'{remaining}번 이동 뒤'
+        rect = Rect(220, 828, 384, 40)
+        region = self.region
+        self.use('wave', rect)
+        self.frame('chip.png', rect, 3)
+        self.image('v6/intent-summon.png', rect.x + 8, rect.y + 8, scale=1)
+        line = self.fit_label([f"증원 {upcoming['name']} · {when}", f"증원 · {when}"], rect.w - 56, 18)
+        self.text(rect.x + 36 + (rect.w - 44) / 2, rect.cy, line, rect.w - 56, 18, ORANGE, 'center', bold=True)
+        self.region = region
+
+    def v6_trait_badge(self):
+        """보드 윗테두리 왼쪽의 현재 라운드 고유 특성 배지(procgen_v6.match_view). 클릭/포커스로 효과를 펼친다."""
+        a, g, s = self.a, self.g, self.s
+        if not s.get('v6') or self.phase == 'COMBAT':
+            return
+        mv = procgen_v6.match_view(g)
+        if not mv:
+            return
+        cur = next((r for r in mv.get('rounds', ()) if r.get('current')), None)
+        if not cur:
+            return
+        uses = cur.get('uses_left')
+        suffix = '·소진' if uses == 0 else (f'·{uses}' if uses is not None else '')
+        rect = Rect(16, 826, 196, 44)
+        region = self.region
+        self.use('round-trait', rect)
+        text = self.fit_label([f"{cur['badge']}{suffix}", f"{cur['name']}{suffix}", cur['name']], rect.w - 16, 18)
+        self.control(rect, text, a.v6_toggle_trait, True, primary=bool(a.v6_ui.get('trait_open')))
+        if a.v6_ui.get('trait_open'):
+            box = Rect(20, 742, 420, 78)
+            self.use('round-trait-detail', box)
+            self.frame('panel.png', box)
+            self.text(box.x + 16, box.y + box.h - 22, cur['name'], box.w - 32, 18, GOLD, bold=True)
+            self.text_block(box.cx, box.y + 30, cur['effect'], box.w - 32, 18, INK, 2)
+        self.region = region
+
+    def v6_guide_bar(self):
+        """보드 아랫테두리의 길잡이 줄(조작 줄 y 326에 맞춤): 칸 고르기 안내 → 전후 적중률·비용 + [베팅][취소]."""
+        a, g, s = self.a, self.g, self.s
+        v6 = s.get('v6')
+        if (not v6 or self.phase not in ('SELECT', 'RETHROW') or a.action or a.throw_until
+                or getattr(a, 'inventory_open', False) or v6.get('pending_loot')):
+            return
+        y = 304
+        bet = v6.get('bet')
+        chip = Rect(108, y, 336, 44)
+        if bet:
+            label = a.label_pos(bet['target'])
+            line = (self.fit_label([f"길잡이 {label} · 적중 {round(bet['before'] * 100)}% → {round(bet['after'] * 100)}%",
+                                    f"길잡이 · 적중 {round(bet['after'] * 100)}%"], 600, 18)
+                    if bet.get('active') else self.fit_label([f'길잡이 {label} · 다시 던져 보정 끝남', '길잡이 보정 끝남'], 600, 18))
+            width = min(628, self.a._text_size(line, small=True, bold=True)[0] + 48)
+            chip = Rect(108, y, width, 44)
+            self.use('guide', chip)
+            self.frame('chip.png', chip, 3)
+            self.text(chip.cx, chip.cy, line, chip.w - 24, 18, MINT, 'center', bold=True)
+            return
+        if not a.v6_bet_open():
+            return
+        preview = a.v6_bet_preview()
+        if preview is None:
+            cost = units_v6.guide_cost(g)
+            line = f"보드 칸을 누르면 길잡이 베팅 · {'무료' if cost == 0 else str(cost) + '점'}"
+            width = self.a._text_size(line, small=True, bold=True)[0] + 48
+            chip = Rect(108, y, width, 44)
+            self.use('guide', chip)
+            self.frame('chip.png', chip, 3)
+            self.text(chip.cx, chip.cy, line, chip.w - 24, 18, INK, 'center', bold=True)
+            return
+        self.use('guide', Rect(108, y, 628, 44))
+        self.frame('chip.png', chip, 3)
+        label = a.label_pos(preview['target'])
+        before, after = round(preview['before'] * 100), round(preview['after'] * 100)
+        est = '예상 ' if preview.get('estimated') else ''
+        if not preview['reachable']:
+            options, color = [f'{label} · 이번 패로 닿지 않음', '닿지 않는 칸'], ORANGE
+        elif not preview['affordable']:
+            options, color = [f"{label} · 점수 부족({preview['cost']}점)", '점수 부족'], ORANGE
+        else:
+            options = [f"{label} · {est}{before}% → {after}% · 잔액 {preview['pool']}→{preview['pool_after']}",
+                       f'{label} · {est}{before}% → {after}%', f'{est}{before}% → {after}%']
+            color = MINT
+        self.text(chip.cx, chip.cy, self.fit_label(options, chip.w - 24, 18), chip.w - 24, 18, color, 'center',
+                  bold=True)
+        ok = preview['reachable'] and preview['affordable']
+        self.control(Rect(456, y, 148, 44), '베팅 · 무료' if preview['free'] else f"베팅 · {preview['cost']}점",
+                     a.v6_bet_confirm, ok)
+        self.control(Rect(616, y, 120, 44), '취소', lambda t=preview['target']: a.v6_bet_pick(t))
+
+    def v6_loot_popup(self, panel):
+        """가방이 가득 찼을 때 드롭 대기(pending_loot) 창: [장착 · 유닛] / [교체 · 가방 칸] / [포기].
+        고를 때까지 다른 버튼을 막는다(새 드롭이 덮어써 사라지지 않게)."""
+        a, g, s = self.a, self.g, self.s
+        v6 = s.get('v6')
+        gear = v6 and v6.get('pending_loot')
+        if not gear or a.action or a.throw_until or getattr(a, 'inventory_open', False):
+            return
+        rows = (min(4, len(v6['units'])) + 1) // 2 + (1 if v6['bag'] else 0) + 1
+        height = 190 + rows * 52 - 8 + 16
+        panel = Rect(panel.x, panel.y + panel.h - height, panel.w, height)  # 윗변을 고정하고 버튼 줄 수만큼 높이를 맞춘다
+        self.use('inventory', panel)
+        self.frame('panel.png', panel)
+        top, tw = panel.y + panel.h, panel.w - 32
+        self.text(panel.cx, top - 30, '가방이 가득 찼소 · 하나를 고르시오', tw, 20, GOLD, 'center', bold=True)
+        self.image(drop_asset(gear.get('rarity')), panel.x + 16, top - 108, scale=2)
+        skill = v6_skill(g, gear.get('skill'))
+        name = f"{gear['name']} · {V6_RARITY.get(gear.get('rarity'), '')}"
+        self.text(panel.x + 76, top - 64, name, tw - 60, 20, v6_rarity_color(gear.get('rarity')), bold=True)
+        brief = (skill or {}).get('brief') or v6_trigger_text(g, skill)
+        self.text(panel.x + 76, top - 94, self.fit_label([brief, v6_trigger_text(g, skill)], tw - 60, 18, False),
+                  tw - 60, 18)
+        attr = loot_skills.attribute_defs(g).get(gear.get('attr')) if gear.get('attr') else None
+        note = f"{attr['name']}: {attr['effect']}" if attr else '장착하면 그 유닛의 습득 기술은 사라지오'
+        self.text(panel.cx, top - 124, self.fit_label([note, attr['name'] if attr else '장착 시 기존 기술 소멸'], tw, 18,
+                                                     False), tw, 18, MINT if attr else MUTED, 'center')
+        width = (panel.w - 48) // 2
+        units = [units_v6.unit(g, uid) for uid in v6['field'] + v6['bench']][:4]
+        # 위에서 아래로: 장착(유닛 수만큼 2열) → 교체(가방 칸) → 포기. 첫 줄은 안내 글 바로 아래.
+        rows = []
+        for k in range(0, len(units), 2):
+            rows.append([(self.fit_label([f"장착 · {row['name']}", row['name']], width - 24),
+                          lambda u=row['uid']: a.v6_resolve_loot('equip', u)) for row in units[k:k + 2]])
+        if v6['bag']:
+            rows.append([(self.fit_label([f"교체 · {item['name']}", f'교체 · 가방{k + 1}'], width - 24),
+                          lambda i=k: a.v6_resolve_loot('replace', index=i)) for k, item in enumerate(v6['bag'][:2])])
+        rows.append([('포기', lambda: a.v6_resolve_loot('leave'))])
+        y = top - 190
+        for line in rows:
+            for k, (label, callback) in enumerate(line):
+                self.control(Rect(panel.x + 16 + k * (width + 16), y, width, 44), label, callback, overlay=True)
+                a.loot_buttons.append((panel.x + 16 + k * (width + 16), y, width, 44, callback))  # 팝업 전용 포커스 목록
+            y -= 52
+        # 창 밖을 눌러도 아래 화면이 반응하지 않게 화면 전체를 마지막 덮개로 둔다.
+        a.overlay_buttons.append((0, 0, 1280, 900, lambda: None))
 
     def goal_guide(self, cell):
         """목표 안내(2026-12-07): 출발·관문·완주 이름표, 관문·완주 칸 금테, 지금 말에서 관문까지 가장 짧은 길을 점으로 잇는다.
@@ -745,8 +1412,18 @@ class View:
         sprite = 'slash' if fx['kind'] == 'hit' else fx['kind']
         self.image(f"fx-{sprite}.png", x, y, fx['frames'], frame, scale=scale)
 
-    def hp(self, rect, current, maximum):
+    def hp(self, rect, current, maximum, juice=None):
+        """HP 막대 3단: 배경 → 밝은 잔상(Damage Trail) → 실제 HP. juice는 CombatJuice.sync()의 결과."""
         self.frame('bar-hp.png', rect, 2)
+        if juice:
+            current = juice['hp']
+            ratio = max(0, min(1, juice['trail'] / max(1, maximum)))
+            shown = round(rect.w * max(0, min(1, current / max(1, maximum))))
+            trail = round(rect.w * ratio)
+            if trail > shown:
+                # 충돌 직후 유지 구간은 금색 번쩍임, 따라오는 구간은 상아색 잔상.
+                color = TRAIL_HOLD_COLOR if juice['holding'] else TRAIL_DECAY_COLOR
+                self.fill(Rect(rect.x + shown, rect.y + 3, trail - shown, rect.h - 6), color)
         fill = self.asset('bar-hp-fill.png')
         width = round(rect.w * max(0, min(1, current / max(1, maximum))))
         if fill and width:
@@ -760,6 +1437,17 @@ class View:
                                    round(rect.cy), shown, rect.h)
                 width -= shown
                 dx += dw
+        if juice and juice['heal'] > 0 and current > juice['heal_from']:
+            # 회복: 잔상 대신 늘어난 구간에 민트 빗금 무늬를 잠깐 덧칠한다.
+            left = rect.x + round(rect.w * max(0, min(1, juice['heal_from'] / max(1, maximum))))
+            right = rect.x + round(rect.w * max(0, min(1, current / max(1, maximum))))
+            for x in range(left, right, 6):
+                self.a.box(x, rect.y + 3, min(3, right - x), rect.h - 6, MINT)
+        if juice and juice['shield'] > 0:
+            # 완전 방어: 잔상 없이 방패가 울리며 테두리가 퍼진다(소리 끄기에서도 보이는 정보).
+            d = 2 + (0 if self.a.reduced else round(6 * (1 - juice['shield'])))
+            self.a.box(rect.x - d, rect.y - d, rect.w + 2 * d, rect.h + 2 * d, MINT, False)
+            self.image('icon-shield.png', rect.x + rect.w - 36, rect.y + 26)
         self.image('icon-heart.png', rect.x, rect.y + 26)
         self.text(rect.x + 44, rect.y + 44, f'{current}/{maximum}', rect.w - 44, 20)
 
@@ -775,21 +1463,44 @@ class View:
         self.use('board', PLAY['board'])
         self.frame('battle-panel.png', PLAY['board'], 8)
         self.text(40, 848, f"전투 · {c['boss_name']}", 428, 32)
-        self.image(f"intent-{intent['kind']}.png", 484, 824)
-        kind = {'attack': '공격', 'defend': '방어', 'heavy': '강공'}[intent['kind']]
-        self.text(544, 848, f"{c['turn'] + 1}차례 · {kind} {intent['value']}", 192, 20, role='combat-intent', bold=True)
+        # 적 의도: v6 신규 의도(광역·방어막·소환·저주)는 v6 아이콘, 없으면 공격 아이콘으로 대신한다.
+        # 숨 고르기·경직(v6 rest)은 아이콘 없이 글자만, 수치도 붙이지 않는다(피해 0).
+        resting = intent.get('kind') == 'rest'
+        if not resting:
+            icon, icon_scale = intent_asset(intent.get('kind'))
+            if not self.image(icon, 484, 824, scale=icon_scale):
+                self.image('intent-attack.png', 484, 824)
+        kind = '경직' if intent.get('staggered') else intent_label(intent.get('kind'))
+        value = '' if resting else intent.get('value', '')
+        line = f"{c['turn'] + 1}차례 · {kind} {value}".rstrip()
+        self.text(544, 848, self.fit_label([line, f'{kind} {value}'.rstrip()], 192), 192, 20,
+                  role='combat-intent', bold=True)
         stage = BATTLE['stage']
         self.image('battle-stage.png', stage.x, stage.y)
-        idle = 0 if a.reduced else int(self.now * 4) % 4
+        juice = getattr(a, 'juice', None)
+        # 히트스탑: 포즈 시계만 멈춘다. HP 잔상·입력 잠금은 실제 시각(self.now)으로 계속 간다.
+        pose = juice.hitstop.pose_now(self.now) if juice else self.now
+        idle = 0 if a.reduced else int(pose * 4) % 4
         piece = 'abcd'[g.carrier(group)]
         enemy = 'gatekeeper' if boss['role'] in ('gate', 'shortcut', 'gatekeeper') else c['boss_tier']
         # 돌진·흔들림(2026-12-07): 공격하는 쪽은 상대 쪽으로 튀어 나갔다 돌아오고, 맞는 쪽은 흔들린다.
         px, ex = self.combat_offset('player'), self.combat_offset('enemy')
-        self.image(f'piece-{piece}-big.png', 232 + px, 668, 4, idle)
+        # v6 히어로 원형(도깨비 장수·불꽃 무당·비취 범)은 전용 그림, 그 밖의 말은 기존 말 그림.
+        carrier = s['pieces'][group['ids'][g.carrier(group)]] if group['ids'] else None
+        hero = self.v6_hero(carrier)
+        if not (hero and self.image(hero, 232 + px, 668, scale=2)):
+            self.image(f'piece-{piece}-big.png', 232 + px, 668, 4, idle)
         self.image(f'enemy-{enemy}-big.png', 424 + ex, 644, 4, idle)
         self.enemy_sticks()
-        self.hp(BATTLE['player_hp'], sum(p['hp'] for p in pieces), sum(g.stats(p)['maxHp'] for p in pieces))
-        self.hp(BATTLE['enemy_hp'], boss['hp'], g.stats(boss)['maxHp'])
+        self.summon_slots()
+        key = a.combat_key(c) if hasattr(a, 'combat_key') else None
+        mine = sum(p['hp'] for p in pieces)
+        theirs = boss['hp']
+        self.hp(BATTLE['player_hp'], mine, sum(g.stats(p)['maxHp'] for p in pieces),
+                juice.sync(key, 'player', mine, self.now) if juice else None)
+        self.hp(BATTLE['enemy_hp'], theirs, g.stats(boss)['maxHp'],
+                juice.sync(key, 'enemy', theirs, self.now) if juice else None)
+        self.v6_armor(boss)
         # 글자 폭(18px): '보너스 +12' 93, '방어막 40' 80. 잘리지 않게 칸을 넓혔다(2026-12-07 '..' 잘림).
         statuses = [(40, 'sword', f"공격 {preview['group_attack']}", 84),
                     (164, 'buff', f"보너스 +{preview['buff']}", 100)]
@@ -806,6 +1517,7 @@ class View:
                 # 베기·맞기는 2배(192px)로 크게 그려 누가 맞았는지 한눈에 보이게 한다.
                 big = 6 if fx['kind'] in ('slash', 'hit') else 4
                 self.v3_effect(fx, 496 if fx['kind'] == 'slash' else 280, 716, scale=big)
+        self.skill_vfx()
         self.combat_popups()
         r = BATTLE['preview']
         self.frame('chip.png', r, 3)
@@ -845,11 +1557,59 @@ class View:
         self.control(BATTLE['defend'], '방어', lambda: a.combat_action('defend'),
                      ready, skin='btn-defend')
 
+    def skill_vfx(self):
+        """스킬 이펙트(v6 64px 원본 ×2). 맞는 쪽 그림 위에서 커졌다가 사라진다. 그림이 없으면 기존 베기."""
+        juice = getattr(self.a, 'juice', None)
+        if not juice or self.a.reduced:
+            return
+        for v in juice.live_vfx(self.now):
+            cx = 496 if v['side'] == 'enemy' else 280
+            if not self.image('v6/' + v['name'] + '.png', cx - 64, 668, scale=2):
+                self.image('fx-slash.png', cx - 96, 668, 6, min(5, int(v['t'] * 6)), scale=6)
+
+    def v6_hero(self, piece):
+        """전투 큰 그림: 말에 대응한 v6 유닛 원형의 sprite(없으면 None → 기존 말 그림)."""
+        row = units_v6.unit_for_piece(self.g, piece) if piece and self.s.get('v6') else None
+        if row is None:
+            return hero_asset(piece)
+        return units_v6.archetypes(self.g).get(row['archetype_id'], {}).get('sprite') or hero_asset(row)
+
+    def summon_slots(self):
+        """v6 출전 유닛 슬롯: 전투 무대 왼쪽에 출전 2칸(state['v6']['field'])의 유닛 그림을 둔다."""
+        v6 = self.s.get('v6')
+        if not v6 or not v6.get('field'):
+            return
+        for i, uid in enumerate(v6['field'][:2]):
+            row = units_v6.unit(self.g, uid)
+            if row is None:
+                continue
+            slot = Rect(40, 732 - i * 92, 160, 84)
+            if not self.stretch(SUMMON_SLOT_FRAME, slot):
+                self.frame('chip.png', slot, 3)
+            self.v6_unit_art(row, slot.cx - 24, slot.y + 18)
+
+    def v6_armor(self, boss):
+        """철갑 겹(guard['v6']['armor']): 적 HP 막대 아래 방패 칸, 깨진 겹은 어둡게. HP 글줄(y 612) 오른쪽에 겹 수."""
+        info = boss.get('v6') or {}
+        total = info.get('armor_max', 0)
+        if not total:
+            return
+        bar = BATTLE['enemy_hp']
+        for k in range(total):
+            x, y = bar.x + k * 30, bar.y - 30
+            self.image('icon-shield.png', x, y, scale=2)
+            if k >= info.get('armor', 0):
+                self.shade(Rect(x, y, 24, 24))
+        self.text(bar.x + bar.w, bar.y + 44, f"갑옷 {info.get('armor', 0)}/{total}", 96, 18,
+                  GOLD if info.get('armor', 0) else MUTED, 'right', role='armor', bold=True)
+
     def combat_offset(self, side):
         moves = getattr(self.a, 'combat_moves', None) or []
+        juice = getattr(self.a, 'juice', None)
         dx = 0
         for m in moves:
-            age = self.now - m['start']
+            # 히트스탑 동안은 돌진·흔들림이 멈춘다(정지된 시간을 나이에서 뺀다).
+            age = juice.hitstop.pose_age(m['start'], self.now) if juice else self.now - m['start']
             if m['side'] != side or self.a.reduced or not 0 <= age < m['duration']:
                 continue
             t = age / m['duration']
@@ -1587,8 +2347,12 @@ class View:
         self.tray(value, fx)
         self.play_actions()
         self.focus_dim()
+        self.v6_guide_bar()
+        self.v6_trait_badge()
         self.notice()
         self.inventory()
+        if self.phase != 'COMBAT':
+            self.v6_loot_popup(Rect(784, 292, 472, 392))
         self.tutorial()
         self.gm_overlay()
 
@@ -1820,8 +2584,13 @@ def render(app, now):
         app.inspect_coin = None
         app._v2_hand_page = 0
         app.card_menu = None
+        if hasattr(app, 'v6_clear_modes'):
+            app.v6_clear_modes()  # 단계가 바뀌면 공방 선택 단계·길잡이 목표를 지운다(탭·고른 유닛은 둔다).
+            if app.game.state['phase'] != 'SHOP':
+                app.v6_ui['tab'] = 'goods'
     app.buttons = []
     app.overlay_buttons = []
+    app.loot_buttons = []
     app.card_hitboxes = []
     app.hover_path = None
     app.p.clear_canvas()

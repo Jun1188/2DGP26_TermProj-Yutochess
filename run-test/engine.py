@@ -7,6 +7,7 @@ import json
 import math
 from itertools import combinations, product
 from maps import load_map
+import procgen_v6 as procgen
 from master_search import choose as search_master
 
 ROOT = Path(__file__).resolve().parent
@@ -20,10 +21,13 @@ def load_data(path=None):
     return data
 
 class Game:
-    def __init__(self, data=None, seed=20261109, maps_dir=None):
+    def __init__(self, data=None, seed=20261109, maps_dir=None, v6=False):
         self.data = data if data is not None else load_data()
+        # v6 코어(유닛·드롭·기술·웨이브, docs/architecture/v6-contract.md). 기본은 꺼짐이라 기존 규칙·테스트와 같다.
+        self.v6 = bool(v6)
         self._maps_dir = maps_dir
         self._maps = {}
+        self._match_maps = {}
         # 화면용: True면 전투가 HP 0으로 끝나도 바로 닫지 않고 stage='over'로 멈춘다.
         # 앱이 HP 0 장면을 충분히 보여 준 뒤 finish_combat()으로 닫는다(2026-12-07).
         self.defer_combat_end = False
@@ -38,6 +42,14 @@ class Game:
         self.traits = {x['id']: x for x in self.data['deckTraits']}
         self.piece_traits = {x['id']: x for x in self.data['pieceTraits']}
         self.reset(seed)
+
+    def enable_v6(self):
+        """v6 코어를 켠다. 이미 판이 시작됐으면 시작 말을 무료 일반 유닛으로 대응시킨다."""
+        import units_v6
+        self.v6 = True
+        if self.state.get('v6') is None and self.state.get('templates'):
+            units_v6.attach(self)
+        return self.state.get('v6')
 
     def reset(self, seed):
         self.state = dict(seed=seed & 0xffffffff, rng=seed & 0xffffffff, revision=0,
@@ -76,8 +88,14 @@ class Game:
         s = self.state
         if s['phase'] != 'DEMO_END':
             return False
-        s['demo_cycle'] = s.get('demo_cycle', 0) + 1
+        cycle = s.get('demo_cycle', 0) + 1
+        # 다음 계획을 먼저 만든다. 실패(ValueError)하면 회차·완료 목록·단계를 바꾸지 않는다.
+        prepared = procgen.prepare(self, cycle) if procgen.match(self) else None
+        s['demo_cycle'] = cycle
         s['completed_rounds'] = []
+        if prepared:
+            s['round_conditions'] = {}
+            procgen.install(self, prepared)
         s['phase'] = 'CHOICE'
         self.enter_shop()
         self.log(f"무한 모드 {s['demo_cycle']}회차 시작")
@@ -124,6 +142,12 @@ class Game:
 
     def map_for(self, round_id=None):
         rid = round_id if round_id is not None else self.rounds[self.state['round']]['id']
+        m = procgen.match(self)
+        if m and rid in procgen.RIDS:
+            key = (m['plan']['plan_hash'], rid)
+            if key not in self._match_maps:
+                self._match_maps[key] = procgen.board_for(m['plan']['rounds'][procgen.RIDS.index(rid)])
+            return self._match_maps[key]
         if rid not in self._maps:
             self._maps[rid] = load_map(rid, self._maps_dir)
         return self._maps[rid]
@@ -218,7 +242,13 @@ class Game:
                     attackCoeff=c['pieceAttackWeightCoeff'], healthScale=1, attackScale=1,
                     moveSpeed=c['pieceMoveSpeed'], moveLimit=self.move_range['default'], traits=[])
 
-    def start(self, seed=None, round_index=0, risk='standard', starter='woodcutter', practice=False, prepare=False, select_rounds=False):
+    def start(self, seed=None, round_index=None, risk='standard', starter='woodcutter', practice=False,
+              prepare=False, select_rounds=False, seeded_match=None):
+        # An explicit round index requests a direct scene unless opted into the match.
+        if seeded_match is None:
+            seeded_match = round_index is None
+        if round_index is None:
+            round_index = 0
         self.reset(self.state['seed'] if seed is None else seed)
         s = self.state; s['round'] = round_index; s['practice'] = practice
         deck = next(d for d in self.data['starterDecks'] if d['id'] == starter)
@@ -229,6 +259,13 @@ class Game:
         max_p = self.rules.get('maxPieces', self.rules.get('piecesPerPlayer', 4))
         start_p = max(1, min(max_p, self.rules.get('startingPieces', 1)))
         s['templates'] = [self.make_template(i) for i in range(start_p)]
+        if self.v6:
+            import units_v6
+            units_v6.attach(self)
+            if (seeded_match and not practice and round_index in range(3)
+                    and self.data.get('roundTraitsV6') and self.data.get('procgenV6')):
+                procgen.install(self)
+                s['completed_rounds'] = list(range(round_index))
         s['select_rounds'] = bool(select_rounds and prepare and self.round_selection)
         s.update(phase='ROUND' if s['select_rounds'] else 'TRAIT', target=self.row['target'])
         if not s['select_rounds']:
@@ -364,6 +401,7 @@ class Game:
         if s['phase'] != 'PREP':
             return False
         if not self.rules['minDeckSize'] <= len(s['deck']) <= s['capacity']: raise ValueError('출전 덱 개수를 확인하세요.')
+        before_opening = deepcopy(s) if procgen.match(self) and s['round'] == 0 else None
         delta = sum(self.traits[t['id']].get('tossDelta', 0) for t in s['deck_traits'])
         s.update(phase='DRAW', turn=0, score=0, pending=None, selected=[], hand=[], active=0,
             rolled=[], roll_faces=[], locked=[], rethrows_left=0, rethrows_used=0, used=[], low_score_warned=False,
@@ -403,6 +441,16 @@ class Game:
             p = dict(deepcopy(t), weight=t['baseWeight'] + self.sum_trait('initialWeight'), healthFactor=1, attackFactor=1, hp=1, dead=False, settled=False, moveBonus=0)
             p['hp'] = self.stats(p)['maxHp']; s['pieces'].append(p)
         s['groups'] = [dict(id=i, ids=[i], pos=None, route='outer', history=[], carry=0) for i in range(len(s['pieces']))]
+        m = procgen.match(self)
+        if m:
+            m.update(active=s['round'], uses={})
+            if s['round'] == 0:
+                try:
+                    procgen.check_opening(self)
+                except ValueError:
+                    s.clear()
+                    s.update(before_opening)
+                    raise
         board = self.board
         walls = set(self.obstacles)
         valid_nodes = {n['id'] for n in board['nodes'] if 'aliasOf' not in n} - walls
@@ -429,8 +477,18 @@ class Game:
         s['master'] = dict(index=0, cycle=self.data['gameMaster']['cycleTurns'], plans=plans)
         s['master_next'] = None
         self.update_enemy_intents()
+        if self.v6:
+            self._v6_round_start()
         self.touch(); self.log(self.row['id'] + ' 출전')
         return True
+
+    def _v6_round_start(self):
+        import units_v6, loot_skills, waves_v6
+        if self.state.get('v6') is None:
+            units_v6.attach(self)
+        units_v6.round_start(self)
+        loot_skills.place_drops(self)
+        waves_v6.start_round(self)
 
     def _make_guard(self, i, placement):
         c, risk, diff = self.config, self.row['baseRisk'], self.difficulty()
@@ -472,6 +530,9 @@ class Game:
     def swap(self):
         s = self.state
         if s['phase'] != 'SELECT' or not s['selected'] or s['swaps'] <= 0 or s.get('rolled'): return
+        if self.v6:
+            import units_v6
+            units_v6.end_bet(self, 'swap')
         out = list(s['selected']); s['hand'] = [i for i in s['hand'] if i not in out]
         s['draw'] = self.shuffle(s['draw'] + out); s.update(selected=[], last_draw=[], phase='DRAW', swaps=s['swaps'] - 1); self.touch()
 
@@ -497,6 +558,9 @@ class Game:
             pairs.append((uid, new))
         s['draw'] = self.shuffle(s['draw'] + uids)
         s['swaps'] -= 1
+        if self.v6:
+            import units_v6
+            units_v6.end_bet(self, 'reroll')
         s['last_draw'] = [new for _, new in pairs]
         s['last_reroll'] = dict(old=pairs[0][0], new=pairs[0][1], index=s['hand'].index(pairs[0][1]), pairs=pairs)
         self.touch()
@@ -949,6 +1013,8 @@ class Game:
         move_b = abs(steps) * v4['movePerStep']
         # 2026-12-07: 다시 던지기 비용은 보유·확정 점수에서 즉시 차감하므로 B에서 중복 감점하지 않는다.
         penalty = rethrows * v4['rethrowPenalty']
+        if rethrows and procgen.trait(self, 'splitBeat') and self.state['v6'].get('split_used'):
+            penalty -= v4['rethrowPenalty'] - procgen.trait(self, 'splitBeat')['cost']
         b_add = sum(h.get('bAdd', 0) for h in hits)
         b_x = math.prod(h.get('bX', 1) for h in hits)
         stake = float(v5['oneByOneStakeB']) if mode == 'one' else 1.0
@@ -1055,6 +1121,10 @@ class Game:
             hits = self.trait_hits(items, faces, rethrows=rethrows, combo=combo, mode=mode, hand=hand)
             trait_a_add = sum(h['aAdd'] for h in hits)
         steps = abs(hand['move'])
+        if procgen.match(self) and hand['move'] > 0 and self.active() and s['phase'] != 'COMBAT':
+            import units_v6
+            distance = (pending or {}).get('distance') or units_v6.effective_distance(self, self.active(), hand)
+            steps = min(distance, self.move_limit(s['pieces'][self.carrier(self.active())]))
         parts = self.score_parts(items, steps, rethrows, combo, special_a=0.0, trait_a_add=trait_a_add,
                                  faces=faces, hand=hand, mode=mode, hits=hits, prospective=prospective,
                                  guarded=guarded)
@@ -1103,6 +1173,8 @@ class Game:
             return False
         partial = already > 0 or len(items) < count
         if already == 0:
+            if not combat and procgen.match(self):
+                s['v6'].update(first_batch=len(items), split_used=False)
             s['throw_mode'] = 'one' if (mode == 'one' or partial) else 'all'
         elif partial:
             s['throw_mode'] = 'one'
@@ -1119,10 +1191,14 @@ class Game:
         else:
             # 하나씩/부분 던지기는 2번째 슬롯(slot_idx >= 1)부터 꽝(하회탈)이 나올 수 있고, 1개 투척·하나씩은 코인 10%.
             coin_ok = (mode == 'one') or (partial and len(items) == 1)
-            faces = [
-                self.roll_face(uid, coin_ok=coin_ok, bust_ok=(already + k > 0) and (mode == 'one' or partial))
-                for k, uid in enumerate(items)
-            ]
+            bust_flags = [(already + k > 0) and (mode == 'one' or partial) for k in range(len(items))]
+            faces = None
+            if self.v6 and not combat:
+                import units_v6
+                # 길잡이 보정: 특수 면 확률은 그대로, 일반 결과만 목표 칸 쪽으로 재배분(v6). 베팅이 없으면 None.
+                faces = units_v6.biased_faces(self, items, already, coin_ok, bust_flags, mode)
+            if faces is None:
+                faces = [self.roll_face(uid, coin_ok=coin_ok, bust_ok=bust_flags[k]) for k, uid in enumerate(items)]
         all_faces = list(s.get('roll_faces', ())) + list(faces)
         if (s['throw_mode'] == 'one' and (mode == 'one' or len(items) == 1) and not forced and not combat
                 and not s.get('first_coin_seen') and already + len(items) == count
@@ -1153,7 +1229,17 @@ class Game:
         self.touch()
         return True
 
+    def _split_discount(self):
+        rule = procgen.trait(self, 'splitBeat')
+        if (rule and self.state['phase'] == 'RETHROW'
+                and 0 < self.state['v6'].get('first_batch', 0) < self.rules['sticksPerToss']
+                and not procgen.match(self)['uses'].get('splitBeat')):
+            return rule
+
     def rethrow_cost(self):
+        rule = self._split_discount()
+        if rule:
+            return rule['cost']
         return max(0, int(self.rules['scoringV4'].get('rethrowPenalty', 5)))
 
     def rethrow_pool(self):
@@ -1170,7 +1256,11 @@ class Game:
         return True
 
     def spend_rethrow_score(self):
-        cost = self.rethrow_cost()
+        return self.spend_score(self.rethrow_cost(), '다시 던지기')
+
+    def spend_score(self, cost, label):
+        """보유 점수(현재·전투 말 → 다른 말) → 확정 점수 순으로 차감한다. 다시 던지기와 v6 길잡이가 같은 경계를 쓴다.
+        전투 중이면 전투 뒤 이동 재정산 기준값(before_carry·before_score)도 함께 줄여 점수가 되살아나지 않는다."""
         if self.rethrow_pool() < cost:
             return False
         s = self.state
@@ -1201,7 +1291,7 @@ class Game:
             if move and 'before_score' in move:
                 move['before_score'] = max(0, move['before_score'] - rem)
         if cost > 0:
-            self.log(f'다시 던지기 -{cost}점')
+            self.log(f'{label} -{cost}점')
         return True
 
     def toggle_lock(self, index):
@@ -1221,6 +1311,12 @@ class Game:
         unlocked = [i for i in range(len(rolled)) if not locked[i]]
         if not self.spend_rethrow_score():
             return False
+        if self.v6:
+            import units_v6
+            units_v6.end_bet(self, 'rethrow')
+            if self._split_discount():
+                procgen.match(self)['uses']['splitBeat'] = 1
+                s['v6']['split_used'] = True
         if forced:
             forced_faces = self._forced_faces(rolled, forced)
             for i in unlocked:
@@ -1281,6 +1377,12 @@ class Game:
                             round_mult_before=before_mult, round_mult_after=s['round_mult'],
                             trait_hits=hits, trait_a_add=round(sum(hit['aAdd'] for hit in hits), 4))
         s['last_roll'] = hand['id']
+        if self.v6:
+            import units_v6
+            units_v6.settle_bet(self, hand)
+            if procgen.match(self) and not info['bust'] and hand['move'] > 0:
+                distance = units_v6.effective_distance(self, self.active(), hand)
+                s['pending'].update(distance=distance, stride=distance > hand['move'])
         s['roll_detail'] = dict(turn=s['turn'], items=items, faces=faces, rethrows_used=s.get('rethrows_used', 0),
                                 combo=combo, combo_buff=buff, jackpot=jackpot, mult_gain=mult_gain, heal=0,
                                 mode=mode, coins=info['coins'], bust=info['bust'], coin_guarded=info['guarded'])
@@ -1292,6 +1394,8 @@ class Game:
             if fallback: s['active'] = fallback[0]['id']
         if hand['move'] < 0 and not can_back(self.active()):
             s['roll_detail'].update(skipped='돌아갈 말 없음')
+        if procgen.match(self) and s['v6'].get('split_used'):
+            s['roll_detail'].update(trait_id='splitBeat', delta=-v4['rethrowPenalty'], uses_left=0)
         s['phase'] = 'MOVE'
         self.touch()
         return True
@@ -1306,7 +1410,7 @@ class Game:
             return {'back': [g['history'][-1]] if g['history'] else []}
         p = self.state['pieces'][self.carrier(g)]
         # 규칙 v5 정리: 이동 칸수는 윷 족보 그대로(말 이동속도·판 보너스 폐지).
-        distance = max(1, hand['move'])
+        distance = pending.get('distance', max(1, hand['move'])) if self.v6 else max(1, hand['move'])
         paths = self.map_paths(g['pos'] or '0', limit=min(distance, self.move_limit(p)), player=True)
         return {path[-1]: [dict(pos=pos, route=g['route']) for pos in path[1:]] for path in paths[1:]}
 
@@ -1424,6 +1528,11 @@ class Game:
         return 'elite'
 
     def _combat_intent(self, boss, turn):
+        if self.v6 and boss.get('v6'):
+            import waves_v6
+            intent = waves_v6.combat_intent(self, boss, turn)
+            if intent:
+                return intent
         cfg = self.rules['combatV3']
         pattern = cfg['intents'][self.combat_tier(boss)]
         kind = pattern[turn % len(pattern)]
@@ -1589,6 +1698,9 @@ class Game:
                 piece['hp'] = min(full, max(1, piece['hp']) + math.ceil(full * v4['winHealRatio']))
             player_after = sum(s['pieces'][i]['hp'] for i in group['ids'])
             s['turn_add'] = s.get('turn_add', 0) + reward
+            if self.v6:
+                import loot_skills
+                loot_skills.on_enemy_defeated(self, boss, combat['boss_tier'])
         else:
             self._catch_group(group)
             s['turn_add'] = 0
@@ -1630,6 +1742,16 @@ class Game:
             self.log('복주머니가 꽝을 막았다')
         bust, big = preview['bust'], preview['big']
         attack_damage, defend_block = preview['attack_damage'], preview['defend_block']
+        roll = combat['roll']
+        skill_events, fixed, mods = [], 0, {}
+        if self.v6 and not bust:
+            import loot_skills, waves_v6
+            # v6 순서: 주인 대표·습득 기술 → 업힌 동료 지원 → 적 의도 반응.
+            marked = (combat['intent']['kind'] == 'heavy' and
+                      loot_skills.combat_state(self)['player_marks'] > 0)
+            mods = loot_skills.resolve_skills(self, kind, roll, group, guarded=info['guarded'])
+            attack_damage, fixed, skill_events = loot_skills.apply_skills(self, mods, kind, attack_damage, group, boss)
+            waves_v6.player_action(self, kind, roll, boss, marked=marked)
         selected = list(s.get('rolled', []))
         combat['discard'].extend(selected)
         s.update(rolled=[], roll_faces=[], locked=[], rethrows_left=0, rethrows_used=0)
@@ -1637,12 +1759,17 @@ class Game:
         combat['stage'] = 'select'
         action = dict(kind='bust' if bust else kind, preview=preview, items=selected, player_damage=0, enemy_damage=0,
                       blocked=0, enemy_action=None, pos=combat['pos'], bust=bust, big=big, extra_turn=big)
+        if self.v6:
+            action.update(skill_events=skill_events, armor=None, fixed_damage=0)
         if bust:
             combat['events'].append(dict(type='bust', side='player', pos=boss['pos']))
         elif kind == 'attack':
             blocked = min(combat['enemy_block'], attack_damage)
             combat['enemy_block'] -= blocked
             damage = attack_damage - blocked
+            if self.v6:
+                import waves_v6
+                damage, action['armor'] = waves_v6.apply_armor(self, boss, damage, roll, mods.get('armorBreak', 0))
             before = boss['hp']
             boss['hp'] = max(0, boss['hp'] - damage)
             action.update(player_damage=before - boss['hp'], blocked=blocked)
@@ -1650,6 +1777,9 @@ class Game:
                                          before=before, after=boss['hp'], pos=boss['pos']))
         else:
             combat['player_block'] += defend_block
+        if fixed:
+            import loot_skills
+            action['fixed_damage'] = loot_skills.apply_fixed(self, boss, fixed)
         combat['last_action'] = action
         if boss['hp'] <= 0:
             return self._finish_or_hold(True, None, action)
@@ -1667,6 +1797,12 @@ class Game:
         """내 다음 차례 준비(2026-12-07): 평소 턴처럼 덱에서 손패를 handSize까지 뽑는다.
         manual_combat_draw(앱)면 stage='draw'로 멈춰 덱을 눌러 뽑게 하고, 아니면 바로 뽑는다."""
         s, combat = self.state, self.state['combat']
+        if self.v6:
+            import waves_v6
+            boss = next(b for b in s['guards'] if b['id'] == combat['boss_id'])
+            phase = waves_v6.after_exchange(self, boss)
+            if phase:
+                action['boss_phase'] = phase
         usable = sum(1 for uid in s['hand'] if not self.is_sealed(uid)) + len(s['draw']) + len(combat['discard'])
         if usable < self.rules['sticksPerToss']:
             return self._end_combat(False, 'cards_exhausted')
@@ -1721,6 +1857,9 @@ class Game:
         s, combat, cfg = self.state, self.state['combat'], self.rules['combatV3']
         combat['enemy_block'] = 0
         intent = dict(combat['intent'])
+        if self.v6:
+            import waves_v6
+            intent = waves_v6.prepare_enemy_intent(self, boss, intent)
         faces = ['flat' if self.random() < .5 else 'back' for _ in range(self.rules['sticksPerToss'])]
         flats = faces.count('flat')
         big = flats in (0, len(faces))
@@ -1728,19 +1867,29 @@ class Game:
                                                        if h['flats'] == flats and not h.get('markedOnly'))]
         before = sum(s['pieces'][i]['hp'] for i in group['ids'])
         result = dict(intent, faces=faces, hand=hand['name'], big=big, mult=mult, damage=0, taken=0,
-                      opening=opening, player_block=combat['player_block'])
-        if intent['kind'] in ('attack', 'heavy'):
+                      opening=opening, player_block=combat['player_block'], blocked=0)
+        handled = False
+        if self.v6:
+            import waves_v6
+            handled = waves_v6.enemy_action(self, group, boss, intent, result, mult)
+        if handled:
+            pass
+        elif intent['kind'] in ('attack', 'heavy'):
             value = intent['value'] * (cfg.get('bigX', 2) if big else 1) * mult
             taken = max(0, value - combat['player_block'])
             if opening:
                 taken = min(taken, max(0, before - 1))
             self.damage(group, taken)
             after = sum(s['pieces'][i]['hp'] for i in group['ids'])
-            result.update(value=value, damage=before - after, taken=taken)
+            # 실제로 막힌 양만 기록한다(되울림·엇박은 이 값만 본다. 방패 의도 차례에는 0).
+            result.update(value=value, damage=before - after, taken=taken, blocked=min(value, combat['player_block']))
             combat['events'].append(dict(type='strike', side='enemy', damage=before - after, before=before,
                                          after=after, pos=boss['pos'], big=big, mult=mult, faces=faces))
         else:
             combat['enemy_block'] = intent['value']
+        if self.v6:
+            import loot_skills
+            loot_skills.after_enemy_turn(self, group, result)
         combat['player_block'] = 0
         combat['turn'] += 1
         combat['intent'] = self._combat_intent(boss, combat['turn'])
@@ -1996,6 +2145,11 @@ class Game:
         if len(pool) < 2:
             pool = all_kinds
         tiles = self.plan_now()['tiles']
+        if procgen.match(self):
+            tiles = [t for t in tiles if t['type'] in ('fortune', 'haste') and t['pos'] not in ('1', '2', '3')]
+            if not tiles:
+                return None
+            pool = ['fortune', 'haste']
         if tiles:
             tile = tiles[int(self.random() * len(tiles))]
             pos, old_type = tile['pos'], tile['type']
@@ -2024,6 +2178,11 @@ class Game:
         s = self.state
         cfg = self.data['gameMaster']['eventsV4']
         weights = dict(cfg['weights'])
+        if procgen.match(self):
+            # Preserve both forks, initial pressure and all response hands.
+            weights = {k: w for k, w in weights.items() if k == 'tile'}
+            if not weights:
+                return None
         if not [g for g in self.living() if g['pos'] not in (None, 'END') and g['history']]:
             weights.pop('push', None)
         kinds = list(weights)
@@ -2138,8 +2297,9 @@ class Game:
 
     def preview(self, route=None):
         if self.state['phase'] != 'MOVE': return None
-        clone = Game(self.data, self.state['seed'], maps_dir=self._maps_dir)
+        clone = Game(self.data, self.state['seed'], maps_dir=self._maps_dir, v6=self.v6)
         clone._maps = self._maps
+        clone._match_maps = self._match_maps
         clone.state = deepcopy(self.state)
         result = clone._move(route)
         if clone.state['phase'] == 'COMBAT' and not clone.auto_resolve_combat():
@@ -2161,6 +2321,9 @@ class Game:
                        remaining_steps=[] if detail.get('skipped') else self.movement(g, route),
                        moved_steps=0, path=[], earned_rewards=0, had_combat=False, caught=False,
                        checked_origin=False, landing_battle=None, stage='walk', skipped=detail.get('skipped'))
+        if procgen.match(self) and s['pending'].get('stride'):
+            procgen.match(self)['uses']['forkStride'] = 1
+            detail.update(trait_id='forkStride', delta=1, uses_left=0)
         return (yield from self._continue_move(context))
 
     def _move_result(self, context):
@@ -2241,6 +2404,11 @@ class Game:
                 yield dict(type='step', id=g['id'], origin='G', pos='END', enemy=False)
                 g['pos'] = 'END'
                 context['path'].append(dict(pos='END', route=g['route']))
+            if self.v6 and context['path'] and g['ids'] and g['pos'] != 'END':
+                import loot_skills
+                loot = loot_skills.visit_drop(self, g)
+                if loot:
+                    yield dict(loot, type='loot', title=loot['gear']['name'], delta=0)
             if context['path'] and g['ids'] and g['pos'] != 'END':
                 tile_info = self.apply_tile(g)
                 if tile_info and (tile_info['hpAfter'] != tile_info['hpBefore'] or tile_info['speedChanged']):
@@ -2248,6 +2416,10 @@ class Game:
                                positive=tile_info['positive'], pos=g['pos'], hpBefore=tile_info['hpBefore'],
                                hpAfter=tile_info['hpAfter'], maxHp=tile_info['maxHp'])
         context['arrival'] = g['pos']
+        if self.v6 and s['pending'].get('guide_target'):
+            target = s['pending']['guide_target']
+            s['roll_detail'].update(guide_target=target, guide_landed=bool(context['path']) and
+                                    self.same(target, g['pos']) and not context['caught'])
         value = self._settle_move(context)
         self.change(value['cell_label'], value['gain'], s['pending']['hand']['name'], 'settled')
         yield dict(type='score', title='A × B', value=value, delta=value['gain'], pos=g['pos'])
@@ -2294,16 +2466,28 @@ class Game:
             s['low_score_warned'] = True
             yield dict(type='alert', title='목표 점수 부족',
                        detail=f"{s['score']:,} / {s['target']:,}점 · 남은 투척 {s['tosses']}회")
+        if self.v6:
+            import waves_v6
+            # 이동 확정 1회 = 웨이브 시계 1칸(전투 합·재투척은 세지 않는다).
+            for wave_event in waves_v6.tick(self):
+                yield dict(wave_event, title=wave_event.get('name', '증원'), delta=0, pos=wave_event.get('node'))
         self.finish_turn(run_enemies=False)
         detail['result'] = self._move_result(context)
         return detail['result']
 
     def commit(self, projection):
         if not projection or self.state['phase'] != 'MOVE' or projection['revision'] != self.state['revision']: return False
+        m = procgen.match(self)
+        other = (projection['state'].get('v6') or {}).get('match')
+        if m or other:
+            if not m or not other or m['plan']['plan_hash'] != other['plan']['plan_hash'] or m['active'] != other['active']:
+                return False
         self.state = deepcopy(projection['state']); self.touch(); return True
 
     def finish_turn(self, run_enemies=True):
         s = self.state
+        if procgen.match(self) and s['phase'] in ('CHOICE', 'SHOP', 'DEMO_END', 'WIN', 'LOSE', 'ROUND', 'TRAIT', 'PREP'):
+            return
         if s['phase'] == 'REWARD' or s.get('combat'):
             return
         if run_enemies and s['score'] < s['target']:
@@ -2335,6 +2519,9 @@ class Game:
                                fast_finish_bonus=final_score - base_score, remaining_tosses=rem_tosses)
             s['phase'] = 'REWARD'
         else: s['phase'] = 'LOSE' if s['tosses'] <= 0 else 'DRAW'
+        if procgen.match(self) and s['phase'] in ('REWARD', 'LOSE'):
+            import waves_v6
+            waves_v6.close_round(self)
         self.update_enemy_intents()
         self.touch()
 
@@ -2348,9 +2535,15 @@ class Game:
     def claim_reward(self, destination=None):
         s = self.state
         if s['phase'] != 'REWARD': return
+        m = procgen.match(self)
+        wrap = self.is_demo_last_round() and bool(s.get('demo_cycle'))
+        # 무한 1-3: 다음 계획을 먼저 만든다. 실패(ValueError)하면 냥·총점·회차·단계가 그대로라 다시 눌러도 중복 지급이 없다.
+        prepared = procgen.prepare(self, s['demo_cycle'] + 1) if wrap and m else None
         s['coins'] += s['reward']['total']; s['total'] += s['score']
-        if s['select_rounds']:
+        if s['select_rounds'] or m:
             s['completed_rounds'].append(s['round'])
+        if m:
+            m['active'] = None
         finished = (len(s['completed_rounds']) == len(self.rounds) if s['select_rounds']
                     else s['round'] == len(self.rounds) - 1)
         if self.is_demo_last_round():
@@ -2361,6 +2554,9 @@ class Game:
             # 무한 모드: 1막 끝에서 회차를 올리고 1-1부터 다시
             s['demo_cycle'] += 1
             s['completed_rounds'] = []
+            if prepared:
+                s['round_conditions'] = {}
+                procgen.install(self, prepared)
             finished = False
         s['phase'] = 'WIN' if finished else 'CHOICE'
         self.touch()
@@ -2374,7 +2570,11 @@ class Game:
 
     def enter_shop(self):
         if self.state['phase'] != 'CHOICE': return
-        self.state.update(phase='SHOP', rerolls=0, round_refill_bought=False); self.roll_shop(opening=True); self.deal_remove_offers(); self.touch()
+        self.state.update(phase='SHOP', rerolls=0, round_refill_bought=False); self.roll_shop(opening=True); self.deal_remove_offers()
+        if self.v6:
+            import units_v6
+            units_v6.open_shop(self)
+        self.touch()
 
     def reroll_remove_offers(self):
         s = self.state
@@ -2500,6 +2700,8 @@ class Game:
 
     def next_round_index(self):
         s = self.state
+        if procgen.match(self):
+            return next((i for i in range(3) if i not in s['completed_rounds']), None)
         if not s['select_rounds']:
             next_index = s['round'] + 1
             return next_index if next_index < len(self.rounds) else None
@@ -2516,6 +2718,9 @@ class Game:
         if next_index is None:
             return
         if skip_shop: s['coins'] += self.interest()
+        if procgen.match(self):
+            s['v6']['summon'].update(discount=None, budget=0)
+            s['v6'].update(drops=[], wave=None, bet=None)
         s['round'] = next_index
         s.update(phase='ROUND' if s['select_rounds'] else 'TRAIT', risk=None, target=self.row['target'], score=0,
                  pieces=[], groups=[], guards=[], master=None, master_next=None, hand=[], draw=[], selected=[], rolled=[], roll_faces=[],
@@ -2747,6 +2952,8 @@ class Game:
     def buy_piece(self):
         s = self.state
         cost = self.next_piece_cost()
+        if s.get('v6'):
+            return False  # v6 말은 유닛 공방 소환으로만 늘린다(템플릿만 늘리면 동기화 때 사라진다). 차감 전에 막는다.
         if s['phase'] != 'SHOP' or cost is None or s['coins'] < cost:
             return False
         idx = len(s['templates'])

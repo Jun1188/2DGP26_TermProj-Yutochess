@@ -8,6 +8,7 @@ import json
 from engine import Game, ROOT, SHARED
 from view_model import FrameViewModel, LAYER_NAMES, snapshot_layers, visible_layers
 from sound import Sound
+from combat_juice import CombatJuice
 
 W, H = 1280, 900
 DEAL_FLIGHT, DEAL_STAGGER = .38, .065
@@ -81,6 +82,14 @@ class App:
         self.combat_popups, self.combat_moves = [], []
         self.combat_outro = None
         self.enemy_turn = None
+        # HP 잔상·히트스탑·스킬 이펙트 일정(v6 손맛, 2026-12-11). 화면은 juice.sync()로 그린다.
+        self.juice = CombatJuice()
+        self._seen_skill_events = None
+        # v6 코어(유닛 소환·공방·길잡이·드롭·웨이브, docs/architecture/v6-contract.md). 실제 판 시작(tick_loading)에서만
+        # 켠다. 테스트·검토 장면이 game.start를 직접 부르면 꺼진 채로 남아 기존 규칙·기대값과 같다.
+        self.v6 = True
+        self.v6_seen_seq = 0
+        self.v6_reset_ui()
         self.testing = False
         self.font_path = font
         self.diagnostics = False
@@ -104,6 +113,7 @@ class App:
         self.inspect_started = 0.0
         self.opening_cue_until = 0
         self.load_error = ''
+        self.loot_buttons = []
         self.loaded_art = {}
         self.loading_bar = 0
         self.loading_tick = 0
@@ -334,7 +344,9 @@ class App:
             if self.compact:
                 self.announce(f"말 {'ABCD'[index]} 이동 상한 {lim}칸 · 다음 라운드 적용")
 
-    def begin_loading(self):
+    def begin_loading(self, basic_board=False):
+        self.basic_board = basic_board
+        self.board_failed = False
         self.splash = 'loading'
         self.loading_tick = time.monotonic()
         self.loading_bar = 0
@@ -348,6 +360,9 @@ class App:
         self._v2_score_motion = None
         self.notice_until = self.opening_cue_until = 0
         self.combat_outro = self.enemy_turn = None
+        self.juice.reset()
+        self.v6_seen_seq = 0
+        self.v6_reset_ui()
         self.message = ''
         # 첫 판의 1라운드에만 게임마스터 튜토리얼을 띄운다. 끝까지 보거나 건너뛰면 이 실행 동안 다시 띄우지 않는다.
         self.tutorial = None if getattr(self, 'tutorial_finished', False) else dict(seen=set(), last=None, round=None)
@@ -457,9 +472,11 @@ class App:
             self.box(442, 468, max(2, round(396 * self.loading_bar)), 14, GOLD)
         if self.load_error:
             self.lines(440, 438, self.load_error, color=RED, max_w=400, line_h=22)
-            self.button(440, 362, 190, 38, '다시 시도  [Enter]', self.begin_loading, primary=True)
+            if getattr(self, 'board_failed', False):
+                self.button(440, 304, 400, 44, '기본 판으로 시작', lambda: self.begin_loading(True))
+            self.button(440, 362, 190, 44, '다시 시도', self.begin_loading, primary=True)
             if not self.testing:
-                self.button(650, 362, 190, 38, '덱 선택으로  [Esc]', lambda: setattr(self, 'splash', 'deck'))
+                self.button(650, 362, 190, 38, '덱 선택으로', lambda: setattr(self, 'splash', 'deck'))
         else:
             self.text_center(640, 434, f"{self.loading_bar:.0%}", INK, bold=True)
 
@@ -480,7 +497,15 @@ class App:
         if self.loading_bar >= 1:
             self.load_card_back()
             if not self.testing:
-                self.game.start(starter=self.starter, prepare=True, select_rounds=True)
+                self.game.v6 = self.v6  # 새 판마다 v6 켜기(엔진 start가 시작 말을 유닛으로 대응시킨다)
+                try:
+                    self.game.start(starter=self.starter, prepare=True, select_rounds=True,
+                                    seeded_match=not getattr(self, 'basic_board', False))
+                except ValueError as error:
+                    self.load_error = str(error) or '전장 생성 실패'
+                    self.board_failed = True
+                    return
+                self.v6_seen_seq = 0
             self.splash = None
             self.reset_score_feedback()
 
@@ -1046,6 +1071,9 @@ class App:
         if self.action or self.throw_until:
             return
         g = self.game
+        bet = (g.state.get('v6') or {}).get('bet')
+        if bet and bet['active']:
+            mode = bet['mode']
         if not g.toss(self.forced_hand(), mode=mode):
             if not g.state['selected']:
                 self.announce('던질 윷을 1개 이상 슬롯에 넣으세요.')
@@ -1176,12 +1204,13 @@ class App:
         combat = s['combat']
         detail = s.get('roll_detail') or {}
         before = detail.get('value')
+        hp_before = self.combat_hp()
         result = g.combat_action(kind)
         if not result:
             return
         action = result if result.get('type') != 'combat' else result['last_action']
         if action:
-            self.combat_feedback(action, combat['pos'])
+            self.combat_feedback(action, combat['pos'], hp_before, result)
         if result.get('ending'):
             # HP 0이 된 장면을 그대로 보여 주고, 잠시 뒤 tick_motion이 전투를 닫는다.
             self.combat_outro = dict(until=time.monotonic() + (0 if self.reduced else self.COMBAT_OUTRO),
@@ -1265,10 +1294,63 @@ class App:
         other = 'enemy' if side == 'player' else 'player'
         self.combat_moves.append(dict(side=other, kind='shake', start=start + duration * .5, duration=.3))
 
-    def combat_feedback(self, action, pos):
+    def combat_key(self, combat=None):
+        """전투 한 판의 식별자. 바뀌면 HP 잔상을 처음부터 센다."""
+        combat = combat if combat is not None else self.game.state.get('combat')
+        if not combat:
+            return None
+        return (combat.get('group_id'), combat.get('boss_id'), combat.get('pos'))
+
+    def combat_hp(self):
+        """지금 전투의 양쪽 HP(아군 묶음 합·적). 전투가 아니면 None."""
+        g, s = self.game, self.game.state
+        combat = s.get('combat')
+        if not combat:
+            return None
+        group = next((gr for gr in s.get('groups', ()) if gr['id'] == combat.get('group_id')), None)
+        boss = next((b for b in s.get('guards', ()) if b['id'] == combat.get('boss_id')), None)
+        if group is None or boss is None:
+            return None
+        pieces = [s['pieces'][i] for i in group['ids']]
+        return dict(key=self.combat_key(combat), player=sum(p['hp'] for p in pieces),
+                    player_max=sum(g.stats(p)['maxHp'] for p in pieces), enemy=boss['hp'])
+
+    def fresh_skill_events(self, action, result=None):
+        """스레드 1 엔진의 skill_events(없으면 빈 목록). 상태에 남은 같은 목록은 다시 재생하지 않는다."""
+        s = self.game.state
+        for source in (action, result, s.get('combat'), s):
+            events = (source or {}).get('skill_events') if isinstance(source, dict) else None
+            if events:
+                if events is self._seen_skill_events:
+                    return []
+                self._seen_skill_events = events
+                return [e for e in events if isinstance(e, dict)]
+        return []
+
+    def combat_feedback(self, action, pos, hp_before=None, result=None):
         """한 합의 결과를 돌진·큰 타격 효과·떠오르는 수치·소리로 보여 준다(2026-12-07 사용자 요청:
         공격했는지 받았는지 화면에서 분명해야 한다)."""
         self.combat_moves = []
+        now = time.monotonic()
+        hit_at = now + (0 if self.reduced else self.MY_HIT_AT)
+        hp_after = self.combat_hp()
+        same = bool(hp_before and hp_after and hp_before['key'] == hp_after['key'])
+        events = self.fresh_skill_events(action, result)
+        if same:
+            # 충돌 프레임(MY_HIT_AT)에 적 HP를 자르고 잔상을 남긴다. 조합 스킬·×2는 강공 정지(65ms).
+            key = hp_after['key']
+            if action.get('kind') == 'attack' and not action.get('bust'):
+                full_block = action.get('player_damage', 0) <= 0 and bool(action.get('blocked'))
+                self.juice.strike(key, 'enemy', hp_before['enemy'], hp_after['enemy'], hit_at,
+                                  heavy=bool(action.get('big') or events), blocked=full_block,
+                                  stop_ms=0 if self.reduced else None)
+            mine = [e for e in events if e.get('target') in ('player', 'self', 'ally')]
+            self.juice.skill_events([e for e in events if e not in mine], 'enemy', hit_at)
+            self.juice.skill_events(mine, 'player', hit_at)
+            for e in events:
+                if e.get('label'):
+                    self.combat_popup('enemy' if e not in mine else 'player', str(e['label']), GOLD,
+                                      delay=self.MY_HIT_AT + .3, size=20)
         if action.get('bust'):
             self.sfx('gm-bust')
             self.sound.voice('gm-laugh')
@@ -1286,19 +1368,30 @@ class App:
             self.sfx('battle-guard')
             block = action['preview']['defend_block']
             self.combat_popup('player', f"방어 +{block}" + (' ×2!' if action.get('big') else ''), GREEN)
+        if action.get('fixed_damage'):
+            self.combat_popup('enemy', f"고정 -{action['fixed_damage']}", GOLD, delay=self.MY_HIT_AT + .45, size=20)
         if action.get('extra_turn'):
             self.combat_popup('player', '한 번 더!', GOLD, delay=.5, size=32)
         enemy = action.get('enemy_action')
-        if enemy and enemy.get('kind') in ('attack', 'heavy'):
-            self.start_enemy_turn(enemy, pos, self.ENEMY_SHOW_AT)
+        if enemy and enemy.get('kind') in ('attack', 'heavy', 'aoe'):
+            self.start_enemy_turn(enemy, pos, self.ENEMY_SHOW_AT, hp_before if same else None)
         self.announce(self.combat_line(action))
 
-    def start_enemy_turn(self, enemy, pos=None, delay=0.0):
+    def start_enemy_turn(self, enemy, pos=None, delay=0.0, hp_before=None):
         """적 차례: 적이 자기 윷 4개를 던져 보이고, 돌진해 내 말을 친다. 끝날 때까지 내 조작을 막는다."""
         now = time.monotonic()
         if self.reduced:
             delay = 0.0
         hit = delay + (0 if self.reduced else self.ENEMY_HIT_AFTER)
+        hp = self.combat_hp()
+        if hp:
+            # 적 타격 프레임에 내 HP를 자른다. 적 선공(전투 시작 전 계산)은 받은 피해로 이전 HP를 되짚는다.
+            taken = enemy.get('damage', enemy.get('taken', 0)) or 0
+            before = hp_before['player'] if hp_before else min(hp['player_max'], hp['player'] + taken)
+            full_block = taken <= 0 and enemy.get('blocked', 0) > 0
+            self.juice.strike(hp['key'], 'player', before, hp['player'], now + hit,
+                              heavy=enemy.get('kind') == 'heavy' or bool(enemy.get('big')), blocked=full_block,
+                              stop_ms=0 if self.reduced else None)
         self.enemy_turn = dict(show=now + delay, hit=now + hit,
                                until=now + hit + (0 if self.reduced else self.ENEMY_TURN_TAIL),
                                line=self.enemy_line(enemy), faces=list(enemy.get('faces', [])),
@@ -1307,9 +1400,9 @@ class App:
         if pos is not None:
             self.add_v3_fx('hit', pos, delay=hit)
         self.sfx('battle-hit')
-        text = f"-{enemy['taken']}" + (' ×2!' if enemy.get('big') or enemy.get('mult', 1) > 1 else '')
+        text = f"-{enemy.get('damage', enemy['taken'])}" + (' ×2!' if enemy.get('big') or enemy.get('mult', 1) > 1 else '')
         self.combat_popup('player', text, RED, delay=hit)
-        blocked = min(enemy.get('player_block', 0), enemy.get('value', 0))
+        blocked = enemy.get('blocked', 0)
         if blocked:
             self.combat_popup('player', f"막음 {blocked}", GREEN, delay=hit + .2, size=20)
 
@@ -1329,7 +1422,7 @@ class App:
     def enemy_line(enemy):
         marks = ''.join('O' if f == 'flat' else 'X' for f in enemy.get('faces', []))
         tags = (' ×2' if enemy.get('big') else '') + (' 꽝 ×2' if enemy.get('mult', 1) > 1 else '')
-        return f"적 윷 {marks} {enemy.get('hand', '')}{tags} → 피해 {enemy['taken']}"
+        return f"적 윷 {marks} {enemy.get('hand', '')}{tags} → 피해 {enemy.get('damage', enemy['taken'])}"
 
     def combat_ready(self):
         self._v2_hand_page = 0
@@ -1519,6 +1612,8 @@ class App:
             if fx['amount'] > 0:
                 self.add_v3_fx('heal', fx['pos'])
             fx['title'] = f"숫자 족보 회복 · HP +{fx['amount']}"
+        if fx['type'] in ('loot', 'wave_warning', 'wave_spawn'):
+            self.v6_move_event(fx)
         self.sync_battle_view(fx)
         if fx['type'] == 'wager':
             self.wager_index = 0
@@ -1538,7 +1633,7 @@ class App:
                 self.sound.voice('gm-warning')
             elif fx.get('event') in ('tile', 'place'):
                 self.sound.voice('gm-laugh')
-        elif fx['type'] in ('telegraph', 'alert'):
+        elif fx['type'] in ('telegraph', 'alert', 'loot', 'wave_warning', 'wave_spawn'):
             milliseconds = alerts.get('telegraphMs', 900)
         elif fx.get('value'):
             milliseconds = alerts.get('scoreRevealMs', 960)
@@ -1625,6 +1720,7 @@ class App:
         return round(math.sin(math.pi * t) * 12) if 0 <= t < 1 else 0
 
     def tick_motion(self, now):
+        self.consume_v6_events()
         self.v3_fx[:] = [fx for fx in self.v3_fx if now < fx['start'] + fx['duration']]
         self.tick_reels(now)
         self.tick_score_ops(now)
@@ -2211,6 +2307,10 @@ class App:
         if self.edit or self.throw_until or self.game.state.get('rolled') or self.game.state['phase'] not in ('DRAW', 'REVEAL', 'SELECT'): return
         group = next((g for g in self.game.living() if index in g['ids']), None)
         if group is not None:
+            bet = (self.game.state.get('v6') or {}).get('bet')
+            if bet and bet['active'] and group['id'] != bet['group_id']:
+                self.announce('길잡이를 건 말로 던지세요')
+                return
             self.game.state['active'] = group['id']
             self.game.touch()
 
@@ -3769,6 +3869,10 @@ class App:
 
     def buy_piece(self):
         g = self.game
+        if self.v6_on():
+            self.v6_tab('units')
+            self.announce('유닛 공방에서 소환하세요')
+            return
         cost = g.next_piece_cost()
         if g.buy_piece():
             s = g.state
@@ -3803,6 +3907,364 @@ class App:
         elif over:
             label = f'출전 상한 {over}장 초과'
         return label, g.advance_round, g.ready_for_next_round()
+
+    # ── v6: 상점 유닛 공방 · 길잡이 베팅 · 드롭 장착 · 웨이브 알림 (2026-12-12) ─────────────
+    # 엔진 함수는 docs/architecture/v6-contract.md 7절 그대로 부른다. 화면은 ui_v2.View가 그린다.
+    V6_RARITY = {'common': '일반', 'rare': '희귀', 'epic': '영웅', 'legendary': '전설'}
+    V6_FAIL = {'budget': '초과점이 모자라오', 'closed': '이번 상점의 소환은 끝났소', 'coins': '냥이 모자라오',
+               'last_field': '마지막 출전 유닛은 쓸 수 없소', 'max_mastery': '숙련이 이미 최대요',
+               'no_jangdanpae': '장단패가 없소', 'no_silver_ring': '은가락지가 없소', 'not_ready': '2성 또는 숙련 2가 필요하오',
+               'no_branch': '전직할 갈래가 없는 유닛이오', 'no_token': '증강권이 없소', 'duplicate': '이미 같은 증강이오',
+               'target': '대상을 다시 고르시오', 'phase': '지금은 할 수 없소', 'skill': '숙련을 올릴 기술이 아니오',
+               'unreachable': '이번 패로 닿지 않는 칸이오', 'score': '보유 점수가 모자라오'}
+
+    def v6_reset_ui(self):
+        """공방 탭·고른 유닛·진행 중인 선택(재료·교체·전직·각인)·길잡이 목표. 판·상점이 바뀌면 지운다."""
+        self.v6_ui = dict(tab='goods', unit=None, mode=None, material=None, skill=None, keep=None,
+                          confirm=None, bet_mode='all', jangdanpae=False, ring=False, bet_target=None, bet_cache=None,
+                          trait_open=False)
+
+    def v6_toggle_trait(self):
+        self.v6_ui['trait_open'] = not self.v6_ui.get('trait_open', False)
+
+    def v6_choose_starter(self, archetype_id):
+        import units_v6
+        if units_v6.choose_starter(self.game, archetype_id):
+            row = units_v6.archetype(self.game, archetype_id)
+            self.announce(f"시작 유닛 · {row['name'] if row else archetype_id}")
+            self.sfx('coin-gain-s')
+            return True
+        return False
+
+    def v6_bet_toggle_mode(self):
+        ui = self.v6_ui
+        ui['bet_mode'] = 'one' if ui.get('bet_mode', 'all') == 'all' else 'all'
+        ui['bet_cache'] = None
+
+    def v6_clear_modes(self):
+        self.v6_ui.update(mode=None, material=None, skill=None, keep=None, confirm=None, bet_target=None,
+                          bet_cache=None)
+
+    def v6_on(self):
+        return bool(self.game.state.get('v6'))
+
+    def v6_unit(self, uid):
+        import units_v6
+        return units_v6.unit(self.game, uid) if uid is not None and self.v6_on() else None
+
+    def v6_fail(self, result):
+        reason = result.get('reason') if isinstance(result, dict) else None
+        self.announce(self.V6_FAIL.get(reason, '할 수 없소'))
+        self.sfx('gm-bust')
+
+    def v6_move_event(self, fx):
+        """이동 생성기의 v6 사건(loot·wave_warning·wave_spawn)을 알림 띠 제목·소리로 바꾼다."""
+        self.v6_seen_seq = max(self.v6_seen_seq, fx.get('seq', 0))
+        if fx['type'] == 'loot':
+            gear = fx.get('gear') or {}
+            rarity = self.V6_RARITY.get(fx.get('rarity'), '')
+            where = {'bag': '가방에 넣음', 'items': '소지품', 'pending': '가방이 가득 참'}.get(fx.get('where'), '')
+            fx['title'] = f"드롭 · {gear.get('name', '물건')} ({rarity}) · {where}"
+            self.sfx('coin-gain-l' if fx.get('rarity') in ('epic', 'legendary') else 'coin-gain-s')
+        elif fx['type'] == 'wave_warning':
+            remaining = fx.get('remaining', 1)
+            fx['title'] = f"증원 예고 · {fx.get('name', '적')} · {remaining}번 이동 뒤 {self.label_pos(fx.get('node'))}"
+            self.sfx('gm-event-open')
+            self.sound.voice('gm-warning')
+        else:
+            fx['title'] = f"증원 등장 · {fx.get('name', '적')} · {self.label_pos(fx.get('node'))}"
+            self.sfx('gm-event-open')
+
+    def consume_v6_events(self):
+        """상점·전투에서 쌓인 v6 사건(이동 생성기 밖)을 seq 순서로 한 번씩만 알린다."""
+        v6 = self.game.state.get('v6')
+        if not v6:
+            return
+        fresh = [e for e in v6.get('events', ()) if e.get('seq', 0) > self.v6_seen_seq]
+        if not fresh:
+            return
+        self.v6_seen_seq = max(e['seq'] for e in fresh)
+        in_combat = bool(self.game.state.get('combat'))
+        for event in fresh:
+            kind = event.get('type')
+            if kind == 'loot' and event.get('from_enemy'):
+                gear = event.get('gear') or {}
+                self.announce(f"처치 보상 · {gear.get('name', '기술')}"
+                              + (' · 가방이 가득 찼소' if event.get('where') == 'pending' else ''))
+            elif kind == 'augment_offer':
+                self.announce('증강 선택지가 열렸소 · 상점 [유닛 공방]에서 하나를 고르시오')
+            elif kind == 'guide_result':
+                self.announce('길잡이 적중!' if event.get('hit') else '길잡이가 빗나갔소')
+                if event.get('hit'):
+                    self.sfx('coin-gain-m')
+            elif kind == 'boss_phase':
+                self.announce('탈문지기 가면이 뒤집혔소! 다음 길을 살피시오')
+                self.sound.voice('gm-warning')
+            elif kind in ('wave_warning', 'wave_spawn') and event.get('summoned_by'):
+                self.announce(f"{'증원 예고' if kind == 'wave_warning' else '증원 등장'} · {event.get('name', '적')}")
+            elif in_combat and kind == 'heavy_broken':
+                self.combat_popup('enemy', '강공 끊김', GREEN, delay=self.MY_HIT_AT + .45, size=20)
+            elif in_combat and kind == 'armor' and event.get('broken'):
+                self.combat_popup('enemy', f"갑옷 -{event['broken']}", GOLD, delay=self.MY_HIT_AT + .15, size=20)
+            elif in_combat and kind == 'mark':
+                self.combat_popup('player', '북 표식', RED, delay=self.ENEMY_SHOW_AT, size=20)
+
+    # 상점 공방 ---------------------------------------------------------
+    def v6_tab(self, tab):
+        self.v6_clear_modes()
+        self.v6_ui['tab'] = tab
+        if tab == 'units' and self.v6_unit(self.v6_ui['unit']) is None:
+            v6 = self.game.state['v6']
+            self.v6_ui['unit'] = (v6['field'] or v6['bench'] or [None])[0]
+
+    def v6_cancel(self):
+        self.v6_ui.update(mode=None, material=None, skill=None, keep=None, confirm=None)
+
+    def v6_pick_unit(self, uid):
+        """유닛 카드 버튼. 진행 중인 선택이 있으면 그 대상(교체·재료)으로, 없으면 공방 대상 유닛으로 고른다."""
+        ui = self.v6_ui
+        if ui['mode'] == 'replace':
+            self.v6_summon(replace_uid=uid)
+        elif ui['mode'] in ('sacrifice', 'merge'):
+            if uid != ui['unit']:
+                ui.update(material=uid, keep=None)
+        else:
+            ui.update(unit=uid, mode=None, material=None, skill=None, confirm=None)
+
+    def v6_summon_targets(self):
+        """교체 소환 대상: 마지막 출전 유닛(대기 없음)은 교체할 수 없다(엔진 last_field 규칙)."""
+        v6 = self.game.state['v6']
+        return [u['uid'] for u in v6['units']
+                if not (u['uid'] in v6['field'] and len(v6['field']) <= 1 and not v6['bench'])]
+
+    def v6_summon(self, replace_uid=None):
+        import units_v6
+        ui = self.v6_ui
+        result = units_v6.summon_unit(self.game, replace_uid, None, ui['jangdanpae'], ui['ring'])
+        if result.get('ok'):
+            row = result['unit']
+            ui.update(mode=None, jangdanpae=False, ring=False, unit=row['uid'])
+            paid = '무료' if result['free'] else f"-{result['cost']}점"
+            line = f"소환 · {row['name']} ({self.V6_RARITY.get(result['rarity'], '')}) {paid}"
+            if result.get('replaced'):
+                line += f" · {result['replaced']['name']} 떠남"
+            if result.get('pity'):
+                line += ' · 다음 소환 계열 고정'
+            self.announce(line)
+            self.sfx('coin-gain-l' if result['rarity'] == 'epic' else 'coin-gain-m')
+        elif result.get('reason') == 'need_replace':
+            ui.update(mode='replace', material=None, confirm=None)
+            self.announce('빈자리가 없소 · 바꿀 유닛을 고르시오(고른 유닛은 떠나오)')
+        else:
+            self.v6_fail(result)
+        return result
+
+    def v6_codex_options(self):
+        import units_v6
+        return [None] + [a['id'] for a in units_v6.config(self.game)['archetypes'] if a['summon']]
+
+    def v6_cycle_codex(self):
+        """도감 목표를 다음 원형으로 바꾼다. 목표가 바뀌면 천장 누적이 0으로 돌아간다(엔진 set_codex_target)."""
+        import units_v6
+        summon = self.game.state['v6']['summon']
+        options = self.v6_codex_options()
+        current = summon['codex'] if summon['codex'] in options else None
+        target = options[(options.index(current) + 1) % len(options)]
+        reset = bool(summon['misses'] or summon['lock'])
+        units_v6.set_codex_target(self.game, target)
+        name = units_v6.archetype(self.game, target)['name'] if target else '없음'
+        self.announce(f'도감 목표 · {name}' + (' · 천장 누적 초기화' if reset else ''))
+
+    def v6_toggle_item(self, item_id):
+        """장단패는 없으면 2냥에 사고, 있으면 이번 소환에 쓸지 켜고 끈다. 은가락지는 드롭으로만 얻는다."""
+        import units_v6
+        key = 'jangdanpae' if item_id == 'jangdanpae' else 'ring'
+        if not units_v6.has_item(self.game, item_id):
+            if item_id == 'jangdanpae' and units_v6.buy_jangdanpae(self.game):
+                self.v6_ui['jangdanpae'] = True
+                self.announce('장단패 구매 · 다음 소환 계열을 장단으로 고정')
+            else:
+                self.v6_fail(dict(reason='coins' if item_id == 'jangdanpae' else 'no_silver_ring'))
+            return
+        self.v6_ui[key] = not self.v6_ui[key]
+
+    def v6_workshop(self, op):
+        """공방 4종·자리 교체의 첫 단계. 재료·갈래·증강권을 고르는 단계로 들어가거나 바로 실행한다."""
+        import units_v6
+        ui, g = self.v6_ui, self.game
+        uid = ui['unit']
+        if self.v6_unit(uid) is None:
+            self.announce('먼저 유닛 카드를 고르시오')
+            return
+        if op == 'swap':
+            field = uid in g.state['v6']['field']
+            if units_v6.swap_slot(g, uid):
+                self.announce('대기로 보냈소' if field else '출전시켰소')
+            else:
+                self.announce('마지막 출전 유닛이거나 빈자리가 없소')
+            return
+        if op == 'promote' and not units_v6.promote_options(g, uid):
+            self.v6_fail(dict(reason='not_ready' if units_v6.archetype(g, self.v6_unit(uid)['archetype_id'])['promotesTo']
+                              else 'no_branch'))
+            return
+        if op == 'imprint' and not g.state['v6']['augment_tokens']:
+            self.v6_fail(dict(reason='no_token'))
+            return
+        ui.update(mode=op, material=None, skill=None, keep=None, confirm=None)
+
+    def v6_material_ok(self, uid):
+        """지금 단계에서 이 유닛을 재료로 쓸 수 있는가(제물: 마지막 출전 제외, 합성: 같은 원형·성급)."""
+        import units_v6
+        ui, g = self.v6_ui, self.game
+        owner = ui['unit']
+        if uid == owner:
+            return False
+        if ui['mode'] == 'sacrifice':
+            return uid in units_v6.sacrifice_targets(g, owner)
+        if ui['mode'] == 'merge':
+            preview = units_v6.merge_preview(g, owner, uid)
+            return bool(preview and preview['valid'])
+        return False
+
+    def v6_sacrifice_skill(self):
+        row = self.v6_unit(self.v6_ui['unit'])
+        if row is None:
+            return None
+        learned = (row.get('learned') or {}).get('skill')
+        return self.v6_ui['skill'] if self.v6_ui['skill'] in (row['signature'], learned) else row['signature']
+
+    def v6_cycle_sacrifice_skill(self):
+        row = self.v6_unit(self.v6_ui['unit'])
+        learned = (row.get('learned') or {}).get('skill') if row else None
+        if learned:
+            self.v6_ui['skill'] = learned if self.v6_sacrifice_skill() == row['signature'] else row['signature']
+
+    def v6_merge_keep(self):
+        """합성 뒤 남길 증강을 가진 쪽 uid. 한쪽만 증강이 있으면 그쪽을 보존한다."""
+        ui = self.v6_ui
+        owner = self.v6_unit(ui['unit']) or {}
+        material = self.v6_unit(ui['material']) or {}
+        if bool(owner.get('augment')) != bool(material.get('augment')):
+            return ui['unit'] if owner.get('augment') else ui['material']
+        return ui['keep'] if ui['keep'] in (ui['unit'], ui['material']) else ui['unit']
+
+    def v6_toggle_merge_keep(self):
+        ui = self.v6_ui
+        ui['keep'] = ui['material'] if self.v6_merge_keep() == ui['unit'] else ui['unit']
+
+    def v6_confirm(self):
+        """제물 강화·합성 확정."""
+        import units_v6
+        ui, g = self.v6_ui, self.game
+        owner, material = ui['unit'], ui['material']
+        if ui['mode'] == 'sacrifice':
+            result = units_v6.sacrifice_unit(g, owner, material, self.v6_sacrifice_skill())
+            if result.get('ok'):
+                self.announce(f"제물 강화 · 숙련 {result['mastery']} · -{result['cost']}냥")
+        elif ui['mode'] == 'merge':
+            result = units_v6.merge_units(g, owner, material, self.v6_merge_keep())
+            if result.get('ok'):
+                lost = len(result['lost_augments'])
+                self.announce(f"합성 · {result['star']}성 승급 · -{result['cost']}냥" + (f' · 증강 {lost}개 소멸' if lost else ''))
+        else:
+            return
+        if result.get('ok'):
+            self.sfx('coin-gain-m')
+            self.v6_cancel()
+        else:
+            self.v6_fail(result)
+
+    def v6_promote(self, branch_id):
+        import units_v6
+        result = units_v6.promote_unit(self.game, self.v6_ui['unit'], branch_id)
+        if result.get('ok'):
+            self.announce(f"전직 · {result['unit']['name']} · 대표 기술이 바뀌었소")
+            self.sfx('coin-gain-m')
+            self.v6_cancel()
+        else:
+            self.v6_fail(result)
+
+    def v6_imprint(self, augment_id, confirm=False):
+        import units_v6
+        result = units_v6.imprint_augment(self.game, self.v6_ui['unit'], augment_id, confirm)
+        if result.get('needs_confirm'):
+            self.v6_ui['confirm'] = dict(augment=augment_id, lost=result['lost'], lost_name=result['lost_name'])
+            from ui_v2 import josa
+            self.announce(f"기존 증강 {josa(result['lost_name'])} 사라지오 · [바꾸기 확정]을 누르면 바꾸오")
+        elif result.get('ok'):
+            name = units_v6.augment_defs(self.game)[augment_id]['name']
+            self.announce(f'증강 각인 · {name}')
+            self.sfx('coin-gain-m')
+            self.v6_cancel()
+        else:
+            self.v6_fail(result)
+
+    def v6_pick_augment(self, augment_id):
+        import units_v6
+        if units_v6.pick_augment(self.game, augment_id):
+            self.announce(f"증강권 · {units_v6.augment_defs(self.game)[augment_id]['name']} · [증강 각인]으로 새기시오")
+
+    def v6_equip_bag(self, index):
+        import loot_skills
+        uid = self.v6_ui['unit']
+        if self.v6_unit(uid) is None:
+            self.announce('먼저 장착할 유닛 카드를 고르시오')
+            return
+        if loot_skills.equip_from_bag(self.game, uid, index):
+            self.announce(f"장착 · {self.v6_unit(uid)['learned']['name']}")
+        else:
+            self.v6_fail(dict(reason='target'))
+
+    # 드롭 대기(가방이 가득 찼을 때) ----------------------------------------
+    def v6_resolve_loot(self, action, uid=None, index=None):
+        import loot_skills
+        gear = self.game.state['v6']['pending_loot'] or {}
+        if loot_skills.resolve_pending(self.game, action, uid, index):
+            self.announce({'equip': f"장착 · {gear.get('name', '')}", 'replace': f"가방 교체 · {gear.get('name', '')}",
+                           'leave': '두고 갔소'}[action])
+        else:
+            self.v6_fail(dict(reason='target'))
+
+    # 길잡이(이동 전 목표 칸 베팅) -----------------------------------------
+    def v6_bet_open(self):
+        """길잡이를 걸 수 있는 때: 선택 단계, 슬롯이 다 던져지지 않았고, 아직 이번 투척에 걸지 않았다."""
+        s = self.game.state
+        v6 = s.get('v6')
+        return bool(v6 and s['phase'] == 'SELECT' and not s.get('combat') and v6.get('bet') is None
+                    and len(s.get('rolled', ())) < self.game.rules['sticksPerToss']
+                    and not self.action and not self.throw_until)
+
+    def v6_bet_pick(self, pos):
+        """보드 칸을 누르면 길잡이 목표로 정한다. 같은 칸을 다시 누르면 해제한다."""
+        ui = self.v6_ui
+        ui['bet_target'] = None if ui['bet_target'] == pos else pos
+        ui['bet_cache'] = None
+
+    def v6_bet_preview(self):
+        """목표 칸의 조작 전/후 적중률·비용·잔액(units_v6.bet_preview). 패·상태가 바뀔 때만 다시 센다."""
+        import units_v6
+        ui, s = self.v6_ui, self.game.state
+        target = ui['bet_target']
+        if target is None or not self.v6_on():
+            return None
+        mode = ui['bet_mode']
+        key = (s['revision'], target, mode)
+        cache = ui['bet_cache']
+        if not cache or cache[0] != key:
+            cache = ui['bet_cache'] = (key, units_v6.bet_preview(self.game, target, mode))
+        return cache[1]
+
+    def v6_bet_confirm(self):
+        import units_v6
+        target = self.v6_ui['bet_target']
+        result = units_v6.bet_target_tile(self.game, target, self.v6_ui['bet_mode'])
+        if result.get('ok'):
+            cost = '무료(점지)' if result['free'] else f"-{result['cost']}점"
+            self.announce(f"길잡이 · {self.label_pos(target)} · {'예상 ' if result['estimated'] else ''}적중 {round(result['after'] * 100)}% · {cost}")
+            self.sfx('coin-gain-s')
+            self.v6_ui.update(bet_target=None, bet_cache=None, bet_mode='all')
+        else:
+            self.v6_fail(result)
 
     def compact_shop(self):
         g, s = self.game, self.game.state
@@ -4649,6 +5111,7 @@ class App:
             from ui_v2 import render as render_v2
             if render_v2(self, time.monotonic()):
                 return
+        self.loot_buttons = []
         self.buttons = []; self.card_hitboxes = []; self.hover_path = None; self.overlay_buttons = []
         self.p.clear_canvas()
         phase = self.game.state['phase']
@@ -4728,14 +5191,16 @@ class App:
 
     def present(self):
         view = (self.splash, self.game.state['phase'], self.play_pane, self.edit, self.shop_services,
+                bool(getattr(self, 'loot_buttons', None)), self.v6_ui['tab'],
                 self.deck_reveal_started, self.inspect_coin, self.action_fx['type'] if self.action_fx else None)
         if self.inspect_coin is not None:
             self.coin_detail()
         if view != self.focus_view:
             self.key_focus = None
             self.focus_view = view
-        if self.key_focus is not None and self.key_focus < len(self.buttons):
-            x, y, w, h, _ = self.buttons[self.key_focus]
+        focus_list = self.loot_buttons if getattr(self, 'loot_buttons', None) else self.buttons
+        if self.key_focus is not None and self.key_focus < len(focus_list):
+            x, y, w, h, _ = focus_list[self.key_focus]
             self.box(x - 1, y - 1, w + 2, h + 2, GOLD, False)
         self.p.update_canvas()
 
@@ -4749,6 +5214,16 @@ class App:
         state = game.state
         index = key - ord('1') if ord('1') <= key <= ord('8') else None
         confirm = key in (p.SDLK_RETURN, p.SDLK_SPACE)
+        if not self.splash and (state.get('v6') or {}).get('pending_loot'):
+            choices = getattr(self, 'loot_buttons', ())
+            if key == p.SDLK_TAB and choices:
+                self.key_focus = 0 if self.key_focus is None else (self.key_focus + 1) % len(choices)
+            elif confirm and self.key_focus is not None and self.key_focus < len(choices):
+                self.activate(choices[self.key_focus][4])
+            return
+        if (state['phase'] == 'SHOP' and state.get('v6') and self.v6_ui['tab'] != 'goods'
+                and index is not None and not self.splash):
+            return
         fx = self.action_fx
         wager_open = fx and fx['type'] == 'wager'
         if self.inspect_coin is not None:
