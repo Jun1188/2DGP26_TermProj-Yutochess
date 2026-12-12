@@ -275,6 +275,42 @@ class ScreenFlowTests(unittest.TestCase):
         g.state['score'] = 5
         self.assertTrue(a.lever_ready())
 
+    def test_partial_slot_toss_still_lifts_picked_hand_cards(self):
+        # 2026-12-12 버그: 일부만 먼저 던진 뒤(rolled 비어 있지 않음) 남은 패를 집어도 PICK_LIFT가 0으로 덮여 올라가지 않았다.
+        from layout import PICK_LIFT
+        a, g = self.app, self.app.game
+        a.reduced = True
+        s = self.start_turn()
+        a.open_card_menu(s['hand'][0])
+        a.picked_action('select')
+        a.pull_lever()
+        a.tick_motion(a.throw_until)
+        self.assertEqual(s['phase'], 'SELECT')
+        self.assertEqual(len(s['rolled']), 1)
+
+        picked_uid = s['hand'][0]
+        other_uid = s['hand'][1]
+        a.open_card_menu(picked_uid)
+        self.assertIn(picked_uid, a.picked)
+        rolled = {uid: (s['roll_faces'][i], s['locked'][i]) for i, uid in enumerate(s['rolled'])}
+        uids = list(s['rolled']) + list(s['hand'])
+        a.card_hitboxes = []
+        a.buttons = []
+        a.load_ui_asset = Mock(return_value=None)
+        for fn in ('box', 'text_in_box', 'text_center', 'sprite_frame', 'draw_ui_img', 'draw_frame9', 'draw_pixel_sprite'):
+            setattr(a, fn, Mock(return_value=False))
+        a.hand_cards(1.0, selecting=True, dealing=False, uids=uids, rolled=rolled)
+        by_uid = {uid: y for _, y, _, _, uid in a.card_hitboxes}
+        base_y = dict((uid, y) for _, uid, _, y, _, _ in a.hand_layout(uids))
+        self.assertEqual(by_uid[picked_uid], base_y[picked_uid] + PICK_LIFT)
+        self.assertEqual(by_uid[other_uid], base_y[other_uid])
+
+        # selecting=False(RETHROW 등)일 때는 남은 손패가 들리지 않는다.
+        a.card_hitboxes = []
+        a.hand_cards(1.0, selecting=False, dealing=False, uids=uids, rolled=rolled)
+        by_uid_idle = {uid: y for _, y, _, _, uid in a.card_hitboxes}
+        self.assertEqual(by_uid_idle[picked_uid], base_y[picked_uid])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1798,7 +1798,7 @@ class View:
             # 비행 카드는 덱에서 출발해 트레이 안에서 끝난다.
             self.record('asset', tray, name='yut-card-back.png', role='deal-flight')
         for i, uid, x, y, w, h in a.hand_layout(uids):
-            lift = 16 if uid in thrown else PICK_LIFT if uid in a.picked else 0  # 슬롯에 넣은 패는 들지 않는다
+            lift = 16 if uid in thrown else PICK_LIFT if (uid in a.picked and selecting) else 0  # 슬롯에 넣은 패는 들지 않는다
             if h < 96:
                 lift //= 2
             r = Rect(x, y + lift, w, h)

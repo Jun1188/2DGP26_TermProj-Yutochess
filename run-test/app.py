@@ -2920,12 +2920,13 @@ class App:
             # 슬롯에 넣은 패는 들어 올리지 않는다(2026-12-07). 들린 패 = 지금 집은 패 하나의 뜻만 갖게 해서,
             # 넣은 4장과 집은 패가 함께 올라가 5장 넘게 들린 것처럼 보이던 문제를 없앤다. 넣은 패는 틀 색으로 구별한다.
             lift = 0
-            if uid in self.picked and not thrown:
+            if uid in self.picked and not thrown and selecting:
                 # 집은 패는 넣은 패보다 조금 더 들어 올려 '지금 고른 패'가 한눈에 보이게 한다(사용자 요청 2026-12-06).
+                # 일부만 먼저 던진 상태(rolled가 비어 있지 않음)에서도 남은 슬롯을 채우려고 집은 패는 그대로 올려 준다.
                 lift = PICK_LIFT
             if thrown:
                 lift = 16
-            elif rolled:
+            elif rolled and not selecting:
                 lift = 0
             if height < 96:
                 lift //= 2
@@ -2969,7 +2970,7 @@ class App:
                 border = GOLD
             if thrown:
                 border, outer_rim = (GOLD, (255, 218, 112)) if thrown[1] else ((107, 196, 245), (42, 138, 214))
-            elif rolled:
+            elif rolled and not selecting:
                 border = (62, 74, 78)
             if uid in self.picked and not thrown:
                 border, outer_rim = GOLD, (255, 236, 170)
