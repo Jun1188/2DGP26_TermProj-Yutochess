@@ -61,6 +61,7 @@ _UI_V2_PREFERRED = {
 }
 
 from layout import PICK_LIFT
+import flow_bt
 
 
 class App:
@@ -5300,22 +5301,8 @@ class App:
         state = game.state
         index = key - ord('1') if ord('1') <= key <= ord('8') else None
         confirm = key in (p.SDLK_RETURN, p.SDLK_SPACE)
-        if not self.splash and self.inventory_open and key == p.SDLK_ESCAPE:
-            self.inventory_open = False
-            self.key_focus = None
-            return
-        if not self.splash and self.inspected_tile is not None and key == p.SDLK_ESCAPE:
-            self.inspected_tile = None
-            return
-        if not self.splash and (state.get('v6') or {}).get('pending_loot'):
-            choices = getattr(self, 'loot_buttons', ())
-            if key == p.SDLK_TAB and choices:
-                self.key_focus = 0 if self.key_focus is None else (self.key_focus + 1) % len(choices)
-            elif confirm and self.key_focus is not None and self.key_focus < len(choices):
-                self.activate(choices[self.key_focus][4])
-            return
-        if (state['phase'] == 'SHOP' and state.get('v6') and self.v6_ui['tab'] != 'goods'
-                and index is not None and not self.splash):
+        # BT 모달/오버레이 최우선 키 격리(드롭 대기창·Esc 최상단 모달 닫기·공방 탭 숫자키 차단).
+        if flow_bt.dispatch_modal_key(self, key):
             return
         fx = self.action_fx
         wager_open = fx and fx['type'] == 'wager'
@@ -5405,58 +5392,9 @@ class App:
                     elif reason:
                         self.announce(reason)
                 return
-            if state['phase'] == 'MOVE' and not self.play_pane and not self.action and not self.throw_until:
-                options = game.route_options()
-                if options:
-                    pages = max(1, (len(options) + 5) // 6)
-                    page = self.play_index % pages
-                    visible = options[page * 6:page * 6 + 6]
-                    if index is not None:
-                        if index < len(visible):
-                            self.activate(lambda d=visible[index]: self.pick_destination(d))
-                        return
-                    if confirm and self.key_focus is None:
-                        dest = self.key_route if self.key_route in options else visible[0]
-                        self.activate(lambda d=dest: self.move(d))
-                        return
-            if (state['phase'] == 'RETHROW' and not self.play_pane and not self.action and not self.throw_until):
-                if index is not None and index < len(state.get('rolled', [])):
-                    self.activate(lambda idx=index: self.toggle_lock(idx))
-                    return
-                if key == p.SDLK_RETURN and self.key_focus is None:
-                    self.activate(self.confirm_toss)
-                    return
-                if key in (p.SDLK_SPACE, getattr(p, 'SDLK_r', ord('r'))) and self.key_focus is None:
-                    if game.can_rethrow():
-                        self.activate(self.rethrow)
-                    else:
-                        self.activate(self.confirm_toss)
-                    return
-            if (state['phase'] == 'SELECT' and not self.play_pane and not self.action and not self.throw_until):
-                if index is not None:
-                    if index < len(state['hand']):
-                        self.activate(lambda: self.compact_pick(state['hand'][index]))
-                    return
-                picked_opts = self.picked_options()
-                if key == getattr(p, 'SDLK_r', ord('r')):
-                    if 'reroll' in picked_opts:
-                        self.activate(lambda: self.picked_action('reroll'))
-                    elif state['selected'] and state['swaps'] and not state.get('rolled'):
-                        self.activate(self.compact_swap)
-                    return
-                if key == getattr(p, 'SDLK_o', ord('o')):
-                    # O: 하나씩 던지기(코인 도박).
-                    self.activate(self.toss_one_by_one)
-                    return
-                if key == p.SDLK_RETURN and self.key_focus is None and picked_opts:
-                    # Enter: 들어 올린 패를 슬롯에 넣거나 뺀다.
-                    kind = next((k for k in ('select', 'unselect') if k in picked_opts), None)
-                    if kind:
-                        self.activate(lambda k=kind: self.picked_action(k))
-                    return
-                if confirm and self.key_focus is None:
-                    self.activate(self.toss)
-                    return
+            # BT 플레이 단계 키 라우팅(MOVE / RETHROW / SELECT).
+            if flow_bt.dispatch_play_key(self, key):
+                return
             if index is not None and index < len(self.buttons):
                 self.activate(self.buttons[index][4])
                 return

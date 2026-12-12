@@ -11,6 +11,7 @@ import units_v6
 import loot_skills
 import waves_v6
 import procgen_v6
+import flow_bt
 
 INK, MUTED, GOLD = (246, 238, 220), (120, 127, 150), (253, 199, 73)
 MINT, TEAL, ORANGE, DARK = (171, 226, 185), (2, 70, 74), (232, 92, 52), (14, 16, 26)
@@ -140,6 +141,7 @@ TUTORIAL = {
 class View:
     def __init__(self, app, now):
         self.a, self.g, self.s, self.now = app, app.game, app.game.state, now
+        self.flow = flow_bt.evaluate(app)
         self.phase = 'RESOLVE' if (app.action_fx or {}).get('combat_result') else self.s['phase']
         self.trace = dict(screen=app.splash or self.phase, regions={}, texts=[], elements=[], buttons=[])
         app.ui_v2_trace = self.trace
@@ -1098,7 +1100,7 @@ class View:
                 if not a.action and s['phase'] in ('DRAW', 'SELECT'):
                     a.buttons.append((x - 24, y - 24, 48, 48, lambda ix=group['id']: a.choose_piece(ix)))
         self.v6_board_marks(cell)
-        if s['phase'] == 'MOVE' and not a.action and not a.throw_until:
+        if self.flow['board_mode'] == 'move_routes':
             # 도착 후보는 적·말 그림 위에 그린다. 적이 선 칸(전투)도 어디를 누를지 보이게 한다(2026-12-07).
             self.routes(cell)
         self.v6_bet_targets()
@@ -1165,21 +1167,12 @@ class View:
             self.image('icon-target.png', x - 12, y - 12, scale=2)
 
     def v6_bet_targets(self):
-        """단계별 보드 칸 클릭 분기:
-        - MOVE: 도착 칸 선택/이동(routes) 전용. 칸 조사 히트박스로 클릭을 가로채지 않는다.
-        - SELECT + 길잡이 가능: 길잡이 목표 선택(v6_bet_pick).
-        - DRAW / SELECT(길잡이 마감) / RETHROW: 칸 정보 보기(v6_inspect_tile).
-        - 그 외(COMBAT 등): 등록하지 않는다.
-        """
-        a, g, s = self.a, self.g, self.s
-        if a.action or a.throw_until or getattr(a, 'inventory_open', False):
-            return
-        phase = s['phase']
-        if phase == 'MOVE':
-            return
-        if phase == 'SELECT' and a.v6_bet_open():
+        """flow_bt.BOARD_INPUT_TREE 결과에 따라 보드 칸 클릭 대상을 단일 분기로 등록한다."""
+        a, g = self.a, self.g
+        mode = self.flow['board_mode']
+        if mode == 'bet_pick':
             handler = a.v6_bet_pick
-        elif phase in ('DRAW', 'SELECT', 'RETHROW'):
+        elif mode == 'inspect':
             handler = a.v6_inspect_tile
         else:
             return
@@ -1191,11 +1184,11 @@ class View:
             a.buttons.append((round(x - 22), round(y - 22), 44, 44, lambda pos=node['id'], fn=handler: fn(pos)))
 
     def v6_tile_inspector(self):
-        """보드 칸 클릭 시 특수칸/드롭/적/GM 변화 효과를 한 줄로 설명한다(trait_open·길잡이 미리보기와 상호 배타)."""
+        """flow_bt.MODAL_TREE가 tile_inspector를 최상단으로 선택했을 때만 칸 효과를 한 줄로 설명한다."""
         a, g, s = self.a, self.g, self.s
-        pos = getattr(a, 'inspected_tile', None)
-        if not pos or self.phase == 'COMBAT' or a.v6_ui.get('trait_open') or a.v6_ui.get('bet_target'):
+        if self.flow['modal'] != 'tile_inspector':
             return
+        pos = getattr(a, 'inspected_tile', None)
         parts, short_parts = [], []
         pol = None
         tile = next((t for t in g.plan_now()['tiles'] if t['pos'] == pos), None)
@@ -1802,8 +1795,8 @@ class View:
         uids = list(rolled) + list(s['hand'])
         if not uids:
             return
-        dealing = self.phase == 'REVEAL' or getattr(a, 'combat_dealing_now', lambda: False)()
-        selecting = (self.phase == 'SELECT' or g.in_combat_stage('select')) and not busy and not dealing
+        dealing = self.flow['dealing']
+        selecting = self.flow['hand_selecting']
         a.hand_cards(self.now, selecting=selecting, dealing=dealing, uids=uids, rolled=thrown,
                      on_click=None if dealing or busy else a.open_card_menu)
         if dealing:
